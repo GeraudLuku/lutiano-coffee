@@ -26,9 +26,10 @@ export function saveSession(s: Session | null) {
 }
 
 // ---------- transport ----------
+/** The API answers in the language the portal shows (Accept-Language); its messages then match the screens. */
 function authHeaders(extra?: Record<string, string>): Record<string, string> {
   const s = loadSession();
-  return { ...(s ? { Authorization: `Bearer ${s.token}` } : {}), ...extra };
+  return { ...(s ? { Authorization: `Bearer ${s.token}` } : {}), 'Accept-Language': i18n.language, ...extra };
 }
 
 async function failure(r: Response): Promise<never> {

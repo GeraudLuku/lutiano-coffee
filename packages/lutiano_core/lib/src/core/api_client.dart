@@ -36,8 +36,10 @@ class ApiClient {
   ApiClient(
       {required this.baseUrl,
       this.timeout = const Duration(seconds: 20),
-      http.Client? client})
-      : _http = client ?? http.Client();
+      http.Client? client,
+      String? Function()? acceptLanguage})
+      : _http = client ?? http.Client(),
+        acceptLanguage = acceptLanguage ?? (() => Intl.defaultLocale);
 
   /// The API's root address, e.g. https://api.example.com/api/v1.
   final String baseUrl;
@@ -48,8 +50,22 @@ class ApiClient {
   /// Called when an authenticated request is rejected (expired or revoked session).
   void Function()? onSessionExpired;
 
+  /// The language the API answers in (Accept-Language). By default the language the app shows, which the app sets
+  /// at start-up and on a language change; null sends no header, so the API answers in English.
+  final String? Function() acceptLanguage;
+
   Map<String, String> get authHeaders =>
       token == null ? const {} : {'Authorization': 'Bearer $token'};
+
+  /// The headers every request carries.
+  Map<String, String> get _commonHeaders {
+    final language = acceptLanguage();
+    return {
+      'Accept': 'application/json',
+      ...authHeaders,
+      if (language != null && language.isNotEmpty) 'Accept-Language': language,
+    };
+  }
 
   Uri uri(String path, [Map<String, String>? query]) {
     final base = Uri.parse('$baseUrl$path');
@@ -83,7 +99,7 @@ class ApiClient {
       String? fileName,
       String? contentType}) async {
     final request = http.MultipartRequest('POST', uri(path, null))
-      ..headers.addAll({'Accept': 'application/json', ...authHeaders})
+      ..headers.addAll(_commonHeaders)
       ..fields.addAll(fields);
     if (bytes != null) {
       request.files.add(http.MultipartFile.fromBytes(fileField, bytes,
@@ -151,8 +167,7 @@ class ApiClient {
       Map<String, String>? query,
       Map<String, String>? headers}) async {
     final request = http.Request(method, uri(path, query))
-      ..headers
-          .addAll({'Accept': 'application/json', ...authHeaders, ...?headers});
+      ..headers.addAll({..._commonHeaders, ...?headers});
     if (body != null) {
       request.headers['Content-Type'] = 'application/json';
       request.body = jsonEncode(body);

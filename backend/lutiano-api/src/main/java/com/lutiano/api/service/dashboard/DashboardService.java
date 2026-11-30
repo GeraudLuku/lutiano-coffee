@@ -1,5 +1,7 @@
 package com.lutiano.api.service.dashboard;
 
+import org.springframework.http.HttpStatus;
+import com.lutiano.api.exception.ApiException;
 import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.util.*;
@@ -36,8 +38,8 @@ public class DashboardService {
     if (fromDay != null || toDay != null) {
       last = toDay != null ? toDay : today;
       first = fromDay != null ? fromDay : last.minusDays(29);
-      if (first.isAfter(last)) throw Validate.bad("The start date must be on or before the end date.");
-      if (first.plusDays(366).isBefore(last)) throw Validate.bad("Choose a range of one year or less.");
+      if (first.isAfter(last)) throw new ApiException(HttpStatus.BAD_REQUEST, "The start date must be on or before the end date.", "msg.the_start_date_must_be_on_or");
+      if (first.plusDays(366).isBefore(last)) throw new ApiException(HttpStatus.BAD_REQUEST, "Choose a range of one year or less.", "msg.choose_a_range_of_one_year_or");
     } else {
       int days = Math.max(1, Math.min(requestedDays == null ? 30 : requestedDays, 365));
       last = today;

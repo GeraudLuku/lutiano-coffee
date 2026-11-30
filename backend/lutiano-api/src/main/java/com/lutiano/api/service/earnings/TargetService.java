@@ -1,5 +1,7 @@
 package com.lutiano.api.service.earnings;
 
+import org.springframework.http.HttpStatus;
+import com.lutiano.api.exception.ApiException;
 import com.lutiano.api.service.notification.NotificationService;
 import com.lutiano.api.service.notification.NotificationCatalog;
 import java.time.DayOfWeek;
@@ -80,19 +82,19 @@ public class TargetService {
   }
 
   public Map<String, Object> get(String id) {
-    return withProgress(repo.target(Validate.id(id, "Target")).orElseThrow(() -> Validate.notFound("Target not found.")));
+    return withProgress(repo.target(Validate.id(id, "Target")).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Target not found.", "msg.target_not_found")));
   }
 
   @Transactional
   public Map<String, Object> create(Actor actor, TargetRequest in) {
     String sellerId = Validate.id(in.sellerId(), "Seller");
-    Map<String, Object> seller = staff.findById(sellerId).orElseThrow(() -> Validate.bad("Seller not found."));
-    if (!Roles.SELLER.equals(seller.get("role")) || !Rows.truthy(seller.get("active"))) throw Validate.bad("Targets are set for active sellers.");
+    Map<String, Object> seller = staff.findById(sellerId).orElseThrow(() -> new ApiException(HttpStatus.BAD_REQUEST, "Seller not found.", "msg.seller_not_found"));
+    if (!Roles.SELLER.equals(seller.get("role")) || !Rows.truthy(seller.get("active"))) throw new ApiException(HttpStatus.BAD_REQUEST, "Targets are set for active sellers.", "msg.targets_are_set_for_active_sellers");
     String metric = Validate.oneOf(in.metric(), "Measure", METRICS);
     String productId = in.productId() == null || in.productId().isBlank() ? null : Validate.id(in.productId(), "Product");
-    if (productId != null && products.findById(productId).isEmpty()) throw Validate.bad("Product not found.");
+    if (productId != null && products.findById(productId).isEmpty()) throw new ApiException(HttpStatus.BAD_REQUEST, "Product not found.", "msg.product_not_found");
     String periodType = Validate.oneOf(in.periodType(), "Period", PERIODS);
-    if (in.startsOn() == null) throw Validate.bad("Choose when the target starts.");
+    if (in.startsOn() == null) throw new ApiException(HttpStatus.BAD_REQUEST, "Choose when the target starts.", "msg.choose_when_the_target_starts");
     LocalDate start = switch (periodType) {
       case "WEEKLY" -> in.startsOn().with(DayOfWeek.MONDAY);
       case "MONTHLY" -> in.startsOn().withDayOfMonth(1);
@@ -103,8 +105,8 @@ public class TargetService {
       case "WEEKLY" -> start.plusDays(6);
       case "MONTHLY" -> start.with(TemporalAdjusters.lastDayOfMonth());
       default -> {
-        if (in.endsOn() == null || in.endsOn().isBefore(start)) throw Validate.bad("The end date must be on or after the start date.");
-        if (ChronoUnit.DAYS.between(start, in.endsOn()) > 366) throw Validate.bad("A custom period can be at most one year.");
+        if (in.endsOn() == null || in.endsOn().isBefore(start)) throw new ApiException(HttpStatus.BAD_REQUEST, "The end date must be on or after the start date.", "msg.the_end_date_must_be_on_or");
+        if (ChronoUnit.DAYS.between(start, in.endsOn()) > 366) throw new ApiException(HttpStatus.BAD_REQUEST, "A custom period can be at most one year.", "msg.a_custom_period_can_be_at_most");
         yield in.endsOn();
       }
     };
@@ -119,9 +121,9 @@ public class TargetService {
 
   @Transactional
   public Map<String, Object> cancel(Actor actor, String id, String reason) {
-    Map<String, Object> t = Validate.status(repo.lockTarget(Validate.id(id, "Target")).orElseThrow(() -> Validate.notFound("Target not found.")),
+    Map<String, Object> t = Validate.status(repo.lockTarget(Validate.id(id, "Target")).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Target not found.", "msg.target_not_found")),
         "target", "cancelled", "ACTIVE");
-    if (t.get("bonus_paid_xaf") != null) throw Validate.conflict("Its bonus was already included in a finalised period; adjust earnings instead.");
+    if (t.get("bonus_paid_xaf") != null) throw new ApiException(HttpStatus.CONFLICT, "Its bonus was already included in a finalised period; adjust earnings instead.", "msg.its_bonus_was_already_included_in_a");
     String text = Validate.text(reason, "Reason", 500);
     repo.cancelTarget(id);
     audit.log(actor, "TARGET_CANCELLED", "staff_user", (String) t.get("seller_id"), t.get("name") + ": " + text);

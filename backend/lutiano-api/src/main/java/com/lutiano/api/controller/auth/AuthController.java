@@ -65,7 +65,7 @@ public class AuthController {
     return Responses.ok(service.resendMfa(body.challenge()));
   }
 
-  private void limit(HttpServletRequest req) { limiter.check("staff-auth", ClientAddress.of(req), AUTH_PER_MINUTE, SearchRateLimiter.TOO_MANY_ATTEMPTS); }
+  private void limit(HttpServletRequest req) { limiter.check("staff-auth", ClientAddress.of(req), AUTH_PER_MINUTE, SearchRateLimiter.TOO_MANY_ATTEMPTS_KEY, SearchRateLimiter.TOO_MANY_ATTEMPTS); }
 
   /** "Seller app", "Chrome on macOS"… — enough to recognise a device in the activity log, without storing the raw header. */
   static String describeClient(String ua) { return describeClient(ua, "Seller app"); }

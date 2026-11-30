@@ -1,5 +1,7 @@
 package com.lutiano.api.service.inventory;
 
+import org.springframework.http.HttpStatus;
+import com.lutiano.api.exception.ApiException;
 import com.lutiano.api.utils.Validate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -47,7 +49,7 @@ public class StockLedger {
   public void apply(String operationId, String productId, int delta, MovementType type, Ref ref, String actorId, String note, String productName) {
     if (delta > 0) add(operationId, productId, delta, type, ref, actorId, note);
     else if (delta < 0 && !take(operationId, productId, -delta, type, ref, actorId, note))
-      throw Validate.conflict("Not enough " + productName + " in stock to remove " + (-delta) + ". Recount and try again.");
+      throw new ApiException(HttpStatus.CONFLICT, "Not enough " + productName + " in stock to remove " + (-delta) + ". Recount and try again.", "msg.not_enough_in_stock_to_remove_recount", String.valueOf(productName), String.valueOf((-delta)));
   }
 
   private void record(String operationId, String productId, int delta, MovementType type, Ref ref, String actorId, String note) {

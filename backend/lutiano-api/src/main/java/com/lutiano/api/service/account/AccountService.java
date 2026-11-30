@@ -1,5 +1,7 @@
 package com.lutiano.api.service.account;
 
+import org.springframework.http.HttpStatus;
+import com.lutiano.api.exception.ApiException;
 import com.lutiano.api.service.audit.AuditService;
 import com.lutiano.api.service.auth.AuthService;
 import com.lutiano.api.service.auth.TokenService;
@@ -51,7 +53,7 @@ public class AccountService {
   public Map<String, Object> update(Actor me, String fullName, String language) {
     String name = fullName == null ? null : Validate.text(fullName, "Name", 150);
     String lang = Validate.language(language, null);
-    if (name == null && lang == null) throw Validate.bad("Say what to change.");
+    if (name == null && lang == null) throw new ApiException(HttpStatus.BAD_REQUEST, "Say what to change.", "msg.say_what_to_change");
     account.updateProfile(me.id(), name, lang);
     audit.log(me, "PROFILE_UPDATED", "staff_user", me.id(), (name != null ? "name" : "") + (name != null && lang != null ? ", " : "") + (lang != null ? "language " + lang : ""));
     return auth.profile(me.id());
@@ -60,10 +62,10 @@ public class AccountService {
   /** Sends a code to the new number; the number only changes once the code is confirmed. */
   public Map<String, Object> startPhoneChange(Actor me, String rawPhone) {
     String phone = Phones.normalize(rawPhone);
-    if (phone == null) throw Validate.bad("Enter a valid mobile number, for example +237 6 90 00 00 00.");
-    Map<String, Object> user = staff.findById(me.id()).orElseThrow(() -> Validate.notFound("Account not found."));
-    if (phone.equals(Phones.normalize((String) user.get("phone")))) throw Validate.bad("That is already your number.");
-    if (account.phoneTakenByOther(phone, me.id())) throw Validate.conflict("Another account already uses this number.");
+    if (phone == null) throw new ApiException(HttpStatus.BAD_REQUEST, "Enter a valid mobile number, for example +237 6 90 00 00 00.", "msg.enter_a_valid_mobile_number_for_example");
+    Map<String, Object> user = staff.findById(me.id()).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Account not found.", "msg.account_not_found"));
+    if (phone.equals(Phones.normalize((String) user.get("phone")))) throw new ApiException(HttpStatus.BAD_REQUEST, "That is already your number.", "msg.that_is_already_your_number");
+    if (account.phoneTakenByOther(phone, me.id())) throw new ApiException(HttpStatus.CONFLICT, "Another account already uses this number.", "msg.another_account_already_uses_this_number");
     account.savePendingPhone(me.id(), phone);
     otp.start(PHONE_PURPOSE, me.id(), NotificationCatalog.OTP_PHONE_CHANGE, me.id(), me.fullName(), phone, (String) user.get("language"), false);
     return Map.of("status", "sent", "resendAfterSeconds", otp.cooldownSeconds());
@@ -71,9 +73,9 @@ public class AccountService {
 
   @Transactional
   public Map<String, Object> confirmPhoneChange(Actor me, String code) {
-    String phone = account.pendingPhone(me.id()).orElseThrow(() -> Validate.bad("No phone change is waiting. Start again."));
+    String phone = account.pendingPhone(me.id()).orElseThrow(() -> new ApiException(HttpStatus.BAD_REQUEST, "No phone change is waiting. Start again.", "msg.no_phone_change_is_waiting_start_again"));
     otp.verify(PHONE_PURPOSE, me.id(), code);
-    if (account.phoneTakenByOther(phone, me.id())) throw Validate.conflict("Another account already uses this number.");
+    if (account.phoneTakenByOther(phone, me.id())) throw new ApiException(HttpStatus.CONFLICT, "Another account already uses this number.", "msg.another_account_already_uses_this_number");
     account.setPhone(me.id(), phone);
     account.clearPendingPhone(me.id());
     audit.log(me, "PHONE_CHANGED", "staff_user", me.id());

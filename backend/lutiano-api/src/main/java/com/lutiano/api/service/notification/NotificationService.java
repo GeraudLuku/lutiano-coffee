@@ -1,5 +1,7 @@
 package com.lutiano.api.service.notification;
 
+import org.springframework.http.HttpStatus;
+import com.lutiano.api.exception.ApiException;
 import com.lutiano.api.security.Roles;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -89,10 +91,10 @@ public class NotificationService implements ApplicationRunner {
 
   /** Tries again to send a message that failed. The text is sent as stored; code messages are never resent. */
   public Map<String, Object> resend(String deliveryId) {
-    Map<String, Object> d = repo.delivery(deliveryId).orElseThrow(() -> Validate.notFound("Message not found."));
+    Map<String, Object> d = repo.delivery(deliveryId).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Message not found.", "msg.message_not_found"));
     Event event = NotificationCatalog.get((String) d.get("event_key"));
-    if (event.oneTimeCode()) throw Validate.conflict("Codes cannot be resent. Ask for a new code instead.");
-    if (!"FAILED".equals(d.get("status"))) throw Validate.conflict("Only a failed message can be resent.");
+    if (event.oneTimeCode()) throw new ApiException(HttpStatus.CONFLICT, "Codes cannot be resent. Ask for a new code instead.", "msg.codes_cannot_be_resent_ask_for_a");
+    if (!"FAILED".equals(d.get("status"))) throw new ApiException(HttpStatus.CONFLICT, "Only a failed message can be resent.", "msg.only_a_failed_message_can_be_resent");
     deliver(new Prepared(deliveryId, (String) d.get("phone"), (String) d.get("body"), false, true));
     return repo.delivery(deliveryId).orElseThrow();
   }

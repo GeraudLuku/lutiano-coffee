@@ -1,5 +1,7 @@
 package com.lutiano.api.service.catalogue;
 
+import org.springframework.http.HttpStatus;
+import com.lutiano.api.exception.ApiException;
 import com.lutiano.api.utils.Candidates;
 import com.lutiano.api.models.response.PageResponse;
 import com.lutiano.api.models.request.PageRequest;
@@ -39,7 +41,7 @@ public class PublicCatalogueService {
   }
 
   public Map<String, Object> product(String id) {
-    Map<String, Object> p = repo.product(Validate.id(id, "Product")).orElseThrow(() -> Validate.notFound("Product not found."));
+    Map<String, Object> p = repo.product(Validate.id(id, "Product")).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Product not found.", "msg.product_not_found"));
     attach(List.of(p));
     return p;
   }
@@ -62,13 +64,13 @@ public class PublicCatalogueService {
     return page;
   }
 
-  public Map<String, Object> operation(String id) { return detail(repo.operation(Validate.id(id, "Sales location")).orElseThrow(() -> Validate.notFound("Sales location not found."))); }
+  public Map<String, Object> operation(String id) { return detail(repo.operation(Validate.id(id, "Sales location")).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Sales location not found.", "msg.sales_location_not_found"))); }
 
   /** The location behind a scanned QR code ("LUTIANO:OP:…"); a code that is not ours is a 400, an unknown or closed one a 404. */
   public Map<String, Object> operationByQr(String code) {
     String c = code == null ? "" : code.trim();
-    if (!c.startsWith(QrCodeService.PREFIX)) throw Validate.bad("This is not a LUTIANO sales point code.");
-    return detail(repo.operationByQr(c.substring(QrCodeService.PREFIX.length())).orElseThrow(() -> Validate.notFound("This sales point is not available.")));
+    if (!c.startsWith(QrCodeService.PREFIX)) throw new ApiException(HttpStatus.BAD_REQUEST, "This is not a LUTIANO sales point code.", "msg.this_is_not_a_lutiano_sales_point");
+    return detail(repo.operationByQr(c.substring(QrCodeService.PREFIX.length())).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "This sales point is not available.", "msg.this_sales_point_is_not_available")));
   }
 
   private Map<String, Object> detail(Map<String, Object> o) {
@@ -82,7 +84,7 @@ public class PublicCatalogueService {
 
   /** The menu as sold at one location: each product says whether it can be had there now. */
   public PageResponse<Map<String, Object>> menuAt(String operationId, String category, String q, PageRequest req) {
-    repo.operation(Validate.id(operationId, "Sales location")).orElseThrow(() -> Validate.notFound("Sales location not found."));
+    repo.operation(Validate.id(operationId, "Sales location")).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Sales location not found.", "msg.sales_location_not_found"));
     PageResponse<Map<String, Object>> page = products(category, q, req);
     Map<String, Boolean> available = repo.availability(operationId, page.items().stream().map(p -> (String) p.get("id")).toList());
     page.items().forEach(p -> p.put("available", available.getOrDefault((String) p.get("id"), false)));

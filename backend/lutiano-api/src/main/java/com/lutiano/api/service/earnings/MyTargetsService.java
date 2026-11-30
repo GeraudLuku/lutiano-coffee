@@ -1,5 +1,7 @@
 package com.lutiano.api.service.earnings;
 
+import org.springframework.http.HttpStatus;
+import com.lutiano.api.exception.ApiException;
 import com.lutiano.api.models.response.PageResponse;
 import com.lutiano.api.models.request.PageRequest;
 import com.lutiano.api.utils.Periods;
@@ -67,8 +69,8 @@ public class MyTargetsService {
   }
 
   public Map<String, Object> get(Actor seller, String id) {
-    Map<String, Object> t = repo.target(Validate.id(id, "Target")).orElseThrow(() -> Validate.notFound("Target not found."));
-    if (!seller.id().equals(t.get("seller_id")) || !"ACTIVE".equals(t.get("status"))) throw Validate.notFound("Target not found.");
+    Map<String, Object> t = repo.target(Validate.id(id, "Target")).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Target not found.", "msg.target_not_found"));
+    if (!seller.id().equals(t.get("seller_id")) || !"ACTIVE".equals(t.get("status"))) throw new ApiException(HttpStatus.NOT_FOUND, "Target not found.", "msg.target_not_found");
     return view(t);
   }
 

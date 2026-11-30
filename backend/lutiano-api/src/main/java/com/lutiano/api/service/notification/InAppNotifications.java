@@ -1,5 +1,7 @@
 package com.lutiano.api.service.notification;
 
+import org.springframework.http.HttpStatus;
+import com.lutiano.api.exception.ApiException;
 import com.lutiano.api.models.response.PageResponse;
 import com.lutiano.api.models.request.PageRequest;
 import com.lutiano.api.utils.Periods;
@@ -88,7 +90,7 @@ public class InAppNotifications {
   }
 
   public Map<String, Object> get(Actor me, String id) {
-    return repo.find(Validate.id(id, "Notification"), me.id()).orElseThrow(() -> Validate.notFound("Notification not found."));
+    return repo.find(Validate.id(id, "Notification"), me.id()).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Notification not found.", "msg.notification_not_found"));
   }
 
   public Map<String, Object> unread(Actor me) { return Map.of("unread", repo.unread(me.id())); }
@@ -103,7 +105,7 @@ public class InAppNotifications {
 
   private static List<String> checked(List<String> ids) {
     if (ids == null) return List.of();
-    if (ids.size() > MAX_IDS) throw Validate.bad("Choose at most " + MAX_IDS + " notifications at a time.");
+    if (ids.size() > MAX_IDS) throw new ApiException(HttpStatus.BAD_REQUEST, "Choose at most " + MAX_IDS + " notifications at a time.", "msg.choose_at_most_notifications_at_a_time", String.valueOf(MAX_IDS));
     List<String> out = new ArrayList<>();
     for (String id : ids) out.add(Validate.id(id, "Notification"));
     return out;
@@ -146,10 +148,10 @@ public class InAppNotifications {
 
   public List<Map<String, Object>> savePreference(Actor me, String category, Boolean inApp, Boolean push) {
     String c = Validate.oneOf(category, "Category", Set.copyOf(categories(me)));
-    if (inApp == null && push == null) throw Validate.bad("Say what to change.");
+    if (inApp == null && push == null) throw new ApiException(HttpStatus.BAD_REQUEST, "Say what to change.", "msg.say_what_to_change");
     Map<String, Object> now = preferences(me).stream().filter(r -> c.equals(r.get("category"))).findFirst().orElseThrow();
     boolean app = inApp == null ? (boolean) now.get("in_app") : inApp, p = push == null ? (boolean) now.get("push") : push;
-    if (locked(me).contains(c) && !app) throw Validate.conflict("This category carries money and cash messages, so it cannot be switched off.");
+    if (locked(me).contains(c) && !app) throw new ApiException(HttpStatus.CONFLICT, "This category carries money and cash messages, so it cannot be switched off.", "msg.this_category_carries_money_and_cash_messages");
     repo.savePreference(me.id(), c, app, p);
     return preferences(me);
   }

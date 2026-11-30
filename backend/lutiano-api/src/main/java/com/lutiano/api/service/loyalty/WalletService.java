@@ -1,5 +1,7 @@
 package com.lutiano.api.service.loyalty;
 
+import org.springframework.http.HttpStatus;
+import com.lutiano.api.exception.ApiException;
 import com.lutiano.api.service.audit.AuditService;
 import com.lutiano.api.models.response.PageResponse;
 import com.lutiano.api.models.request.PageRequest;
@@ -69,8 +71,8 @@ public class WalletService {
   @Transactional
   public Map<String, Object> redeem(Actor me, String rewardId) {
     Map<String, Object> customer = ledger.lock(me.id());
-    if (!"ACTIVE".equals(customer.get("status"))) throw Validate.conflict("This account is not active.");
-    Map<String, Object> reward = config.reward(Validate.id(rewardId, "Reward")).orElseThrow(() -> Validate.notFound("Reward not found."));
+    if (!"ACTIVE".equals(customer.get("status"))) throw new ApiException(HttpStatus.CONFLICT, "This account is not active.", "msg.this_account_is_not_active");
+    Map<String, Object> reward = config.reward(Validate.id(rewardId, "Reward")).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Reward not found.", "msg.reward_not_found"));
     int cost = pointsService.requireEligible(me.id(), reward);
     String id = UUID.randomUUID().toString(), reference = references.dated("RWD", "redemption_seq"), token = UUID.randomUUID().toString();
     points.insertRedemption(id, reference, me.id(), (String) reward.get("id"), (String) reward.get("name"), cost, null, me.id());
@@ -91,7 +93,7 @@ public class WalletService {
 
   /** One wallet item; while it can still be used it carries the QR text to show at the sales point. */
   public Map<String, Object> item(Actor me, String id) {
-    Map<String, Object> x = wallet.ofCustomer(me.id(), Validate.id(id, "Reward")).orElseThrow(() -> Validate.notFound("Reward not found."));
+    Map<String, Object> x = wallet.ofCustomer(me.id(), Validate.id(id, "Reward")).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Reward not found.", "msg.reward_not_found"));
     Map<String, Object> out = view(x);
     if ("AVAILABLE".equals(out.get("state"))) out.put("qr", QR_PREFIX + wallet.tokenOf(id).orElseThrow());
     return out;
@@ -101,7 +103,7 @@ public class WalletService {
 
   /** What a scanned reward QR is, before the seller confirms. */
   public Map<String, Object> lookup(Actor seller, String code) {
-    Map<String, Object> x = wallet.lockByToken(tokenOf(code)).orElseThrow(() -> Validate.notFound("This reward code is not valid."));
+    Map<String, Object> x = wallet.lockByToken(tokenOf(code)).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "This reward code is not valid.", "msg.this_reward_code_is_not_valid"));
     Map<String, Object> out = new LinkedHashMap<>();
     out.put("reward_name", x.get("reward_name"));
     out.put("customer_name", x.get("customer_name"));
@@ -116,15 +118,15 @@ public class WalletService {
   /** Gives the reward: a free product leaves this sales point's stock. Works once. */
   @Transactional
   public Map<String, Object> use(Actor seller, String code, String operationId) {
-    if (!current.isAssigned(seller, Validate.id(operationId, "Sales point"))) throw Validate.forbidden("This sales point is not assigned to you.");
-    Map<String, Object> x = wallet.lockByToken(tokenOf(code)).orElseThrow(() -> Validate.notFound("This reward code is not valid."));
+    if (!current.isAssigned(seller, Validate.id(operationId, "Sales point"))) throw new ApiException(HttpStatus.FORBIDDEN, "This sales point is not assigned to you.", "msg.this_sales_point_is_not_assigned_to");
+    Map<String, Object> x = wallet.lockByToken(tokenOf(code)).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "This reward code is not valid.", "msg.this_reward_code_is_not_valid"));
     String state = state(x);
-    if ("USED".equals(state)) throw Validate.conflict("This reward was already used.");
-    if (!"AVAILABLE".equals(state)) throw Validate.conflict("This reward has expired.");
+    if ("USED".equals(state)) throw new ApiException(HttpStatus.CONFLICT, "This reward was already used.", "msg.this_reward_was_already_used");
+    if (!"AVAILABLE".equals(state)) throw new ApiException(HttpStatus.CONFLICT, "This reward has expired.", "msg.this_reward_has_expired");
     String id = (String) x.get("id");
     if (Rows.truthy(x.get("requires_stock")) && !stock.take(operationId, (String) x.get("product_id"), 1, MovementType.REWARD_OUT,
         new StockLedger.Ref("reward", id, (String) x.get("reference")), seller.id(), (String) x.get("reward_name")))
-      throw Validate.conflict("There is none left of this item at this sales point, so the reward cannot be given here.");
+      throw new ApiException(HttpStatus.CONFLICT, "There is none left of this item at this sales point, so the reward cannot be given here.", "msg.there_is_none_left_of_this_item");
     wallet.markUsed(id, seller.id(), operationId);
     audit.log(seller, "REWARD_USED", "customer", (String) x.get("customer_id"), x.get("reference") + " " + x.get("reward_name"));
     notifications.send(NotificationCatalog.REWARD_USED, (String) x.get("customer_id"), Map.of("reward", (String) x.get("reward_name")), "reward_redemption", id);
@@ -147,7 +149,7 @@ public class WalletService {
 
   private static String tokenOf(String code) {
     String c = code == null ? "" : code.trim();
-    if (!c.startsWith(QR_PREFIX)) throw Validate.bad("This is not a LUTIANO reward code.");
+    if (!c.startsWith(QR_PREFIX)) throw new ApiException(HttpStatus.BAD_REQUEST, "This is not a LUTIANO reward code.", "msg.this_is_not_a_lutiano_reward_code");
     return c.substring(QR_PREFIX.length());
   }
 

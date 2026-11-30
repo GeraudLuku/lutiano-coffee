@@ -1,5 +1,7 @@
 package com.lutiano.api.service.account;
 
+import org.springframework.http.HttpStatus;
+import com.lutiano.api.exception.ApiException;
 import com.lutiano.api.service.audit.AuditService;
 import com.lutiano.api.models.response.PageResponse;
 import com.lutiano.api.models.request.PageRequest;
@@ -51,8 +53,8 @@ public class SupportService {
 
   /** One request; a seller can read only their own. */
   public Map<String, Object> get(Actor actor, String id) {
-    Map<String, Object> r = requests.find(Validate.id(id, "Request")).orElseThrow(() -> Validate.notFound("Request not found."));
-    if (!actor.is(Roles.ADMIN, Roles.INVENTORY_MANAGER) && !actor.id().equals(r.get("user_id"))) throw Validate.notFound("Request not found.");
+    Map<String, Object> r = requests.find(Validate.id(id, "Request")).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Request not found.", "msg.request_not_found"));
+    if (!actor.is(Roles.ADMIN, Roles.INVENTORY_MANAGER) && !actor.id().equals(r.get("user_id"))) throw new ApiException(HttpStatus.NOT_FOUND, "Request not found.", "msg.request_not_found");
     return r;
   }
 
@@ -60,8 +62,8 @@ public class SupportService {
 
   /** The attached file of a request: the sender or staff. */
   public Attachment attachmentOf(Actor actor, String id) throws Exception {
-    Map<String, Object> a = requests.attachment(Validate.id(id, "Request")).orElseThrow(() -> Validate.notFound("This request has no attachment."));
-    if (!actor.is(Roles.ADMIN, Roles.INVENTORY_MANAGER) && !actor.id().equals(a.get("user_id"))) throw Validate.notFound("This request has no attachment.");
+    Map<String, Object> a = requests.attachment(Validate.id(id, "Request")).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "This request has no attachment.", "msg.this_request_has_no_attachment"));
+    if (!actor.is(Roles.ADMIN, Roles.INVENTORY_MANAGER) && !actor.id().equals(a.get("user_id"))) throw new ApiException(HttpStatus.NOT_FOUND, "This request has no attachment.", "msg.this_request_has_no_attachment");
     var stored = files.load((String) a.get("attachment_key"), "attachment");
     return new Attachment((String) a.get("attachment_name"), (String) a.get("attachment_type"), stored.bytes());
   }
@@ -79,7 +81,7 @@ public class SupportService {
     Map<String, Object> r = get(admin, id);
     String st = status == null || status.isBlank() ? (String) r.get("status") : Validate.oneOf(status, "Status", STATUSES);
     String text = reply == null || reply.isBlank() ? null : Validate.text(reply, "Reply", 2000);
-    if (text == null && st.equals(r.get("status"))) throw Validate.bad("Write a reply or change the status.");
+    if (text == null && st.equals(r.get("status"))) throw new ApiException(HttpStatus.BAD_REQUEST, "Write a reply or change the status.", "msg.write_a_reply_or_change_the_status");
     requests.reply(id, st, text, admin.id());
     audit.log(admin, "SUPPORT_UPDATED", "support_request", id, r.get("reference") + " → " + st + (text == null ? "" : " (replied)"));
     if (text != null) notifications.send(NotificationCatalog.SUPPORT_REPLIED, (String) r.get("user_id"), Map.of("reference", (String) r.get("reference")), "support_request", id);

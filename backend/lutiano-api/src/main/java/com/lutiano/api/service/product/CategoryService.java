@@ -1,5 +1,7 @@
 package com.lutiano.api.service.product;
 
+import org.springframework.http.HttpStatus;
+import com.lutiano.api.exception.ApiException;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -26,13 +28,13 @@ public class CategoryService {
 
   public List<Map<String, Object>> list() { return catalog.categories(); }
 
-  public Map<String, Object> get(String id) { return catalog.category(id).orElseThrow(() -> Validate.notFound("Category not found.")); }
+  public Map<String, Object> get(String id) { return catalog.category(id).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Category not found.", "msg.category_not_found")); }
 
   /** The stored name of an active category (case-insensitive match), for product forms. */
   public String requireActiveName(String name) {
     String n = Validate.text(name, "Category", 60);
     return catalog.activeCategoryName(n)
-        .orElseThrow(() -> Validate.bad("Choose an active category, or create \"" + n + "\" in Product Categories first."));
+        .orElseThrow(() -> new ApiException(HttpStatus.BAD_REQUEST, "Choose an active category, or create \"" + n + "\" in Product Categories first.", "msg.choose_an_active_category_or_create_in", String.valueOf(n)));
   }
 
   public Map<String, Object> create(Actor actor, CategoryRequest in) {

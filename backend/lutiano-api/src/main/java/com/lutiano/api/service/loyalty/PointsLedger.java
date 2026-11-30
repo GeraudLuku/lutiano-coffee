@@ -1,5 +1,7 @@
 package com.lutiano.api.service.loyalty;
 
+import org.springframework.http.HttpStatus;
+import com.lutiano.api.exception.ApiException;
 import java.sql.Timestamp;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
@@ -36,7 +38,7 @@ public class PointsLedger {
   /** Locks the customer row and expires any batches that are already past their date. */
   @Transactional(propagation = Propagation.MANDATORY)
   public Map<String, Object> lock(String customerId) {
-    Map<String, Object> c = points.lockCustomer(customerId).orElseThrow(() -> Validate.notFound("Customer not found."));
+    Map<String, Object> c = points.lockCustomer(customerId).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Customer not found.", "msg.customer_not_found"));
     expireDue(customerId);
     return c;
   }
@@ -69,7 +71,7 @@ public class PointsLedger {
   @Transactional(propagation = Propagation.MANDATORY)
   public List<Taken> debit(String customerId, int amount, Entry e, boolean capAtBalance, String firstBatch) {
     int balance = points.balance(customerId);
-    if (amount > balance && !capAtBalance) throw Validate.conflict("Not enough points: the balance is " + balance + " pts.");
+    if (amount > balance && !capAtBalance) throw new ApiException(HttpStatus.CONFLICT, "Not enough points: the balance is " + balance + " pts.", "msg.not_enough_points_the_balance_is_pts", String.valueOf(balance));
     int toTake = Math.min(amount, balance);
     List<Taken> taken = new ArrayList<>();
     if (toTake <= 0) return taken;

@@ -1,5 +1,7 @@
 package com.lutiano.api.service.operation;
 
+import org.springframework.http.HttpStatus;
+import com.lutiano.api.exception.ApiException;
 import java.time.LocalTime;
 import java.util.HashSet;
 import java.util.ArrayList;
@@ -69,7 +71,7 @@ public class OperationService {
   }
 
   public Map<String, Object> get(String id) {
-    return operations.findById(id).orElseThrow(() -> Validate.notFound("Sales location not found."));
+    return operations.findById(id).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Sales location not found.", "msg.sales_location_not_found"));
   }
 
   public Map<String, Object> detail(Actor actor, String id) {
@@ -104,12 +106,12 @@ public class OperationService {
         // Another location was created with this code at the same moment; try the next number.
       }
     }
-    throw Validate.conflict("Could not generate a unique location code. Try again.");
+    throw new ApiException(HttpStatus.CONFLICT, "Could not generate a unique location code. Try again.", "msg.could_not_generate_a_unique_location_code");
   }
 
   public Map<String, Object> update(Actor actor, String id, OperationRequest in) {
     Clean c = clean(in);
-    if (operations.update(id, c.name, c.type, c.address, c.description, c.city, c.region, c.latitude, c.longitude) != 1) throw Validate.notFound("Sales location not found.");
+    if (operations.update(id, c.name, c.type, c.address, c.description, c.city, c.region, c.latitude, c.longitude) != 1) throw new ApiException(HttpStatus.NOT_FOUND, "Sales location not found.", "msg.sales_location_not_found");
     operations.setAcceptedMethods(id, c.methods);
     audit.log(actor, "OPERATION_UPDATED", "operation", id);
     return get(id);
@@ -123,11 +125,11 @@ public class OperationService {
     List<Object[]> rows = new ArrayList<>();
     for (OperatingHoursRequest h : in == null ? List.<OperatingHoursRequest>of() : in) {
       int day = Validate.range(h.weekday(), "Weekday", 1, 7);
-      if (!seen.add(day)) throw Validate.bad("Each weekday can appear only once.");
+      if (!seen.add(day)) throw new ApiException(HttpStatus.BAD_REQUEST, "Each weekday can appear only once.", "msg.each_weekday_can_appear_only_once");
       LocalTime opens, closes;
       try { opens = LocalTime.parse(h.opens()); closes = LocalTime.parse(h.closes()); }
-      catch (RuntimeException e) { throw Validate.bad("Enter opening and closing times as HH:mm."); }
-      if (!closes.isAfter(opens)) throw Validate.bad("A location must close after it opens (HH:mm, same day).");
+      catch (RuntimeException e) { throw new ApiException(HttpStatus.BAD_REQUEST, "Enter opening and closing times as HH:mm.", "msg.enter_opening_and_closing_times_as_hh"); }
+      if (!closes.isAfter(opens)) throw new ApiException(HttpStatus.BAD_REQUEST, "A location must close after it opens (HH:mm, same day).", "msg.a_location_must_close_after_it_opens");
       rows.add(new Object[] {day, opens, closes});
     }
     operations.replaceHours(id, rows);
@@ -136,20 +138,20 @@ public class OperationService {
   }
 
   public void setActive(Actor actor, String id, boolean active) {
-    if (operations.setActive(id, active) != 1) throw Validate.notFound("Sales location not found.");
+    if (operations.setActive(id, active) != 1) throw new ApiException(HttpStatus.NOT_FOUND, "Sales location not found.", "msg.sales_location_not_found");
     audit.log(actor, active ? "OPERATION_ACTIVATED" : "OPERATION_DEACTIVATED", "operation", id);
   }
 
   public Map<String, Object> qrInfo(Actor actor, String id) {
     current.requireOperationAccess(actor, id);
-    Map<String, Object> row = operations.findQr(id).orElseThrow(() -> Validate.notFound("Sales location not found."));
+    Map<String, Object> row = operations.findQr(id).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Sales location not found.", "msg.sales_location_not_found"));
     row.put("opaqueToken", row.remove("qr_token"));
     return row;
   }
 
   public QrImage qrImage(Actor actor, String id) {
     current.requireOperationAccess(actor, id);
-    Map<String, Object> row = operations.findQr(id).orElseThrow(() -> Validate.notFound("Sales location not found."));
+    Map<String, Object> row = operations.findQr(id).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Sales location not found.", "msg.sales_location_not_found"));
     return new QrImage((String) row.get("code"), qr.operationPng((String) row.get("qr_token")));
   }
 
@@ -157,10 +159,10 @@ public class OperationService {
 
   private Clean clean(OperationRequest in) {
     String region = Validate.optional(in.region(), "Region", 80);
-    if (region != null && !CameroonRegions.isRegion(region)) throw Validate.bad("Choose one of Cameroon's regions.");
-    if (in.latitude() == null || in.longitude() == null) throw Validate.bad("Set the location's position on the map.");
+    if (region != null && !CameroonRegions.isRegion(region)) throw new ApiException(HttpStatus.BAD_REQUEST, "Choose one of Cameroon's regions.", "msg.choose_one_of_cameroon_s_regions");
+    if (in.latitude() == null || in.longitude() == null) throw new ApiException(HttpStatus.BAD_REQUEST, "Set the location's position on the map.", "msg.set_the_location_s_position_on_the");
     if (in.latitude() < LAT_MIN || in.latitude() > LAT_MAX || in.longitude() < LNG_MIN || in.longitude() > LNG_MAX)
-      throw Validate.bad("The map position must be in Cameroon.");
+      throw new ApiException(HttpStatus.BAD_REQUEST, "The map position must be in Cameroon.", "msg.the_map_position_must_be_in_cameroon");
     return new Clean(
         Validate.text(in.name(), "Location name", 150),
         Validate.oneOf(in.type() == null ? "FIXED_POS" : in.type(), "Location type", TYPES),
@@ -172,8 +174,8 @@ public class OperationService {
   private List<String> methods(List<String> requested) {
     Map<String, Boolean> usable = operations.paymentMethodUsability();
     List<String> methods = requested == null || requested.isEmpty() ? List.copyOf(usable.keySet()) : requested.stream().distinct().toList();
-    for (String m : methods) if (!usable.containsKey(m)) throw Validate.bad("Unknown payment method " + m + ".");
-    if (methods.stream().noneMatch(usable::get)) throw Validate.bad("Accept at least one payment method that is available today (currently Cash).");
+    for (String m : methods) if (!usable.containsKey(m)) throw new ApiException(HttpStatus.BAD_REQUEST, "Unknown payment method " + m + ".", "msg.unknown_payment_method", String.valueOf(m));
+    if (methods.stream().noneMatch(usable::get)) throw new ApiException(HttpStatus.BAD_REQUEST, "Accept at least one payment method that is available today (currently Cash).", "msg.accept_at_least_one_payment_method_that");
     return methods;
   }
 

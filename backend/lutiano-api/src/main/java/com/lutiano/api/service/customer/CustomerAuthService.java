@@ -1,5 +1,7 @@
 package com.lutiano.api.service.customer;
 
+import org.springframework.http.HttpStatus;
+import com.lutiano.api.exception.ApiException;
 import com.lutiano.api.service.audit.AuditService;
 import com.lutiano.api.service.auth.TokenService;
 import com.lutiano.api.utils.Phones;
@@ -58,15 +60,15 @@ public class CustomerAuthService {
   public Map<String, Object> signUp(SignUpRequest in) {
     String phone = Phones.require(in.phone(), "Phone");
     String name = Validate.text(in.fullName(), "Full name", 150);
-    if (!Boolean.TRUE.equals(in.acceptTerms())) throw Validate.bad("Accept the Terms of Service and the Privacy Policy to create an account.");
+    if (!Boolean.TRUE.equals(in.acceptTerms())) throw new ApiException(HttpStatus.BAD_REQUEST, "Accept the Terms of Service and the Privacy Policy to create an account.", "msg.accept_the_terms_of_service_and_the");
     String language = Validate.language(in.language(), "fr");
     String email = blank(in.email()) ? "" : Validate.email(in.email());
     String hash = "";
     if (!blank(in.password())) { Validate.password(in.password()); hash = encoder.encode(in.password()); }
     Map<String, Object> existing = customers.byPhone(phone).orElse(null);
-    if (existing != null && existing.get("registered_at") != null) throw Validate.conflict("An account already exists for this number. Sign in instead.");
-    if (existing != null && !"ACTIVE".equals(existing.get("status"))) throw Validate.conflict("This account is suspended. Contact the LUTIANO team.");
-    if (!email.isEmpty() && customers.emailTaken(email, existing == null ? null : (String) existing.get("id"))) throw Validate.conflict("This email is already used by another account.");
+    if (existing != null && existing.get("registered_at") != null) throw new ApiException(HttpStatus.CONFLICT, "An account already exists for this number. Sign in instead.", "msg.an_account_already_exists_for_this_number");
+    if (existing != null && !"ACTIVE".equals(existing.get("status"))) throw new ApiException(HttpStatus.CONFLICT, "This account is suspended. Contact the LUTIANO team.", "msg.this_account_is_suspended_contact_the_lutiano");
+    if (!email.isEmpty() && customers.emailTaken(email, existing == null ? null : (String) existing.get("id"))) throw new ApiException(HttpStatus.CONFLICT, "This email is already used by another account.", "msg.this_email_is_already_used_by_another");
     String key = "csignup:" + phone;
     redis.opsForHash().putAll(key, Map.of("name", name, "email", email, "hash", hash, "language", language));
     redis.expire(key, PENDING_TTL);
@@ -79,13 +81,13 @@ public class CustomerAuthService {
   public Map<String, Object> verifySignUp(String rawPhone, String code, String client) {
     String phone = Phones.require(rawPhone, "Phone");
     Map<Object, Object> pending = redis.opsForHash().entries("csignup:" + phone);
-    if (pending.isEmpty()) throw Validate.bad("This code has expired, or none was requested. Ask for a new one.");
+    if (pending.isEmpty()) throw new ApiException(HttpStatus.BAD_REQUEST, "This code has expired, or none was requested. Ask for a new one.", "msg.this_code_has_expired_or_none_was");
     otp.verify(SIGNUP, phone, code);
     String name = (String) pending.get("name"), email = emptyToNull((String) pending.get("email")), hash = emptyToNull((String) pending.get("hash")), language = (String) pending.get("language");
     Map<String, Object> existing = customers.byPhone(phone).orElse(null);
     String id;
     if (existing != null) {
-      if (existing.get("registered_at") != null) throw Validate.conflict("An account already exists for this number. Sign in instead.");
+      if (existing.get("registered_at") != null) throw new ApiException(HttpStatus.CONFLICT, "An account already exists for this number. Sign in instead.", "msg.an_account_already_exists_for_this_number");
       id = (String) existing.get("id");
       customers.claim(id, name, email, hash, language);
     } else {
@@ -110,7 +112,7 @@ public class CustomerAuthService {
   public Map<String, Object> verifyCode(String rawPhone, String code, String client) {
     String phone = Phones.require(rawPhone, "Phone");
     Map<String, Object> c = customers.byPhone(phone).filter(CustomerAuthService::registeredAndActive)
-        .orElseThrow(() -> Validate.bad("This code has expired, or none was requested. Ask for a new one."));   // same words as a missing code
+        .orElseThrow(() -> new ApiException(HttpStatus.BAD_REQUEST, "This code has expired, or none was requested. Ask for a new one.", "msg.this_code_has_expired_or_none_was"));   // same words as a missing code
     otp.verify(SIGNIN, phone, code);
     return session((String) c.get("id"), client);
   }
@@ -120,7 +122,7 @@ public class CustomerAuthService {
     String phone = Phones.normalize(rawPhone);
     Map<String, Object> c = phone == null || blank(password) ? null : customers.byPhone(phone).filter(CustomerAuthService::registeredAndActive).orElse(null);
     if (c == null || c.get("password_hash") == null || !encoder.matches(password, (String) c.get("password_hash")))
-      throw Validate.unauthorized("Incorrect phone number or password.");
+      throw new ApiException(HttpStatus.UNAUTHORIZED, "Incorrect phone number or password.", "msg.incorrect_phone_number_or_password");
     return afterPassword(c, client);
   }
 
@@ -141,7 +143,7 @@ public class CustomerAuthService {
 
   public Map<String, Object> verifySecondStep(String challenge, String code, String client) {
     String id = challenge == null ? null : redis.opsForValue().get("cmfa:" + challenge);
-    if (id == null) throw Validate.unauthorized("Your sign-in expired. Sign in again.");
+    if (id == null) throw new ApiException(HttpStatus.UNAUTHORIZED, "Your sign-in expired. Sign in again.", "msg.your_sign_in_expired_sign_in_again");
     otp.verify(SECOND_STEP, id, code);
     redis.delete("cmfa:" + challenge);
     return session(id, client);
@@ -161,7 +163,7 @@ public class CustomerAuthService {
   public void resetPassword(String rawPhone, String code, String newPassword) {
     String phone = Phones.require(rawPhone, "Phone");
     Map<String, Object> c = customers.byPhone(phone).filter(CustomerAuthService::registeredAndActive)
-        .orElseThrow(() -> Validate.bad("This code has expired, or none was requested. Ask for a new one."));
+        .orElseThrow(() -> new ApiException(HttpStatus.BAD_REQUEST, "This code has expired, or none was requested. Ask for a new one.", "msg.this_code_has_expired_or_none_was"));
     Validate.password(newPassword);
     otp.verify(RESET, phone, code);
     String id = (String) c.get("id");

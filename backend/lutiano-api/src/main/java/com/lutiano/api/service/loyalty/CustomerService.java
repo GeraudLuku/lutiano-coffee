@@ -1,5 +1,7 @@
 package com.lutiano.api.service.loyalty;
 
+import org.springframework.http.HttpStatus;
+import com.lutiano.api.exception.ApiException;
 import com.lutiano.api.repository.common.References;
 import com.lutiano.api.models.request.PageRequest;
 import com.lutiano.api.models.response.PageResponse;
@@ -97,19 +99,19 @@ public class CustomerService {
   public Optional<Map<String, Object>> byToken(String token) {
     if (token == null || token.isBlank()) return Optional.empty();
     String raw = token.trim().startsWith(QrCodeService.CUSTOMER_PREFIX) ? token.trim().substring(QrCodeService.CUSTOMER_PREFIX.length()) : token.trim();
-    Map<String, Object> c = points.customerByToken(raw).orElseThrow(() -> Validate.bad("This loyalty QR code is not valid. Ask the customer to refresh it."));
-    if (!"ACTIVE".equals(c.get("status"))) throw Validate.conflict("This customer's loyalty account is suspended.");
+    Map<String, Object> c = points.customerByToken(raw).orElseThrow(() -> new ApiException(HttpStatus.BAD_REQUEST, "This loyalty QR code is not valid. Ask the customer to refresh it.", "msg.this_loyalty_qr_code_is_not_valid"));
+    if (!"ACTIVE".equals(c.get("status"))) throw new ApiException(HttpStatus.CONFLICT, "This customer's loyalty account is suspended.", "msg.this_customer_s_loyalty_account_is_suspended");
     return Optional.of(c);
   }
 
   private Map<String, Object> find(String id) {
-    return points.customer(Validate.id(id, "Customer")).orElseThrow(() -> Validate.notFound("Customer not found."));
+    return points.customer(Validate.id(id, "Customer")).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Customer not found.", "msg.customer_not_found"));
   }
 
   private String phone(String raw, String exceptId) {
     String p = Validate.text(raw, "Phone", 30).replaceAll("[\\s-]", "");
-    if (!p.matches("^\\+?[0-9]{8,15}$")) throw Validate.bad("Enter a valid phone number, e.g. +237 6XX XX XX XX.");
-    if (points.phoneTaken(p, exceptId)) throw Validate.conflict("Another customer already uses this phone number.");
+    if (!p.matches("^\\+?[0-9]{8,15}$")) throw new ApiException(HttpStatus.BAD_REQUEST, "Enter a valid phone number, e.g. +237 6XX XX XX XX.", "msg.enter_a_valid_phone_number_e_g");
+    if (points.phoneTaken(p, exceptId)) throw new ApiException(HttpStatus.CONFLICT, "Another customer already uses this phone number.", "msg.another_customer_already_uses_this_phone_number");
     return p;
   }
 

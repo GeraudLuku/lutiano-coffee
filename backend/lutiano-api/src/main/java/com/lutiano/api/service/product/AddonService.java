@@ -1,5 +1,7 @@
 package com.lutiano.api.service.product;
 
+import org.springframework.http.HttpStatus;
+import com.lutiano.api.exception.ApiException;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -28,7 +30,7 @@ public class AddonService {
 
   public List<Map<String, Object>> list() { return catalog.addons(); }
 
-  public Map<String, Object> get(String id) { return catalog.addon(id).orElseThrow(() -> Validate.notFound("Add-on not found.")); }
+  public Map<String, Object> get(String id) { return catalog.addon(id).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Add-on not found.", "msg.add_on_not_found")); }
 
   /** Add-ons linked to a SIMPLE or PARENT product. */
   public List<Map<String, Object>> forProduct(String productId) { return catalog.addonsForProduct(productId); }
@@ -48,7 +50,7 @@ public class AddonService {
     if (addonIds == null || addonIds.isEmpty()) return List.of();
     String owner = parentId != null ? parentId : productId;
     return addonIds.stream().distinct().sorted().map(id -> catalog.pricedAddon(Validate.id(id, "Add-on"), owner)
-        .orElseThrow(() -> Validate.conflict("An add-on in this sale is not available for this product. Refresh the catalogue."))).toList();
+        .orElseThrow(() -> new ApiException(HttpStatus.CONFLICT, "An add-on in this sale is not available for this product. Refresh the catalogue.", "msg.an_add_on_in_this_sale_is"))).toList();
   }
 
   public Map<String, Object> create(Actor actor, AddonRequest in) {
@@ -76,7 +78,7 @@ public class AddonService {
   }
 
   private static long price(Long p) {
-    if (p == null || p < 0) throw Validate.bad("Price must be zero or more (whole FCFA).");
+    if (p == null || p < 0) throw new ApiException(HttpStatus.BAD_REQUEST, "Price must be zero or more (whole FCFA).", "msg.price_must_be_zero_or_more_whole");
     return p;
   }
 }

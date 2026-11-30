@@ -1,5 +1,7 @@
 package com.lutiano.api.service.auth;
 
+import org.springframework.http.HttpStatus;
+import com.lutiano.api.exception.ApiException;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import com.lutiano.api.service.audit.AuditService;
@@ -37,15 +39,15 @@ public class AuthService {
    * @param client a short description of the device, e.g. "Seller app" or "Chrome on macOS", for the activity log.
    */
   public Map<String, Object> login(String rawEmail, String password, String client) {
-    if (rawEmail == null || rawEmail.isBlank() || password == null || password.isEmpty()) throw Validate.bad("Enter your email and password.");
+    if (rawEmail == null || rawEmail.isBlank() || password == null || password.isEmpty()) throw new ApiException(HttpStatus.BAD_REQUEST, "Enter your email and password.", "msg.enter_your_email_and_password");
     String email = rawEmail.trim().toLowerCase();
     try {
       authManager.authenticate(UsernamePasswordAuthenticationToken.unauthenticated(email, password));
     } catch (AuthenticationException e) {
       // Same message for unknown, wrong-password and deactivated accounts.
-      throw Validate.unauthorized("Incorrect email or password.");
+      throw new ApiException(HttpStatus.UNAUTHORIZED, "Incorrect email or password.", "msg.incorrect_email_or_password");
     }
-    Map<String, Object> user = staff.findByEmail(email).orElseThrow(() -> Validate.unauthorized("Incorrect email or password."));
+    Map<String, Object> user = staff.findByEmail(email).orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "Incorrect email or password.", "msg.incorrect_email_or_password"));
     if (mfa.required(user)) return mfa.challenge(user);
     return session(user, email, client);
   }
@@ -53,7 +55,7 @@ public class AuthService {
   /** Completes the second step with the code from the SMS. */
   public Map<String, Object> verifyMfa(String challenge, String code, String client) {
     String id = mfa.verify(challenge, code);
-    Map<String, Object> user = staff.findById(id).orElseThrow(() -> Validate.unauthorized("Your sign-in expired. Sign in again."));
+    Map<String, Object> user = staff.findById(id).orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "Your sign-in expired. Sign in again.", "msg.your_sign_in_expired_sign_in_again"));
     return session(user, (String) user.get("email"), client);
   }
 
@@ -72,7 +74,7 @@ public class AuthService {
   }
 
   public Map<String, Object> profile(String id) {
-    Map<String, Object> user = staff.findById(id).orElseThrow(() -> Validate.notFound("Account not found."));
+    Map<String, Object> user = staff.findById(id).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Account not found.", "msg.account_not_found"));
     user.put("operations", staff.operationsOf(id));
     return user;
   }
@@ -84,7 +86,7 @@ public class AuthService {
    * so the form cannot be used to find out who has an account. Administrators reset through another administrator.
    */
   public void forgotPassword(String rawEmail) {
-    if (rawEmail == null || rawEmail.isBlank()) throw Validate.bad("Enter your email.");
+    if (rawEmail == null || rawEmail.isBlank()) throw new ApiException(HttpStatus.BAD_REQUEST, "Enter your email.", "msg.enter_your_email");
     staff.findByEmail(rawEmail.trim().toLowerCase())
         .filter(u -> Roles.SELLER.equals(u.get("role")) && Rows.truthy(u.get("active")) && u.get("phone") != null)
         .ifPresent(u -> {
@@ -100,7 +102,7 @@ public class AuthService {
   /** Sets a new password after the SMS code, and signs the account out everywhere. */
   public void resetPassword(String rawEmail, String code, String newPassword) {
     Map<String, Object> user = rawEmail == null ? null : staff.findByEmail(rawEmail.trim().toLowerCase()).filter(u -> Roles.SELLER.equals(u.get("role")) && Rows.truthy(u.get("active"))).orElse(null);
-    if (user == null) throw Validate.bad("This code has expired, or none was requested. Ask for a new one.");   // same words as a missing code, so an unknown account looks the same
+    if (user == null) throw new ApiException(HttpStatus.BAD_REQUEST, "This code has expired, or none was requested. Ask for a new one.", "msg.this_code_has_expired_or_none_was");   // same words as a missing code, so an unknown account looks the same
     String id = (String) user.get("id");
     Validate.password(newPassword);
     otp.verify(RESET, id, code);
@@ -112,7 +114,7 @@ public class AuthService {
   /** Stores the language the staff member sees the admin in ("fr" or "en") and returns it. */
   public String changeLanguage(Actor actor, String language) {
     String code = Validate.language(language, null);
-    if (code == null) throw Validate.bad("Choose French or English.");
+    if (code == null) throw new ApiException(HttpStatus.BAD_REQUEST, "Choose French or English.", "msg.choose_french_or_english");
     staff.setUiLanguage(actor.id(), code);
     audit.log(actor, "LANGUAGE_CHANGED", "staff_user", actor.id());
     return code;
@@ -120,9 +122,9 @@ public class AuthService {
 
   public void changePassword(Actor actor, String currentPassword, String newPassword) {
     if (currentPassword == null || !encoder.matches(currentPassword, staff.passwordHash(actor.id())))
-      throw Validate.bad("Current password is incorrect.");
+      throw new ApiException(HttpStatus.BAD_REQUEST, "Current password is incorrect.", "msg.current_password_is_incorrect");
     Validate.password(newPassword);
-    if (newPassword.equals(currentPassword)) throw Validate.bad("Choose a password different from the current one.");
+    if (newPassword.equals(currentPassword)) throw new ApiException(HttpStatus.BAD_REQUEST, "Choose a password different from the current one.", "msg.choose_a_password_different_from_the_current");
     staff.setPasswordHash(actor.id(), encoder.encode(newPassword));
     audit.log(actor, "PASSWORD_CHANGED", "staff_user", actor.id());
   }

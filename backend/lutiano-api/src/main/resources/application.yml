@@ -2,6 +2,10 @@ server:
   port: 8080
   servlet.context-path: /api/v1
 spring:
+  messages:
+    basename: i18n/messages
+    encoding: UTF-8
+    fallback-to-system-locale: false
   mvc:
     format:
       date: iso

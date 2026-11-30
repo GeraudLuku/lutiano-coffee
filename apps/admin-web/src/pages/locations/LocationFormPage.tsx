@@ -1,21 +1,25 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { CheckCircle2, ImagePlus, MapPin, Settings2, Store } from 'lucide-react';
 import { operationsApi, paymentsApi, staffApi } from '../../api/services';
 import { useAction } from '../../hooks/useAction';
 import { useLoad } from '../../hooks/useLoad';
 import { ChoiceTiles, ErrorNote, Field, FormGrid, ImageField, Loading, Note, PageHeader, Panel } from '../../components/ui';
-import { CODE_PREFIX, TYPE_DESCRIPTION, TYPE_LABEL } from '../../utils/labels';
+import { CODE_PREFIX } from '../../utils/labels';
+import { channelName } from '../../i18n/labels';
 import { uploadPicked } from '../../utils/images';
-import type { OperationInput, OperationType } from '../../types/models';
+import type { OperationInput } from '../../types/models';
 import { TYPE_ICON } from './locationTypes';
 import { RegionCityFields } from './RegionCityFields';
 import { PositionPicker } from './LocationMaps';
 import { EMPTY_HOURS, OpeningHoursField, draftToHours, hoursToDraft, type HoursDraft } from './OpeningHoursField';
+import { OPERATION_TYPES as TYPES } from '../../utils/codes';
 
 const EMPTY: OperationInput = { name: '', type: 'FIXED_POS', address: '', description: '', city: '', region: '', latitude: null, longitude: null, active: true, paymentMethods: [] };
 
 export function LocationFormPage() {
+  const { t } = useTranslation();
   const { id } = useParams();
   const nav = useNavigate();
   const editing = !!id;
@@ -42,97 +46,97 @@ export function LocationFormPage() {
   async function submit(e: FormEvent) {
     e.preventDefault();
     const saved = await run(async () => {
-      if (!position) throw new Error("Set the location's position on the map.");
+      if (!position) throw new Error(t('locations.form.setPosition'));
       const op = editing ? await operationsApi.update(id!, f) : await operationsApi.create(f);
       if (!editing && sellerId) await staffApi.assign(sellerId, op.id);
       await operationsApi.setHours(op.id, draftToHours(hours));
-      await uploadPicked(photo, file => operationsApi.uploadImage(op.id, file), 'Location');
+      await uploadPicked(photo, file => operationsApi.uploadImage(op.id, file), t('ui.what.location'));
       return op;
-    }, editing ? 'Location updated.' : 'Location created with its permanent QR code.');
+    }, editing ? t('locations.form.updated') : t('locations.form.created'));
     if (saved) nav(!editing && allocate ? `/inventory?action=transfer&operationId=${saved.id}` : `/locations/${saved.id}`);
   }
 
   if (editing && existing.loading) return <Loading />;
-  const types = (Object.keys(TYPE_LABEL) as OperationType[]).map(t => {
-    const Icon = TYPE_ICON[t];
-    return { value: t, label: TYPE_LABEL[t], description: TYPE_DESCRIPTION[t], icon: <Icon size={22} /> };
+  const types = TYPES.map(ty => {
+    const Icon = TYPE_ICON[ty];
+    return { value: ty, label: channelName(t, ty), description: t(`locations.form.typeDesc.${ty}`), icon: <Icon size={22} /> };
   });
   return (
     <form onSubmit={submit}>
-      <PageHeader title={editing ? 'Edit Sales Location' : 'Add Sales Location'}
-        subtitle={editing ? 'Update the location details. The code and QR code do not change.' : 'Create a new sales operation and generate its permanent QR code.'}
-        crumbs={[['Sales Locations', '/locations'], [editing ? 'Edit Sales Location' : 'Add Sales Location']]}
-        actions={<button type="button" className="btn" onClick={() => nav('/locations')}>Back to Locations</button>} />
+      <PageHeader title={editing ? t('locations.form.editTitle') : t('locations.form.addTitle')}
+        subtitle={editing ? t('locations.form.editSubtitle') : t('locations.form.addSubtitle')}
+        crumbs={[[t('locations.qr.crumbSales'), '/locations'], [editing ? t('locations.form.editTitle') : t('locations.form.addTitle')]]}
+        actions={<button type="button" className="btn" onClick={() => nav('/locations')}>{t('locations.form.back')}</button>} />
       <ErrorNote error={error || existing.error} />
       <div className="grid-form wide-left">
         <div className="stack">
-          <Panel title="Location Information" icon={<MapPin size={19} />}>
+          <Panel title={t('locations.form.locationInfo')} icon={<MapPin size={19} />}>
             <FormGrid>
-              <Field label="Location Name" required><input className="input" value={f.name} onChange={e => set('name', e.target.value)} required maxLength={150} /></Field>
-              <Field label="Location Code" hint={editing ? 'Codes never change; they are printed with the QR code.' : 'Generated automatically when you create the location.'}>
+              <Field label={t('locations.form.name')} required><input className="input" value={f.name} onChange={e => set('name', e.target.value)} required maxLength={150} /></Field>
+              <Field label={t('locations.form.codeLabel')} hint={editing ? t('locations.form.codeHintEdit') : t('locations.form.codeHintNew')}>
                 <input className="input" readOnly value={editing ? existing.data?.code ?? '' : `${CODE_PREFIX[f.type]}-###`} aria-readonly="true" />
               </Field>
             </FormGrid>
-            <Field label="Location Type" required group>
-              <ChoiceTiles name="type" columns={3} value={f.type} onChange={t => set('type', t)} options={types} />
+            <Field label={t('locations.form.type')} required group>
+              <ChoiceTiles name="type" columns={3} value={f.type} onChange={ty => set('type', ty)} options={types} />
             </Field>
-            <Field label="Description" hint={`${f.description.length} / 200`}><textarea className="input" rows={3} value={f.description} onChange={e => set('description', e.target.value)} maxLength={200} placeholder="e.g. Mobile coffee service in Bonamoussadi area." /></Field>
-            <Field label="Address / Area"><input className="input" value={f.address} onChange={e => set('address', e.target.value)} maxLength={255} /></Field>
+            <Field label={t('locations.form.description')} hint={`${f.description.length} / 200`}><textarea className="input" rows={3} value={f.description} onChange={e => set('description', e.target.value)} maxLength={200} placeholder={t('locations.form.descriptionPlaceholder')} /></Field>
+            <Field label={t('locations.form.address')}><input className="input" value={f.address} onChange={e => set('address', e.target.value)} maxLength={255} /></Field>
             <RegionCityFields region={f.region} city={f.city} onChange={(region, city) => setF(prev => ({ ...prev, region, city }))} />
-            <Field label="Map Position" required group hint={f.type === 'MOBILE' ? 'For a mobile barista, the usual base or starting point.' : undefined}>
+            <Field label={t('locations.form.mapPosition')} required group hint={f.type === 'MOBILE' ? t('locations.form.mapHintMobile') : undefined}>
               <PositionPicker value={position} region={f.region} city={f.city} type={f.type} onChange={p => setF(prev => ({ ...prev, latitude: p.lat, longitude: p.lng }))} />
             </Field>
           </Panel>
-          <Panel title="Opening Hours" icon={<MapPin size={19} />}>
+          <Panel title={t('locations.form.openingHours')} icon={<MapPin size={19} />}>
             <OpeningHoursField value={hours} onChange={setHours} />
           </Panel>
-          <Panel title="Location Photo" icon={<ImagePlus size={19} />}>
-            <ImageField url={existing.data?.image_url} file={photo} onChange={setPhoto} label="Choose a photo" compact />
-            <small className="muted">JPG, PNG or WebP, up to 5 MB. Shown on the location page.</small>
+          <Panel title={t('locations.form.photo')} icon={<ImagePlus size={19} />}>
+            <ImageField url={existing.data?.image_url} file={photo} onChange={setPhoto} label={t('locations.form.choosePhoto')} compact />
+            <small className="muted">{t('locations.form.photoHint')}</small>
           </Panel>
         </div>
-        <Panel title="Assignment & Configuration" icon={<Settings2 size={19} />}>
-          {editing ? <p className="muted">Manage assigned sellers from the location's Assigned Seller tab.</p> : (
+        <Panel title={t('locations.form.assignment')} icon={<Settings2 size={19} />}>
+          {editing ? <p className="muted">{t('locations.form.manageSellers')}</p> : (
             <>
-              <Field label="Assign User (Seller)" hint="Optional. You can assign more sellers later.">
+              <Field label={t('locations.form.assignUser')} hint={t('locations.form.assignHint')}>
                 <select className="input" value={sellerId} onChange={e => setSellerId(e.target.value)}>
-                  <option value="">Not assigned yet</option>
+                  <option value="">{t('locations.form.notAssigned')}</option>
                   {(sellers.data ?? []).map(s => <option key={s.id} value={s.id}>{s.full_name}</option>)}
                 </select>
               </Field>
-              <label className="check-line"><input type="checkbox" checked={allocate} onChange={e => setAllocate(e.target.checked)} />Allocate stock after creation</label>
-              <small className="muted">Opens a stock transfer request for this location once it is created.</small>
+              <label className="check-line"><input type="checkbox" checked={allocate} onChange={e => setAllocate(e.target.checked)} />{t('locations.form.allocateAfter')}</label>
+              <small className="muted">{t('locations.form.allocateHint')}</small>
             </>
           )}
-          <Field label="Sales Settings: accepted payments" group hint="Mobile Money is accepted automatically once it is enabled under Payments → Payment Methods.">
+          <Field label={t('locations.form.salesSettings')} group hint={t('locations.form.mmHint')}>
             <div>
               {(methods.data ?? []).map(m => {
                 const usable = m.available && m.enabled;
                 return (
                   <label key={m.code} className="check-line">
                     <input type="checkbox" checked={f.paymentMethods.includes(m.code)} disabled={!usable} onChange={e => toggleMethod(m.code, e.target.checked)} />
-                    {m.label}{!usable && <span className="muted small"> (not available yet)</span>}
+                    {m.label}{!usable && <span className="muted small">{t('locations.form.notAvailable')}</span>}
                   </label>
                 );
               })}
             </div>
           </Field>
           {!editing && (
-            <Field label="Status" group>
+            <Field label={t('locations.form.statusLabel')} group>
               <div className="radio-tiles">
-                <label className={`radio-tile${f.active ? ' on' : ''}`}><input type="radio" name="status" checked={f.active} onChange={() => set('active', true)} /><span><b>Active</b><small>Operation is live and can record sales.</small></span></label>
-                <label className={`radio-tile${!f.active ? ' on' : ''}`}><input type="radio" name="status" checked={!f.active} onChange={() => set('active', false)} /><span><b>Inactive</b><small>Operation is paused (no sales allowed).</small></span></label>
+                <label className={`radio-tile${f.active ? ' on' : ''}`}><input type="radio" name="status" checked={f.active} onChange={() => set('active', true)} /><span><b>{t('locations.form.activeOpt')}</b><small>{t('locations.form.activeDesc')}</small></span></label>
+                <label className={`radio-tile${!f.active ? ' on' : ''}`}><input type="radio" name="status" checked={!f.active} onChange={() => set('active', false)} /><span><b>{t('locations.form.inactiveOpt')}</b><small>{t('locations.form.inactiveDesc')}</small></span></label>
               </div>
             </Field>
           )}
           <Note tone="ok" icon={<CheckCircle2 size={18} />}>
-            {editing ? 'This location keeps its permanent QR code.' : 'A permanent QR code is generated when you create this location. It identifies this sales operation and can be used by the assigned seller(s).'}
+            {editing ? t('locations.form.keepQr') : t('locations.form.newQr')}
           </Note>
         </Panel>
       </div>
       <div className="form-actions">
-        <button type="button" className="btn" onClick={() => nav(-1)}>Cancel</button>
-        <button className="btn gold" disabled={busy}><Store size={17} />{busy ? 'Saving…' : editing ? 'Save Changes' : 'Create Location'}</button>
+        <button type="button" className="btn" onClick={() => nav(-1)}>{t('locations.form.cancel')}</button>
+        <button className="btn gold" disabled={busy}><Store size={17} />{busy ? t('locations.form.saving') : editing ? t('locations.form.save') : t('locations.form.create')}</button>
       </div>
     </form>
   );

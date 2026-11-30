@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { payoutsApi } from '../../api/services';
 import { useAction } from '../../hooks/useAction';
 import { useLoad } from '../../hooks/useLoad';
 import { fetchAll } from '../../api/pages';
 import { ChoiceTiles, Field, FormGrid, FormModal, Note } from '../../components/ui';
 import { xaf } from '../../utils/format';
-import { PAYOUT_METHOD, periodLabel } from '../../utils/payouts';
+import { periodLabel } from '../../utils/payouts';
+import { dateLocale } from '../../i18n';
+import { payoutLabels } from '../../i18n/labels';
 import type { PayoutMethod } from '../../types/models';
 
 /**
@@ -15,6 +18,8 @@ import type { PayoutMethod } from '../../types/models';
  * administrator approves it before it can be paid.
  */
 export function RecordPayoutModal({ sellerId: preset, onClose, onDone }: { sellerId?: string; onClose: () => void; onDone: () => void }) {
+  const { t } = useTranslation();
+  const L = payoutLabels(t);
   const nav = useNavigate();
   const sellers = useLoad(() => (preset ? Promise.resolve([]) : fetchAll((page, size) => payoutsApi.balances({ owedOnly: true, page, size }))), [preset]);
   const [sellerId, setSellerId] = useState(preset ?? '');
@@ -44,50 +49,54 @@ export function RecordPayoutModal({ sellerId: preset, onClose, onDone }: { selle
   const blocked = method !== 'CASH' && !verified;
 
   async function submit() {
-    if (!period) { setError('Choose a period.'); return; }
-    if (blocked) { setError(`The seller needs a verified ${PAYOUT_METHOD[method]} number first.`); return; }
-    if (!Number.isInteger(value) || value <= 0) { setError('Enter a whole amount greater than zero.'); return; }
-    if (value > period.remaining_xaf) { setError(`At most ${xaf(period.remaining_xaf)} is left to pay for this period.`); return; }
+    if (!period) { setError(t('payouts.record.choosePeriod')); return; }
+    if (blocked) { setError(t('payouts.record.needsNumber', { method: L.method(method) })); return; }
+    if (!Number.isInteger(value) || value <= 0) { setError(t('payouts.record.wholeAmount')); return; }
+    if (value > period.remaining_xaf) { setError(t('payouts.record.atMost', { amount: xaf(period.remaining_xaf) })); return; }
     const saved = await run(() => payoutsApi.record({ sellerId, periodId, amountXaf: value, method, note: note || undefined }),
-      needsApproval ? 'Payout recorded. Another administrator must approve it.' : 'Payout recorded.');
+      needsApproval ? t('payouts.record.savedApproval') : t('payouts.record.saved'));
     if (saved) { onDone(); nav(`/payouts/${saved.id}`); }
   }
 
   return (
-    <FormModal title="Record payout" submitLabel="Record Payout" busy={busy} error={error} onSubmit={submit} onClose={onClose}>
+    <FormModal title={t('payouts.record.title')} submitLabel={t('payouts.record.submit')} busy={busy} error={error} onSubmit={submit} onClose={onClose}>
       {!preset && (
-        <Field label="Seller" required>
+        <Field label={t('payouts.record.seller')} required>
           <select className="input" value={sellerId} onChange={e => setSellerId(e.target.value)} required>
-            <option value="">Choose a seller…</option>
-            {(sellers.data ?? []).map(s => <option key={s.seller_id} value={s.seller_id}>{s.full_name} · {xaf(s.outstanding_xaf)} owed</option>)}
+            <option value="">{t('payouts.record.chooseSeller')}</option>
+            {(sellers.data ?? []).map(s => <option key={s.seller_id} value={s.seller_id}>{s.full_name} · {t('payouts.record.owed', { amount: xaf(s.outstanding_xaf) })}</option>)}
           </select>
         </Field>
       )}
-      {preset && seller.data && <Note>{seller.data.full_name} is owed <b>{xaf(seller.data.outstanding_xaf)}</b> in total.</Note>}
+      {preset && seller.data && <Note>{t('payouts.record.sellerOwed', { name: seller.data.full_name, amount: xaf(seller.data.outstanding_xaf) })}</Note>}
       {sellerId && (
         <>
-          <Field label="Earning period" required hint={periods.loading ? 'Loading periods…' : open.length ? 'Only finalised periods with an amount left appear here.' : 'Nothing is left to pay for this seller.'}>
+          <Field label={t('payouts.record.period')} required
+            hint={periods.loading ? t('payouts.record.loadingPeriods') : open.length ? t('payouts.record.onlyFinalised') : t('payouts.record.nothingLeft')}>
             <select className="input" value={periodId} onChange={e => setPeriodId(e.target.value)} required>
-              {open.map(p => <option key={p.period_id} value={p.period_id}>{periodLabel(p.starts_on, p.ends_on)} · {xaf(p.remaining_xaf)} left of {xaf(p.payable_xaf)}</option>)}
+              {open.map(p => <option key={p.period_id} value={p.period_id}>
+                {t('payouts.record.periodOption', { period: periodLabel(p.starts_on, p.ends_on, dateLocale()), left: xaf(p.remaining_xaf), total: xaf(p.payable_xaf) })}
+              </option>)}
             </select>
           </Field>
           <FormGrid>
-            <Field label="Amount (XAF)" required hint={period ? `Up to ${xaf(period.remaining_xaf)}. Pay part now and the rest later if needed.` : undefined}>
+            <Field label={t('payouts.record.amount')} required hint={period ? t('payouts.record.amountHint', { amount: xaf(period.remaining_xaf) }) : undefined}>
               <input className="input" type="number" min={1} max={period?.remaining_xaf} step={1} value={amount} onChange={e => setAmount(e.target.value)} required />
             </Field>
           </FormGrid>
-          <Field label="Paid by" required group>
-            <ChoiceTiles name="method" value={method} onChange={setMethod} columns={3} options={(Object.keys(PAYOUT_METHOD) as PayoutMethod[]).map(m => ({ value: m, label: PAYOUT_METHOD[m], description: m === 'CASH' ? 'Handed over in person.' : 'Sent to their verified number.' }))} />
+          <Field label={t('payouts.record.paidBy')} required group>
+            <ChoiceTiles name="method" value={method} onChange={setMethod} columns={3} options={(['CASH', 'MTN_MOMO', 'ORANGE_MONEY'] as PayoutMethod[]).map(m => ({
+              value: m, label: L.method(m), description: m === 'CASH' ? t('payouts.record.cashDesc') : t('payouts.record.mobileDesc') }))} />
           </Field>
           {method !== 'CASH' && (verified
-            ? <Note tone="ok">Will be sent to {verified.account_name} · {verified.phone} (verified).</Note>
+            ? <Note tone="ok">{t('payouts.record.willSend', { name: verified.account_name, phone: verified.phone })}</Note>
             : <Note tone="warn">{pending
-              ? `The seller's ${PAYOUT_METHOD[method]} number ${pending.phone} is awaiting verification. Another administrator must verify it first (Payouts → Payout Numbers).`
-              : `The seller has no ${PAYOUT_METHOD[method]} number yet. Add and verify one under Payouts → Payout Numbers.`}</Note>)}
-          <Field label="Note"><input className="input" value={note} onChange={e => setNote(e.target.value)} maxLength={500} placeholder="Optional" /></Field>
+              ? t('payouts.record.pendingNumber', { method: L.method(method), phone: pending.phone })
+              : t('payouts.record.noNumber', { method: L.method(method) })}</Note>)}
+          <Field label={t('payouts.record.note')}><input className="input" value={note} onChange={e => setNote(e.target.value)} maxLength={500} placeholder={t('payouts.record.optional')} /></Field>
           {period && value > 0 && (needsApproval
-            ? <Note>{threshold === 0 ? 'Every payout needs approval:' : `This payout is above the ${xaf(threshold)} approval threshold, so`} another administrator must approve it before it is paid.</Note>
-            : <Note tone="ok">At or below the {xaf(threshold)} approval threshold: no second approval is needed.</Note>)}
+            ? <Note>{threshold === 0 ? t('payouts.record.everyNeeds') : t('payouts.record.aboveThreshold', { amount: xaf(threshold) })} {t('payouts.record.anotherApproves')}</Note>
+            : <Note tone="ok">{t('payouts.record.atOrBelow', { amount: xaf(threshold) })}</Note>)}
         </>
       )}
     </FormModal>

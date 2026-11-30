@@ -8,25 +8,25 @@ const STAFF: Role[] = ['ADMIN', 'INVENTORY_MANAGER'];
 
 /** Sidebar entries in design order; only modules that exist are listed. */
 export const NAVIGATION: NavItem[] = [
-  { to: '/', label: 'Dashboard', icon: LayoutDashboard, roles: STAFF },
-  { to: '/users', label: 'Users', icon: Users, roles: ['ADMIN'], children: [{ to: '/users', label: 'All Users' }, { to: '/users/sellers', label: 'Sellers' }, { to: '/users/new', label: 'Add User' }] },
-  { to: '/locations', label: 'Sales Locations', icon: Store, roles: STAFF, children: [{ to: '/locations', label: 'All Locations' }, { to: '/locations/new', label: 'Add Location', roles: ['ADMIN'] }, { to: '/locations/qr', label: 'QR Codes', roles: ['ADMIN'] }] },
-  { to: '/products', label: 'Products', icon: Package, roles: STAFF, children: [
-    { to: '/products', label: 'Product Catalog' }, { to: '/products/new', label: 'Add Product', roles: ['ADMIN'] },
-    { to: '/products/categories', label: 'Categories' }, { to: '/products/addons', label: 'Add-ons' },
+  { to: '/', label: 'nav.dashboard', icon: LayoutDashboard, roles: STAFF },
+  { to: '/users', label: 'nav.users', icon: Users, roles: ['ADMIN'], children: [{ to: '/users', label: 'nav.allUsers' }, { to: '/users/sellers', label: 'nav.sellers' }, { to: '/users/new', label: 'nav.addUser' }] },
+  { to: '/locations', label: 'nav.locations', icon: Store, roles: STAFF, children: [{ to: '/locations', label: 'nav.allLocations' }, { to: '/locations/new', label: 'nav.addLocation', roles: ['ADMIN'] }, { to: '/locations/qr', label: 'nav.qrCodes', roles: ['ADMIN'] }] },
+  { to: '/products', label: 'nav.products', icon: Package, roles: STAFF, children: [
+    { to: '/products', label: 'nav.catalogue' }, { to: '/products/new', label: 'nav.addProduct', roles: ['ADMIN'] },
+    { to: '/products/categories', label: 'nav.categories' }, { to: '/products/addons', label: 'nav.addons' },
   ] },
-  { to: '/inventory', label: 'Inventory', icon: Boxes, roles: STAFF },
-  { to: '/sales', label: 'Sales', icon: ShoppingCart, roles: STAFF, children: [
-    { to: '/sales', label: 'Transactions' }, { to: '/sales/shifts', label: 'Cash Management' }, { to: '/sales/orders', label: 'Customer Orders', roles: ['ADMIN'] }, { to: '/sales/refunds', label: 'Refunds', roles: ['ADMIN'] },
+  { to: '/inventory', label: 'nav.inventory', icon: Boxes, roles: STAFF },
+  { to: '/sales', label: 'nav.sales', icon: ShoppingCart, roles: STAFF, children: [
+    { to: '/sales', label: 'nav.transactions' }, { to: '/sales/shifts', label: 'nav.cash' }, { to: '/sales/orders', label: 'nav.orders', roles: ['ADMIN'] }, { to: '/sales/refunds', label: 'nav.refunds', roles: ['ADMIN'] },
   ] },
-  { to: '/payments', label: 'Payments', icon: CreditCard, roles: ['ADMIN'], children: [
-    { to: '/payments', label: 'All Payments' }, { to: '/payments/reconciliation', label: 'Reconciliation' }, { to: '/payments/methods', label: 'Payment Methods' },
+  { to: '/payments', label: 'nav.payments', icon: CreditCard, roles: ['ADMIN'], children: [
+    { to: '/payments', label: 'nav.allPayments' }, { to: '/payments/reconciliation', label: 'nav.reconciliation' }, { to: '/payments/methods', label: 'nav.paymentMethods' },
   ] },
-  { to: '/customers', label: 'Customers', icon: UserRound, roles: ['ADMIN'] },
-  { to: '/loyalty', label: 'Loyalty', icon: Award, roles: ['ADMIN'] },
-  { to: '/commissions', label: 'Commissions', icon: BadgePercent, roles: ['ADMIN'] },
-  { to: '/targets', label: 'Targets & Bonuses', icon: Target, roles: ['ADMIN'] },
-  { to: '/payouts', label: 'Payouts', icon: HandCoins, roles: ['ADMIN'] },
-  { to: '/reports', label: 'Reports', icon: BarChart3, roles: ['ADMIN'] },
-  { to: '/settings', label: 'Settings', icon: Settings, roles: STAFF },
+  { to: '/customers', label: 'nav.customers', icon: UserRound, roles: ['ADMIN'] },
+  { to: '/loyalty', label: 'nav.loyalty', icon: Award, roles: ['ADMIN'] },
+  { to: '/commissions', label: 'nav.commissions', icon: BadgePercent, roles: ['ADMIN'] },
+  { to: '/targets', label: 'nav.targets', icon: Target, roles: ['ADMIN'] },
+  { to: '/payouts', label: 'nav.payouts', icon: HandCoins, roles: ['ADMIN'] },
+  { to: '/reports', label: 'nav.reports', icon: BarChart3, roles: ['ADMIN'] },
+  { to: '/settings', label: 'nav.settings', icon: Settings, roles: STAFF },
 ];

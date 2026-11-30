@@ -1,4 +1,5 @@
-import { useSearchParams } from 'react-router-dom';
+import { useTabParam } from '../../hooks/useUrlParams';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../auth/AuthContext';
 import { PageHeader, Tabs } from '../../components/ui';
 import { GeneralTab } from './GeneralTab';
@@ -10,16 +11,16 @@ import { BusinessRulesTab, IntegrationsTab, NotificationsPointer, SecurityTab } 
 type Tab = 'general' | 'rules' | 'integrations' | 'security' | 'notifications' | 'roles' | 'audit' | 'account';
 
 export function SettingsPage() {
+  const { t } = useTranslation();
   const { can } = useAuth();
-  const [params, setParams] = useSearchParams();
-  const tab = (params.get('tab') as Tab) || 'general';
   const admin = can('ADMIN');
-  const tabs: [Tab, string][] = [['general', 'General'], ...(admin ? [['rules', 'Business Rules'], ['integrations', 'Integrations'], ['security', 'Security'], ['notifications', 'Notifications']] as [Tab, string][] : []),
-    ['roles', 'Roles & Permissions'], ['audit', 'Audit Logs'], ['account', 'My Account']];
+  const adminTabs: Tab[] = ['rules', 'integrations', 'security', 'notifications'];
+  const tabs: Tab[] = ['general', ...(admin ? adminTabs : []), 'roles', 'audit', 'account'];
+  const [tab, setTab] = useTabParam(tabs, 'general', { replace: false });
   return (
     <>
-      <PageHeader title="System Settings" subtitle="Business configuration, roles and permissions, audit history and your account." crumbs={[['Settings']]} />
-      <Tabs value={tab} onChange={t => setParams({ tab: t })} tabs={tabs} />
+      <PageHeader title={t('settings.page.title')} subtitle={t('settings.page.subtitle')} crumbs={[[t('settings.page.crumb')]]} />
+      <Tabs value={tab} onChange={setTab} tabs={tabs.map(k => [k, t(`settings.tabs.${k}`)] as [Tab, string])} />
       {tab === 'general' && <GeneralTab />}
       {tab === 'rules' && admin && <BusinessRulesTab />}
       {tab === 'integrations' && admin && <IntegrationsTab />}

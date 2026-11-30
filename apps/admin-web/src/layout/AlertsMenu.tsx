@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Bell } from 'lucide-react';
 import { dashboardApi, INBOX_CHANGED, notificationsApi } from '../api/services';
 import { useOutsideClick } from '../hooks/useOutsideClick';
@@ -7,13 +8,14 @@ import { dateTime } from '../utils/format';
 import { notificationLink } from '../utils/notifications';
 import type { Attention, InboxMessage } from '../types/models';
 
+/** Work that needs attention: the counter key, its translation key and where it leads. */
 const ITEMS: [keyof Attention, string, string][] = [
-  ['pendingApprovals', 'Inventory waiting for approval or dispatch', '/inventory?tab=approvals'],
-  ['inTransit', 'Stock transfers in transit', '/inventory?tab=transfers'],
-  ['discrepancies', 'Receipt discrepancies (30 days)', '/inventory?tab=discrepancies'],
-  ['cashVariances', 'Cash shift variances (30 days)', '/sales/shifts'],
-  ['lowStockCentral', 'Low central stock', '/inventory'],
-  ['lowStockOperations', 'Low stock at locations', '/inventory?tab=locations'],
+  ['pendingApprovals', 'alerts.inventoryApprovals', '/inventory?tab=approvals'],
+  ['inTransit', 'alerts.inTransit', '/inventory?tab=transfers'],
+  ['discrepancies', 'alerts.discrepancies', '/inventory?tab=discrepancies'],
+  ['cashVariances', 'alerts.cashVariances', '/sales/shifts'],
+  ['lowStockCentral', 'alerts.lowStockCentral', '/inventory'],
+  ['lowStockOperations', 'alerts.lowStockOperations', '/inventory?tab=locations'],
 ];
 const RECENT = 5;
 
@@ -23,6 +25,7 @@ const RECENT = 5;
  */
 export function AlertsMenu() {
   const nav = useNavigate();
+  const { t } = useTranslation();
   const { pathname } = useLocation();
   const [att, setAtt] = useState<Attention | null>(null);
   const [recent, setRecent] = useState<InboxMessage[]>([]);
@@ -51,22 +54,22 @@ export function AlertsMenu() {
   };
   return (
     <div className="notif" ref={ref}>
-      <button className="icon-btn" aria-label={`Notifications: ${badge} unread`} aria-expanded={open} onClick={() => setOpen(o => !o)}>
+      <button className="icon-btn" aria-label={t('alerts.bell', { count: badge })} aria-expanded={open} onClick={() => setOpen(o => !o)}>
         <Bell size={21} />{badge > 0 && <span className="badge">{badge}</span>}
       </button>
       {open && (
         <div className="dropdown notif-list">
-          <h4>Recent messages{unread > 0 ? ` · ${unread} unread` : ''}</h4>
-          {recent.length === 0 ? <p className="muted">No messages yet.</p>
+          <h4>{t('alerts.recent')}{unread > 0 ? ` · ${t('alerts.unread', { count: unread })}` : ''}</h4>
+          {recent.length === 0 ? <p className="muted">{t('alerts.noMessages')}</p>
             : recent.map(m => (
               <button key={m.id} className={`notif-msg${m.read_at ? '' : ' unread'}`} onClick={() => read(m)}>
                 <b>{m.event_name}</b>{m.body}<small>{dateTime(m.created_at)}</small>
               </button>))}
-          {unread > 0 && <button className="notif-all" onClick={async () => { await notificationsApi.markRead().catch(() => undefined); load(); }}>Mark all as read</button>}
-          <h4 className="sub">Needs attention</h4>
-          {active.length === 0 ? <p className="muted">Nothing needs attention right now.</p>
-            : active.map(([k, label, to]) => <button key={k} onClick={() => go(to)}><b>{att![k]}</b>{label}</button>)}
-          <button className="notif-all" onClick={() => go('/notifications')}>View all notifications</button>
+          {unread > 0 && <button className="notif-all" onClick={async () => { await notificationsApi.markRead().catch(() => undefined); load(); }}>{t('alerts.markAll')}</button>}
+          <h4 className="sub">{t('alerts.needsAttention')}</h4>
+          {active.length === 0 ? <p className="muted">{t('alerts.nothing')}</p>
+            : active.map(([k, label, to]) => <button key={k} onClick={() => go(to)}><b>{att![k]}</b>{t(label)}</button>)}
+          <button className="notif-all" onClick={() => go('/notifications')}>{t('alerts.viewAll')}</button>
         </div>
       )}
     </div>

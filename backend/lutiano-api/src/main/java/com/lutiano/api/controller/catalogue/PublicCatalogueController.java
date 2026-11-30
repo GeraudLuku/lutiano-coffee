@@ -2,6 +2,7 @@ package com.lutiano.api.controller.catalogue;
 
 import com.lutiano.api.models.response.PageResponse;
 import com.lutiano.api.models.request.PageRequest;
+import com.lutiano.api.service.customer.ClientAddress;
 import com.lutiano.api.service.search.SearchRateLimiter;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.Map;
@@ -73,8 +74,5 @@ public class PublicCatalogueController {
     return Responses.page(service.menuAt(id, category, q, paging), CatalogueProductItemResponse.class);
   }
 
-  private void limit(HttpServletRequest req) {
-    String forwarded = req.getHeader("X-Forwarded-For");
-    limiter.check("public", forwarded != null && !forwarded.isBlank() ? forwarded.split(",")[0].trim() : req.getRemoteAddr(), PER_MINUTE);
-  }
+  private void limit(HttpServletRequest req) { limiter.check("public", ClientAddress.of(req), PER_MINUTE); }
 }

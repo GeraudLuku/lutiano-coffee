@@ -108,7 +108,7 @@ public class CustomerAuthController {
     return Responses.ok(social.verify(body.ticket(), body.code(), client(req)));
   }
 
-  private void limit(HttpServletRequest req) { limiter.check("customer-auth", ClientAddress.of(req), PER_MINUTE); }
+  private void limit(HttpServletRequest req) { limiter.check("customer-auth", ClientAddress.of(req), PER_MINUTE, SearchRateLimiter.TOO_MANY_ATTEMPTS); }
 
   private static String client(HttpServletRequest req) { return AuthController.describeClient(req.getHeader("User-Agent"), "Customer app"); }
 }

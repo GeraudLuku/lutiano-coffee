@@ -1,4 +1,5 @@
-import { useSearchParams } from 'react-router-dom';
+import { useTabParam } from '../../hooks/useUrlParams';
+import { useTranslation } from 'react-i18next';
 import { PageHeader, Tabs } from '../../components/ui';
 import { useAuth } from '../../auth/AuthContext';
 import { AnnouncementsTab } from './AnnouncementsTab';
@@ -8,19 +9,19 @@ import { SupportTab } from './SupportTab';
 import { SettingsTab } from './SettingsTab';
 import { TemplatesTab } from './TemplatesTab';
 
-const TABS = [['inbox', 'Inbox'], ['log', 'Delivery Log'], ['templates', 'Messages'], ['announcements', 'Announcements'], ['support', 'Support'], ['settings', 'Settings']] as const;
-type Tab = (typeof TABS)[number][0];
+const TABS = ['inbox', 'log', 'templates', 'announcements', 'support', 'settings'] as const;
+type Tab = (typeof TABS)[number];
 
 /** A14 Notifications: what was sent, the texts, and who receives approval alerts. Opened from the bell in the header. */
 export function NotificationsPage() {
-  const [params, setParams] = useSearchParams();
+  const { t } = useTranslation();
   const { can } = useAuth();
-  const tabs = TABS.filter(t => t[0] === 'inbox' || can('ADMIN'));
-  const tab = (tabs.some(t => t[0] === params.get('tab')) ? params.get('tab') : 'inbox') as Tab;
+  const tabs = TABS.filter(k => k === 'inbox' || can('ADMIN'));
+  const [tab, setTab] = useTabParam(tabs, 'inbox');
   return (
     <>
-      <PageHeader title="Notifications" subtitle="Your messages, and for administrators the SMS delivery log, message texts, announcements to sellers and approval alerts." crumbs={[['Notifications']]} />
-      <Tabs value={tab} onChange={t => setParams({ tab: t }, { replace: true })} tabs={tabs.map(([k, l]) => [k, l] as [Tab, string])} />
+      <PageHeader title={t('notifications.page.title')} subtitle={t('notifications.page.subtitle')} crumbs={[[t('notifications.page.crumb')]]} />
+      <Tabs value={tab} onChange={setTab} tabs={tabs.map(k => [k, t(`notifications.tabs.${k}`)] as [Tab, string])} />
       {tab === 'inbox' && <InboxTab />}
       {tab === 'log' && <DeliveryLogTab />}
       {tab === 'templates' && <TemplatesTab />}

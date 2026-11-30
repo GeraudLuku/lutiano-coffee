@@ -704,6 +704,24 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/GenericApiResponseMapStringObject"
+  /auth/me/language:
+    put:
+      tags:
+      - auth-controller
+      operationId: changeLanguage
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LanguageRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/GenericApiResponseMapStringObject"
   /addons/{id}:
     put:
       tags:
@@ -8215,6 +8233,11 @@ components:
       properties:
         enabled:
           type: boolean
+    LanguageRequest:
+      type: object
+      properties:
+        language:
+          type: string
     AddonRequest:
       type: object
       properties:

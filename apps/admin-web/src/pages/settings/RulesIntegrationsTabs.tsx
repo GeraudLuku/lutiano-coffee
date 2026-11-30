@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Bell, KeyRound, Plug, ShieldCheck } from 'lucide-react';
 import { businessApi, notificationsApi, payoutsApi, paymentsApi, refundsApi } from '../../api/services';
 import { useLoad } from '../../hooks/useLoad';
@@ -7,38 +8,45 @@ import { xaf } from '../../utils/format';
 
 /** Settings → Business Rules: the controls that apply to money and stock, with their current values. */
 export function BusinessRulesTab() {
+  const { t } = useTranslation();
+  const r = 'settings.rules';
   const refunds = useLoad(() => refundsApi.settings(), []);
   const payouts = useLoad(() => payoutsApi.settings(), []);
   if ((refunds.loading && !refunds.data) || (payouts.loading && !payouts.data)) return <Loading />;
   return (
-    <Panel title="Business Rules" icon={<ShieldCheck size={19} />}>
+    <Panel title={t(`${r}.title`)} icon={<ShieldCheck size={19} />}>
       <ErrorNote error={refunds.error || payouts.error} />
       <Facts items={[
-        ['Refunds', refunds.data?.secondApprover ? 'The administrator who requests a refund cannot approve it.' : 'The requester may approve their own refund.'],
-        ['Payouts', payouts.data ? (payouts.data.approvalThresholdXaf === 0 ? 'Every payout needs a second administrator.' : `Payouts above ${xaf(payouts.data.approvalThresholdXaf)} need a second administrator.`) : '—'],
-        ['Stock transfers and adjustments', 'Approved by someone other than the requester; stock moves only when approved.'],
-        ['Refunds and stock', 'A refund never puts stock back by itself; returned goods are approved separately.'],
-        ['Cash shifts', 'A difference at closing needs a reason and a manager review.'],
-        ['Commissions', 'Finalised months are frozen; later refunds adjust the current month.'],
+        [t(`${r}.refunds`), refunds.data?.secondApprover ? t(`${r}.refundsSecond`) : t(`${r}.refundsSelf`)],
+        [t(`${r}.payouts`), payouts.data ? (payouts.data.approvalThresholdXaf === 0 ? t(`${r}.payoutsEvery`) : t(`${r}.payoutsAbove`, { amount: xaf(payouts.data.approvalThresholdXaf) })) : '—'],
+        [t(`${r}.transfers`), t(`${r}.transfersValue`)],
+        [t(`${r}.refundStock`), t(`${r}.refundStockValue`)],
+        [t(`${r}.cash`), t(`${r}.cashValue`)],
+        [t(`${r}.commissions`), t(`${r}.commissionsValue`)],
       ]} />
-      <Note>Change the payout approval rule under <Link className="link" to="/payouts?tab=settings">Payouts → Approval Rule</Link>.</Note>
+      <Note>{t(`${r}.changeRulePrefix`)} <Link className="link" to="/payouts?tab=settings">{t(`${r}.payoutRuleLink`)}</Link>.</Note>
     </Panel>
   );
 }
 
 /** Settings → Integrations: the outside services the platform uses and their status. */
 export function IntegrationsTab() {
+  const { t } = useTranslation();
+  const i = 'settings.integrations';
   const sms = useLoad(() => notificationsApi.settings(), []);
   const methods = useLoad(() => paymentsApi.methods(), []);
   if (sms.loading && !sms.data) return <Loading />;
   return (
     <>
-      <Panel title="SMS (Hombee)" icon={<Plug size={19} />}>
-        <Facts items={[['Mode', sms.data?.mode === 'live' ? <Pill tone="green">Live</Pill> : <Pill tone="purple">Dev: messages are logged, not sent</Pill>], ['Sender name', sms.data?.sender_id ?? '—']]} />
-        <Note>Set LUTIANO_SMS_MODE=live and HOMBEE_SMS_API_KEY on the server to send real messages.</Note>
+      <Panel title={t(`${i}.smsTitle`)} icon={<Plug size={19} />}>
+        <Facts items={[
+          [t(`${i}.mode`), sms.data?.mode === 'live' ? <Pill tone="green">{t(`${i}.live`)}</Pill> : <Pill tone="purple">{t(`${i}.dev`)}</Pill>],
+          [t(`${i}.senderName`), sms.data?.sender_id ?? '—'],
+        ]} />
+        <Note>{t(`${i}.smsNote`)}</Note>
       </Panel>
-      <Panel title="Mobile Money providers" icon={<Plug size={19} />}>
-        <Facts items={(methods.data ?? []).filter(m => m.provider).map(m => [m.label, m.available && m.enabled ? <Pill tone="green">Enabled</Pill> : <Pill tone="grey">Not available yet</Pill>] as [string, JSX.Element])} />
+      <Panel title={t(`${i}.momoTitle`)} icon={<Plug size={19} />}>
+        <Facts items={(methods.data ?? []).filter(m => m.provider).map(m => [m.label, m.available && m.enabled ? <Pill tone="green">{t(`${i}.enabled`)}</Pill> : <Pill tone="grey">{t(`${i}.notAvailable`)}</Pill>] as [string, JSX.Element])} />
       </Panel>
     </>
   );
@@ -46,16 +54,20 @@ export function IntegrationsTab() {
 
 /** Settings → Security. */
 export function SecurityTab() {
+  const { t } = useTranslation();
+  const s = 'settings.security';
   const { data, error, loading } = useLoad(() => businessApi.security(), []);
   if (loading && !data) return <Loading />;
   return (
-    <Panel title="Security" icon={<KeyRound size={19} />}>
+    <Panel title={t(`${s}.title`)} icon={<KeyRound size={19} />}>
       <ErrorNote error={error} />
       <Facts items={[
-        ['Administrator sign-in', data ? (data.mfaEnabled ? `Password, then a ${data.codeLength}-digit SMS code every time.` : 'Password only: two-step sign-in is switched off on this server.') : '—'],
-        ['Sign-in code', data ? `Valid for ${data.codeMinutes} minutes, ${data.maxAttempts} tries, then locked.` : '—'],
-        ['Sessions', data ? `Expire after ${data.sessionHours} hours; an administrator can sign anyone out of every device.` : '—'], ['Lost phone', 'Another administrator resets 2FA from the user page.'],
-        ['Permissions', 'Fixed roles enforced by the server on every request.'], ['Audit', 'Every sensitive action is logged with who, when and from which address.'],
+        [t(`${s}.adminSignIn`), data ? (data.mfaEnabled ? t(`${s}.passwordSms`, { length: data.codeLength }) : t(`${s}.passwordOnly`)) : '—'],
+        [t(`${s}.signInCode`), data ? t(`${s}.codeValid`, { minutes: data.codeMinutes, tries: data.maxAttempts }) : '—'],
+        [t(`${s}.sessions`), data ? t(`${s}.sessionsValue`, { hours: data.sessionHours }) : '—'],
+        [t(`${s}.lostPhone`), t(`${s}.lostPhoneValue`)],
+        [t(`${s}.permissions`), t(`${s}.permissionsValue`)],
+        [t(`${s}.audit`), t(`${s}.auditValue`)],
       ]} />
     </Panel>
   );
@@ -63,10 +75,12 @@ export function SecurityTab() {
 
 /** Settings → Notifications: a pointer to the Notifications page. */
 export function NotificationsPointer() {
+  const { t } = useTranslation();
+  const n = 'settings.notificationsPointer';
   return (
-    <Panel title="Notifications" icon={<Bell size={19} />}>
-      <p>Your messages, the SMS delivery log, message texts in French and English, and who receives approval alerts.</p>
-      <Link className="btn gold" to="/notifications">Open Notifications</Link>
+    <Panel title={t(`${n}.title`)} icon={<Bell size={19} />}>
+      <p>{t(`${n}.text`)}</p>
+      <Link className="btn gold" to="/notifications">{t(`${n}.open`)}</Link>
     </Panel>
   );
 }

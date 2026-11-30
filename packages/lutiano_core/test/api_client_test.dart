@@ -28,6 +28,35 @@ void main() {
     expect(header, 'Bearer abc');
   });
 
+  test('asks the API for the language the app shows', () async {
+    String? sent;
+    final api = ApiClient(
+        baseUrl: 'http://localhost/api/v1',
+        client: MockClient((r) async {
+          sent = r.headers['Accept-Language'];
+          return http.Response('{"success":true,"data":null}', 200);
+        }));
+    await api.get('/x');
+    expect(sent, 'en');
+    Intl.defaultLocale = 'fr';
+    await api.get('/x');
+    expect(sent, 'fr');
+  });
+
+  test('sends no language when the app has none, so the API answers in English',
+      () async {
+    var sent = 'not called';
+    final api = ApiClient(
+        baseUrl: 'http://localhost/api/v1',
+        acceptLanguage: () => null,
+        client: MockClient((r) async {
+          sent = r.headers['Accept-Language'] ?? 'absent';
+          return http.Response('{"success":true,"data":null}', 200);
+        }));
+    await api.get('/x');
+    expect(sent, 'absent');
+  });
+
   test('turns an error body into a readable message', () async {
     final api = FakeApi({
       'GET /x': (_) => (

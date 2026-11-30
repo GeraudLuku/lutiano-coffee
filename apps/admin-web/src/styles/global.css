@@ -483,6 +483,9 @@ tr.clickable:hover td { background: #fafbfd; }
   .product-head .img { max-width: 160px; }
 }
 @media (max-width: 560px) {
+  .search { min-width: 0; }
+  .lang-pill { padding: 0 6px; gap: 2px; }
+  .user-menu > button > .who, .user-menu > button > svg:last-child { display: none; }
   .kpis, .stats4, .stats4.stats5, .stats3, .kpis.two, .form-grid, .form-grid.three { grid-template-columns: 1fr; }
   .page-header h1 { font-size: 24px; }
   .search input::placeholder { color: transparent; }
@@ -698,3 +701,13 @@ tr.clickable:hover td { background: #fafbfd; }
 .chip.active { background: var(--navy); border-color: var(--navy); color: #fff; }
 ::highlight(search-hit) { background-color: #ffe27a; color: inherit; }
 .highlight-pill { position: fixed; right: 18px; bottom: 18px; z-index: 40; display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink); box-shadow: 0 6px 20px rgba(11,31,58,0.15); font-size: 13px; cursor: pointer; }
+
+/* Language switcher in the top bar: a white pill with the flag and a caret; the list shows each language with a check on the current one. */
+.lang-switch { position: relative; }
+.lang-pill { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 10px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); box-shadow: 0 2px 8px rgba(16, 33, 61, 0.08); color: var(--ink); cursor: pointer; }
+.lang-pill:hover { background: var(--bg); }
+.flag { display: block; flex: none; border-radius: 3px; box-shadow: 0 0 0 1px rgba(16, 33, 61, 0.12); }
+.lang-list { min-width: 200px; padding: 6px; }
+.lang-list > button { font-weight: 600; letter-spacing: 0.02em; }
+.lang-list > button > span { flex: 1; }
+.lang-check { color: var(--green); }

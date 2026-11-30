@@ -1,13 +1,17 @@
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { BellRing, Radio } from 'lucide-react';
 import { notificationsApi } from '../../api/services';
 import { useAction } from '../../hooks/useAction';
 import { useLoad } from '../../hooks/useLoad';
 import { ErrorNote, Facts, Loading, Note, Panel, Pill, Switch } from '../../components/ui';
-import { ROLE_LABEL } from '../../utils/labels';
+import { useSharedLabels } from '../../i18n/shared';
 
 /** How SMS is sent right now, and who receives "waiting for approval" messages. */
 export function SettingsTab() {
+  const { t } = useTranslation();
+  const S = useSharedLabels();
+  const s = 'notifications.settings';
   const { data, error, loading, reload } = useLoad(() => notificationsApi.settings(), []);
   const [chosen, setChosen] = useState<Set<string>>(new Set());
   const { busy, error: saveError, run } = useAction();
@@ -18,26 +22,26 @@ export function SettingsTab() {
   return (
     <>
       <ErrorNote error={error} retry={reload} />
-      <Panel title="SMS channel" icon={<Radio size={19} />}>
+      <Panel title={t(`${s}.smsChannel`)} icon={<Radio size={19} />}>
         <Facts items={[
-          ['Mode', data?.mode === 'live' ? <Pill tone="green">Live: messages are sent through Hombee</Pill> : <Pill tone="purple">Dev: messages are written to the API log, not sent</Pill>],
-          ['Sender name', data?.sender_id ?? '—'],
-          ['Push notifications', <Pill tone="grey">Not available yet</Pill>],
+          [t(`${s}.mode`), data?.mode === 'live' ? <Pill tone="green">{t(`${s}.live`)}</Pill> : <Pill tone="purple">{t(`${s}.dev`)}</Pill>],
+          [t(`${s}.senderName`), data?.sender_id ?? '—'],
+          [t(`${s}.push`), <Pill tone="grey">{t(`${s}.pushNotAvailable`)}</Pill>],
         ]} />
-        {data?.mode === 'dev' && <Note tone="warn">Set LUTIANO_SMS_MODE=live and HOMBEE_SMS_API_KEY on the server to send real messages. In dev mode the configured dev code is accepted at sign-in.</Note>}
+        {data?.mode === 'dev' && <Note tone="warn">{t(`${s}.devNote`)}</Note>}
       </Panel>
-      <Panel title="Approval alerts" icon={<BellRing size={19} />}>
-        <Note>These people receive an SMS when a refund, payout, cash outflow or stock request is waiting for approval (never the person who made the request). Only people with a valid mobile number can be chosen.</Note>
+      <Panel title={t(`${s}.approvalAlerts`)} icon={<BellRing size={19} />}>
+        <Note>{t(`${s}.approvalNote`)}</Note>
         <ErrorNote error={saveError} />
         <ul className="check-list">
           {(data?.approvers ?? []).map(a => (
             <li key={a.id}>
-              <span>{a.full_name}<small className="block">{ROLE_LABEL[a.role]} · {a.has_phone ? a.phone_masked : 'No valid mobile number'}</small></span>
-              <Switch checked={chosen.has(a.id)} onChange={on => toggle(a.id, on)} disabled={!a.has_phone} label={chosen.has(a.id) ? 'Receives alerts' : 'Off'} />
+              <span>{a.full_name}<small className="block">{S.role(a.role)} · {a.has_phone ? a.phone_masked : t(`${s}.noPhone`)}</small></span>
+              <Switch checked={chosen.has(a.id)} onChange={on => toggle(a.id, on)} disabled={!a.has_phone} label={chosen.has(a.id) ? t(`${s}.receives`) : t(`${s}.off`)} />
             </li>
           ))}
         </ul>
-        <div className="form-actions"><button className="btn gold" disabled={!dirty || busy} onClick={async () => { if (await run(() => notificationsApi.saveApprovers([...chosen]), 'Approval alerts saved.')) reload(); }}>{busy ? 'Saving…' : 'Save'}</button></div>
+        <div className="form-actions"><button className="btn gold" disabled={!dirty || busy} onClick={async () => { if (await run(() => notificationsApi.saveApprovers([...chosen]), t(`${s}.saved`))) reload(); }}>{busy ? t(`${s}.saving`) : t(`${s}.save`)}</button></div>
       </Panel>
     </>
   );

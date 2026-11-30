@@ -15,6 +15,8 @@ import type {
 type Status = { status: string };
 
 export const authApi = {
+  /** Saves the language the admin sees the portal in, on the signed-in account. */
+  setLanguage: (language: 'fr' | 'en') => http.put<{ language: string }>('/auth/me/language', { language }),
   /** A session, or the second step (an SMS code) for administrators. */
   async login(email: string, password: string): Promise<Session | MfaChallenge> {
     const s = await http.post<Session | MfaChallenge>('/auth/login', { email, password });

@@ -1,20 +1,21 @@
-import { useSearchParams } from 'react-router-dom';
+import { useTabParam } from '../../hooks/useUrlParams';
+import { useTranslation } from 'react-i18next';
 import { PageHeader, Tabs } from '../../components/ui';
 import { TargetsTab } from '../commissions/TargetsTab';
 import { BonusTab } from './BonusTab';
 import { TargetsOverview } from './TargetsOverview';
 
-const TABS = [['overview', 'Overview'], ['targets', 'Sales Targets'], ['bonus', 'Bonus Configuration']] as const;
-type Tab = (typeof TABS)[number][0];
+const TABS = ['overview', 'targets', 'bonus'] as const;
+type Tab = (typeof TABS)[number];
 
 /** Targets & Bonuses (design 11.1 to 11.3). Commission disputes (11.4) are not part of this release. */
 export function TargetsPage() {
-  const [params, setParams] = useSearchParams();
-  const tab = (TABS.some(t => t[0] === params.get('tab')) ? params.get('tab') : 'overview') as Tab;
+  const { t } = useTranslation();
+  const [tab, setTab] = useTabParam(TABS, 'overview');
   return (
     <>
-      <PageHeader title="Targets & Bonuses" subtitle="Track target performance and the bonuses sellers earn for reaching them." crumbs={[['Targets & Bonuses']]} />
-      <Tabs value={tab} onChange={t => setParams({ tab: t }, { replace: true })} tabs={TABS.map(([k, l]) => [k, l] as [Tab, string])} />
+      <PageHeader title={t('targets.page.title')} subtitle={t('targets.page.subtitle')} crumbs={[[t('targets.page.crumb')]]} />
+      <Tabs value={tab} onChange={setTab} tabs={TABS.map(k => [k, t(`targets.tabs.${k}`)] as [Tab, string])} />
       {tab === 'overview' && <TargetsOverview />}
       {tab === 'targets' && <TargetsTab />}
       {tab === 'bonus' && <BonusTab />}

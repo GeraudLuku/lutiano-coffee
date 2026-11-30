@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Check, HandCoins, X } from 'lucide-react';
 import { cashApi } from '../../api/services';
 import { useAuth } from '../../auth/AuthContext';
@@ -14,6 +15,7 @@ type Prompt = ReasonText & { run: (note: string) => Promise<unknown>; success: s
  * a handover is acknowledged by its named recipient, a bank deposit by an administrator.
  */
 export function useCashActions(onChanged: () => void) {
+  const { t } = useTranslation();
   const { session, can } = useAuth();
   const admin = can('ADMIN');
   const action = useAction();
@@ -25,15 +27,17 @@ export function useCashActions(onChanged: () => void) {
 
   const outflowActions = (o: CashOutflow): ReactNode => (admin && o.status === 'REQUESTED' ? (
     <div className="row-actions">
-      <button className="btn sm" onClick={() => setPrompt({ title: `Reject ${o.reference}`, label: 'Reason', confirm: 'Reject', success: 'Outflow rejected.', run: n => cashApi.rejectOutflow(o.id, n) })}><X size={14} />Reject</button>
-      <button className="btn sm gold" onClick={() => setPrompt({ title: `Approve ${o.reference}`, label: 'Note (optional)', confirm: 'Approve', required: false,
-        success: 'Outflow approved. The cash has left the drawer.', run: n => cashApi.approveOutflow(o.id, n || undefined) })}><Check size={14} />Approve</button>
+      <button className="btn sm" onClick={() => setPrompt({ title: t('cash.actions.rejectTitle', { reference: o.reference }), label: t('cash.actions.reason'),
+        confirm: t('cash.actions.rejectConfirm'), success: t('cash.actions.rejectedSaved'), run: n => cashApi.rejectOutflow(o.id, n) })}><X size={14} />{t('cash.actions.reject')}</button>
+      <button className="btn sm gold" onClick={() => setPrompt({ title: t('cash.actions.approveTitle', { reference: o.reference }), label: t('cash.actions.noteOptional'),
+        confirm: t('cash.actions.approveConfirm'), required: false, success: t('cash.actions.approvedSaved'), run: n => cashApi.approveOutflow(o.id, n || undefined) })}>
+        <Check size={14} />{t('cash.actions.approve')}</button>
     </div>
   ) : null);
 
   const remittanceActions = (r: CashRemittance): ReactNode => (canAcknowledge(r)
-    ? <button className="btn sm gold" onClick={() => setAck(r)}><HandCoins size={14} />Acknowledge</button>
-    : r.status === 'OUTSTANDING' ? <small className="muted">{r.method === 'HANDOVER' ? `Waiting for ${r.recipient_name}` : 'Waiting for an administrator'}</small> : null);
+    ? <button className="btn sm gold" onClick={() => setAck(r)}><HandCoins size={14} />{t('cash.actions.acknowledge')}</button>
+    : r.status === 'OUTSTANDING' ? <small className="muted">{r.method === 'HANDOVER' ? t('cash.actions.waitingFor', { name: r.recipient_name }) : t('cash.actions.waitingAdmin')}</small> : null);
 
   const close = () => { setPrompt(null); setAck(null); action.setError(''); };
   const modals = (

@@ -49,7 +49,7 @@ export function GlobalSearch() {
               <>
                 {hits.map(h => (
                   <button key={h.type + h.id} onClick={() => go(searchTarget(h.type, h.id), q.trim())}>
-                    <span className="kind">{searchLabel(h.type)}</span>
+                    <span className="kind">{searchLabel(t, h.type)}</span>
                     <b><Highlighted html={h.highlight} fallback={h.title} /></b>
                     <small>{h.subtitle ?? h.reference ?? ''}</small>
                   </button>

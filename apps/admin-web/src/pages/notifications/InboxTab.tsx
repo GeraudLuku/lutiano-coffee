@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Bell, Boxes, CheckCheck, CreditCard, Percent, ShoppingCart, ShieldCheck, type LucideIcon } from 'lucide-react';
 import { notificationsApi } from '../../api/services';
 import { useAction } from '../../hooks/useAction';
@@ -8,12 +9,15 @@ import { ErrorNote, Pager, Panel, ListState } from '../../components/ui';
 import { dateTime, num } from '../../utils/format';
 import { notificationLink } from '../../utils/notifications';
 
-const TOPICS: [string, string, LucideIcon][] = [['', 'All Notifications', Bell], ['SALES', 'Sales', ShoppingCart], ['PAYMENTS', 'Payments', CreditCard],
-  ['INVENTORY', 'Inventory', Boxes], ['COMMISSIONS', 'Commissions', Percent], ['SECURITY', 'Security', ShieldCheck]];
+const TOPICS: [string, string, LucideIcon][] = [
+  ['', 'all', Bell], ['SALES', 'sales', ShoppingCart], ['PAYMENTS', 'payments', CreditCard],
+  ['INVENTORY', 'inventory', Boxes], ['COMMISSIONS', 'commissions', Percent], ['SECURITY', 'security', ShieldCheck],
+];
 const ICON = Object.fromEntries(TOPICS.map(([k, , i]) => [k, i])) as Record<string, LucideIcon>;
 
 /** The signed-in person's own messages, grouped by topic. Opening one marks it read; "Mark all as read" clears the badge. */
 export function InboxTab() {
+  const { t } = useTranslation();
   const nav = useNavigate();
   const [topic, setTopic] = useState('');
   const { data, items, summary, pager, error, loading, reload } = usePagedQuery((page, size) => notificationsApi.mine({ topic, page, size }), [topic]);
@@ -28,17 +32,17 @@ export function InboxTab() {
   };
   return (
     <div className="inbox-layout">
-      <Panel title="Categories">
+      <Panel title={t('notifications.inbox.categories')}>
         <ul className="topic-list">
           {TOPICS.filter(([k]) => k === '' || counts[k]).map(([k, label, Icon]) => (
-            <li key={k}><button className={topic === k ? 'active' : ''} onClick={() => setTopic(k)}><Icon size={17} /><span>{label}</span><em>{num(k === '' ? total : counts[k] ?? 0)}</em></button></li>
+            <li key={k}><button className={topic === k ? 'active' : ''} onClick={() => setTopic(k)}><Icon size={17} /><span>{t(`notifications.inbox.${label}`)}</span><em>{num(k === '' ? total : counts[k] ?? 0)}</em></button></li>
           ))}
         </ul>
       </Panel>
-      <Panel title={`Inbox${unread ? ` · ${unread} unread` : ''}`}
-        action={<button className="btn sm" disabled={!unread || action.busy} onClick={() => action.run(() => notificationsApi.markRead(), 'All messages marked as read.').then(r => r && reload())}><CheckCheck size={15} />Mark all as read</button>}>
+      <Panel title={`${t('notifications.inbox.title')}${unread ? ` · ${t('notifications.inbox.unread', { count: unread })}` : ''}`}
+        action={<button className="btn sm" disabled={!unread || action.busy} onClick={() => action.run(() => notificationsApi.markRead(), t('notifications.inbox.marked')).then(r => r && reload())}><CheckCheck size={15} />{t('notifications.inbox.markAll')}</button>}>
         <ErrorNote error={error || action.error} retry={reload} />
-        <ListState loading={loading} data={data} items={items} empty={{ title: 'No messages', text: 'Messages about your work, such as approvals and stock alerts, appear here.' }}>
+        <ListState loading={loading} data={data} items={items} empty={{ title: t('notifications.inbox.emptyTitle'), text: t('notifications.inbox.emptyText') }}>
           <ul className="inbox">{items.map(m => {
             const Icon = ICON[m.topic] ?? Bell;
             return (

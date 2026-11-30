@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import type { OpeningHours } from '../../types/models';
 
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
@@ -20,20 +21,22 @@ export function draftToHours(draft: HoursDraft): OpeningHours[] {
 
 /** Opening hours editor. With every day switched off the location counts as always open. */
 export function OpeningHoursField({ value, onChange }: { value: HoursDraft; onChange: (v: HoursDraft) => void }) {
+  const { t } = useTranslation();
+  const days = t('locations.hours.days', { returnObjects: true }) as unknown as string[];
   const set = (i: number, patch: Partial<HoursDraft[number]>) => onChange(value.map((d, j) => (j === i ? { ...d, ...patch } : d)));
   return (
     <div className="stack">
       {value.map((d, i) => (
         <div key={DAYS[i]} className="input-row">
           <label className="check-line" style={{ minWidth: 120 }}>
-            <input type="checkbox" checked={d.open} onChange={e => set(i, { open: e.target.checked })} />{DAYS[i]}
+            <input type="checkbox" checked={d.open} onChange={e => set(i, { open: e.target.checked })} />{days[i]}
           </label>
-          <input className="input" type="time" aria-label={`${DAYS[i]} opens`} value={d.opens} disabled={!d.open} onChange={e => set(i, { opens: e.target.value })} />
-          <span className="muted">to</span>
-          <input className="input" type="time" aria-label={`${DAYS[i]} closes`} value={d.closes} disabled={!d.open} onChange={e => set(i, { closes: e.target.value })} />
+          <input className="input" type="time" aria-label={t('locations.hours.opens', { day: days[i] })} value={d.opens} disabled={!d.open} onChange={e => set(i, { opens: e.target.value })} />
+          <span className="muted">{t('locations.hours.to')}</span>
+          <input className="input" type="time" aria-label={t('locations.hours.closes', { day: days[i] })} value={d.closes} disabled={!d.open} onChange={e => set(i, { closes: e.target.value })} />
         </div>
       ))}
-      <small className="muted">Customers see whether the location is open now. Leave every day off for a location that is always open.</small>
+      <small className="muted">{t('locations.hours.hint')}</small>
     </div>
   );
 }

@@ -39,4 +39,7 @@ void i18n.use(initReactI18next).init({
 document.documentElement.lang = i18n.language;
 document.title = i18n.t('app.title');
 
+/** The locale used to format dates in the language the page is shown in. */
+export const dateLocale = () => (i18n.language === 'fr' ? 'fr-FR' : 'en-GB');
+
 export default i18n;

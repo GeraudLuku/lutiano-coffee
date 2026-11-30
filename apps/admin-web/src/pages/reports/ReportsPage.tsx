@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useTabParam } from '../../hooks/useUrlParams';
+import { useTranslation } from 'react-i18next';
 import { PageHeader, Tabs } from '../../components/ui';
 import { OverviewTab as LoyaltyOverview } from '../loyalty/OverviewTab';
 import { OverviewReport } from './OverviewReport';
@@ -7,19 +8,19 @@ import { ReportBuilder } from './ReportBuilder';
 import { defaultRange, ReportPeriod, type ReportRange } from './ReportPeriod';
 import { SalesReport } from './SalesReport';
 
-const TABS = [['overview', 'Overview'], ['sales', 'Sales Reports'], ['loyalty', 'Loyalty & Customers'], ['builder', 'Report Builder']] as const;
-type Tab = (typeof TABS)[number][0];
+const TABS = ['overview', 'sales', 'loyalty', 'builder'] as const;
+type Tab = (typeof TABS)[number];
 
 /** Reports & Analytics (design boards 13.1 to 13.4). */
 export function ReportsPage() {
-  const [params, setParams] = useSearchParams();
-  const tab = (TABS.some(t => t[0] === params.get('tab')) ? params.get('tab') : 'overview') as Tab;
+  const { t } = useTranslation();
+  const [tab, setTab] = useTabParam(TABS, 'overview');
   const [range, setRange] = useState<ReportRange>(defaultRange);
   return (
     <>
-      <PageHeader title="Reports & Analytics" subtitle="Business performance: sales, sellers, loyalty and custom reports." crumbs={[['Reports']]}
+      <PageHeader title={t('reports.page.title')} subtitle={t('reports.page.subtitle')} crumbs={[[t('reports.page.crumb')]]}
         actions={tab !== 'loyalty' && <ReportPeriod range={range} onChange={setRange} />} />
-      <Tabs value={tab} onChange={t => setParams({ tab: t }, { replace: true })} tabs={TABS.map(([k, l]) => [k, l] as [Tab, string])} />
+      <Tabs value={tab} onChange={setTab} tabs={TABS.map(k => [k, t(`reports.tabs.${k}`)] as [Tab, string])} />
       {tab === 'overview' && <OverviewReport range={range} />}
       {tab === 'sales' && <SalesReport range={range} />}
       {tab === 'loyalty' && <LoyaltyOverview />}

@@ -1,39 +1,40 @@
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Award, Coins, Scale, Wallet } from 'lucide-react';
 import { earningsApi } from '../../api/services';
 import { useLoad } from '../../hooks/useLoad';
 import { DataTable, Empty, ErrorNote, Kpi, KpiRow, Loading, Panel } from '../../components/ui';
-import { num, xaf } from '../../utils/format';
-import { signedXaf } from '../../utils/earnings';
+import { monthYear, num, signedXaf, xaf } from '../../utils/format';
 import { StatementsTable } from './StatementsTable';
 
 /** The current month so far (live): what sellers have earned and where commission comes from. */
 export function OverviewTab() {
+  const { t } = useTranslation();
   const { data, error, loading, reload } = useLoad(() => earningsApi.overview(), []);
   if (loading && !data) return <Loading />;
   if (!data) return <ErrorNote error={error} retry={reload} />;
-  const t = data.period.totals;
-  const month = new Date(`${data.period.starts_on.slice(0, 10)}T12:00:00Z`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+  const totals = data.period.totals;
+  const month = monthYear(data.period.starts_on);
   return (
     <>
       <KpiRow>
-        <Kpi tone="gold" icon={<Coins size={22} />} value={xaf(t.commission_xaf)} label={`Commissions · ${month}`} />
-        <Kpi tone="purple" icon={<Award size={22} />} value={xaf(t.bonus_xaf)} label="Target bonuses (reached so far)" />
-        <Kpi tone="blue" icon={<Scale size={22} />} value={signedXaf(t.adjustments_xaf)} label="Adjustments" />
-        <Kpi tone="green" icon={<Wallet size={22} />} value={xaf(t.payable_xaf)} label={`Payable so far (${num(t.sellers)} sellers)`} to={`/commissions/periods/${data.period.id}`} />
+        <Kpi tone="gold" icon={<Coins size={22} />} value={xaf(totals.commission_xaf)} label={t('commissions.overview.kpiCommissions', { month })} />
+        <Kpi tone="purple" icon={<Award size={22} />} value={xaf(totals.bonus_xaf)} label={t('commissions.overview.kpiBonuses')} />
+        <Kpi tone="blue" icon={<Scale size={22} />} value={signedXaf(totals.adjustments_xaf)} label={t('commissions.overview.kpiAdjustments')} />
+        <Kpi tone="green" icon={<Wallet size={22} />} value={xaf(totals.payable_xaf)} label={t('commissions.overview.kpiPayable', { sellers: num(totals.sellers) })} to={`/commissions/periods/${data.period.id}`} />
       </KpiRow>
       <div className="grid-form wide-left">
-        <Panel title="Top Earners This Month" action={<Link className="link" to={`/commissions/periods/${data.period.id}`}>All sellers</Link>}>
-          {data.topEarners.length ? <StatementsTable rows={data.topEarners} /> : <Empty title="No earnings yet this month" />}
+        <Panel title={t('commissions.overview.topEarners')} action={<Link className="link" to={`/commissions/periods/${data.period.id}`}>{t('commissions.overview.allSellers')}</Link>}>
+          {data.topEarners.length ? <StatementsTable rows={data.topEarners} /> : <Empty title={t('commissions.overview.noEarnings')} />}
         </Panel>
-        <Panel title="Commission by Product">
+        <Panel title={t('commissions.overview.byProduct')}>
           {data.topProducts.length ? (
             <DataTable rows={data.topProducts} rowKey={p => p.product_name} columns={[
-              { header: 'Product', cell: p => <b>{p.product_name}</b> },
-              { header: 'Units', align: 'right', cell: p => num(p.units) },
-              { header: 'Commission', align: 'right', cell: p => xaf(p.commission_xaf) },
+              { header: t('commissions.overview.colProduct'), cell: p => <b>{p.product_name}</b> },
+              { header: t('commissions.overview.colUnits'), align: 'right', cell: p => num(p.units) },
+              { header: t('commissions.overview.colCommission'), align: 'right', cell: p => xaf(p.commission_xaf) },
             ]} />
-          ) : <Empty title="No commission yet" />}
+          ) : <Empty title={t('commissions.overview.noCommission')} />}
         </Panel>
       </div>
     </>

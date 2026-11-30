@@ -1,16 +1,20 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Plus, Shield, ShoppingCart, UserCheck, Users } from 'lucide-react';
 import { staffApi } from '../../api/services';
 import { usePagedQuery } from '../../hooks/usePagedQuery';
 import { useDebouncedState } from '../../hooks/useDebounced';
 import { Avatar, DataTable, ErrorNote, FilterBar, Kpi, KpiRow, PageHeader, Pager, Panel, SearchInput, SelectFilter, TitleCell, ListState } from '../../components/ui';
 import { RolePill, StatusPill } from '../../components/domain';
+import { useSharedLabels } from '../../i18n/shared';
 import { ago, num } from '../../utils/format';
-import { ROLE_LABEL } from '../../utils/labels';
 import type { Role } from '../../types/models';
+import { ROLES as ROLE_CODES } from '../../utils/codes';
 
 export function UsersListPage() {
+  const { t } = useTranslation();
+  const S = useSharedLabels();
   const nav = useNavigate();
   const [q, setQ, search] = useDebouncedState('');
   const [role, setRole] = useState('');
@@ -21,29 +25,30 @@ export function UsersListPage() {
 
   return (
     <>
-      <PageHeader title="Users" subtitle="Manage staff accounts, roles and sales location assignments." crumbs={[['Users']]}
-        actions={<button className="btn gold" onClick={() => nav('/users/new')}><Plus size={18} />Add User</button>} />
+      <PageHeader title={t('users.list.title')} subtitle={t('users.list.subtitle')} crumbs={[[t('users.list.crumb')]]}
+        actions={<button className="btn gold" onClick={() => nav('/users/new')}><Plus size={18} />{t('users.list.addUser')}</button>} />
       <ErrorNote error={error} retry={reload} />
       <KpiRow>
-        <Kpi tone="navy" icon={<Users />} value={num(summary?.total ?? 0)} label="Total Users" />
-        <Kpi tone="teal" icon={<Shield />} value={num(count('ADMIN'))} label="Administrators" />
-        <Kpi tone="blue" icon={<UserCheck />} value={num(count('INVENTORY_MANAGER'))} label="Inventory Managers" />
-        <Kpi tone="purple" icon={<ShoppingCart />} value={num(count('SELLER'))} label="Sellers" />
+        <Kpi tone="navy" icon={<Users />} value={num(summary?.total ?? 0)} label={t('users.list.kpiTotal')} />
+        <Kpi tone="teal" icon={<Shield />} value={num(count('ADMIN'))} label={t('users.list.kpiAdmins')} />
+        <Kpi tone="blue" icon={<UserCheck />} value={num(count('INVENTORY_MANAGER'))} label={t('users.list.kpiManagers')} />
+        <Kpi tone="purple" icon={<ShoppingCart />} value={num(count('SELLER'))} label={t('users.list.kpiSellers')} />
       </KpiRow>
       <Panel>
         <FilterBar>
-          <SearchInput value={q} onChange={setQ} placeholder="Search name, email or phone…" />
-          <SelectFilter label="Role" value={role} onChange={setRole} allLabel="All Roles" options={Object.entries(ROLE_LABEL)} />
-          <SelectFilter label="Status" value={status} onChange={setStatus} allLabel="All Status" options={[['true', 'Active'], ['false', 'Inactive']]} />
+          <SearchInput value={q} onChange={setQ} placeholder={t('users.list.searchPlaceholder')} />
+          <SelectFilter label={t('users.list.roleFilter')} value={role} onChange={setRole} allLabel={t('users.list.allRoles')} options={ROLE_CODES.map(r => [r, S.role(r)] as [string, string])} />
+          <SelectFilter label={t('users.list.statusFilter')} value={status} onChange={setStatus} allLabel={t('users.list.allStatus')}
+            options={[['true', t('users.list.active')], ['false', t('users.list.inactive')]]} />
         </FilterBar>
-        <ListState loading={loading} data={data} items={items} empty={{ title: 'No users found', text: 'Adjust the filters or add a user.' }}>
+        <ListState loading={loading} data={data} items={items} empty={{ title: t('users.list.emptyTitle'), text: t('users.list.emptyText') }}>
           <DataTable rows={items} rowKey={u => u.id} onRowClick={u => nav(`/users/${u.id}`)} columns={[
-            { header: 'User', cell: u => <TitleCell lead={<Avatar name={u.full_name} url={u.image_url} />} title={u.full_name} sub={u.email} /> },
-            { header: 'Role', cell: u => <RolePill role={u.role} sellerRole={u.seller_role} /> },
-            { header: 'Phone', cell: u => u.phone ?? '—' },
-            { header: 'Locations', align: 'right', cell: u => (u.role === 'SELLER' ? num(u.operation_count) : '—') },
-            { header: 'Status', cell: u => <StatusPill active={u.active} /> },
-            { header: 'Last Login', cell: u => (u.last_login_at ? ago(u.last_login_at) : 'Never') },
+            { header: t('users.list.colUser'), cell: u => <TitleCell lead={<Avatar name={u.full_name} url={u.image_url} />} title={u.full_name} sub={u.email} /> },
+            { header: t('users.list.colRole'), cell: u => <RolePill role={u.role} sellerRole={u.seller_role} /> },
+            { header: t('users.list.colPhone'), cell: u => u.phone ?? '—' },
+            { header: t('users.list.colLocations'), align: 'right', cell: u => (u.role === 'SELLER' ? num(u.operation_count) : '—') },
+            { header: t('users.list.colStatus'), cell: u => <StatusPill active={u.active} /> },
+            { header: t('users.list.colLastLogin'), cell: u => (u.last_login_at ? ago(u.last_login_at) : t('users.list.never')) },
           ]} />
         </ListState>
         <Pager {...pager} />

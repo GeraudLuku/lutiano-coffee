@@ -1,9 +1,10 @@
 import { toast } from '../../components/ui';
+import i18n from '../../i18n';
 
 /** Opens a print view with one QR code, its location name and a subtitle. {@code src} is an image URL (e.g. an object URL). */
 export function printQr(src: string | undefined, code: string, name: string, subtitle: string) {
   const w = window.open('', '_blank', 'width=800,height=1000');
-  if (!w || !src) { toast('Allow pop-ups to print the QR code.', 'error'); return; }
+  if (!w || !src) { toast(i18n.t('locations.qrPrint.popupsBlocked'), 'error'); return; }
   const doc = w.document;
   doc.title = `${code} QR`;
   const style = doc.createElement('style');

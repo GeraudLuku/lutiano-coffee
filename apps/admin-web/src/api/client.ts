@@ -1,4 +1,5 @@
 import type { Session } from '../types/models';
+import i18n from '../i18n';
 
 // Order: runtime config (/config.js, set when the container starts) > VITE_API_BASE (local development) > localhost default.
 export const API_BASE: string =
@@ -32,7 +33,7 @@ function authHeaders(extra?: Record<string, string>): Record<string, string> {
 
 async function failure(r: Response): Promise<never> {
   if (r.status === 401) { saveSession(null); window.dispatchEvent(new Event(SIGNED_OUT_EVENT)); }
-  let message = r.status === 403 ? 'You do not have permission to do this.' : `Request failed (${r.status}).`;
+  let message = r.status === 403 ? i18n.t('ui.forbidden') : i18n.t('ui.requestFailed', { status: r.status });
   try { const body = await r.json(); message = body?.error?.message ?? body?.message ?? message; } catch { /* not JSON */ }
   throw new ApiError(r.status, message);
 }

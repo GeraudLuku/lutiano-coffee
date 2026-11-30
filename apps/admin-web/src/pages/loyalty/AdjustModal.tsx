@@ -1,13 +1,17 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { customersApi, loyaltyApi } from '../../api/services';
 import { useAction } from '../../hooks/useAction';
 import { useLoad } from '../../hooks/useLoad';
 import { useDebouncedState } from '../../hooks/useDebounced';
 import { Field, FormGrid, FormModal, Note } from '../../components/ui';
-import { ADJUSTMENT_REASON, pts } from '../../utils/loyalty';
+import { useLoyaltyLabels } from '../../i18n/shared';
 
 /** Design 8.4: manual add or deduct with a reason. Deductions cannot take a balance below zero. */
 export function AdjustModal({ customerId, onClose, onDone }: { customerId?: string; onClose: () => void; onDone: () => void }) {
+  const { t } = useTranslation();
+  const L = useLoyaltyLabels();
+  const m = 'loyalty.adjust';
   const [find, setFind, search] = useDebouncedState('');
   const members = useLoad(() => (customerId ? Promise.resolve([]) : customersApi.list({ q: search, size: 10 }).then(p => p.items)), [customerId, search]);
   const [member, setMember] = useState(customerId ?? '');
@@ -16,42 +20,42 @@ export function AdjustModal({ customerId, onClose, onDone }: { customerId?: stri
   const [reason, setReason] = useState('GOODWILL');
   const [note, setNote] = useState('');
   const { busy, error, run } = useAction();
-  const chosen = (members.data ?? []).find(m => m.id === member);
+  const chosen = (members.data ?? []).find(x => x.id === member);
 
   async function submit() {
-    const ok = await run(() => loyaltyApi.adjust({ customerId: member, points: direction * Number(amount), reason, note }), 'Points adjusted.');
+    const ok = await run(() => loyaltyApi.adjust({ customerId: member, points: direction * Number(amount), reason, note }), t(`${m}.done`));
     if (ok) onDone();
   }
 
   return (
-    <FormModal title="New points adjustment" submitLabel={direction > 0 ? 'Add Points' : 'Deduct Points'} busy={busy} error={error} onSubmit={submit} onClose={onClose}>
+    <FormModal title={t(`${m}.title`)} submitLabel={direction > 0 ? t(`${m}.addPoints`) : t(`${m}.deductPoints`)} busy={busy} error={error} onSubmit={submit} onClose={onClose}>
       {!customerId && (
-        <Field label="Find member" hint="Name, phone or member code">
-          <input className="input" value={find} onChange={e => setFind(e.target.value)} placeholder="Search…" autoFocus />
+        <Field label={t(`${m}.findMember`)} hint={t(`${m}.findHint`)}>
+          <input className="input" value={find} onChange={e => setFind(e.target.value)} placeholder={t(`${m}.search`)} autoFocus />
         </Field>
       )}
       {!customerId && (
-        <Field label="Member" required hint={chosen ? `Balance: ${pts(chosen.points_balance)}` : members.data?.length === 10 ? 'Showing the first 10 matches; refine the search.' : undefined}>
+        <Field label={t(`${m}.member`)} required hint={chosen ? t(`${m}.balance`, { points: L.pts(chosen.points_balance) }) : members.data?.length === 10 ? t(`${m}.moreMatches`) : undefined}>
           <select className="input" value={member} onChange={e => setMember(e.target.value)} required>
-            <option value="">Choose a member…</option>{(members.data ?? []).map(m => <option key={m.id} value={m.id}>{m.full_name} ({m.code} · {m.phone})</option>)}
+            <option value="">{t(`${m}.chooseMember`)}</option>{(members.data ?? []).map(x => <option key={x.id} value={x.id}>{x.full_name} ({x.code} · {x.phone})</option>)}
           </select>
         </Field>
       )}
       <FormGrid>
-        <Field label="Type" required>
+        <Field label={t(`${m}.type`)} required>
           <select className="input" value={direction} onChange={e => setDirection(Number(e.target.value) as 1 | -1)}>
-            <option value={1}>Add points</option><option value={-1}>Deduct points</option>
+            <option value={1}>{t(`${m}.addOption`)}</option><option value={-1}>{t(`${m}.deductOption`)}</option>
           </select>
         </Field>
-        <Field label="Points" required><input className="input" type="number" min={1} step={1} value={amount} onChange={e => setAmount(e.target.value)} required /></Field>
+        <Field label={t(`${m}.points`)} required><input className="input" type="number" min={1} step={1} value={amount} onChange={e => setAmount(e.target.value)} required /></Field>
       </FormGrid>
-      <Field label="Reason" required>
+      <Field label={t(`${m}.reason`)} required>
         <select className="input" value={reason} onChange={e => setReason(e.target.value)}>
-          {Object.entries(ADJUSTMENT_REASON).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+          {L.adjustmentReasons.map(k => <option key={k} value={k}>{L.adjustmentReason(k)}</option>)}
         </select>
       </Field>
-      <Field label="Explanation" required><textarea className="input" rows={2} value={note} onChange={e => setNote(e.target.value)} required maxLength={500} /></Field>
-      <Note>{direction > 0 ? 'Added points form a new batch that expires on the normal schedule.' : 'Deductions use the earliest-expiring points first and cannot go below zero.'}</Note>
+      <Field label={t(`${m}.explanation`)} required><textarea className="input" rows={2} value={note} onChange={e => setNote(e.target.value)} required maxLength={500} /></Field>
+      <Note>{direction > 0 ? t(`${m}.addNote`) : t(`${m}.deductNote`)}</Note>
     </FormModal>
   );
 }

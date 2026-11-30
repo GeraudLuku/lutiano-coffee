@@ -1,5 +1,7 @@
 package com.lutiano.api.service.customer;
 
+import org.springframework.http.HttpStatus;
+import com.lutiano.api.exception.ApiException;
 import com.lutiano.api.repository.account.AccountRepository;
 import com.lutiano.api.service.audit.AuditService;
 import com.lutiano.api.service.auth.TokenService;
@@ -57,7 +59,7 @@ public class CustomerProfileService {
 
   /** What the app shows about the signed-in customer. The password hash never leaves the server. */
   public Map<String, Object> profile(String id) {
-    Map<String, Object> c = customers.byId(id).orElseThrow(() -> Validate.notFound("Account not found."));
+    Map<String, Object> c = customers.byId(id).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Account not found.", "msg.account_not_found"));
     Map<String, Object> out = new LinkedHashMap<>();
     for (String k : List.of("id", "code", "full_name", "phone", "email", "language", "birth_date", "image_url", "two_factor_enabled", "marketing_consent", "tier_code", "created_at"))
       out.put(k, c.get(k));
@@ -71,9 +73,9 @@ public class CustomerProfileService {
   public Map<String, Object> update(Actor me, CustomerProfileRequest in) {
     String name = Validate.text(in.fullName(), "Full name", 150);
     String email = in.email() == null || in.email().isBlank() ? null : Validate.email(in.email());
-    if (email != null && customers.emailTaken(email, me.id())) throw Validate.conflict("This email is already used by another account.");
+    if (email != null && customers.emailTaken(email, me.id())) throw new ApiException(HttpStatus.CONFLICT, "This email is already used by another account.", "msg.this_email_is_already_used_by_another");
     String language = Validate.language(in.language(), "fr");
-    if (in.birthDate() != null && !in.birthDate().isBefore(LocalDate.now())) throw Validate.bad("Enter a valid date of birth.");
+    if (in.birthDate() != null && !in.birthDate().isBefore(LocalDate.now())) throw new ApiException(HttpStatus.BAD_REQUEST, "Enter a valid date of birth.", "msg.enter_a_valid_date_of_birth");
     customers.updateProfile(me.id(), name, email, language, in.birthDate() == null ? null : Date.valueOf(in.birthDate()), Boolean.TRUE.equals(in.marketingConsent()));
     audit.log(me, "PROFILE_UPDATED", "customer", me.id());
     return profile(me.id());
@@ -91,7 +93,7 @@ public class CustomerProfileService {
   /** Sends a code to the new number; the number changes only when the code is entered. */
   public Map<String, Object> startPhoneChange(Actor me, String rawPhone) {
     String phone = Phones.require(rawPhone, "Phone");
-    if (points.phoneTaken(phone, me.id())) throw Validate.conflict("This number belongs to another account.");
+    if (points.phoneTaken(phone, me.id())) throw new ApiException(HttpStatus.CONFLICT, "This number belongs to another account.", "msg.this_number_belongs_to_another_account");
     redis.opsForValue().set("cphone:" + me.id(), phone, Duration.ofMinutes(30));
     codes.send(PHONE_CHANGE, me.id(), me.id(), me.fullName(), phone, language(me.id()));
     return Map.of("status", "sent", "resendAfterSeconds", otp.cooldownSeconds());
@@ -100,9 +102,9 @@ public class CustomerProfileService {
   @Transactional
   public Map<String, Object> confirmPhoneChange(Actor me, String code) {
     String phone = redis.opsForValue().get("cphone:" + me.id());
-    if (phone == null) throw Validate.bad("This code has expired, or none was requested. Ask for a new one.");
+    if (phone == null) throw new ApiException(HttpStatus.BAD_REQUEST, "This code has expired, or none was requested. Ask for a new one.", "msg.this_code_has_expired_or_none_was");
     otp.verify(PHONE_CHANGE, me.id(), code);
-    if (points.phoneTaken(phone, me.id())) throw Validate.conflict("This number belongs to another account.");
+    if (points.phoneTaken(phone, me.id())) throw new ApiException(HttpStatus.CONFLICT, "This number belongs to another account.", "msg.this_number_belongs_to_another_account");
     customers.setPhone(me.id(), phone);
     redis.delete("cphone:" + me.id());
     audit.log(me, "PHONE_CHANGED", "customer", me.id());
@@ -114,16 +116,16 @@ public class CustomerProfileService {
   /** Changes the password; a customer who signed up without one just sets it. */
   public void changePassword(Actor me, String currentPassword, String newPassword) {
     String hash = (String) customers.byId(me.id()).orElseThrow().get("password_hash");
-    if (hash != null && (currentPassword == null || !encoder.matches(currentPassword, hash))) throw Validate.bad("Current password is incorrect.");
+    if (hash != null && (currentPassword == null || !encoder.matches(currentPassword, hash))) throw new ApiException(HttpStatus.BAD_REQUEST, "Current password is incorrect.", "msg.current_password_is_incorrect");
     Validate.password(newPassword);
-    if (hash != null && newPassword.equals(currentPassword)) throw Validate.bad("Choose a password different from the current one.");
+    if (hash != null && newPassword.equals(currentPassword)) throw new ApiException(HttpStatus.BAD_REQUEST, "Choose a password different from the current one.", "msg.choose_a_password_different_from_the_current");
     customers.setPassword(me.id(), encoder.encode(newPassword));
     audit.log(me, "PASSWORD_CHANGED", "customer", me.id());
   }
 
   /** The second step after the password needs a password to follow. */
   public Map<String, Object> setTwoFactor(Actor me, boolean on) {
-    if (on && customers.byId(me.id()).orElseThrow().get("password_hash") == null) throw Validate.conflict("Set a password first: the second step is asked after it.");
+    if (on && customers.byId(me.id()).orElseThrow().get("password_hash") == null) throw new ApiException(HttpStatus.CONFLICT, "Set a password first: the second step is asked after it.", "msg.set_a_password_first_the_second_step");
     customers.setTwoFactor(me.id(), on);
     audit.log(me, "TWO_FACTOR_CHANGED", "customer", me.id(), on ? "on" : "off");
     return profile(me.id());
@@ -144,7 +146,7 @@ public class CustomerProfileService {
   public PageResponse<Map<String, Object>> favourites(Actor me, PageRequest req) { return customers.favourites(me.id(), req); }
 
   public Map<String, Object> addFavourite(Actor me, String productId) {
-    if (!customers.favouritable(Validate.id(productId, "Product"))) throw Validate.notFound("Product not found.");
+    if (!customers.favouritable(Validate.id(productId, "Product"))) throw new ApiException(HttpStatus.NOT_FOUND, "Product not found.", "msg.product_not_found");
     customers.addFavourite(me.id(), productId);
     return Map.of("favourite", true);
   }
@@ -167,7 +169,7 @@ public class CustomerProfileService {
   public void delete(Actor me, String password, String code) {
     Map<String, Object> c = customers.byId(me.id()).orElseThrow();
     String hash = (String) c.get("password_hash");
-    if (hash != null) { if (password == null || !encoder.matches(password, hash)) throw Validate.bad("Password is incorrect."); }
+    if (hash != null) { if (password == null || !encoder.matches(password, hash)) throw new ApiException(HttpStatus.BAD_REQUEST, "Password is incorrect.", "msg.password_is_incorrect"); }
     else otp.verify(DELETE, me.id(), code);
     audit.log(me, "ACCOUNT_DELETED", "customer", me.id());
     customers.anonymise(me.id());

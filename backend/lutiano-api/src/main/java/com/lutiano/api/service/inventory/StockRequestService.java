@@ -1,5 +1,7 @@
 package com.lutiano.api.service.inventory;
 
+import org.springframework.http.HttpStatus;
+import com.lutiano.api.exception.ApiException;
 import static com.lutiano.api.service.inventory.TransferService.APPROVED;
 import static com.lutiano.api.service.inventory.TransferService.CANCELLED;
 import static com.lutiano.api.service.inventory.TransferService.IN_TRANSIT;
@@ -74,28 +76,28 @@ public class StockRequestService {
   @Transactional
   public Map<String, Object> create(Actor actor, Input in) {
     if (actor.isSeller() && !REQUESTING_SELLER_ROLES.contains(actors.sellerRole(actor.id())))
-      throw Validate.forbidden("Your role cannot request stock. Ask your inventory manager.");
+      throw new ApiException(HttpStatus.FORBIDDEN, "Your role cannot request stock. Ask your inventory manager.", "msg.your_role_cannot_request_stock_ask_your");
     String operationId = Validate.id(in.operationId(), "Sales location");
     current.requireOperationAccess(actor, operationId);
-    if (in.items() == null || in.items().isEmpty()) throw Validate.bad("Choose at least one product.");
-    if (in.items().size() > MAX_ITEMS) throw Validate.bad("A request can have at most " + MAX_ITEMS + " products.");
+    if (in.items() == null || in.items().isEmpty()) throw new ApiException(HttpStatus.BAD_REQUEST, "Choose at least one product.", "msg.choose_at_least_one_product");
+    if (in.items().size() > MAX_ITEMS) throw new ApiException(HttpStatus.BAD_REQUEST, "A request can have at most " + MAX_ITEMS + " products.", "msg.a_request_can_have_at_most_products", String.valueOf(MAX_ITEMS));
     String key = Validate.optional(in.idempotencyKey(), "Idempotency key", 64);
     var existing = requests.idByKey(actor.id(), key);
     if (existing.isPresent()) return detail(actor, existing.get());   // the same request sent again (a retry after a lost answer)
     LocalDate today = Periods.today();
     if (in.neededBy() != null && (in.neededBy().isBefore(today) || in.neededBy().isAfter(today.plusDays(MAX_DAYS_AHEAD))))
-      throw Validate.bad("The requested delivery date must be within the next " + MAX_DAYS_AHEAD + " days.");
+      throw new ApiException(HttpStatus.BAD_REQUEST, "The requested delivery date must be within the next " + MAX_DAYS_AHEAD + " days.", "msg.the_requested_delivery_date_must_be_within", String.valueOf(MAX_DAYS_AHEAD));
     String reason = Validate.optional(in.reason(), "Reason", 500);
-    if (!operations.isActive(operationId)) throw Validate.conflict("Stock can only be sent to an active sales location.");
+    if (!operations.isActive(operationId)) throw new ApiException(HttpStatus.CONFLICT, "Stock can only be sent to an active sales location.", "msg.stock_can_only_be_sent_to_an");
 
     Set<String> seen = new HashSet<>();
     List<Map<String, Object>> lines = new ArrayList<>();
     for (StockRequestItemRequest item : in.items()) {
       String productId = Validate.id(item.productId(), "Product");
-      if (!seen.add(productId)) throw Validate.bad("Each product can only appear once in a request.");
+      if (!seen.add(productId)) throw new ApiException(HttpStatus.BAD_REQUEST, "Each product can only appear once in a request.", "msg.each_product_can_only_appear_once_in");
       int qty = Validate.range(item.quantity(), "Quantity", 1, MAX_QUANTITY);
       Map<String, Object> product = products.requireStockItem(productId);
-      if (!Boolean.TRUE.equals(product.get("active"))) throw Validate.conflict(product.get("name") + " is inactive and cannot be requested.");
+      if (!Boolean.TRUE.equals(product.get("active"))) throw new ApiException(HttpStatus.CONFLICT, product.get("name") + " is inactive and cannot be requested.", "msg.is_inactive_and_cannot_be_requested", String.valueOf(product.get("name")));
       lines.add(Map.of("productId", productId, "quantity", qty, "name", product.get("name")));
     }
 
@@ -117,19 +119,19 @@ public class StockRequestService {
   public Map<String, Object> approve(Actor actor, String id, String note) {
     Map<String, Object> r = lockInStatus(id, PENDING, "approved");
     policy.requireDifferentApprover(actor, r.get("requested_by"), "a stock request");
-    if (!operations.isActive((String) r.get("operation_id"))) throw Validate.conflict("The destination sales location is inactive.");
+    if (!operations.isActive((String) r.get("operation_id"))) throw new ApiException(HttpStatus.CONFLICT, "The destination sales location is inactive.", "msg.the_destination_sales_location_is_inactive");
     List<Map<String, Object>> lines = transfers.lockOfRequest(id);
     List<String> short_ = new ArrayList<>();
     for (Map<String, Object> line : lines) {
       int available = inventory.quantity(null, (String) line.get("product_id")), wanted = Rows.asInt(line.get("sent_quantity"));
       if (available < wanted) short_.add(products.get((String) line.get("product_id")).get("name") + " (" + available + " available, " + wanted + " requested)");
     }
-    if (!short_.isEmpty()) throw Validate.conflict("Not enough central stock: " + String.join("; ", short_) + ".");
+    if (!short_.isEmpty()) throw new ApiException(HttpStatus.CONFLICT, "Not enough central stock: " + String.join("; ", short_) + ".", "msg.not_enough_central_stock", String.valueOf(String.join("; ", short_)));
     String decision = Validate.optional(note, "Note", 500);
     for (Map<String, Object> line : lines) {
       String lineId = (String) line.get("id"), productId = (String) line.get("product_id");
       if (!ledger.take(null, productId, Rows.asInt(line.get("sent_quantity")), MovementType.ALLOCATION_OUT, StockLedger.Ref.of("allocation", lineId), actor.id(), null))
-        throw Validate.conflict("Central stock changed while approving. Try again.");
+        throw new ApiException(HttpStatus.CONFLICT, "Central stock changed while approving. Try again.", "msg.central_stock_changed_while_approving_try_again");
       transfers.approve(lineId, actor.id(), decision);
     }
     requests.approve(id, actor.id(), decision);
@@ -164,10 +166,10 @@ public class StockRequestService {
   /** The requester or staff may cancel before dispatch; approved stock goes back to central. */
   @Transactional
   public Map<String, Object> cancel(Actor actor, String id, String reason) {
-    Map<String, Object> r = requests.lock(Validate.id(id, "Request")).orElseThrow(() -> Validate.notFound("Request not found."));
+    Map<String, Object> r = requests.lock(Validate.id(id, "Request")).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Request not found.", "msg.request_not_found"));
     String status = (String) r.get("status");
-    if (!PENDING.equals(status) && !APPROVED.equals(status)) throw Validate.conflict("Only requests that have not been dispatched can be cancelled.");
-    if (actor.isSeller() && !actor.id().equals(r.get("requested_by"))) throw Validate.forbidden("You can only cancel your own requests.");
+    if (!PENDING.equals(status) && !APPROVED.equals(status)) throw new ApiException(HttpStatus.CONFLICT, "Only requests that have not been dispatched can be cancelled.", "msg.only_requests_that_have_not_been_dispatched");
+    if (actor.isSeller() && !actor.id().equals(r.get("requested_by"))) throw new ApiException(HttpStatus.FORBIDDEN, "You can only cancel your own requests.", "msg.you_can_only_cancel_your_own_requests");
     String why = Validate.text(reason, "Reason", 500);
     for (Map<String, Object> line : transfers.lockOfRequest(id)) {
       if (APPROVED.equals(status))
@@ -188,8 +190,8 @@ public class StockRequestService {
 
   /** One request with its products. A seller sees only their own. */
   public Map<String, Object> detail(Actor actor, String id) {
-    Map<String, Object> r = requests.find(Validate.id(id, "Request")).orElseThrow(() -> Validate.notFound("Request not found."));
-    if (actor.isSeller() && !actor.id().equals(r.get("requested_by"))) throw Validate.notFound("Request not found.");
+    Map<String, Object> r = requests.find(Validate.id(id, "Request")).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Request not found.", "msg.request_not_found"));
+    if (actor.isSeller() && !actor.id().equals(r.get("requested_by"))) throw new ApiException(HttpStatus.NOT_FOUND, "Request not found.", "msg.request_not_found");
     return requests.withItems(r, transfers.ofRequest(id));
   }
 
@@ -212,7 +214,7 @@ public class StockRequestService {
   }
 
   private Map<String, Object> lockInStatus(String id, String expected, String verb) {
-    return Validate.status(requests.lock(Validate.id(id, "Request")).orElseThrow(() -> Validate.notFound("Request not found.")), "request", verb, expected);
+    return Validate.status(requests.lock(Validate.id(id, "Request")).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Request not found.", "msg.request_not_found")), "request", verb, expected);
   }
 
   private void notifyRequester(String event, Map<String, Object> request, Map<String, String> params) {

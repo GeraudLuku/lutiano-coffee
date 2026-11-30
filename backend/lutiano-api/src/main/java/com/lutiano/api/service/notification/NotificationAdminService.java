@@ -1,5 +1,7 @@
 package com.lutiano.api.service.notification;
 
+import org.springframework.http.HttpStatus;
+import com.lutiano.api.exception.ApiException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -42,7 +44,7 @@ public class NotificationAdminService {
 
   public PageResponse<Map<String, Object>> deliveries(LocalDate from, LocalDate to, String status, String event, String q, PageRequest req) {
     if (status != null && !status.isBlank()) Validate.oneOf(status, "Status", STATUSES);
-    if (event != null && !event.isBlank() && !NotificationCatalog.exists(event)) throw Validate.bad("Unknown event.");
+    if (event != null && !event.isBlank() && !NotificationCatalog.exists(event)) throw new ApiException(HttpStatus.BAD_REQUEST, "Unknown event.", "msg.unknown_event");
     PageResponse<Map<String, Object>> page = repo.deliveries(Periods.startOrNull(from), Periods.endOrNull(to), status, event, q, req);
     page.items().forEach(d -> {
       d.put("event_name", NotificationCatalog.get((String) d.get("event_key")).name());
@@ -101,11 +103,11 @@ public class NotificationAdminService {
 
   @Transactional
   public void saveEvent(Actor actor, String key, NotificationEventRequest in) {
-    if (!NotificationCatalog.exists(key)) throw Validate.notFound("Unknown event.");
+    if (!NotificationCatalog.exists(key)) throw new ApiException(HttpStatus.NOT_FOUND, "Unknown event.", "msg.unknown_event");
     Event e = NotificationCatalog.get(key);
     String fr = text(e, in.fr(), "French text"), en = text(e, in.en(), "English text");
     boolean enabled = in.smsEnabled() == null || in.smsEnabled();
-    if (e.oneTimeCode() && !enabled) throw Validate.bad("Code messages cannot be switched off: people could not sign in or verify numbers.");
+    if (e.oneTimeCode() && !enabled) throw new ApiException(HttpStatus.BAD_REQUEST, "Code messages cannot be switched off: people could not sign in or verify numbers.", "msg.code_messages_cannot_be_switched_off_people");
     repo.setSms(key, enabled, actor.id());
     repo.saveTemplate(key, "fr", fr, actor.id());
     repo.saveTemplate(key, "en", en, actor.id());
@@ -115,9 +117,9 @@ public class NotificationAdminService {
   private static String text(Event e, String raw, String field) {
     String t = Validate.text(raw, field, MAX_TEXT);
     List<String> bad = NotificationCatalog.unknownPlaceholders(e, t);
-    if (!bad.isEmpty()) throw Validate.bad("The " + field.toLowerCase() + " uses {" + bad.get(0) + "}, which this message does not provide. Allowed: "
-        + e.placeholders().stream().map(p -> "{" + p + "}").toList() + ".");
-    if (e.oneTimeCode() && !t.contains("{code}")) throw Validate.bad("The " + field.toLowerCase() + " must contain {code}.");
+    if (!bad.isEmpty()) throw new ApiException(HttpStatus.BAD_REQUEST, "The " + field.toLowerCase() + " uses {" + bad.get(0) + "}, which this message does not provide. Allowed: "
+        + e.placeholders().stream().map(p -> "{" + p + "}").toList() + ".", "msg.placeholder_not_provided", String.valueOf(field.toLowerCase()), "{" + bad.get(0) + "}", String.valueOf(e.placeholders().stream().map(p -> "{" + p + "}").toList()));
+    if (e.oneTimeCode() && !t.contains("{code}")) throw new ApiException(HttpStatus.BAD_REQUEST, "The " + field.toLowerCase() + " must contain {code}.", "msg.placeholder_code_missing", String.valueOf(field.toLowerCase()), "{code}");
     return t;
   }
 
@@ -141,7 +143,7 @@ public class NotificationAdminService {
     List<String> ids = staffIds == null ? List.of() : staffIds.stream().map(i -> Validate.id(i, "Staff member")).toList();
     Set<String> withPhone = new HashSet<>();
     repo.approverCandidates().forEach(p -> { if (Phones.normalize((String) p.get("phone")) != null) withPhone.add((String) p.get("id")); });
-    if (!withPhone.containsAll(ids)) throw Validate.bad("Everyone chosen needs a valid mobile number in their profile.");
+    if (!withPhone.containsAll(ids)) throw new ApiException(HttpStatus.BAD_REQUEST, "Everyone chosen needs a valid mobile number in their profile.", "msg.everyone_chosen_needs_a_valid_mobile_number");
     repo.setApprovers(ids);
     audit.log(actor, "APPROVAL_ALERTS_CHANGED", "notification", null, ids.size() + " people receive approval alerts");
   }

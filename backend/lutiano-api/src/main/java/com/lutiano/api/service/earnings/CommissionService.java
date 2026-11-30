@@ -1,5 +1,7 @@
 package com.lutiano.api.service.earnings;
 
+import org.springframework.http.HttpStatus;
+import com.lutiano.api.exception.ApiException;
 import com.lutiano.api.repository.staff.StaffRepository;
 import java.time.LocalDate;
 import java.util.List;
@@ -60,7 +62,7 @@ public class CommissionService {
   @Transactional
   public Map<String, Object> saveRule(Actor actor, CommissionRuleRequest in) {
     String productId = Validate.id(in.productId(), "Product");
-    Map<String, Object> product = products.findById(productId).orElseThrow(() -> Validate.bad("Product not found."));
+    Map<String, Object> product = products.findById(productId).orElseThrow(() -> new ApiException(HttpStatus.BAD_REQUEST, "Product not found.", "msg.product_not_found"));
     String role = Validate.oneOf(in.sellerRole(), "Seller role", SellerRoles.CHANNEL.keySet());
     String basis = Validate.oneOf(in.basis(), "Commission basis", BASES);
     int rate = FIXED_PER_UNIT.equals(basis) ? Validate.range(in.rate(), "Commission per unit (XAF)", 1, 1_000_000)
@@ -75,8 +77,8 @@ public class CommissionService {
   /** Stops paying commission on a product for a role from now on. */
   @Transactional
   public void endRule(Actor actor, String id) {
-    Map<String, Object> r = commissions.rule(Validate.id(id, "Rule")).orElseThrow(() -> Validate.notFound("Commission rule not found."));
-    if (r.get("superseded_at") != null) throw Validate.conflict("This rule has already ended.");
+    Map<String, Object> r = commissions.rule(Validate.id(id, "Rule")).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Commission rule not found.", "msg.commission_rule_not_found"));
+    if (r.get("superseded_at") != null) throw new ApiException(HttpStatus.CONFLICT, "This rule has already ended.", "msg.this_rule_has_already_ended");
     commissions.supersede(id, actor.id());
     audit.log(actor, "COMMISSION_RULE_ENDED", "product", (String) r.get("product_id"), r.get("product_name") + " · " + r.get("seller_role"));
   }

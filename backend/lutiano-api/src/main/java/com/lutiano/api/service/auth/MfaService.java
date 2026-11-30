@@ -1,5 +1,7 @@
 package com.lutiano.api.service.auth;
 
+import org.springframework.http.HttpStatus;
+import com.lutiano.api.exception.ApiException;
 import java.security.SecureRandom;
 import java.time.Duration;
 import java.util.Base64;
@@ -40,7 +42,7 @@ public class MfaService {
   public Map<String, Object> challenge(Map<String, Object> user) {
     String id = (String) user.get("id");
     if (Phones.normalize((String) user.get("phone")) == null)
-      throw Validate.forbidden("Your account has no valid mobile number, which two-step sign-in needs. Ask another administrator to add it to your profile.");
+      throw new ApiException(HttpStatus.FORBIDDEN, "Your account has no valid mobile number, which two-step sign-in needs. Ask another administrator to add it to your profile.", "msg.your_account_has_no_valid_mobile_number");
     byte[] bytes = new byte[32];
     RANDOM.nextBytes(bytes);
     String token = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
@@ -57,7 +59,7 @@ public class MfaService {
 
   /** Sends a new code for an open challenge. */
   public Map<String, Object> resend(String challenge) {
-    sendCode(staff.findById(staffId(challenge)).orElseThrow(() -> Validate.unauthorized("Your sign-in expired. Sign in again.")), false);
+    sendCode(staff.findById(staffId(challenge)).orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "Your sign-in expired. Sign in again.", "msg.your_sign_in_expired_sign_in_again")), false);
     return Map.of("resendAfterSeconds", otp.cooldownSeconds());
   }
 
@@ -65,7 +67,7 @@ public class MfaService {
   public String verify(String challenge, String code) {
     String id = staffId(challenge);
     otp.verify(PURPOSE, id, code);
-    Map<String, Object> user = staff.findById(id).orElseThrow(() -> Validate.unauthorized("Your sign-in expired. Sign in again."));
+    Map<String, Object> user = staff.findById(id).orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "Your sign-in expired. Sign in again.", "msg.your_sign_in_expired_sign_in_again"));
     if (user.get("mfa_enrolled_at") == null) staff.markMfaEnrolled(id);
     redis.delete("mfa:" + challenge);
     return id;
@@ -78,7 +80,7 @@ public class MfaService {
 
   private String staffId(String challenge) {
     String id = challenge == null || challenge.isBlank() ? null : redis.opsForValue().get("mfa:" + challenge);
-    if (id == null) throw Validate.unauthorized("Your sign-in expired. Sign in again.");
+    if (id == null) throw new ApiException(HttpStatus.UNAUTHORIZED, "Your sign-in expired. Sign in again.", "msg.your_sign_in_expired_sign_in_again");
     return id;
   }
 }

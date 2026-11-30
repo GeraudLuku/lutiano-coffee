@@ -19,12 +19,6 @@ public final class Validate {
 
   private Validate() {}
 
-  public static ResponseStatusException bad(String message) { return new ResponseStatusException(HttpStatus.BAD_REQUEST, message); }
-  public static ResponseStatusException conflict(String message) { return new ResponseStatusException(HttpStatus.CONFLICT, message); }
-  public static ResponseStatusException notFound(String message) { return new ResponseStatusException(HttpStatus.NOT_FOUND, message); }
-  public static ResponseStatusException forbidden(String message) { return new ResponseStatusException(HttpStatus.FORBIDDEN, message); }
-  public static ResponseStatusException tooMany(String message) { return new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, message); }
-  public static ResponseStatusException unauthorized(String message) { return new ResponseStatusException(HttpStatus.UNAUTHORIZED, message); }
 
   public static String text(String value, String field, int max) {
     if (value == null || value.isBlank()) throw required(field);

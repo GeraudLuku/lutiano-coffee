@@ -1,5 +1,7 @@
 package com.lutiano.api.service.payment;
 
+import org.springframework.http.HttpStatus;
+import com.lutiano.api.exception.ApiException;
 import com.lutiano.api.models.request.PageRequest;
 import com.lutiano.api.models.response.PageResponse;
 import java.time.LocalDate;
@@ -37,11 +39,11 @@ public class PaymentService {
 
   /** Admins can rename a method or set its merchant account; only methods with an integration can be enabled. Cash stays enabled. */
   public Map<String, Object> updateMethod(Actor actor, String code, PaymentMethodRequest in) {
-    Map<String, Object> m = payments.method(code).orElseThrow(() -> Validate.notFound("Payment method not found."));
+    Map<String, Object> m = payments.method(code).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Payment method not found.", "msg.payment_method_not_found"));
     boolean enabled = in.enabled() == null ? Boolean.TRUE.equals(m.get("enabled")) : in.enabled();
     if (enabled && !Boolean.TRUE.equals(m.get("available")))
-      throw Validate.conflict(m.get("label") + " is not available yet: its provider integration has not been set up.");
-    if (CASH.equals(code) && !enabled) throw Validate.conflict("Cash cannot be switched off: it is the only available payment method.");
+      throw new ApiException(HttpStatus.CONFLICT, m.get("label") + " is not available yet: its provider integration has not been set up.", "msg.is_not_available_yet_its_provider_integration", String.valueOf(m.get("label")));
+    if (CASH.equals(code) && !enabled) throw new ApiException(HttpStatus.CONFLICT, "Cash cannot be switched off: it is the only available payment method.", "msg.cash_cannot_be_switched_off_it_is");
     payments.updateMethod(code, Validate.text(in.label(), "Label", 60), Validate.optional(in.merchantAccount(), "Merchant account", 60), enabled);
     audit.log(actor, "PAYMENT_METHOD_UPDATED", "payment_method", null, code + (enabled ? " enabled" : " disabled"));
     return payments.method(code).orElseThrow();
@@ -49,9 +51,9 @@ public class PaymentService {
 
   /** Fails unless the method exists, has an integration and is enabled. Called before a sale is recorded. */
   public void requireUsable(String code) {
-    Map<String, Object> m = payments.method(code).orElseThrow(() -> Validate.bad("Unknown payment method: " + code + "."));
+    Map<String, Object> m = payments.method(code).orElseThrow(() -> new ApiException(HttpStatus.BAD_REQUEST, "Unknown payment method: " + code + ".", "msg.unknown_payment_method_2", String.valueOf(code)));
     if (!Boolean.TRUE.equals(m.get("available")) || !Boolean.TRUE.equals(m.get("enabled")))
-      throw Validate.conflict(m.get("label") + " is not available yet. Take this payment in cash.");
+      throw new ApiException(HttpStatus.CONFLICT, m.get("label") + " is not available yet. Take this payment in cash.", "msg.is_not_available_yet_take_this_payment", String.valueOf(m.get("label")));
   }
 
   /** Records the seller-confirmed cash payment for a sale, inside the sale's transaction. */
@@ -72,7 +74,7 @@ public class PaymentService {
   }
 
   public Map<String, Object> detail(String id) {
-    Map<String, Object> p = payments.find(id).orElseThrow(() -> Validate.notFound("Payment not found."));
+    Map<String, Object> p = payments.find(id).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Payment not found.", "msg.payment_not_found"));
     p.put("events", payments.events(id));
     return p;
   }
@@ -90,7 +92,7 @@ public class PaymentService {
    */
   public Map<String, Object> reconciliation(LocalDate from, LocalDate to) {
     LocalDate last = to == null ? Periods.today() : to, first = from == null ? last.minusDays(29) : from;
-    if (first.isAfter(last)) throw Validate.bad("The start date must be on or before the end date.");
+    if (first.isAfter(last)) throw new ApiException(HttpStatus.BAD_REQUEST, "The start date must be on or before the end date.", "msg.the_start_date_must_be_on_or");
     List<Map<String, Object>> days = payments.dailyTotals(Periods.startOf(first), Periods.endOf(last));
     days.forEach(d -> d.put("difference_xaf", Rows.asLong(d.get("payments_xaf")) - Rows.asLong(d.get("sales_xaf"))));
     List<Map<String, Object>> exceptions = payments.exceptions(Periods.startOf(first), Periods.endOf(last));

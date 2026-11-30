@@ -1,5 +1,7 @@
 package com.lutiano.api.service.campaign;
 
+import org.springframework.http.HttpStatus;
+import com.lutiano.api.exception.ApiException;
 import com.lutiano.api.service.audit.AuditService;
 import com.lutiano.api.models.response.PageResponse;
 import com.lutiano.api.models.request.PageRequest;
@@ -54,18 +56,18 @@ public class CampaignService {
   public Map<String, Object> create(Actor admin, CampaignRequest in) {
     String name = Validate.text(in.name(), "Name", 100);
     String description = Validate.optional(in.description(), "Description", 500);
-    if (in.startsOn() == null || in.endsOn() == null) throw Validate.bad("Choose the first and last day of the campaign.");
-    if (in.endsOn().isBefore(in.startsOn())) throw Validate.bad("The campaign cannot end before it starts.");
-    if (in.endsOn().isBefore(Periods.today())) throw Validate.bad("The campaign has already ended.");
+    if (in.startsOn() == null || in.endsOn() == null) throw new ApiException(HttpStatus.BAD_REQUEST, "Choose the first and last day of the campaign.", "msg.choose_the_first_and_last_day_of");
+    if (in.endsOn().isBefore(in.startsOn())) throw new ApiException(HttpStatus.BAD_REQUEST, "The campaign cannot end before it starts.", "msg.the_campaign_cannot_end_before_it_starts");
+    if (in.endsOn().isBefore(Periods.today())) throw new ApiException(HttpStatus.BAD_REQUEST, "The campaign has already ended.", "msg.the_campaign_has_already_ended");
     String operationId = in.operationId() == null || in.operationId().isBlank() ? null : Validate.id(in.operationId(), "Location");
-    if (operationId != null && operations.findById(operationId).isEmpty()) throw Validate.notFound("Location not found.");
+    if (operationId != null && operations.findById(operationId).isEmpty()) throw new ApiException(HttpStatus.NOT_FOUND, "Location not found.", "msg.location_not_found");
     List<CampaignTierRequest> tiers = in.tiers() == null ? List.of() : in.tiers();
-    if (tiers.isEmpty() || tiers.size() > MAX_TIERS) throw Validate.bad("Add between 1 and " + MAX_TIERS + " tiers.");
+    if (tiers.isEmpty() || tiers.size() > MAX_TIERS) throw new ApiException(HttpStatus.BAD_REQUEST, "Add between 1 and " + MAX_TIERS + " tiers.", "msg.add_between_1_and_tiers", String.valueOf(MAX_TIERS));
     Set<Long> seen = new HashSet<>();
     for (CampaignTierRequest t : tiers) {
       Validate.range(t.thresholdXaf(), "Sales threshold", 1, 1_000_000_000L);
       Validate.range(t.bonusXaf(), "Bonus", 1, 100_000_000L);
-      if (!seen.add(t.thresholdXaf())) throw Validate.bad("Two tiers cannot have the same sales threshold.");
+      if (!seen.add(t.thresholdXaf())) throw new ApiException(HttpStatus.BAD_REQUEST, "Two tiers cannot have the same sales threshold.", "msg.two_tiers_cannot_have_the_same_sales");
     }
     String id = UUID.randomUUID().toString();
     repo.insert(id, name, description, in.startsOn(), in.endsOn(), operationId, admin.id());
@@ -99,7 +101,7 @@ public class CampaignService {
   @Transactional
   public Map<String, Object> cancel(Actor admin, String id) {
     campaign(id);
-    if (!repo.cancel(id)) throw Validate.conflict("This campaign is already settled or cancelled.");
+    if (!repo.cancel(id)) throw new ApiException(HttpStatus.CONFLICT, "This campaign is already settled or cancelled.", "msg.this_campaign_is_already_settled_or_cancelled");
     audit.log(admin, "CAMPAIGN_CANCELLED", "campaign", id);
     return detail(id);
   }
@@ -108,9 +110,9 @@ public class CampaignService {
   @Transactional
   public Map<String, Object> settle(Actor admin, String id) {
     Map<String, Object> c = campaign(id);
-    if (!"ACTIVE".equals(c.get("status"))) throw Validate.conflict("A cancelled campaign cannot be settled.");
-    if (!CampaignRepository.day(c.get("ends_on")).isBefore(Periods.today())) throw Validate.conflict("The campaign can be settled after its last day.");
-    if (!repo.markSettled(id)) throw Validate.conflict("This campaign is already settled.");
+    if (!"ACTIVE".equals(c.get("status"))) throw new ApiException(HttpStatus.CONFLICT, "A cancelled campaign cannot be settled.", "msg.a_cancelled_campaign_cannot_be_settled");
+    if (!CampaignRepository.day(c.get("ends_on")).isBefore(Periods.today())) throw new ApiException(HttpStatus.CONFLICT, "The campaign can be settled after its last day.", "msg.the_campaign_can_be_settled_after_its");
+    if (!repo.markSettled(id)) throw new ApiException(HttpStatus.CONFLICT, "This campaign is already settled.", "msg.this_campaign_is_already_settled");
     List<Map<String, Object>> tiers = repo.tiers(id);
     String name = (String) c.get("name");
     for (Map<String, Object> s : repo.everyone(c)) {
@@ -136,7 +138,7 @@ public class CampaignService {
 
   public Map<String, Object> mine(Actor seller, String id) {
     Map<String, Object> c = campaign(id);
-    if (!repo.reaches(seller.id(), c)) throw Validate.notFound("Campaign not found.");
+    if (!repo.reaches(seller.id(), c)) throw new ApiException(HttpStatus.NOT_FOUND, "Campaign not found.", "msg.campaign_not_found");
     Map<String, Object> out = detail(id);
     out.remove("paid");
     progress(seller.id(), out, repo.tiers(id));
@@ -173,7 +175,7 @@ public class CampaignService {
   }
 
   private Map<String, Object> campaign(String id) {
-    return new LinkedHashMap<>(repo.find(Validate.id(id, "Campaign")).orElseThrow(() -> Validate.notFound("Campaign not found.")));
+    return new LinkedHashMap<>(repo.find(Validate.id(id, "Campaign")).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Campaign not found.", "msg.campaign_not_found")));
   }
 
   private static String optionalState(String state) {

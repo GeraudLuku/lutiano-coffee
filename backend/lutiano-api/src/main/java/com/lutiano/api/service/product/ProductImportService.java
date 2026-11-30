@@ -1,5 +1,7 @@
 package com.lutiano.api.service.product;
 
+import org.springframework.http.HttpStatus;
+import com.lutiano.api.exception.ApiException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
@@ -32,13 +34,13 @@ public class ProductImportService {
 
   @Transactional
   public Map<String, Object> importCsv(Actor actor, MultipartFile file) throws Exception {
-    if (file == null || file.isEmpty() || file.getSize() > MAX_BYTES) throw Validate.bad("Upload a CSV file up to 1 MB.");
+    if (file == null || file.isEmpty() || file.getSize() > MAX_BYTES) throw new ApiException(HttpStatus.BAD_REQUEST, "Upload a CSV file up to 1 MB.", "msg.upload_a_csv_file_up_to_1");
     List<List<String>> rows = parse(new String(file.getBytes(), StandardCharsets.UTF_8).replace("﻿", ""));
-    if (rows.size() < 2) throw Validate.bad("The file needs a header row and at least one product.");
+    if (rows.size() < 2) throw new ApiException(HttpStatus.BAD_REQUEST, "The file needs a header row and at least one product.", "msg.the_file_needs_a_header_row_and");
     List<String> header = rows.get(0).stream().map(h -> h.trim().toLowerCase()).toList();
     for (String required : List.of("sku", "name", "category", "price_xaf"))
-      if (!header.contains(required)) throw Validate.bad("The header must contain the column \"" + required + "\".");
-    if (rows.size() - 1 > MAX_ROWS) throw Validate.bad("Import at most " + MAX_ROWS + " products at a time.");
+      if (!header.contains(required)) throw new ApiException(HttpStatus.BAD_REQUEST, "The header must contain the column \"" + required + "\".", "msg.the_header_must_contain_the_column", String.valueOf(required));
+    if (rows.size() - 1 > MAX_ROWS) throw new ApiException(HttpStatus.BAD_REQUEST, "Import at most " + MAX_ROWS + " products at a time.", "msg.import_at_most_products_at_a_time", String.valueOf(MAX_ROWS));
     List<String> errors = new ArrayList<>();
     int created = 0;
     for (int i = 1; i < rows.size(); i++) {
@@ -56,7 +58,7 @@ public class ProductImportService {
       }
     }
     // Anything wrong rolls the whole import back, so a half-imported catalogue is never left behind.
-    if (!errors.isEmpty()) throw Validate.bad("Nothing was imported. " + String.join(" ", errors));
+    if (!errors.isEmpty()) throw new ApiException(HttpStatus.BAD_REQUEST, "Nothing was imported. " + String.join(" ", errors), "msg.nothing_was_imported", String.valueOf(String.join(" ", errors)));
     return Map.of("created", created);
   }
 

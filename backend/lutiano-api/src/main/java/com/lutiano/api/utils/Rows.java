@@ -16,10 +16,4 @@ public final class Rows {
   /** A BOOLEAN column (MariaDB may return Boolean or 0/1 for aggregates). */
   public static boolean truthy(Object value) { return Boolean.TRUE.equals(value) || (value instanceof Number n && n.intValue() == 1); }
 
-  public static <T> T first(List<T> rows, String notFoundMessage) {
-    if (rows.isEmpty()) throw Validate.notFound(notFoundMessage);
-    return rows.get(0);
-  }
-
-  public static Map<String, Object> one(List<Map<String, Object>> rows, String notFoundMessage) { return first(rows, notFoundMessage); }
 }

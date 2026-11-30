@@ -1,5 +1,7 @@
 package com.lutiano.api.service.refund;
 
+import org.springframework.http.HttpStatus;
+import com.lutiano.api.exception.ApiException;
 import com.lutiano.api.service.earnings.CommissionService;
 import com.lutiano.api.repository.common.References;
 import com.lutiano.api.models.request.PageRequest;
@@ -99,8 +101,8 @@ public class RefundService {
   public Map<String, Object> saleSummary(String saleId, String saleReference) {
     String id = saleId != null && !saleId.isBlank() ? Validate.id(saleId, "Sale")
         : refunds.saleIdByReference(Validate.text(saleReference, "Sale reference", 30).toUpperCase())
-            .orElseThrow(() -> Validate.notFound("No sale with that reference."));
-    Map<String, Object> sale = refunds.findSale(id).orElseThrow(() -> Validate.notFound("Sale not found."));
+            .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "No sale with that reference.", "msg.no_sale_with_that_reference"));
+    Map<String, Object> sale = refunds.findSale(id).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Sale not found.", "msg.sale_not_found"));
     long committed = refunds.committedForSale(id);
     Map<String, Object> out = new LinkedHashMap<>(sale);
     out.put("committed_xaf", committed);
@@ -114,13 +116,13 @@ public class RefundService {
   @Transactional
   public Map<String, Object> request(Actor actor, RefundRequest in) {
     Validate.id(in.saleId(), "Sale");
-    Map<String, Object> sale = refunds.lockSale(in.saleId()).orElseThrow(() -> Validate.notFound("Sale not found."));
+    Map<String, Object> sale = refunds.lockSale(in.saleId()).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Sale not found.", "msg.sale_not_found"));
     long total = Rows.asLong(sale.get("total_xaf"));
     long remaining = total - refunds.committedForSale(in.saleId());
-    if (remaining <= 0) throw Validate.conflict("This sale has already been fully refunded or has refunds waiting for the full amount.");
-    if (in.amountXaf() == null || in.amountXaf() <= 0) throw Validate.bad("Enter a refund amount greater than zero.");
+    if (remaining <= 0) throw new ApiException(HttpStatus.CONFLICT, "This sale has already been fully refunded or has refunds waiting for the full amount.", "msg.this_sale_has_already_been_fully_refunded");
+    if (in.amountXaf() == null || in.amountXaf() <= 0) throw new ApiException(HttpStatus.BAD_REQUEST, "Enter a refund amount greater than zero.", "msg.enter_a_refund_amount_greater_than_zero");
     long amount = in.amountXaf();
-    if (amount > remaining) throw Validate.bad("The refund cannot exceed " + remaining + " XAF, the amount of this sale not yet refunded.");
+    if (amount > remaining) throw new ApiException(HttpStatus.BAD_REQUEST, "The refund cannot exceed " + remaining + " XAF, the amount of this sale not yet refunded.", "msg.the_refund_cannot_exceed_xaf_the_amount", String.valueOf(remaining));
     String reason = Validate.oneOf(in.reason(), "Reason", REASONS);
     String note = "OTHER".equals(reason) ? Validate.text(in.note(), "Explanation", 500) : Validate.optional(in.note(), "Note", 500);
     String type = amount == total ? "FULL" : "PARTIAL";
@@ -140,7 +142,7 @@ public class RefundService {
   @Transactional
   public Map<String, Object> approve(Actor actor, String id, String note) {
     Map<String, Object> r = lockIn(id, "approved", REQUESTED);
-    if (secondApprover && actor.id().equals(r.get("requested_by"))) throw Validate.forbidden("Another administrator must approve a refund that you requested.");
+    if (secondApprover && actor.id().equals(r.get("requested_by"))) throw new ApiException(HttpStatus.FORBIDDEN, "Another administrator must approve a refund that you requested.", "msg.another_administrator_must_approve_a_refund_that");
     String text = Validate.optional(note, "Note", 500);
     refunds.decide(id, APPROVED, actor.id(), text);
     event(id, "APPROVED", REQUESTED, APPROVED, actor, text);
@@ -151,7 +153,7 @@ public class RefundService {
   @Transactional
   public Map<String, Object> reject(Actor actor, String id, String reason) {
     Map<String, Object> r = lockIn(id, "rejected", REQUESTED);
-    if (secondApprover && actor.id().equals(r.get("requested_by"))) throw Validate.forbidden("Another administrator must decide a refund that you requested. You can cancel it instead.");
+    if (secondApprover && actor.id().equals(r.get("requested_by"))) throw new ApiException(HttpStatus.FORBIDDEN, "Another administrator must decide a refund that you requested. You can cancel it instead.", "msg.another_administrator_must_decide_a_refund_that");
     String text = Validate.text(reason, "Reason", 500);
     refunds.decide(id, REJECTED, actor.id(), text);
     event(id, "REJECTED", REQUESTED, REJECTED, actor, text);
@@ -176,7 +178,7 @@ public class RefundService {
     long amount = Rows.asLong(r.get("amount_xaf"));
     String source = Validate.oneOf(in.fundSource(), "Refund fund", Set.of(SHIFT, ADVANCE));
     String recipient = Validate.text(in.recipientName(), "Recipient name", 150);
-    if (!Boolean.TRUE.equals(in.recipientAcknowledged())) throw Validate.bad("The recipient must acknowledge receiving the cash.");
+    if (!Boolean.TRUE.equals(in.recipientAcknowledged())) throw new ApiException(HttpStatus.BAD_REQUEST, "The recipient must acknowledge receiving the cash.", "msg.the_recipient_must_acknowledge_receiving_the_cash");
     String note = Validate.optional(in.note(), "Note", 500);
     String details;
     if (SHIFT.equals(source)) {
@@ -187,10 +189,10 @@ public class RefundService {
     } else {
       String reference = Validate.text(in.advanceReference(), "Advance reference", 80);
       if (in.advanceAmountXaf() == null || in.advanceAmountXaf() < amount)
-        throw Validate.conflict("The authorised advance must cover the refund (" + amount + " XAF). Without a fund the refund stays approved but unpaid.");
+        throw new ApiException(HttpStatus.CONFLICT, "The authorised advance must cover the refund (" + amount + " XAF). Without a fund the refund stays approved but unpaid.", "msg.the_authorised_advance_must_cover_the_refund", String.valueOf(amount));
       long advance = in.advanceAmountXaf(), unused = advance - amount;
       long returned = in.advanceReturnedXaf() == null ? -1 : in.advanceReturnedXaf();
-      if (returned != unused) throw Validate.bad("Record the unused advance returned: " + unused + " XAF.");
+      if (returned != unused) throw new ApiException(HttpStatus.BAD_REQUEST, "Record the unused advance returned: " + unused + " XAF.", "msg.record_the_unused_advance_returned_xaf", String.valueOf(unused));
       refunds.markPaid(id, ADVANCE, null, reference, advance, returned, recipient, actor.id(), note);
       details = amount + " XAF from advance " + reference + " (" + advance + " XAF, " + returned + " XAF returned), handed to " + recipient;
     }
@@ -219,7 +221,7 @@ public class RefundService {
   }
 
   public EvidenceFile evidence(String id, String evidenceId) throws Exception {
-    Map<String, Object> row = refunds.evidenceFile(id, evidenceId).orElseThrow(() -> Validate.notFound("Evidence not found."));
+    Map<String, Object> row = refunds.evidenceFile(id, evidenceId).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Evidence not found.", "msg.evidence_not_found"));
     ObjectStorage.StoredObject obj = evidence.load((String) row.get("object_key"), "evidence");
     return new EvidenceFile((String) row.get("file_name"), (String) row.get("content_type"), obj.bytes());
   }
@@ -231,17 +233,17 @@ public class RefundService {
   public Map<String, Object> requestStockReturn(Actor actor, String id, StockReturnRequest in) {
     Map<String, Object> r = find(id);
     if (!PAID.equals(r.get("status")) && !APPROVED.equals(r.get("status")))
-      throw Validate.conflict("Returned stock can be recorded once the refund is approved.");
-    if (in == null || in.lines() == null || in.lines().isEmpty()) throw Validate.bad("Choose at least one returned product.");
+      throw new ApiException(HttpStatus.CONFLICT, "Returned stock can be recorded once the refund is approved.", "msg.returned_stock_can_be_recorded_once_the");
+    if (in == null || in.lines() == null || in.lines().isEmpty()) throw new ApiException(HttpStatus.BAD_REQUEST, "Choose at least one returned product.", "msg.choose_at_least_one_returned_product");
     String note = Validate.text(in.note(), "Condition of the returned goods", 500);
     Map<String, Map<String, Object>> allowed = new LinkedHashMap<>();
     for (Map<String, Object> p : returnable((String) r.get("sale_id"))) allowed.put((String) p.get("product_id"), p);
     for (StockReturnLineRequest line : in.lines()) {
       Map<String, Object> p = allowed.get(line.productId());
-      if (p == null) throw Validate.bad("That product was not part of this sale.");
-      if (!Boolean.TRUE.equals(p.get("tracked"))) throw Validate.bad(p.get("product_name") + " is not stock-tracked, so it cannot be returned to stock.");
+      if (p == null) throw new ApiException(HttpStatus.BAD_REQUEST, "That product was not part of this sale.", "msg.that_product_was_not_part_of_this");
+      if (!Boolean.TRUE.equals(p.get("tracked"))) throw new ApiException(HttpStatus.BAD_REQUEST, p.get("product_name") + " is not stock-tracked, so it cannot be returned to stock.", "msg.is_not_stock_tracked_so_it_cannot", String.valueOf(p.get("product_name")));
       int qty = Validate.positive(line.quantity(), "Quantity");
-      if (qty > Rows.asInt(p.get("returnable"))) throw Validate.bad("At most " + p.get("returnable") + " " + p.get("product_name") + " can still be returned.");
+      if (qty > Rows.asInt(p.get("returnable"))) throw new ApiException(HttpStatus.BAD_REQUEST, "At most " + p.get("returnable") + " " + p.get("product_name") + " can still be returned.", "msg.at_most_can_still_be_returned", String.valueOf(p.get("returnable")), String.valueOf(p.get("product_name")));
     }
     for (StockReturnLineRequest line : in.lines()) {
       Map<String, Object> adj = adjustments.request(actor, (String) r.get("operation_id"), line.productId(), line.quantity(),
@@ -272,11 +274,11 @@ public class RefundService {
 
   private Map<String, Object> find(String id) {
     Validate.id(id, "Refund");
-    return refunds.find(id).orElseThrow(() -> Validate.notFound("Refund not found."));
+    return refunds.find(id).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Refund not found.", "msg.refund_not_found"));
   }
 
   private Map<String, Object> lockIn(String id, String verb, String... allowed) {
-    return Validate.status(refunds.lock(Validate.id(id, "Refund")).orElseThrow(() -> Validate.notFound("Refund not found.")), "refund", verb, allowed);
+    return Validate.status(refunds.lock(Validate.id(id, "Refund")).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Refund not found.", "msg.refund_not_found")), "refund", verb, allowed);
   }
 
   private void event(String refundId, String type, String from, String to, Actor actor, String details) {

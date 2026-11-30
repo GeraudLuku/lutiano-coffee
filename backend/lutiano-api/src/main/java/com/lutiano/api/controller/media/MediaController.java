@@ -1,5 +1,7 @@
 package com.lutiano.api.controller.media;
 
+import org.springframework.http.HttpStatus;
+import com.lutiano.api.exception.ApiException;
 import java.time.Duration;
 import java.util.regex.Pattern;
 import com.lutiano.api.utils.Validate;
@@ -22,8 +24,8 @@ public class MediaController {
 
   @GetMapping("/media/{kind}/{ownerId}/{file}")
   public ResponseEntity<byte[]> image(@PathVariable String kind, @PathVariable String ownerId, @PathVariable String file) throws Exception {
-    if (!ImageStorage.KINDS.contains(kind) || !ID_RE.matcher(ownerId).matches() || !FILE_RE.matcher(file).matches()) throw Validate.notFound("Image not found.");
-    ImageStorage.StoredImage img = storage.load(kind, ownerId, file).orElseThrow(() -> Validate.notFound("Image not found."));
+    if (!ImageStorage.KINDS.contains(kind) || !ID_RE.matcher(ownerId).matches() || !FILE_RE.matcher(file).matches()) throw new ApiException(HttpStatus.NOT_FOUND, "Image not found.", "msg.image_not_found");
+    ImageStorage.StoredImage img = storage.load(kind, ownerId, file).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Image not found.", "msg.image_not_found"));
     return ResponseEntity.ok()
         .contentType(img.contentType() != null ? MediaType.parseMediaType(img.contentType()) : MediaType.APPLICATION_OCTET_STREAM)
         .cacheControl(CacheControl.maxAge(Duration.ofDays(30)).cachePublic())

@@ -1,5 +1,7 @@
 package com.lutiano.api.service.earnings;
 
+import org.springframework.http.HttpStatus;
+import com.lutiano.api.exception.ApiException;
 import com.lutiano.api.service.notification.NotificationCatalog;
 import com.lutiano.api.service.notification.NotificationService;
 import java.sql.Timestamp;
@@ -83,11 +85,11 @@ public class EarningsService {
    */
   @Transactional
   public Map<String, Object> finalize(Actor actor, String id) {
-    Map<String, Object> p = Validate.status(repo.lockPeriod(Validate.id(id, "Period")).orElseThrow(() -> Validate.notFound("Earning period not found.")),
+    Map<String, Object> p = Validate.status(repo.lockPeriod(Validate.id(id, "Period")).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Earning period not found.", "msg.earning_period_not_found")),
         "period", "finalised", "OPEN");
     LocalDate start = TargetService.toDate(p.get("starts_on")), end = TargetService.toDate(p.get("ends_on"));
-    if (!end.isBefore(Periods.today())) throw Validate.conflict("This period has not ended yet.");
-    if (repo.openPeriodBefore(start)) throw Validate.conflict("Finalise the earlier periods first.");
+    if (!end.isBefore(Periods.today())) throw new ApiException(HttpStatus.CONFLICT, "This period has not ended yet.", "msg.this_period_has_not_ended_yet");
+    if (repo.openPeriodBefore(start)) throw new ApiException(HttpStatus.CONFLICT, "Finalise the earlier periods first.", "msg.finalise_the_earlier_periods_first");
     periodFor(end.plusDays(1));
     Timestamp nextStart = Periods.startOf(end.plusDays(1));
     long carriedTotal = 0;
@@ -168,9 +170,9 @@ public class EarningsService {
   @Transactional
   public Map<String, Object> addManual(Actor actor, EarningsAdjustmentRequest in) {
     String sellerId = Validate.id(in.sellerId(), "Seller");
-    if (in.amountXaf() == null || in.amountXaf() == 0 || Math.abs(in.amountXaf()) > 100_000_000L) throw Validate.bad("Enter an amount to add (positive) or deduct (negative).");
+    if (in.amountXaf() == null || in.amountXaf() == 0 || Math.abs(in.amountXaf()) > 100_000_000L) throw new ApiException(HttpStatus.BAD_REQUEST, "Enter an amount to add (positive) or deduct (negative).", "msg.enter_an_amount_to_add_positive_or");
     String note = Validate.text(in.note(), "Reason", 500);
-    if (!"OPEN".equals(periodFor(Periods.today()).get("status"))) throw Validate.conflict("The current period is already finalised.");
+    if (!"OPEN".equals(periodFor(Periods.today()).get("status"))) throw new ApiException(HttpStatus.CONFLICT, "The current period is already finalised.", "msg.the_current_period_is_already_finalised");
     String id = repo.insertAdjustment(sellerId, MANUAL, in.amountXaf(), null, null, note, actor.id(), null);
     audit.log(actor, "EARNINGS_ADJUSTED", "staff_user", sellerId, (in.amountXaf() > 0 ? "+" : "") + in.amountXaf() + " XAF: " + note);
     return repo.adjustment(id).orElseThrow();
@@ -190,7 +192,7 @@ public class EarningsService {
   }
 
   private Map<String, Object> find(String id) {
-    return repo.period(Validate.id(id, "Period")).orElseThrow(() -> Validate.notFound("Earning period not found."));
+    return repo.period(Validate.id(id, "Period")).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Earning period not found.", "msg.earning_period_not_found"));
   }
 
   private static Map<Object, Long> byseller(List<Map<String, Object>> rows, String column) {

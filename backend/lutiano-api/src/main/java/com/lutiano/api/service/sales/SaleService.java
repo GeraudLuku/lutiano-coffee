@@ -1,5 +1,7 @@
 package com.lutiano.api.service.sales;
 
+import org.springframework.http.HttpStatus;
+import com.lutiano.api.exception.ApiException;
 import org.slf4j.LoggerFactory;
 import org.slf4j.Logger;
 import com.lutiano.api.service.earnings.TargetService;
@@ -99,19 +101,19 @@ public class SaleService {
 
   @Transactional
   public SaleResult complete(Actor seller, String idempotencyKey, SaleRequest in) {
-    if (idempotencyKey == null || idempotencyKey.isBlank() || idempotencyKey.length() > 120) throw Validate.bad("Idempotency-Key must be 1-120 characters.");
+    if (idempotencyKey == null || idempotencyKey.isBlank() || idempotencyKey.length() > 120) throw new ApiException(HttpStatus.BAD_REQUEST, "Idempotency-Key must be 1-120 characters.", "msg.idempotency_key_must_be_1_120_characters");
     var previous = sales.findByIdempotencyKey(idempotencyKey);
     if (previous.isPresent()) {
-      if (!seller.id().equals(previous.get().get("seller_id"))) throw Validate.conflict("This idempotency key has already been used.");
+      if (!seller.id().equals(previous.get().get("seller_id"))) throw new ApiException(HttpStatus.CONFLICT, "This idempotency key has already been used.", "msg.this_idempotency_key_has_already_been_used");
       return new SaleResult(detail((String) previous.get().get("id")), false);
     }
 
     String operationId = Validate.id(in.operationId(), "Sales operation");
-    if (!current.isAssigned(seller, operationId)) throw Validate.forbidden("This sales operation is not assigned to you.");
-    if (!operations.isActive(operationId)) throw Validate.conflict("This sales operation is inactive and cannot accept sales.");
+    if (!current.isAssigned(seller, operationId)) throw new ApiException(HttpStatus.FORBIDDEN, "This sales operation is not assigned to you.", "msg.this_sales_operation_is_not_assigned_to");
+    if (!operations.isActive(operationId)) throw new ApiException(HttpStatus.CONFLICT, "This sales operation is inactive and cannot accept sales.", "msg.this_sales_operation_is_inactive_and_cannot");
     String method = in.paymentMethod() == null || in.paymentMethod().isBlank() ? PaymentService.CASH : in.paymentMethod();
     payments.requireUsable(method);
-    if (!operations.accepts(operationId, method)) throw Validate.conflict("This sales operation does not accept " + method.toLowerCase().replace('_', ' ') + " payments.");
+    if (!operations.accepts(operationId, method)) throw new ApiException(HttpStatus.CONFLICT, "This sales operation does not accept " + method.toLowerCase().replace('_', ' ') + " payments.", "msg.this_sales_operation_does_not_accept_payments", String.valueOf(method.toLowerCase().replace('_', ' ')));
     String shiftId = shifts.requireOpenShiftId(seller);
     var customer = customers.byToken(in.customerToken());
 
@@ -121,7 +123,7 @@ public class SaleService {
     long total = 0;
     for (PricedLine l : lines) total = Math.addExact(total, l.total());
     Long cash = in.cashReceivedXaf();
-    if (cash != null && cash < total) throw Validate.bad("Cash received (" + cash + " XAF) is less than the total (" + total + " XAF).");
+    if (cash != null && cash < total) throw new ApiException(HttpStatus.BAD_REQUEST, "Cash received (" + cash + " XAF) is less than the total (" + total + " XAF).", "msg.cash_received_xaf_is_less_than_the", String.valueOf(cash), String.valueOf(total));
 
     sales.insert(saleId, reference, seller.id(), operationId, shiftId, idempotencyKey, total, cash);
     int lineNo = 0;
@@ -145,7 +147,7 @@ public class SaleService {
 
   /** Merges lines with the same product and the same add-ons, in a stable order. */
   private List<MergedLine> mergeLines(List<LineItemRequest> lines) {
-    if (lines == null || lines.isEmpty()) throw Validate.bad("Add at least one product to the sale.");
+    if (lines == null || lines.isEmpty()) throw new ApiException(HttpStatus.BAD_REQUEST, "Add at least one product to the sale.", "msg.add_at_least_one_product_to_the");
     TreeMap<String, MergedLine> merged = new TreeMap<>();
     for (LineItemRequest line : lines) {
       String id = Validate.id(line.productId(), "Product");
@@ -167,7 +169,7 @@ public class SaleService {
     Map<String, String> names = new HashMap<>();
     for (MergedLine line : lines) {
       Map<String, Object> p = products.findSellable(line.productId())
-          .orElseThrow(() -> Validate.conflict("A product in this sale is no longer available. Refresh the catalogue."));
+          .orElseThrow(() -> new ApiException(HttpStatus.CONFLICT, "A product in this sale is no longer available. Refresh the catalogue.", "msg.a_product_in_this_sale_is_no"));
       List<PricedAddon> priced = addons.priceFor(line.productId(), (String) p.get("parent_id"), line.addonIds());
       out.add(new PricedLine(line.productId(), (String) p.get("name"), Rows.asLong(p.get("price_xaf")), priced, line.quantity()));
       if (Boolean.TRUE.equals(p.get("track_stock"))) {
@@ -177,7 +179,7 @@ public class SaleService {
     }
     stockNeeded.forEach((productId, qty) -> {
       if (!ledger.take(operationId, productId, qty, MovementType.SALE, ref, sellerId, null))
-        throw Validate.conflict("Not enough stock of " + names.get(productId) + " at this operation.");
+        throw new ApiException(HttpStatus.CONFLICT, "Not enough stock of " + names.get(productId) + " at this operation.", "msg.not_enough_stock_of_at_this_operation", String.valueOf(names.get(productId)));
     });
     return out;
   }
@@ -190,8 +192,8 @@ public class SaleService {
 
   /** Sellers may only open their own sales. */
   public Map<String, Object> get(Actor actor, String id) {
-    String sellerId = sales.sellerOf(id).orElseThrow(() -> Validate.notFound("Sale not found."));
-    if (actor.isSeller() && !actor.id().equals(sellerId)) throw Validate.forbidden("You can only view your own sales.");
+    String sellerId = sales.sellerOf(id).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Sale not found.", "msg.sale_not_found"));
+    if (actor.isSeller() && !actor.id().equals(sellerId)) throw new ApiException(HttpStatus.FORBIDDEN, "You can only view your own sales.", "msg.you_can_only_view_your_own_sales");
     return detail(id);
   }
 

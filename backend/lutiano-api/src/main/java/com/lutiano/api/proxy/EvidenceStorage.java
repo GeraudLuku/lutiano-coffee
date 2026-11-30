@@ -1,5 +1,7 @@
 package com.lutiano.api.proxy;
 
+import org.springframework.http.HttpStatus;
+import com.lutiano.api.exception.ApiException;
 import java.io.InputStream;
 import java.util.Set;
 import java.util.UUID;
@@ -32,7 +34,7 @@ public class EvidenceStorage {
   public Saved save(String keyPrefix, MultipartFile file, String defaultName) throws Exception {
     String type = file.getContentType();
     if (type == null || !FILE_TYPES.contains(type) || file.isEmpty() || file.getSize() > MAX_BYTES)
-      throw Validate.bad("Upload a PDF, JPEG, PNG or WebP file up to 10 MB.");
+      throw new ApiException(HttpStatus.BAD_REQUEST, "Upload a PDF, JPEG, PNG or WebP file up to 10 MB.", "msg.upload_a_pdf_jpeg_png_or_webp");
     String name = Validate.text(file.getOriginalFilename() == null ? defaultName : file.getOriginalFilename(), "File name", 255);
     String id = UUID.randomUUID().toString(), key = keyPrefix + "/" + id;
     try (InputStream in = file.getInputStream()) { storage.put(bucket, key, in, file.getSize(), type); }
@@ -40,6 +42,6 @@ public class EvidenceStorage {
   }
 
   public ObjectStorage.StoredObject load(String key, String what) throws Exception {
-    return storage.get(bucket, key).orElseThrow(() -> Validate.notFound("The " + what + " file is missing from storage."));
+    return storage.get(bucket, key).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "The " + what + " file is missing from storage.", "msg.the_file_is_missing_from_storage", String.valueOf(what)));
   }
 }

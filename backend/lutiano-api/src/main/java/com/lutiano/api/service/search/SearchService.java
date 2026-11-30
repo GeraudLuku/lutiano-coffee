@@ -1,5 +1,6 @@
 package com.lutiano.api.service.search;
 
+import com.lutiano.api.exception.ApiException;
 import co.elastic.clients.elasticsearch.ElasticsearchClient;
 import co.elastic.clients.elasticsearch._types.query_dsl.Query;
 import co.elastic.clients.elasticsearch.core.SearchResponse;
@@ -47,14 +48,14 @@ public class SearchService {
   public String clean(String q) {
     if (q == null || q.isBlank()) return null;
     q = q.trim();
-    if (q.length() > maxQuery) throw Validate.bad("Search text is limited to " + maxQuery + " characters.");
+    if (q.length() > maxQuery) throw new ApiException(HttpStatus.BAD_REQUEST, "Search text is limited to " + maxQuery + " characters.", "msg.search_text_is_limited_to_characters", String.valueOf(maxQuery));
     return q;
   }
 
   /** Types the caller asked for (all when empty); unknown names are rejected. */
   public List<String> types(Collection<String> requested) {
     if (requested == null || requested.isEmpty()) return policies.types().stream().sorted().toList();
-    for (String t : requested) if (!policies.types().contains(t)) throw Validate.bad("Unknown search type: " + t);
+    for (String t : requested) if (!policies.types().contains(t)) throw new ApiException(HttpStatus.BAD_REQUEST, "Unknown search type: " + t, "msg.unknown_search_type", String.valueOf(t));
     return List.copyOf(requested);
   }
 
@@ -107,7 +108,7 @@ public class SearchService {
   /** Search is a read path that must never take the caller down: log once, answer 503. */
   private static ResponseStatusException unavailable(Exception e) {
     log.warn("Search unavailable: {}", e.toString());
-    return new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Search is unavailable. Try again shortly.");
+    return new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "Search is unavailable. Try again shortly.", "msg.search_is_unavailable_try_again_shortly");
   }
 
   /** Verified rows in relevance order; {@code capped} when Elasticsearch returned as many candidates as asked for. */

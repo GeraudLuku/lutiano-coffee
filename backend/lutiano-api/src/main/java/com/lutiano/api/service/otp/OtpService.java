@@ -1,5 +1,6 @@
 package com.lutiano.api.service.otp;
 
+import com.lutiano.api.exception.ApiException;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
@@ -53,19 +54,19 @@ public class OtpService {
     Long wait = redis.getExpire(cooldownKey);
     if (Boolean.TRUE.equals(redis.hasKey(cooldownKey))) {
       if (reuseRecent && Boolean.TRUE.equals(redis.hasKey(key))) return;
-      throw Validate.tooMany("Wait " + Math.max(wait == null ? 1 : wait, 1) + " seconds before asking for a new code.");
+      throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "Wait " + Math.max(wait == null ? 1 : wait, 1) + " seconds before asking for a new code.", "msg.wait_seconds_before_asking_for_a_new", String.valueOf(Math.max(wait == null ? 1 : wait, 1)));
     }
     Long asked = redis.opsForValue().increment(hourKey);
     if (asked != null && asked == 1) redis.expire(hourKey, Duration.ofHours(1));
     // The hourly limit protects the SMS budget, so it applies only when messages really go out.
-    if (sms.isLive() && asked != null && asked > maxPerHour) throw Validate.tooMany("Too many codes were requested. Try again in an hour.");
+    if (sms.isLive() && asked != null && asked > maxPerHour) throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "Too many codes were requested. Try again in an hour.", "msg.too_many_codes_were_requested_try_again");
     String code = code();
     redis.opsForHash().putAll(key, Map.of("h", hash(purpose, subject, code), "a", "0"));
     redis.expire(key, ttl);
     SmsUtil.Result sent = notifications.sendCode(event, recipientId, name, phone, language, Map.of("code", code));
     if (sent.status() == SmsStatus.FAILED) {
       redis.delete(key);
-      throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "We could not send the code. Try again in a moment.");
+      throw new ApiException(HttpStatus.BAD_GATEWAY, "We could not send the code. Try again in a moment.", "msg.we_could_not_send_the_code_try");
     }
     redis.opsForValue().set(cooldownKey, "1", cooldown);
   }
@@ -74,16 +75,16 @@ public class OtpService {
   public void verify(String purpose, String subject, String code) {
     String key = key("otp", purpose, subject);
     Object stored = redis.opsForHash().get(key, "h");
-    if (stored == null) throw Validate.bad("This code has expired, or none was requested. Ask for a new one.");
+    if (stored == null) throw new ApiException(HttpStatus.BAD_REQUEST, "This code has expired, or none was requested. Ask for a new one.", "msg.this_code_has_expired_or_none_was");
     Long attempts = redis.opsForHash().increment(key, "a", 1);
     if (attempts != null && attempts > maxAttempts) {
       redis.delete(key);
-      throw Validate.tooMany("Too many wrong codes. Ask for a new one.");
+      throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "Too many wrong codes. Ask for a new one.", "msg.too_many_wrong_codes_ask_for_a");
     }
     String given = code == null ? "" : code.trim();
     boolean devAccepted = !sms.isLive() && !devCode.isBlank() && devCode.equals(given);
     if (!devAccepted && !MessageDigest.isEqual(stored.toString().getBytes(StandardCharsets.UTF_8), hash(purpose, subject, given).getBytes(StandardCharsets.UTF_8)))
-      throw Validate.bad("That code is not correct. " + Math.max(maxAttempts - (attempts == null ? 0 : attempts), 0) + " tries left.");
+      throw new ApiException(HttpStatus.BAD_REQUEST, "That code is not correct. " + Math.max(maxAttempts - (attempts == null ? 0 : attempts), 0) + " tries left.", "msg.that_code_is_not_correct_tries_left", String.valueOf(Math.max(maxAttempts - (attempts == null ? 0 : attempts), 0)));
     // The code is spent, so the next sign-in may ask for a new one straight away.
     redis.delete(List.of(key, key("cd", purpose, subject)));
   }

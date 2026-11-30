@@ -1,5 +1,7 @@
 package com.lutiano.api.service.staff;
 
+import org.springframework.http.HttpStatus;
+import com.lutiano.api.exception.ApiException;
 import com.lutiano.api.utils.Rows;
 import java.util.LinkedHashMap;
 import com.lutiano.api.utils.Lists;
@@ -60,7 +62,7 @@ public class StaffService {
   }
 
   public Map<String, Object> get(String id) {
-    return staff.findById(id).orElseThrow(() -> Validate.notFound("Staff member not found."));
+    return staff.findById(id).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Staff member not found.", "msg.staff_member_not_found"));
   }
 
   /** Sellers with their locations, 30-day performance, last sale, open shift and eligibility. */
@@ -125,7 +127,7 @@ public class StaffService {
     Map<String, Object> before = get(id);
     String previousRole = (String) before.get("role");
     String role = Validate.oneOf(in.role(), "Role", Roles.ALL);
-    if (actor.id().equals(id) && !role.equals(previousRole)) throw Validate.bad("You cannot change your own role.");
+    if (actor.id().equals(id) && !role.equals(previousRole)) throw new ApiException(HttpStatus.BAD_REQUEST, "You cannot change your own role.", "msg.you_cannot_change_your_own_role");
     String newSellerRole = sellerRole(role, in.sellerRole());
     staff.update(id, Validate.email(in.email()), Validate.text(in.fullName(), "Full name", 150), Validate.optional(in.phone(), "Phone", 30),
         role, newSellerRole, Validate.optional(in.address(), "Address", 255), Validate.optional(in.area(), "Area", 120), language(in.language()));
@@ -147,21 +149,21 @@ public class StaffService {
   /** Deactivation needs a reason, is blocked while a cash shift is open, and signs the account out everywhere. */
   @Transactional
   public void deactivate(Actor actor, String id, String reason) {
-    if (actor.id().equals(id)) throw Validate.bad("You cannot deactivate your own account.");
+    if (actor.id().equals(id)) throw new ApiException(HttpStatus.BAD_REQUEST, "You cannot deactivate your own account.", "msg.you_cannot_deactivate_your_own_account");
     get(id);
     String why = Validate.text(reason, "Reason", 500);
-    if (staff.hasOpenShift(id)) throw Validate.conflict("This seller has an open cash shift. Ask them to count and close it before deactivating the account.");
+    if (staff.hasOpenShift(id)) throw new ApiException(HttpStatus.CONFLICT, "This seller has an open cash shift. Ask them to count and close it before deactivating the account.", "msg.this_seller_has_an_open_cash_shift");
     staff.deactivate(id, actor.id(), why);
     audit.log(actor, "STAFF_DEACTIVATED", "staff_user", id, why);
   }
 
   public void reactivate(Actor actor, String id) {
-    if (staff.reactivate(id) != 1) throw Validate.notFound("Staff member not found.");
+    if (staff.reactivate(id) != 1) throw new ApiException(HttpStatus.NOT_FOUND, "Staff member not found.", "msg.staff_member_not_found");
     audit.log(actor, "STAFF_REACTIVATED", "staff_user", id);
   }
 
   public String uploadImage(Actor actor, String id, MultipartFile file) throws Exception {
-    if (staff.findById(id).isEmpty()) throw Validate.notFound("Staff member not found.");
+    if (staff.findById(id).isEmpty()) throw new ApiException(HttpStatus.NOT_FOUND, "Staff member not found.", "msg.staff_member_not_found");
     String url = images.save(ImageStorage.STAFF, id, file);
     staff.setImageUrl(id, url);
     audit.log(actor, "STAFF_IMAGE_UPDATED", "staff_user", id);
@@ -171,8 +173,8 @@ public class StaffService {
   /** Another administrator resets someone's two-step sign-in (lost phone, new number): they confirm their phone again at their next sign-in. */
   @Transactional
   public void resetMfa(Actor actor, String id) {
-    if (actor.id().equals(id)) throw Validate.forbidden("Another administrator must reset your two-step sign-in.");
-    if (!"ADMIN".equals(get(id).get("role"))) throw Validate.bad("Only administrators use two-step sign-in.");
+    if (actor.id().equals(id)) throw new ApiException(HttpStatus.FORBIDDEN, "Another administrator must reset your two-step sign-in.", "msg.another_administrator_must_reset_your_two_step");
+    if (!"ADMIN".equals(get(id).get("role"))) throw new ApiException(HttpStatus.BAD_REQUEST, "Only administrators use two-step sign-in.", "msg.only_administrators_use_two_step_sign_in");
     staff.clearMfa(id);
     staff.revokeSessions(id);
     audit.log(actor, "MFA_RESET", "staff_user", id);
@@ -182,7 +184,7 @@ public class StaffService {
 
   /** Signs the account out of every device; it must sign in again. */
   public void revokeSessions(Actor actor, String id) {
-    if (staff.revokeSessions(id) != 1) throw Validate.notFound("Staff member not found.");
+    if (staff.revokeSessions(id) != 1) throw new ApiException(HttpStatus.NOT_FOUND, "Staff member not found.", "msg.staff_member_not_found");
     audit.log(actor, "SESSIONS_REVOKED", "staff_user", id);
   }
 
@@ -190,7 +192,7 @@ public class StaffService {
   @Transactional
   public void resetPassword(Actor actor, String id, String password) {
     Validate.password(password);
-    if (staff.setPasswordHash(id, encoder.encode(password)) != 1) throw Validate.notFound("Staff member not found.");
+    if (staff.setPasswordHash(id, encoder.encode(password)) != 1) throw new ApiException(HttpStatus.NOT_FOUND, "Staff member not found.", "msg.staff_member_not_found");
     staff.revokeSessions(id);
     audit.log(actor, "PASSWORD_RESET", "staff_user", id);
   }
@@ -199,15 +201,15 @@ public class StaffService {
   @Transactional
   public void assign(Actor actor, String sellerId, String operationId) {
     Map<String, Object> seller = get(sellerId);
-    if (!Roles.SELLER.equals(seller.get("role"))) throw Validate.bad("Only sellers can be assigned to a sales operation.");
-    if (!Boolean.TRUE.equals(seller.get("active"))) throw Validate.conflict("Reactivate this seller before assigning a location.");
-    Map<String, Object> op = operations.findById(operationId).orElseThrow(() -> Validate.notFound("Sales location not found."));
-    if (!Boolean.TRUE.equals(op.get("active"))) throw Validate.conflict("Sellers can only be assigned to active locations.");
+    if (!Roles.SELLER.equals(seller.get("role"))) throw new ApiException(HttpStatus.BAD_REQUEST, "Only sellers can be assigned to a sales operation.", "msg.only_sellers_can_be_assigned_to_a");
+    if (!Boolean.TRUE.equals(seller.get("active"))) throw new ApiException(HttpStatus.CONFLICT, "Reactivate this seller before assigning a location.", "msg.reactivate_this_seller_before_assigning_a_location");
+    Map<String, Object> op = operations.findById(operationId).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Sales location not found.", "msg.sales_location_not_found"));
+    if (!Boolean.TRUE.equals(op.get("active"))) throw new ApiException(HttpStatus.CONFLICT, "Sellers can only be assigned to active locations.", "msg.sellers_can_only_be_assigned_to_active");
     String sellerRole = (String) seller.get("seller_role");
     if (!SellerRoles.matches(sellerRole, (String) op.get("type")))
-      throw Validate.conflict(op.get("name") + " is a " + op.get("type") + " location; this seller's role works " + SellerRoles.CHANNEL.get(sellerRole) + " locations.");
+      throw new ApiException(HttpStatus.CONFLICT, op.get("name") + " is a " + op.get("type") + " location; this seller's role works " + SellerRoles.CHANNEL.get(sellerRole) + " locations.", "msg.is_a_location_this_seller_s_role", String.valueOf(op.get("name")), String.valueOf(op.get("type")), String.valueOf(SellerRoles.CHANNEL.get(sellerRole)));
     if (enforceEligibility && !Boolean.TRUE.equals(documents.eligibility(sellerId).get("eligible")))
-      throw Validate.conflict("This seller is not eligible yet: verify their required documents first.");
+      throw new ApiException(HttpStatus.CONFLICT, "This seller is not eligible yet: verify their required documents first.", "msg.this_seller_is_not_eligible_yet_verify");
     if (staff.assign(sellerId, operationId)) {
       staff.logAssignment(sellerId, operationId, "ASSIGNED", actor.id(), null);
       audit.log(actor, "SELLER_ASSIGNED", "operation", operationId, "seller " + seller.get("full_name"));

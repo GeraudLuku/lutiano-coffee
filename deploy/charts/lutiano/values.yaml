@@ -22,3 +22,5 @@ admin:
       memory: 128Mi
   config:
     API_BASE_URL: /api/v1
+certManager:
+  enabled: false

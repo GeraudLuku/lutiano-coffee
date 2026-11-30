@@ -1,3 +1,9 @@
+cert-manager:
+  crds:
+    enabled: true
+  # Namespace where the Cloudflare token Secret lives.
+  clusterResourceNamespace: lutiano-develop
+
 api:
   tag: sha-f7e3bb1
   config:
@@ -11,7 +17,7 @@ api:
     S3_REGION: af-casablanca-1
     S3_BUCKET: lutiano-develop-products
     S3_DOCUMENTS_BUCKET: lutiano-develop-seller-documents
-    LUTIANO_CORS_ORIGINS: http://51.170.140.253
+    LUTIANO_CORS_ORIGINS: http://51.170.140.253,https://test-admin.lutiano.com
     LUTIANO_SMS_MODE: dev
     LUTIANO_OTP_DEV_CODE: "123456"
     LUTIANO_MFA_ENABLED: "true"
@@ -21,3 +27,15 @@ api:
 
 admin:
   tag: sha-f7e3bb1
+  config:
+    API_BASE_URL: https://test-api.lutiano.com/api/v1
+
+certManager:
+  enabled: true
+  email: lukugeraud97@gmail.com
+  issuer: letsencrypt-prod
+  hostnames:
+    - lutiano.com
+    - "*.lutiano.com"
+  cloudflareSecretName: cloudflare-api-token
+  certSecretName: lutiano-wildcard-tls

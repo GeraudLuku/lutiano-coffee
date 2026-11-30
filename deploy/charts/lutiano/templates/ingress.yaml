@@ -4,16 +4,15 @@ metadata:
   name: lutiano
 spec:
   ingressClassName: traefik
+  tls:
+    - hosts:
+        - test-admin.lutiano.com
+        - test-api.lutiano.com
+      secretName: lutiano-wildcard-tls
   rules:
-    - http:
+    - host: test-admin.lutiano.com
+      http:
         paths:
-          - path: /api
-            pathType: Prefix
-            backend:
-              service:
-                name: api
-                port:
-                  number: 8080
           - path: /
             pathType: Prefix
             backend:
@@ -21,3 +20,13 @@ spec:
                 name: admin
                 port:
                   number: 8081
+    - host: test-api.lutiano.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: api
+                port:
+                  number: 8080

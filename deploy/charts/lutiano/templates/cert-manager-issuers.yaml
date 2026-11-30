@@ -1,0 +1,33 @@
+{{- if .Values.certManager.enabled }}
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: {{ .Values.certManager.issuer }}
+spec:
+  acme:
+    server: {{ if eq .Values.certManager.issuer "letsencrypt-prod" }}https://acme-v02.api.letsencrypt.org/directory{{ else }}https://acme-staging-v02.api.letsencrypt.org/directory{{ end }}
+    email: {{ .Values.certManager.email | quote }}
+    privateKeySecretRef:
+      name: {{ .Values.certManager.issuer }}-account
+    solvers:
+      - dns01:
+          cloudflare:
+            apiTokenSecretRef:
+              name: {{ .Values.certManager.cloudflareSecretName }}
+              key: api-token
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: lutiano-wildcard
+  namespace: {{ .Release.Namespace }}
+spec:
+  secretName: {{ .Values.certManager.certSecretName }}
+  issuerRef:
+    name: {{ .Values.certManager.issuer }}
+    kind: ClusterIssuer
+  dnsNames:
+    {{- range .Values.certManager.hostnames }}
+    - {{ . | quote }}
+    {{- end }}
+{{- end }}

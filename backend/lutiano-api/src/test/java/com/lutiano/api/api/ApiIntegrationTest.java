@@ -57,11 +57,16 @@ public abstract class ApiIntegrationTest {
     return b.contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsBytes(payload));
   }
 
+  /** Each sign-in comes from its own client address, so the per-address sign-in limit never slows the suite down. */
+  private static final java.util.concurrent.atomic.AtomicInteger CLIENTS = new java.util.concurrent.atomic.AtomicInteger();
+
   /** Signs a staff member in (administrators answer the second step with the development code). */
   protected String staffToken(String email) throws Exception {
-    JsonNode d = body(mvc.perform(withJson(post(API + "/auth/login"), java.util.Map.of("email", email, "password", PASSWORD))).andReturn()).path("data");
+    String address = "198.51.100." + (CLIENTS.getAndIncrement() % 250 + 1);
+    JsonNode d = body(mvc.perform(withJson(post(API + "/auth/login").header("X-Forwarded-For", address), java.util.Map.of("email", email, "password", PASSWORD))).andReturn()).path("data");
     if (d.path("mfaRequired").asBoolean(false)) {
-      d = body(mvc.perform(withJson(post(API + "/auth/mfa/verify"), java.util.Map.of("challenge", d.path("challenge").asText(), "code", DEV_CODE))).andReturn()).path("data");
+      d = body(mvc.perform(withJson(post(API + "/auth/mfa/verify").header("X-Forwarded-For", address),
+          java.util.Map.of("challenge", d.path("challenge").asText(), "code", DEV_CODE))).andReturn()).path("data");
     }
     return d.path("token").asText();
   }

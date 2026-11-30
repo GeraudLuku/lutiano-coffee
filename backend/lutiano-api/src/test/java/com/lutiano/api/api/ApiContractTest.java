@@ -48,6 +48,19 @@ class ApiContractTest extends ApiIntegrationTest {
     assertEquals("UNAUTHORIZED", body(r).path("error").path("code").asText());
   }
 
+  @Test void staffSignInIsLimitedPerClientAddress() throws Exception {
+    // Its own address, so the limit it reaches does not slow down the other tests' sign-ins.
+    String address = "203.0.113.77";
+    for (int i = 0; i < 20; i++) {
+      mvc.perform(withJson(post(API + "/auth/login").header("X-Forwarded-For", address), Map.of("email", "seller@lutiano.local", "password", "wrong-" + i)))
+          .andExpect(status().isUnauthorized());
+    }
+    MvcResult r = mvc.perform(withJson(post(API + "/auth/login").header("X-Forwarded-For", address), Map.of("email", "seller@lutiano.local", "password", PASSWORD)))
+        .andExpect(status().isTooManyRequests()).andReturn();
+    assertErrorEnvelope(body(r), 429);
+    assertEquals("Too many attempts. Wait a minute and try again.", body(r).path("error").path("message").asText());
+  }
+
   @Test void administratorsSignInInTwoStepsAndSellersInOne() throws Exception {
     JsonNode admin = body(mvc.perform(withJson(post(API + "/auth/login"), Map.of("email", "admin@lutiano.local", "password", PASSWORD))).andReturn()).path("data");
     assertTrue(admin.path("mfaRequired").asBoolean());

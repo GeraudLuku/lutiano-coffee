@@ -114,7 +114,7 @@ class _CustomerAppState extends State<CustomerApp> with WidgetsBindingObserver {
             localeResolutionCallback: (device, supported) {
               final locale = supported.firstWhere(
                   (l) => l.languageCode == device?.languageCode,
-                  orElse: () => const Locale('fr'));
+                  orElse: () => const Locale('en'));
               Intl.defaultLocale = locale.languageCode;
               return locale;
             },

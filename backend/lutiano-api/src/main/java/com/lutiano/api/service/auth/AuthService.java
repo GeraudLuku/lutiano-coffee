@@ -109,6 +109,15 @@ public class AuthService {
     audit.log(new Actor(id, (String) user.get("email"), (String) user.get("full_name"), (String) user.get("role")), "PASSWORD_RESET", "staff_user", id);
   }
 
+  /** Stores the language the staff member sees the admin in ("fr" or "en") and returns it. */
+  public String changeLanguage(Actor actor, String language) {
+    String code = Validate.language(language, null);
+    if (code == null) throw Validate.bad("Choose French or English.");
+    staff.setUiLanguage(actor.id(), code);
+    audit.log(actor, "LANGUAGE_CHANGED", "staff_user", actor.id());
+    return code;
+  }
+
   public void changePassword(Actor actor, String currentPassword, String newPassword) {
     if (currentPassword == null || !encoder.matches(currentPassword, staff.passwordHash(actor.id())))
       throw Validate.bad("Current password is incorrect.");

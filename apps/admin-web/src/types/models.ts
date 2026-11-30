@@ -20,7 +20,7 @@ export interface OperationRef { id: string; name: string; code: string; type: Op
 export type SellerRole = 'FIXED_POS_BARISTA' | 'MOBILE_BARISTA' | 'MARKET_AGENT';
 export interface StaffSummary {
   id: string; email: string; full_name: string; phone: string | null; role: Role; seller_role: SellerRole | null;
-  address: string | null; area: string | null; image_url: string | null; language: 'fr' | 'en'; mfa_enrolled_at: string | null; active: boolean; created_at: string; last_login_at: string | null; operation_count?: number;
+  address: string | null; area: string | null; image_url: string | null; language: 'fr' | 'en'; ui_language?: 'fr' | 'en' | null; mfa_enrolled_at: string | null; active: boolean; created_at: string; last_login_at: string | null; operation_count?: number;
   deactivated_at: string | null; deactivation_reason: string | null; deactivated_by_name: string | null;
 }
 export interface Eligibility { eligible: boolean; required: DocumentType[]; missing: DocumentType[]; expired: DocumentType[]; pending: DocumentType[] }

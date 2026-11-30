@@ -1,0 +1,101 @@
+{
+  "app": {
+    "title": "LUTIANO Business OS · Admin"
+  },
+  "language": {
+    "label": "Language"
+  },
+  "nav": {
+    "openMenu": "Open navigation",
+    "dashboard": "Dashboard",
+    "users": "Users",
+    "allUsers": "All Users",
+    "sellers": "Sellers",
+    "addUser": "Add User",
+    "locations": "Sales Locations",
+    "allLocations": "All Locations",
+    "addLocation": "Add Location",
+    "qrCodes": "QR Codes",
+    "products": "Products",
+    "catalogue": "Product Catalog",
+    "addProduct": "Add Product",
+    "categories": "Categories",
+    "addons": "Add-ons",
+    "inventory": "Inventory",
+    "sales": "Sales",
+    "transactions": "Transactions",
+    "cash": "Cash Management",
+    "orders": "Customer Orders",
+    "refunds": "Refunds",
+    "payments": "Payments",
+    "allPayments": "All Payments",
+    "reconciliation": "Reconciliation",
+    "paymentMethods": "Payment Methods",
+    "customers": "Customers",
+    "loyalty": "Loyalty",
+    "commissions": "Commissions",
+    "targets": "Targets & Bonuses",
+    "payouts": "Payouts",
+    "reports": "Reports",
+    "settings": "Settings"
+  },
+  "brand": {
+    "adminPortal": "Admin Portal"
+  },
+  "role": {
+    "ADMIN": "Administrator",
+    "INVENTORY_MANAGER": "Inventory Manager",
+    "SELLER": "Seller"
+  },
+  "user": {
+    "myAccount": "My account",
+    "signOut": "Sign out"
+  },
+  "search": {
+    "label": "Search",
+    "placeholder": "Search anything… (e.g. user, sale, product, location)",
+    "searching": "Searching…",
+    "noMatches": "No matches for “{{term}}”.",
+    "seeAll": "See all results for “{{term}}”",
+    "highlighting": "Highlighting “{{term}}”",
+    "clearHighlights": "Clear search highlights"
+  },
+  "alerts": {
+    "bell": "Notifications: {{count}} unread",
+    "recent": "Recent messages",
+    "unread": "{{count}} unread",
+    "noMessages": "No messages yet.",
+    "markAll": "Mark all as read",
+    "needsAttention": "Needs attention",
+    "nothing": "Nothing needs attention right now.",
+    "viewAll": "View all notifications",
+    "inventoryApprovals": "Inventory waiting for approval or dispatch",
+    "inTransit": "Stock transfers in transit",
+    "discrepancies": "Receipt discrepancies (30 days)",
+    "cashVariances": "Cash shift variances (30 days)",
+    "lowStockCentral": "Low central stock",
+    "lowStockOperations": "Low stock at locations"
+  },
+  "login": {
+    "welcome": "Welcome back",
+    "subtitle": "Sign in to the Admin Portal",
+    "emailLabel": "Email",
+    "emailPlaceholder": "Staff email",
+    "password": "Password",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "forgot": "Forgot your password? Ask an administrator to reset your access.",
+    "signIn": "Sign In",
+    "signingIn": "Signing in…",
+    "confirmTitle": "Confirm it's you",
+    "codeSent": "We sent a 6-digit code by SMS to {{phone}}.",
+    "enrolment": " Entering it confirms this phone for two-step sign-in.",
+    "codeLabel": "SMS code",
+    "codePlaceholder": "6-digit code",
+    "verify": "Verify and Sign In",
+    "checking": "Checking…",
+    "resendIn": "Send a new code in {{seconds}}s",
+    "resend": "Send a new code",
+    "back": "Back"
+  }
+}

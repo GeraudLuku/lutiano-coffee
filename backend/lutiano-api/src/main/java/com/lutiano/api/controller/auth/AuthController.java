@@ -6,6 +6,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import com.lutiano.api.service.auth.AuthService;
 import com.lutiano.api.models.request.auth.ForgotPasswordRequest;
+import com.lutiano.api.models.request.auth.LanguageRequest;
 import com.lutiano.api.models.request.auth.LoginRequest;
 import com.lutiano.api.models.request.auth.MfaChallengeRequest;
 import com.lutiano.api.models.request.auth.MfaCodeRequest;
@@ -67,6 +68,13 @@ public class AuthController {
   @GetMapping("/me")
   public ResponseEntity<GenericApiResponse<MeResponse>> me(Authentication a) {
     return Responses.ok(service.profile(current.get(a).id()), MeResponse.class);
+  }
+
+  /** Saves the admin's language on the account, so it follows them to other browsers. */
+  @PutMapping("/me/language")
+  public ResponseEntity<GenericApiResponse<Map<String, Object>>> changeLanguage(@RequestBody LanguageRequest body, Authentication a) {
+    String language = service.changeLanguage(current.get(a), body.language());
+    return Responses.ok(Map.of("language", language));
   }
 
   @PostMapping("/password")

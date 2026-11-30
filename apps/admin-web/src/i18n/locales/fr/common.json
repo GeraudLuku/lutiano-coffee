@@ -1,0 +1,101 @@
+{
+  "app": {
+    "title": "LUTIANO Business OS · Administration"
+  },
+  "language": {
+    "label": "Langue"
+  },
+  "nav": {
+    "openMenu": "Ouvrir la navigation",
+    "dashboard": "Tableau de bord",
+    "users": "Utilisateurs",
+    "allUsers": "Tous les utilisateurs",
+    "sellers": "Vendeurs",
+    "addUser": "Ajouter un utilisateur",
+    "locations": "Points de vente",
+    "allLocations": "Tous les points de vente",
+    "addLocation": "Ajouter un point de vente",
+    "qrCodes": "QR codes",
+    "products": "Produits",
+    "catalogue": "Catalogue produits",
+    "addProduct": "Ajouter un produit",
+    "categories": "Catégories",
+    "addons": "Suppléments",
+    "inventory": "Stock",
+    "sales": "Ventes",
+    "transactions": "Transactions",
+    "cash": "Gestion de caisse",
+    "orders": "Commandes clients",
+    "refunds": "Remboursements",
+    "payments": "Encaissements",
+    "allPayments": "Tous les encaissements",
+    "reconciliation": "Rapprochement",
+    "paymentMethods": "Moyens de paiement",
+    "customers": "Clients",
+    "loyalty": "Fidélité",
+    "commissions": "Commissions",
+    "targets": "Objectifs et primes",
+    "payouts": "Paiements",
+    "reports": "Rapports",
+    "settings": "Paramètres"
+  },
+  "brand": {
+    "adminPortal": "Portail d'administration"
+  },
+  "role": {
+    "ADMIN": "Administrateur",
+    "INVENTORY_MANAGER": "Responsable des stocks",
+    "SELLER": "Vendeur"
+  },
+  "user": {
+    "myAccount": "Mon compte",
+    "signOut": "Se déconnecter"
+  },
+  "search": {
+    "label": "Rechercher",
+    "placeholder": "Rechercher… (ex. utilisateur, vente, produit, lieu)",
+    "searching": "Recherche en cours…",
+    "noMatches": "Aucun résultat pour « {{term}} ».",
+    "seeAll": "Voir tous les résultats pour « {{term}} »",
+    "highlighting": "Surlignage de « {{term}} »",
+    "clearHighlights": "Effacer le surlignage"
+  },
+  "alerts": {
+    "bell": "Notifications : {{count}} non lue(s)",
+    "recent": "Messages récents",
+    "unread": "{{count}} non lu(s)",
+    "noMessages": "Aucun message pour l'instant.",
+    "markAll": "Tout marquer comme lu",
+    "needsAttention": "À traiter",
+    "nothing": "Rien à traiter pour le moment.",
+    "viewAll": "Voir toutes les notifications",
+    "inventoryApprovals": "Stock en attente d'approbation ou d'envoi",
+    "inTransit": "Transferts de stock en route",
+    "discrepancies": "Écarts à la réception (30 jours)",
+    "cashVariances": "Écarts de caisse (30 jours)",
+    "lowStockCentral": "Stock central bas",
+    "lowStockOperations": "Stock bas sur les points de vente"
+  },
+  "login": {
+    "welcome": "Bon retour",
+    "subtitle": "Connectez-vous au portail d'administration",
+    "emailLabel": "E-mail",
+    "emailPlaceholder": "E-mail du personnel",
+    "password": "Mot de passe",
+    "showPassword": "Afficher le mot de passe",
+    "hidePassword": "Masquer le mot de passe",
+    "forgot": "Mot de passe oublié ? Demandez à un administrateur de réinitialiser votre accès.",
+    "signIn": "Se connecter",
+    "signingIn": "Connexion en cours…",
+    "confirmTitle": "Confirmez votre identité",
+    "codeSent": "Nous avons envoyé un code à 6 chiffres par SMS au {{phone}}.",
+    "enrolment": " Le saisir confirme ce téléphone pour la connexion en deux étapes.",
+    "codeLabel": "Code SMS",
+    "codePlaceholder": "Code à 6 chiffres",
+    "verify": "Vérifier et se connecter",
+    "checking": "Vérification…",
+    "resendIn": "Renvoyer un code dans {{seconds}} s",
+    "resend": "Renvoyer un code",
+    "back": "Retour"
+  }
+}

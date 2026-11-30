@@ -96,7 +96,7 @@ class _SellerAppState extends State<SellerApp> with WidgetsBindingObserver {
           localeResolutionCallback: (device, supported) {
             final locale = supported.firstWhere(
                 (l) => l.languageCode == device?.languageCode,
-                orElse: () => const Locale('fr'));
+                orElse: () => const Locale('en'));
             Intl.defaultLocale =
                 locale.languageCode; // numbers and dates follow the language
             return locale;

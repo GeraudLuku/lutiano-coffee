@@ -1415,7 +1415,7 @@ abstract class AppLocalizations {
   /// No description provided for @coffeeBusinessOs.
   ///
   /// In en, this message translates to:
-  /// **'Coffee Business OS'**
+  /// **'Business OS'**
   String get coffeeBusinessOs;
 
   /// No description provided for @retry.

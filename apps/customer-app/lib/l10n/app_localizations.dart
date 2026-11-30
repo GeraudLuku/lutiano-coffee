@@ -101,7 +101,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:
-  /// **'LUTIANO Coffee'**
+  /// **'LUTIANO'**
   String get appTitle;
 
   /// No description provided for @coffee.
@@ -119,7 +119,7 @@ abstract class AppLocalizations {
   /// No description provided for @welcomeHeadline.
   ///
   /// In en, this message translates to:
-  /// **'Great Coffee, Closer to You'**
+  /// **'Great Products, Closer to You'**
   String get welcomeHeadline;
 
   /// No description provided for @welcomeSubtitle.
@@ -281,7 +281,7 @@ abstract class AppLocalizations {
   /// No description provided for @joinLutiano.
   ///
   /// In en, this message translates to:
-  /// **'Join LUTIANO Coffee and enjoy great coffee and rewards.'**
+  /// **'Join LUTIANO and enjoy great products and rewards.'**
   String get joinLutiano;
 
   /// No description provided for @fullName.
@@ -1079,7 +1079,7 @@ abstract class AppLocalizations {
   /// No description provided for @termsBody.
   ///
   /// In en, this message translates to:
-  /// **'## Who these terms are for\nThese terms apply to customers of LUTIANO Coffee who use this app.\n\n## Your account\nYour account is personal. Keep your password and codes private. You are responsible for what is done with your account.\n\n## Orders\nAn order is a request to a LUTIANO sales point. It is accepted by the seller and paid at the sales point. Prices and availability are those shown at the sales point when you order.\n\n## Rewards\nPoints and rewards follow the rules shown in the app. They have no cash value and can expire.\n\n## Acceptable use\nUse the app for your own purchases only. Do not try to reach data that is not yours or disturb the service.\n\n## Closing your account\nYou can delete your account from the app at any time. LUTIANO may suspend an account that does not respect these terms.\n\n## Changes and contact\nThese terms may change; the app will show the new version.'**
+  /// **'## Who these terms are for\nThese terms apply to customers of LUTIANO who use this app.\n\n## Your account\nYour account is personal. Keep your password and codes private. You are responsible for what is done with your account.\n\n## Orders\nAn order is a request to a LUTIANO sales point. It is accepted by the seller and paid at the sales point. Prices and availability are those shown at the sales point when you order.\n\n## Rewards\nPoints and rewards follow the rules shown in the app. They have no cash value and can expire.\n\n## Acceptable use\nUse the app for your own purchases only. Do not try to reach data that is not yours or disturb the service.\n\n## Closing your account\nYou can delete your account from the app at any time. LUTIANO may suspend an account that does not respect these terms.\n\n## Changes and contact\nThese terms may change; the app will show the new version.'**
   String get termsBody;
 
   /// No description provided for @privacyBody.
@@ -1907,7 +1907,7 @@ abstract class AppLocalizations {
   /// No description provided for @ntLutiano.
   ///
   /// In en, this message translates to:
-  /// **'LUTIANO Coffee'**
+  /// **'LUTIANO'**
   String get ntLutiano;
 
   /// No description provided for @helpAndSupport.

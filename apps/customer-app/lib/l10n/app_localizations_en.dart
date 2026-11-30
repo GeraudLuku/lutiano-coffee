@@ -9,7 +9,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'LUTIANO Coffee';
+  String get appTitle => 'LUTIANO';
 
   @override
   String get coffee => 'Coffee';
@@ -18,7 +18,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tagline => 'Premium coffee, closer to you.';
 
   @override
-  String get welcomeHeadline => 'Great Coffee, Closer to You';
+  String get welcomeHeadline => 'Great Products, Closer to You';
 
   @override
   String get welcomeSubtitle =>
@@ -102,7 +102,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get joinLutiano =>
-      'Join LUTIANO Coffee and enjoy great coffee and rewards.';
+      'Join LUTIANO and enjoy great products and rewards.';
 
   @override
   String get fullName => 'Full name';
@@ -530,7 +530,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get termsBody =>
-      '## Who these terms are for\nThese terms apply to customers of LUTIANO Coffee who use this app.\n\n## Your account\nYour account is personal. Keep your password and codes private. You are responsible for what is done with your account.\n\n## Orders\nAn order is a request to a LUTIANO sales point. It is accepted by the seller and paid at the sales point. Prices and availability are those shown at the sales point when you order.\n\n## Rewards\nPoints and rewards follow the rules shown in the app. They have no cash value and can expire.\n\n## Acceptable use\nUse the app for your own purchases only. Do not try to reach data that is not yours or disturb the service.\n\n## Closing your account\nYou can delete your account from the app at any time. LUTIANO may suspend an account that does not respect these terms.\n\n## Changes and contact\nThese terms may change; the app will show the new version.';
+      '## Who these terms are for\nThese terms apply to customers of LUTIANO who use this app.\n\n## Your account\nYour account is personal. Keep your password and codes private. You are responsible for what is done with your account.\n\n## Orders\nAn order is a request to a LUTIANO sales point. It is accepted by the seller and paid at the sales point. Prices and availability are those shown at the sales point when you order.\n\n## Rewards\nPoints and rewards follow the rules shown in the app. They have no cash value and can expire.\n\n## Acceptable use\nUse the app for your own purchases only. Do not try to reach data that is not yours or disturb the service.\n\n## Closing your account\nYou can delete your account from the app at any time. LUTIANO may suspend an account that does not respect these terms.\n\n## Changes and contact\nThese terms may change; the app will show the new version.';
 
   @override
   String get privacyBody =>
@@ -987,7 +987,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ntSupportReply => 'Support reply';
 
   @override
-  String get ntLutiano => 'LUTIANO Coffee';
+  String get ntLutiano => 'LUTIANO';
 
   @override
   String get helpAndSupport => 'Help & Support';

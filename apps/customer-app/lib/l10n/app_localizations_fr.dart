@@ -9,7 +9,7 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
-  String get appTitle => 'LUTIANO Coffee';
+  String get appTitle => 'LUTIANO';
 
   @override
   String get coffee => 'Coffee';
@@ -18,7 +18,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get tagline => 'Un café d\'exception, plus près de vous.';
 
   @override
-  String get welcomeHeadline => 'Un grand café, plus près de vous';
+  String get welcomeHeadline => 'De bons produits, plus près de vous';
 
   @override
   String get welcomeSubtitle =>
@@ -105,7 +105,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get joinLutiano =>
-      'Rejoignez LUTIANO Coffee : du bon café et des récompenses.';
+      'Rejoignez LUTIANO : de bons produits et des récompenses.';
 
   @override
   String get fullName => 'Nom complet';
@@ -538,7 +538,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get termsBody =>
-      '## À qui s\'adressent ces conditions\nCes conditions s\'appliquent aux clients de LUTIANO Coffee qui utilisent cette application.\n\n## Votre compte\nVotre compte est personnel. Gardez votre mot de passe et vos codes secrets. Vous êtes responsable de ce qui est fait avec votre compte.\n\n## Commandes\nUne commande est une demande adressée à un point de vente LUTIANO. Elle est acceptée par le vendeur et payée au point de vente. Les prix et la disponibilité sont ceux affichés au point de vente au moment de la commande.\n\n## Récompenses\nLes points et récompenses suivent les règles affichées dans l\'application. Ils n\'ont pas de valeur en espèces et peuvent expirer.\n\n## Usage acceptable\nUtilisez l\'application pour vos propres achats uniquement. N\'essayez pas d\'accéder à des données qui ne sont pas les vôtres et ne perturbez pas le service.\n\n## Fermeture du compte\nVous pouvez supprimer votre compte depuis l\'application à tout moment. LUTIANO peut suspendre un compte qui ne respecte pas ces conditions.\n\n## Modifications et contact\nCes conditions peuvent évoluer ; l\'application affichera la nouvelle version.';
+      '## À qui s\'adressent ces conditions\nCes conditions s\'appliquent aux clients de LUTIANO qui utilisent cette application.\n\n## Votre compte\nVotre compte est personnel. Gardez votre mot de passe et vos codes secrets. Vous êtes responsable de ce qui est fait avec votre compte.\n\n## Commandes\nUne commande est une demande adressée à un point de vente LUTIANO. Elle est acceptée par le vendeur et payée au point de vente. Les prix et la disponibilité sont ceux affichés au point de vente au moment de la commande.\n\n## Récompenses\nLes points et récompenses suivent les règles affichées dans l\'application. Ils n\'ont pas de valeur en espèces et peuvent expirer.\n\n## Usage acceptable\nUtilisez l\'application pour vos propres achats uniquement. N\'essayez pas d\'accéder à des données qui ne sont pas les vôtres et ne perturbez pas le service.\n\n## Fermeture du compte\nVous pouvez supprimer votre compte depuis l\'application à tout moment. LUTIANO peut suspendre un compte qui ne respecte pas ces conditions.\n\n## Modifications et contact\nCes conditions peuvent évoluer ; l\'application affichera la nouvelle version.';
 
   @override
   String get privacyBody =>
@@ -999,7 +999,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get ntSupportReply => 'Réponse du support';
 
   @override
-  String get ntLutiano => 'LUTIANO Coffee';
+  String get ntLutiano => 'LUTIANO';
 
   @override
   String get helpAndSupport => 'Aide et assistance';

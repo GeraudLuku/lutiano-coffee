@@ -1,6 +1,6 @@
-# LUTIANO Coffee
+# LUTIANO Business OS
 
-Cash-sales platform for LUTIANO Coffee: an **Admin Web Portal**, a **Seller app** shared by the three seller roles, a **Customer app**, and a **Spring Boot API** behind them all. The same repository also holds the infrastructure code (Terraform, Ansible) that runs it on Oracle Cloud, and the CI pipelines.
+Business OS platform for the LUTIANO group, starting with cash sales for coffee: an **Admin Web Portal**, a **Seller app** shared by the three seller roles, a **Customer app**, and a **Spring Boot API** behind them all. The same repository also holds the infrastructure code (Terraform, Ansible) that runs it on Oracle Cloud, and the CI pipelines.
 
 ## Table of contents
 

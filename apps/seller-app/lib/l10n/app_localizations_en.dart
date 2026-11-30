@@ -700,7 +700,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get countedCash => 'Counted cash';
 
   @override
-  String get coffeeBusinessOs => 'Coffee Business OS';
+  String get coffeeBusinessOs => 'Business OS';
 
   @override
   String get retry => 'Retry';

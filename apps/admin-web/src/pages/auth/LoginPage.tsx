@@ -47,7 +47,7 @@ export function LoginPage() {
 
   return (
     <div className="login">
-      <div className="login-brand"><Logo size={64} /><b>LUTIANO</b><small>Coffee Business OS</small></div>
+      <div className="login-brand"><Logo size={64} /><b>LUTIANO</b><small>Business OS</small></div>
       {challenge ? (
         <form onSubmit={verify} className="login-card">
           <h1>Confirm it's you</h1>

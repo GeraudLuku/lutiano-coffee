@@ -1,5 +1,5 @@
 name: lutiano_customer
-description: "LUTIANO Coffee customer app (menu, scan to order, rewards)"
+description: "LUTIANO customer app (menu, scan to order, rewards)"
 publish_to: none
 version: 0.1.0+1
 

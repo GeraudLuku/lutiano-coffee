@@ -1,6 +1,6 @@
 # lutiano_customer
 
-LUTIANO Coffee customer app
+LUTIANO customer app
 
 ## Getting Started
 

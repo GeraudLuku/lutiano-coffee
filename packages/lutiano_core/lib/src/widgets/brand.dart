@@ -15,7 +15,7 @@ class BrandMark extends StatelessWidget {
       excludeFromSemantics: true);
 }
 
-/// The wordmark with the app's line under it (e.g. "Coffee Business OS", "Coffee").
+/// The wordmark with the app's line under it (e.g. "Business OS", "Coffee").
 class BrandTitle extends StatelessWidget {
   const BrandTitle({super.key, required this.subtitle, this.light = true});
   final String subtitle;

@@ -12,7 +12,7 @@ export function Sidebar() {
   const business = useLoad(() => businessApi.get(), []);
   return (
     <aside className="sidebar">
-      <div className="brand"><Logo size={46} /><b>LUTIANO</b><small>Coffee Business OS</small>{can('ADMIN') && <span className="brand-chip">Admin Portal</span>}</div>
+      <div className="brand"><Logo size={46} /><b>LUTIANO</b><small>Business OS</small>{can('ADMIN') && <span className="brand-chip">Admin Portal</span>}</div>
       <nav aria-label="Main">
         {NAVIGATION.filter(n => can(...n.roles)).map(n => {
           const active = n.to === '/' ? pathname === '/' : pathname.startsWith(n.to);

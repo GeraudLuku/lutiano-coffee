@@ -16,6 +16,7 @@ import type { Operation } from '../../types/models';
 import { TypeIcon } from './locationTypes';
 import { printQr } from './qrPrint';
 import { OPERATION_TYPES as TYPES } from '../../utils/codes';
+import { safeImageSrc } from '../../utils/images';
 
 /** QR Code Management (design: Sales Locations board, panel 4): every location's QR with Download and Print, and a bulk download. */
 export function QrCodesPage() {
@@ -61,7 +62,7 @@ function QrCell({ op }: { op: Operation }) {
   const src = useObjectUrl(png);
   return (
     <div className="qr-cell">
-      <div className="qr-thumb">{src ? <img src={src} alt={t('locations.qr.alt', { name: op.name })} /> : error ? <AlertCircle size={20} /> : <QrCode size={22} className="muted" />}</div>
+      <div className="qr-thumb">{safeImageSrc(src) ? <img src={safeImageSrc(src)} alt={t('locations.qr.alt', { name: op.name })} /> : error ? <AlertCircle size={20} /> : <QrCode size={22} className="muted" />}</div>
       <button className="btn sm" disabled={!png} onClick={() => png && saveFile(png, `${op.code}-qr.png`)}><Download size={14} />{t('locations.qr.download2')}</button>
       <button className="btn sm" disabled={!src} onClick={() => printQr(src, op.code, op.name, `${op.code} • ${channelName(t, op.type)}`)}><Printer size={14} />{t('locations.qr.print')}</button>
     </div>

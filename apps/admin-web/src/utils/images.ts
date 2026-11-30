@@ -10,3 +10,12 @@ export async function uploadPicked(file: File | null, upload: (file: File) => Pr
   try { await upload(file); }
   catch (x) { toast(i18n.t('ui.imageUploadFailed', { what, error: errorMessage(x) }), 'error'); }
 }
+
+/**
+ * The URL to show in an image, or undefined. Only object URLs, relative paths, data image URIs and http(s) URLs
+ * are accepted, so a value from a file input or the API can never be used as a non-image source.
+ */
+export function safeImageSrc(url: string | null | undefined): string | undefined {
+  if (!url) return undefined;
+  return /^(blob:|data:image\/|\/(?!\/)|https?:\/\/)/i.test(url) ? url : undefined;
+}

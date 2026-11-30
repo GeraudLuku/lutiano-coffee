@@ -8,6 +8,7 @@ import { saveFile } from '../../utils/files';
 import { channelName } from '../../i18n/labels';
 import type { OperationDetail } from '../../types/models';
 import { printQr } from './qrPrint';
+import { safeImageSrc } from '../../utils/images';
 
 /** The location's permanent QR code with Download and Print (design: location Overview). */
 export function QrCodePanel({ op }: { op: OperationDetail }) {
@@ -17,7 +18,7 @@ export function QrCodePanel({ op }: { op: OperationDetail }) {
   return (
     <Panel title={t('locations.qr.title')} icon={<QrCode size={19} />}>
       <div className="qr-mini">
-        <div className="qr-box">{src ? <img src={src} alt={t('locations.qr.alt', { name: op.name })} /> : error ? <AlertCircle /> : <QrCode size={64} className="muted" />}</div>
+        <div className="qr-box">{safeImageSrc(src) ? <img src={safeImageSrc(src)} alt={t('locations.qr.alt', { name: op.name })} /> : error ? <AlertCircle /> : <QrCode size={64} className="muted" />}</div>
         <ul className="checks small">
           <li>{t('locations.qr.p1')}</li>
           <li>{t('locations.qr.p2')}</li>

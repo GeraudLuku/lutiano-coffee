@@ -10,6 +10,7 @@ import { useObjectUrl } from '../../hooks/useObjectUrl';
 import { ErrorNote, Field, FormGrid, Loading, Note, PageHeader, Panel, Switch, toast } from '../../components/ui';
 import { errorMessage } from '../../utils/errors';
 import { CategoryField } from './CategoryField';
+import { safeImageSrc } from '../../utils/images';
 
 interface FormState {
   name: string; category: string; sku: string; description: string; unit: string; priceXaf: string; lowStockThreshold: string;
@@ -167,7 +168,7 @@ export function ProductFormPage() {
         </div>
         <Panel title={t('products.form.productImage')} icon={<ImagePlus size={19} />}>
           <label className="image-drop">
-            {preview ? <img src={preview} alt="" /> : <><ImagePlus size={36} /><span>{t('products.form.chooseImage')}</span></>}
+            {safeImageSrc(preview) ? <img src={safeImageSrc(preview)} alt="" /> : <><ImagePlus size={36} /><span>{t('products.form.chooseImage')}</span></>}
             <input type="file" accept="image/jpeg,image/png,image/webp" onChange={e => pickFile(e.target.files?.[0] ?? null)} />
           </label>
           <small className="muted">{t('products.form.imageRecommend')}{f.requireVariants && t('products.form.usesImage')}</small>

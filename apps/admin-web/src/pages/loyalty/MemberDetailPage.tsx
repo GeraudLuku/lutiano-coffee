@@ -16,6 +16,7 @@ import { AdjustModal } from './AdjustModal';
 import { LedgerTable } from './LedgerTable';
 import { RedemptionsTable } from './RedemptionsTable';
 import { TierBadge } from './TierBadge';
+import { safeImageSrc } from '../../utils/images';
 
 type Tab = 'ledger' | 'batches' | 'redemptions';
 
@@ -75,7 +76,7 @@ export function MemberDetailPage() {
         </Panel>
         <Panel title={t(`${m}.qrTitle`)} icon={<QrCode size={19} />} action={<button className="btn sm" onClick={() => setModal('reissue')}><RefreshCw size={14} />{t(`${m}.reissue`)}</button>}>
           <div className="member-qr">
-            {qrUrl ? <img src={qrUrl} alt={t(`${m}.qrAlt`, { name: c.full_name })} width={180} height={180} /> : <Loading />}
+            {safeImageSrc(qrUrl) ? <img src={safeImageSrc(qrUrl)} alt={t(`${m}.qrAlt`, { name: c.full_name })} width={180} height={180} /> : <Loading />}
             <p className="muted small">{t(`${m}.qrNote`)}</p>
           </div>
         </Panel>

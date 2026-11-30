@@ -1,15 +1,21 @@
 package com.lutiano.api.utils;
 
+import com.lutiano.api.exception.ApiException;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
+import org.springframework.context.support.DefaultMessageSourceResolvable;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
-/** Input checks and the standard HTTP errors used by services. */
+/**
+ * Input checks and the standard HTTP errors used by services. Validation failures are {@link ApiException}s with a message
+ * key, so they are returned in the caller's language; the English text is the same as before.
+ */
 public final class Validate {
   private static final Pattern UUID_RE = Pattern.compile("^[0-9a-fA-F-]{36}$");
   private static final Pattern EMAIL_RE = Pattern.compile("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
+  private static final Set<String> LANGUAGES = Set.of("fr", "en");
 
   private Validate() {}
 
@@ -21,21 +27,23 @@ public final class Validate {
   public static ResponseStatusException unauthorized(String message) { return new ResponseStatusException(HttpStatus.UNAUTHORIZED, message); }
 
   public static String text(String value, String field, int max) {
-    if (value == null || value.isBlank()) throw bad(field + " is required.");
+    if (value == null || value.isBlank()) throw required(field);
     String v = value.trim();
-    if (v.length() > max) throw bad(field + " must be " + max + " characters or fewer.");
+    if (v.length() > max) throw tooLong(field, max);
     return v;
   }
 
   public static String optional(String value, String field, int max) {
     if (value == null || value.isBlank()) return null;
     String v = value.trim();
-    if (v.length() > max) throw bad(field + " must be " + max + " characters or fewer.");
+    if (v.length() > max) throw tooLong(field, max);
     return v;
   }
 
   public static String oneOf(String value, String field, Set<String> allowed) {
-    if (value == null || !allowed.contains(value)) throw bad(field + " must be one of " + allowed + ".");
+    if (value == null || !allowed.contains(value)) {
+      throw new ApiException(HttpStatus.BAD_REQUEST, field + " must be one of " + allowed + ".", "validation.oneOf", label(field), allowed.toString());
+    }
     return value;
   }
 
@@ -44,42 +52,52 @@ public final class Validate {
     return value == null || value.isBlank() ? whenBlank : oneOf(value.trim().toLowerCase(), "Language", LANGUAGES);
   }
 
-  private static final Set<String> LANGUAGES = Set.of("fr", "en");
-
   public static String id(String value, String field) {
-    if (value == null || !UUID_RE.matcher(value).matches()) throw bad(field + " is missing or invalid.");
+    if (value == null || !UUID_RE.matcher(value).matches()) {
+      throw new ApiException(HttpStatus.BAD_REQUEST, field + " is missing or invalid.", "validation.id", label(field));
+    }
     return value;
   }
 
   public static String email(String value) {
     String v = text(value, "Email", 190).toLowerCase();
-    if (!EMAIL_RE.matcher(v).matches()) throw bad("Enter a valid email address.");
+    if (!EMAIL_RE.matcher(v).matches()) {
+      throw new ApiException(HttpStatus.BAD_REQUEST, "Enter a valid email address.", "validation.email.invalid");
+    }
     return v;
   }
 
   public static void password(String value) {
-    if (value == null || value.length() < 10) throw bad("Password must be at least 10 characters.");
-    if (value.length() > 72) throw bad("Password must be 72 characters or fewer.");
+    if (value == null || value.length() < 10) {
+      throw new ApiException(HttpStatus.BAD_REQUEST, "Password must be at least 10 characters.", "validation.password.min", "10");
+    }
+    if (value.length() > 72) {
+      throw new ApiException(HttpStatus.BAD_REQUEST, "Password must be 72 characters or fewer.", "validation.password.max", "72");
+    }
   }
 
   public static int positive(Integer value, String field) {
-    if (value == null || value < 1) throw bad(field + " must be at least 1.");
+    if (value == null || value < 1) {
+      throw new ApiException(HttpStatus.BAD_REQUEST, field + " must be at least 1.", "validation.atLeast", label(field), "1");
+    }
     return value;
   }
 
   /** Amounts in XAF and other counts that must be above zero. */
   public static long positive(Long value, String field) {
-    if (value == null || value <= 0) throw bad(field + " must be greater than zero.");
+    if (value == null || value <= 0) {
+      throw new ApiException(HttpStatus.BAD_REQUEST, field + " must be greater than zero.", "validation.greaterThanZero", label(field));
+    }
     return value;
   }
 
   public static int range(Integer value, String field, int min, int max) {
-    if (value == null || value < min || value > max) throw bad(field + " must be between " + min + " and " + max + ".");
+    if (value == null || value < min || value > max) throw between(field, min, max);
     return value;
   }
 
   public static long range(Long value, String field, long min, long max) {
-    if (value == null || value < min || value > max) throw bad(field + " must be between " + min + " and " + max + ".");
+    if (value == null || value < min || value > max) throw between(field, min, max);
     return value;
   }
 
@@ -90,6 +108,28 @@ public final class Validate {
   public static Map<String, Object> status(Map<String, Object> row, String what, String verb, String... allowed) {
     Object status = row.get("status");
     for (String s : allowed) if (s.equals(status)) return row;
-    throw conflict("This " + what + " is " + String.valueOf(status).toLowerCase().replace('_', ' ') + " and cannot be " + verb + ".");
+    String word = String.valueOf(status).toLowerCase().replace('_', ' ');
+    throw new ApiException(HttpStatus.CONFLICT, "This " + what + " is " + word + " and cannot be " + verb + ".",
+        "validation.status", what, word, verb);
+  }
+
+  private static ApiException required(String field) {
+    return new ApiException(HttpStatus.BAD_REQUEST, field + " is required.", "validation.text.required", label(field));
+  }
+
+  private static ApiException tooLong(String field, int max) {
+    return new ApiException(HttpStatus.BAD_REQUEST, field + " must be " + max + " characters or fewer.",
+        "validation.text.max", label(field), String.valueOf(max));
+  }
+
+  private static ApiException between(String field, long min, long max) {
+    return new ApiException(HttpStatus.BAD_REQUEST, field + " must be between " + min + " and " + max + ".",
+        "validation.between", label(field), String.valueOf(min), String.valueOf(max));
+  }
+
+  /** A field name, translated through {@code field.<name>} when the catalogue has it; otherwise the English name stays. */
+  static DefaultMessageSourceResolvable label(String field) {
+    String slug = field.toLowerCase().replaceAll("[^a-z0-9]+", "_").replaceAll("^_|_$", "");
+    return new DefaultMessageSourceResolvable(new String[] {"field." + slug}, null, field);
   }
 }

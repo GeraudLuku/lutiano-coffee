@@ -1,6 +1,7 @@
 package com.lutiano.api.config;
 
 import org.springframework.boot.actuate.autoconfigure.security.servlet.EndpointRequest;
+import org.springframework.context.MessageSource;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -23,16 +24,27 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.web.servlet.LocaleResolver;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.lutiano.api.models.response.GenericApiResponse;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.util.Locale;
 import com.lutiano.api.security.Roles;
 
 @Configuration
 public class SecurityConfig {
+
+  private final MessageSource messages;
+  private final LocaleResolver localeResolver;
+
+  public SecurityConfig(MessageSource messages, LocaleResolver localeResolver) {
+    this.messages = messages;
+    this.localeResolver = localeResolver;
+  }
 
   @Bean
   UserDetailsService users(JdbcTemplate jdbc) {
@@ -59,10 +71,16 @@ public class SecurityConfig {
   }
 
 
-  /** Security errors use the same envelope as every other response. */
-  private void writeError(HttpServletResponse res, HttpStatus status, String message) throws IOException {
+  /**
+   * Security errors use the same envelope as every other response. They are written before the request reaches the MVC
+   * layer, so the language comes from the request's Accept-Language header directly.
+   */
+  private void writeError(HttpServletRequest req, HttpServletResponse res, HttpStatus status, String key, String english) throws IOException {
+    Locale locale = localeResolver.resolveLocale(req);
+    String message = messages.getMessage(key, null, english, locale);
     res.setStatus(status.value());
     res.setContentType("application/json");
+    res.setHeader("Content-Language", locale.toLanguageTag());
     res.getWriter().write(errorJson.writeValueAsString(GenericApiResponse.error(status, message)));
   }
 
@@ -93,10 +111,10 @@ public class SecurityConfig {
             // a customer token never works on a staff endpoint, whatever the endpoint checks
             .anyRequest().access((auth, ctx) -> new AuthorizationDecision(isStaffToken(auth.get()))))
         .oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(converter))
-            .authenticationEntryPoint((req, res, e) -> writeError(res, HttpStatus.UNAUTHORIZED, "Your session has expired. Sign in again.")))
+            .authenticationEntryPoint((req, res, e) -> writeError(req, res, HttpStatus.UNAUTHORIZED, "security.sessionExpired", "Your session has expired. Sign in again.")))
         .exceptionHandling(x -> x
-            .authenticationEntryPoint((req, res, e) -> writeError(res, HttpStatus.UNAUTHORIZED, "Sign in to continue."))
-            .accessDeniedHandler((req, res, e) -> writeError(res, HttpStatus.FORBIDDEN, "You do not have permission to do this.")))
+            .authenticationEntryPoint((req, res, e) -> writeError(req, res, HttpStatus.UNAUTHORIZED, "security.signIn", "Sign in to continue."))
+            .accessDeniedHandler((req, res, e) -> writeError(req, res, HttpStatus.FORBIDDEN, "security.forbidden", "You do not have permission to do this.")))
         .build();
   }
 

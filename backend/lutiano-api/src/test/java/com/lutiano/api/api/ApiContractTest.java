@@ -2,6 +2,7 @@ package com.lutiano.api.api;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -59,6 +60,20 @@ class ApiContractTest extends ApiIntegrationTest {
         .andExpect(status().isTooManyRequests()).andReturn();
     assertErrorEnvelope(body(r), 429);
     assertEquals("Too many attempts. Wait a minute and try again.", body(r).path("error").path("message").asText());
+  }
+
+  /** The same validation error comes back in French with Accept-Language: fr, and in English without the header. */
+  @Test void validationMessagesFollowTheAcceptLanguageHeader() throws Exception {
+    // Reset checks the account, then the password, before any SMS code, so a short password is rejected without one.
+    Map<String, Object> payload = Map.of("email", "seller@lutiano.local", "code", "123456", "newPassword", "short");
+    MvcResult en = mvc.perform(withJson(post(API + "/auth/password/reset").header("X-Forwarded-For", "203.0.113.90"), payload))
+        .andExpect(status().isBadRequest()).andExpect(header().string("Content-Language", "en")).andReturn();
+    assertEquals("Password must be at least 10 characters.", body(en).path("error").path("message").asText());
+    MvcResult fr = mvc.perform(withJson(post(API + "/auth/password/reset").header("X-Forwarded-For", "203.0.113.91")
+            .header("Accept-Language", "fr-CM,fr;q=0.9"), payload))
+        .andExpect(status().isBadRequest()).andExpect(header().string("Content-Language", "fr")).andReturn();
+    assertEquals("Le mot de passe doit comporter au moins 10 caractères.", body(fr).path("error").path("message").asText());
+    assertErrorEnvelope(body(fr), 400);
   }
 
   @Test void administratorsSignInInTwoStepsAndSellersInOne() throws Exception {

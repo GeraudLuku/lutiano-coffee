@@ -23,7 +23,7 @@ What is done in the code, and what only people or accounts can do.
 
 # Customer app: release checklist
 
-App id `com.lutiano.lutiano_customer`, name "LUTIANO Coffee", in `apps/customer-app`.
+App id `com.lutiano.lutiano_customer`, name "LUTIANO", in `apps/customer-app`.
 
 ## Done in the code
 - **Android signing:** same as the Seller app: release builds use the upload key named in `apps/customer-app/android/key.properties` (never committed), else the debug key (cannot be uploaded). A release APK builds (`flutter build apk --release`, about 74 MB); for Play use `flutter build appbundle --release --dart-define=LUTIANO_API=https://<production api>/api/v1`.

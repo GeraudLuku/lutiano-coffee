@@ -44,7 +44,7 @@ public class EarningsStatementPdf {
     Document doc = new Document(PageSize.A4, 36, 36, 40, 40);
     PdfWriter.getInstance(doc, out);
     doc.open();
-    doc.add(new Paragraph("LUTIANO COFFEE", TITLE));
+    doc.add(new Paragraph("LUTIANO", TITLE));
     doc.add(new Paragraph(fr ? "Relevé de gains" : "Earnings statement", H2));
     doc.add(new Paragraph((fr ? "Vendeur : " : "Seller: ") + m.sellerName(), BODY));
     doc.add(new Paragraph((fr ? "Période : " : "Period: ") + m.from() + (m.from().equals(m.to()) ? "" : " → " + m.to()) + (fr ? " (heure de Douala)" : " (Douala time)"), BODY));

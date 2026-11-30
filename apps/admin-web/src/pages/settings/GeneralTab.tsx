@@ -79,7 +79,7 @@ function BusinessInfoPanel() {
             ['Address', data?.address ?? '—'], ['Currency', 'XAF (Central African CFA franc)'], ['Timezone', 'Africa/Douala (UTC+1)'], ['Last updated', data?.updated_at ? dateTime(data.updated_at) : '—']]} />
         )}
       </Panel>
-      <div className="brand-card"><Logo size={72} /><b>LUTIANO</b><small>Coffee Business OS</small></div>
+      <div className="brand-card"><Logo size={72} /><b>LUTIANO</b><small>Business OS</small></div>
     </div>
   );
 }

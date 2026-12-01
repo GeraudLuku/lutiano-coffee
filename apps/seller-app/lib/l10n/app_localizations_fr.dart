@@ -788,9 +788,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get confirm => 'Confirmer';
 
   @override
-  String get openingShift => 'Ouverture…';
-
-  @override
   String get closing => 'Fermeture…';
 
   @override
@@ -879,9 +876,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get request => 'Demander';
-
-  @override
-  String get recording => 'Enregistrement…';
 
   @override
   String get record => 'Enregistrer';
@@ -2891,4 +2885,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get rewardGiven => 'Récompense donnée.';
+
+  @override
+  String get enterDeclineReason => 'Indiquez le motif. Le client le voit.';
+
+  @override
+  String get enterCashReceived => 'Indiquez le montant reçu en espèces.';
+
+  @override
+  String get enterValidPhone =>
+      'Saisissez un numéro de mobile camerounais (6XX XXX XXX).';
 }

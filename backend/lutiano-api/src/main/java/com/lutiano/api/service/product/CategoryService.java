@@ -13,6 +13,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import com.lutiano.api.repository.product.CatalogRepository;
 import com.lutiano.api.models.request.product.CategoryRequest;
+import com.lutiano.api.models.request.PageRequest;
+import com.lutiano.api.models.response.PageResponse;
 
 /** Managed product categories. Renaming cascades to products through the foreign key on product.category. */
 @Service
@@ -27,6 +29,9 @@ public class CategoryService {
   }
 
   public List<Map<String, Object>> list() { return catalog.categories(); }
+
+  /** One page of categories (the management screen). */
+  public PageResponse<Map<String, Object>> page(PageRequest req) { return catalog.categoriesPage(req); }
 
   public Map<String, Object> get(String id) { return catalog.category(id).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Category not found.", "msg.category_not_found")); }
 

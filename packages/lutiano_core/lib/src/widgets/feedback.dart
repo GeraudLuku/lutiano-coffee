@@ -84,10 +84,18 @@ class InfoNote extends StatelessWidget {
       );
 }
 
-void showMessage(BuildContext context, String message, {bool error = false}) {
+/// A short message at the bottom. An optional [actionLabel] adds one button (for example "View cart").
+void showMessage(BuildContext context, String message,
+    {bool error = false, String? actionLabel, VoidCallback? onAction}) {
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(
         content: Text(message),
-        backgroundColor: error ? AppColors.red : AppColors.navy));
+        backgroundColor: error ? AppColors.red : AppColors.navy,
+        action: actionLabel == null || onAction == null
+            ? null
+            : SnackBarAction(
+                label: actionLabel,
+                textColor: AppColors.gold,
+                onPressed: onAction)));
 }

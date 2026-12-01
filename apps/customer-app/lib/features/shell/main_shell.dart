@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n.dart';
 import '../../state/app_scope.dart';
+import '../auth/guest.dart';
 import '../home/home_screen.dart';
 import '../menu/menu_screen.dart';
 import '../orders/orders_screen.dart';
@@ -42,9 +43,9 @@ class _MainShellState extends State<MainShell> {
       body: IndexedStack(index: _tab, children: [
         const HomeScreen(),
         const MenuScreen(),
-        const OrdersScreen(),
-        const RewardsScreen(),
-        const ProfileScreen(),
+        app.signedIn ? const OrdersScreen() : const SignInPrompt(),
+        app.signedIn ? const RewardsScreen() : const SignInPrompt(),
+        app.signedIn ? const ProfileScreen() : const SignInPrompt(),
       ]),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _tab,

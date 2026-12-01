@@ -12,7 +12,7 @@ import type { ProductDetail } from '../../types/models';
 /** Which add-ons can be ordered with this product (on a parent, for all its variants). */
 export function AddonsPanel({ product, canEdit, onChanged }: { product: ProductDetail; canEdit: boolean; onChanged: () => void }) {
   const { t } = useTranslation();
-  const all = useLoad(() => addonsApi.list(), []);
+  const all = useLoad(() => addonsApi.all(), []);
   const [selected, setSelected] = useState<string[]>(product.addon_ids);
   useEffect(() => setSelected(product.addon_ids), [product.addon_ids]);
   const action = useAction();

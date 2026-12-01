@@ -3,8 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { Gift, Pencil, Plus } from 'lucide-react';
 import { loyaltyApi } from '../../api/services';
 import { useAction } from '../../hooks/useAction';
-import { useLoad } from '../../hooks/useLoad';
-import { ErrorNote, LabelPill, Panel, Switch, ListState } from '../../components/ui';
+import { usePagedQuery } from '../../hooks/usePagedQuery';
+import { ErrorNote, LabelPill, Pager, Panel, Switch, ListState } from '../../components/ui';
 import { ProductImage } from '../../components/domain';
 import { xaf } from '../../utils/format';
 import { useLoyaltyLabels } from '../../i18n/shared';
@@ -17,7 +17,7 @@ export function RewardsTab() {
   const { t } = useTranslation();
   const L = useLoyaltyLabels();
   const m = 'loyalty.rewards';
-  const { data, error, loading, reload } = useLoad(() => loyaltyApi.rewards(), []);
+  const { items, pager, data, error, loading, reload } = usePagedQuery((page, size) => loyaltyApi.rewards({ page, size }), []);
   const [editing, setEditing] = useState<Reward | 'new' | null>(null);
   const action = useAction();
   const rewardMap = Object.fromEntries(REWARD_TYPES.map(k => [k, L.rewardType(k)])) as Record<RewardType, [string, string]>;
@@ -30,9 +30,9 @@ export function RewardsTab() {
   return (
     <Panel title={t(`${m}.title`)} action={<button className="btn gold sm" onClick={() => setEditing('new')}><Plus size={15} />{t(`${m}.create`)}</button>}>
       <ErrorNote error={error || action.error} retry={reload} />
-      <ListState loading={loading} data={data} items={data ?? []} empty={{ title: t(`${m}.emptyTitle`) }}>
+      <ListState loading={loading} data={data} items={items} empty={{ title: t(`${m}.emptyTitle`) }}>
         <div className="reward-grid">
-          {(data ?? []).map(r => (
+          {items.map(r => (
             <article key={r.id} className={`reward-card ${r.active ? '' : 'inactive'}`}>
               <div className="reward-img">{r.image_url ? <ProductImage url={r.image_url} /> : r.reward_type === 'DISCOUNT_VOUCHER' ? <span className="voucher">{r.discount_pct}%</span> : <Gift size={40} aria-hidden="true" />}</div>
               <h4>{r.name}</h4>
@@ -50,6 +50,7 @@ export function RewardsTab() {
           ))}
         </div>
       </ListState>
+      <Pager {...pager} />
       {editing && <RewardModal reward={editing === 'new' ? undefined : editing} onClose={() => setEditing(null)} onDone={() => { setEditing(null); reload(); }} />}
     </Panel>
   );

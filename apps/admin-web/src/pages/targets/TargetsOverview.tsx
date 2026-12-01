@@ -35,7 +35,7 @@ export function TargetsOverview() {
       </StatRow>
       <div className="grid-2">
         <Panel title={t('targets.overview.byStatus')} icon={<PieChart size={19} />}>
-          {data.length === 0 ? <p className="muted pad">{t('targets.overview.noTargets')}</p> : <Donut centre={num(data.length)} label={t('targets.overview.targetsLegend')} segments={counts} />}
+          {data.length === 0 ? <p className="muted pad">{t('targets.overview.noTargets')}</p> : <Donut large centre={num(data.length)} label={t('targets.overview.targetsLegend')} segments={counts} />}
         </Panel>
         <Panel title={t('targets.overview.topPerformers')} action={<Link className="link" to="/targets?tab=targets">{t('targets.overview.viewAll')}</Link>}>
           <DataTable rows={top} rowKey={x => x.id} columns={[

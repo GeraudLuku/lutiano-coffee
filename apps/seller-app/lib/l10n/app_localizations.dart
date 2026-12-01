@@ -1574,12 +1574,6 @@ abstract class AppLocalizations {
   /// **'Confirm'**
   String get confirm;
 
-  /// No description provided for @openingShift.
-  ///
-  /// In en, this message translates to:
-  /// **'Opening…'**
-  String get openingShift;
-
   /// No description provided for @closing.
   ///
   /// In en, this message translates to:
@@ -1741,12 +1735,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Request'**
   String get request;
-
-  /// No description provided for @recording.
-  ///
-  /// In en, this message translates to:
-  /// **'Recording…'**
-  String get recording;
 
   /// No description provided for @record.
   ///
@@ -5131,6 +5119,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reward given.'**
   String get rewardGiven;
+
+  /// No description provided for @enterDeclineReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the reason. The customer sees it.'**
+  String get enterDeclineReason;
+
+  /// No description provided for @enterCashReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the cash received.'**
+  String get enterCashReceived;
+
+  /// No description provided for @enterValidPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a Cameroonian mobile number (6XX XXX XXX).'**
+  String get enterValidPhone;
 }
 
 class _AppLocalizationsDelegate

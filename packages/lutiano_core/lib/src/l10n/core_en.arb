@@ -18,5 +18,6 @@
     }
   },
   "takePhoto": "Take a photo",
-  "chooseFromGallery": "Choose from gallery"
+  "chooseFromGallery": "Choose from gallery",
+  "addPhoto": "Add a photo"
 }

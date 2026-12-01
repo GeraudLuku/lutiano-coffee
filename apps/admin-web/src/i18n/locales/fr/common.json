@@ -1368,7 +1368,19 @@
       "opens": "{{day}} : ouverture",
       "closes": "{{day}} : fermeture",
       "to": "à",
-      "hint": "Les clients voient si le point de vente est ouvert maintenant. Laissez tous les jours décochés pour un point de vente toujours ouvert."
+      "hint": "Les clients voient si le point de vente est ouvert maintenant. Laissez tous les jours décochés pour un point de vente toujours ouvert.",
+      "columnDay": "Jour",
+      "columnOpens": "Ouverture",
+      "columnCloses": "Fermeture",
+      "columnStatus": "Statut",
+      "open": "Ouvert",
+      "closed": "Fermé",
+      "copyMonday": "Copier les horaires du lundi",
+      "copyMondayHint": "Applique les horaires du lundi du mardi au samedi.",
+      "summaryRange": "{{from}} – {{to}}, {{opens}} – {{closes}}",
+      "summaryDays": "Ouvert {{days}}, {{opens}} – {{closes}}",
+      "summaryMixed": "Horaires différents selon le jour",
+      "alwaysOpen": "Aucun horaire : toujours ouvert"
     },
     "region": {
       "region": "Région",

@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:lutiano_core/lutiano_core.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -54,41 +53,6 @@ class AuthScaffold extends StatelessWidget {
 }
 
 /// A Cameroonian mobile number; the +237 is added by the app.
-class PhoneField extends StatelessWidget {
-  const PhoneField(
-      {super.key,
-      required this.controller,
-      this.textInputAction = TextInputAction.next});
-  final TextEditingController controller;
-  final TextInputAction textInputAction;
-
-  @override
-  Widget build(BuildContext context) => TextFormField(
-        controller: controller,
-        keyboardType: TextInputType.phone,
-        textInputAction: textInputAction,
-        autofillHints: const [AutofillHints.telephoneNumberNational],
-        inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9 ]'))],
-        decoration: InputDecoration(
-            hintText: context.l10n.phoneNumber,
-            prefixIcon: const Padding(
-                padding: EdgeInsets.only(left: 12, right: 8),
-                child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Icon(Icons.phone_outlined),
-                  SizedBox(width: 8),
-                  Text('+237', style: TextStyle(fontWeight: FontWeight.w700))
-                ]))),
-        validator: (v) => phoneValid(v) ? null : context.l10n.enterValidPhone,
-      );
-}
-
-bool phoneValid(String? v) =>
-    RegExp(r'^6\d{8}$').hasMatch((v ?? '').replaceAll(' ', ''));
-
-/// The number as the API wants it.
-String phoneValue(TextEditingController c) =>
-    '+237${c.text.replaceAll(' ', '')}';
-
 class PasswordField extends StatefulWidget {
   const PasswordField(
       {super.key,

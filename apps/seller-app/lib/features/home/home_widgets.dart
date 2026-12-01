@@ -6,7 +6,7 @@ import '../../widgets/widgets.dart';
 import '../operation/operation_picker.dart';
 import '../notifications/notifications_screen.dart';
 import '../shift/cash_shift_screen.dart';
-import '../shift/shift_dialogs.dart';
+import '../shift/shift_sheets.dart';
 import '../../core/l10n.dart';
 
 /// Greeting, role chip (the seller role for the current operation type), operation switcher and alerts bell.
@@ -283,8 +283,8 @@ class ShiftCard extends StatelessWidget {
           style: TextButton.styleFrom(
               backgroundColor: AppColors.gold, foregroundColor: AppColors.navy),
           onPressed: () => shift == null
-              ? showOpenShiftDialog(context)
-              : showCloseShiftDialog(context),
+              ? showOpenShiftSheet(context)
+              : showCloseShiftSheet(context),
           child: Text(shift == null ? context.l10n.open : context.l10n.close,
               style: const TextStyle(fontWeight: FontWeight.w800)),
         ),

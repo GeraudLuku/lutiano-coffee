@@ -1,0 +1,136 @@
+package com.lutiano.api.api;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+/**
+ * A customer order is charged at the price the customer was shown when ordering, even if the price changes before the
+ * seller hands it over, and a repeated hand-over records nothing new.
+ */
+class CustomerOrderPriceTest extends ApiIntegrationTest {
+  private static final String OPERATION = "10000000-0000-4000-8000-000000000001";   // Bonapriso Cafe, seeded by V2
+  private static final String ESPRESSO = "30000000-0000-4000-8000-000000000001";    // 2,000 XAF in V2
+
+  @Test void handOverChargesThePriceTheCustomerWasShownEvenAfterAPriceChange() throws Exception {
+    String seller = staffToken("seller@lutiano.local");
+    String admin = staffToken("admin@lutiano.local");
+    String customer = newCustomer();
+    openShift(seller);
+
+    JsonNode placed = body(mvc.perform(withJson(post(API + "/customer/orders")
+            .header("Authorization", "Bearer " + customer).header("Idempotency-Key", UUID.randomUUID().toString()),
+            Map.of("operationId", OPERATION, "lines", List.of(Map.of("productId", ESPRESSO, "quantity", 2, "addonIds", List.of())))))
+        .andExpect(status().isCreated()).andReturn()).path("data");
+    String orderId = placed.path("id").asText();
+    assertEquals(4_000, placed.path("total_xaf").asLong());
+
+    mvc.perform(post(API + "/seller/orders/" + orderId + "/accept").header("Authorization", "Bearer " + seller)).andExpect(status().isOk());
+    mvc.perform(post(API + "/seller/orders/" + orderId + "/ready").header("Authorization", "Bearer " + seller)).andExpect(status().isOk());
+    setEspressoPrice(admin, 3_000);
+    try {
+      mvc.perform(withJson(post(API + "/seller/orders/" + orderId + "/collect").header("Authorization", "Bearer " + seller), Map.of("cashReceivedXaf", 10_000)))
+          .andExpect(status().isOk());
+
+      JsonNode collected = order(customer, orderId);
+      assertEquals("COLLECTED", collected.path("status").asText());
+      assertEquals(4_000, collected.path("total_xaf").asLong(), "the order keeps the price the customer was shown");
+      String saleId = collected.path("sale_id").asText();
+      JsonNode sale = body(mvc.perform(get(API + "/sales/" + saleId).header("Authorization", "Bearer " + seller)).andReturn()).path("data");
+      assertEquals(4_000, sale.path("total_xaf").asLong(), "the sale is recorded at the placed price");
+      assertEquals(2_000, sale.path("lines").get(0).path("unit_price_xaf").asLong(), "the sale line keeps the placed unit price");
+
+      mvc.perform(withJson(post(API + "/seller/orders/" + orderId + "/collect").header("Authorization", "Bearer " + seller), Map.of("cashReceivedXaf", 5_000)))
+          .andExpect(status().isConflict());
+      assertEquals(saleId, order(customer, orderId).path("sale_id").asText(), "a repeated hand-over records no second sale");
+    } finally {
+      setEspressoPrice(admin, 2_000);
+    }
+  }
+
+  @Test void handOverChargesTheAddOnPriceTheCustomerWasShown() throws Exception {
+    String seller = staffToken("seller@lutiano.local");
+    String admin = staffToken("admin@lutiano.local");
+    String customer = newCustomer();
+    openShift(seller);
+
+    JsonNode product = body(mvc.perform(get(API + "/products/" + ESPRESSO).header("Authorization", "Bearer " + admin)).andReturn()).path("data");
+    List<String> originalAddons = new ArrayList<>();
+    product.path("addon_ids").forEach(a -> originalAddons.add(a.asText()));
+    String addon = body(mvc.perform(withJson(post(API + "/addons").header("Authorization", "Bearer " + admin),
+            Map.of("name", "Test syrup " + UUID.randomUUID(), "priceXaf", 300, "sortOrder", 99, "active", true)))
+        .andExpect(status().isCreated()).andReturn()).path("data").path("id").asText();
+    mvc.perform(withJson(put(API + "/products/" + ESPRESSO + "/addons").header("Authorization", "Bearer " + admin), Map.of("addonIds", List.of(addon))))
+        .andExpect(status().isOk());
+    try {
+      JsonNode placed = body(mvc.perform(withJson(post(API + "/customer/orders")
+              .header("Authorization", "Bearer " + customer).header("Idempotency-Key", UUID.randomUUID().toString()),
+              Map.of("operationId", OPERATION, "lines", List.of(Map.of("productId", ESPRESSO, "quantity", 2, "addonIds", List.of(addon))))))
+          .andExpect(status().isCreated()).andReturn()).path("data");
+      String orderId = placed.path("id").asText();
+      assertEquals(2 * (2_000 + 300), placed.path("total_xaf").asLong(), "two espressos with a syrup each");
+
+      mvc.perform(post(API + "/seller/orders/" + orderId + "/accept").header("Authorization", "Bearer " + seller)).andExpect(status().isOk());
+      mvc.perform(post(API + "/seller/orders/" + orderId + "/ready").header("Authorization", "Bearer " + seller)).andExpect(status().isOk());
+      mvc.perform(withJson(put(API + "/addons/" + addon).header("Authorization", "Bearer " + admin),
+              Map.of("name", "Test syrup", "priceXaf", 500, "sortOrder", 99, "active", true))).andExpect(status().isOk());
+      try {
+        mvc.perform(withJson(post(API + "/seller/orders/" + orderId + "/collect").header("Authorization", "Bearer " + seller), Map.of("cashReceivedXaf", 10_000)))
+            .andExpect(status().isOk());
+        JsonNode collected = order(customer, orderId);
+        assertEquals(2 * (2_000 + 300), collected.path("total_xaf").asLong(), "the add-on keeps the price it was shown at");
+        JsonNode sale = body(mvc.perform(get(API + "/sales/" + collected.path("sale_id").asText()).header("Authorization", "Bearer " + seller)).andReturn()).path("data");
+        assertEquals(2 * (2_000 + 300), sale.path("total_xaf").asLong(), "the sale is recorded with the placed add-on price");
+        assertEquals(300, sale.path("lines").get(0).path("addons").get(0).path("unit_price_xaf").asLong(), "the sale line keeps the placed add-on price");
+      } finally {
+        mvc.perform(withJson(put(API + "/addons/" + addon).header("Authorization", "Bearer " + admin),
+                Map.of("name", "Test syrup", "priceXaf", 300, "sortOrder", 99, "active", false))).andExpect(status().isOk());
+      }
+    } finally {
+      mvc.perform(withJson(put(API + "/products/" + ESPRESSO + "/addons").header("Authorization", "Bearer " + admin), Map.of("addonIds", originalAddons)))
+          .andExpect(status().isOk());
+    }
+  }
+
+  private String newCustomer() throws Exception {
+    return customerToken("+2376" + (10_000_000 + ThreadLocalRandom.current().nextInt(89_999_999)));
+  }
+
+  /** Opening an already open shift is a no-op for the tests. */
+  private void openShift(String seller) throws Exception {
+    mvc.perform(withJson(post(API + "/shifts/open").header("Authorization", "Bearer " + seller), Map.of()));
+  }
+
+  private JsonNode order(String customer, String orderId) throws Exception {
+    return body(mvc.perform(get(API + "/customer/orders/" + orderId).header("Authorization", "Bearer " + customer)).andExpect(status().isOk()).andReturn()).path("data");
+  }
+
+  /** Changes the Espresso price through the admin API, keeping the rest of the product as seeded. */
+  private void setEspressoPrice(String admin, long price) throws Exception {
+    JsonNode current = body(mvc.perform(get(API + "/products/" + ESPRESSO).header("Authorization", "Bearer " + admin)).andExpect(status().isOk()).andReturn()).path("data");
+    Map<String, Object> product = new HashMap<>();
+    product.put("sku", "COF-ESP");
+    product.put("name", "Espresso");
+    product.put("category", current.path("category").asText());
+    product.put("unit", current.path("unit").isNull() ? null : current.path("unit").asText(null));
+    product.put("priceXaf", price);
+    product.put("active", true);
+    product.put("trackStock", true);
+    product.put("loyaltyEligible", true);
+    product.put("promotionEligible", true);
+    product.put("requireVariants", false);
+    mvc.perform(withJson(put(API + "/products/" + ESPRESSO).header("Authorization", "Bearer " + admin), product)).andExpect(status().isOk());
+  }
+}

@@ -1,9 +1,9 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { inventoryApi } from '../../../api/services';
-import { DataTable, ErrorNote, Panel, TitleCell, ListState } from '../../../components/ui';
+import { DataTable, ErrorNote, Pager, Panel, TitleCell, ListState } from '../../../components/ui';
 import { ProductThumb, StockPill } from '../../../components/domain';
-import { useLoad } from '../../../hooks/useLoad';
+import { usePagedQuery } from '../../../hooks/usePagedQuery';
 import { num } from '../../../utils/format';
 import type { ReorderAlert } from '../../../types/models';
 
@@ -12,13 +12,13 @@ export function ReorderTab({ version, onRequestTransfer, onRecordReceipt }: {
   version: number; onRequestTransfer: (r: ReorderAlert) => void; onRecordReceipt: (r: ReorderAlert) => void;
 }) {
   const { t } = useTranslation();
-  const { data, error, loading, reload } = useLoad(() => inventoryApi.reorder(), [version]);
+  const { items, pager, data, error, loading, reload } = usePagedQuery((page, size) => inventoryApi.reorder({ page, size }), [version]);
   return (
     <Panel>
       <p className="muted small">{t('inventory.reorder.note')}</p>
       <ErrorNote error={error} retry={reload} />
-      <ListState loading={loading} data={data} items={data ?? []} empty={{ title: t('inventory.reorder.emptyTitle'), text: t('inventory.reorder.emptyText') }}>
-        <DataTable rows={data ?? []} rowKey={r => `${r.operation_id ?? 'central'}-${r.product_id}`} columns={[
+      <ListState loading={loading} data={data} items={items} empty={{ title: t('inventory.reorder.emptyTitle'), text: t('inventory.reorder.emptyText') }}>
+        <DataTable rows={items} rowKey={r => `${r.operation_id ?? 'central'}-${r.product_id}`} columns={[
           { header: t('inventory.reorder.location'), cell: r => r.operation_id
             ? <TitleCell title={<Link className="link" to={`/locations/${r.operation_id}`}>{r.operation_name}</Link>} sub={r.operation_code ?? undefined} />
             : <b>{t('inventory.reorder.central')}</b> },
@@ -33,6 +33,7 @@ export function ReorderTab({ version, onRequestTransfer, onRecordReceipt }: {
             : <button className="btn sm" onClick={() => onRecordReceipt(r)}>{t('inventory.reorder.recordReceipt')}</button> },
         ]} />
       </ListState>
+      <Pager {...pager} />
     </Panel>
   );
 }

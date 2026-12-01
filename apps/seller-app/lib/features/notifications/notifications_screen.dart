@@ -77,8 +77,36 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             : null,
         actions: [
           if (!_selecting)
-            PopupMenuButton<String>(
-              onSelected: (v) async {
+            IconButton(
+              icon: const Icon(Icons.more_vert),
+              onPressed: () async {
+                final v = await showActionSheet<String>(context,
+                    title: l.notifications,
+                    icon: Icons.notifications_outlined,
+                    options: [
+                      ActionOption(
+                          value: 'read',
+                          title: l.markAllAsRead,
+                          icon: Icons.done_all),
+                      ActionOption(
+                          value: 'clear',
+                          title: l.clearRead,
+                          icon: Icons.delete_sweep_outlined),
+                      if (c == null)
+                        ActionOption(
+                            value: 'categories',
+                            title: l.notificationCategories,
+                            icon: Icons.category_outlined),
+                      if (c == null)
+                        ActionOption(
+                            value: 'history',
+                            title: l.notificationHistory,
+                            icon: Icons.history),
+                      ActionOption(
+                          value: 'preferences',
+                          title: l.managePreferences,
+                          icon: Icons.tune_outlined),
+                    ]);
                 switch (v) {
                   case 'read':
                     await _run(() => app.notifications.markRead());
@@ -92,19 +120,6 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                     await _push(const NotificationPreferencesScreen());
                 }
               },
-              itemBuilder: (context) => [
-                PopupMenuItem(value: 'read', child: Text(l.markAllAsRead)),
-                PopupMenuItem(value: 'clear', child: Text(l.clearRead)),
-                if (c == null)
-                  PopupMenuItem(
-                      value: 'categories',
-                      child: Text(l.notificationCategories)),
-                if (c == null)
-                  PopupMenuItem(
-                      value: 'history', child: Text(l.notificationHistory)),
-                PopupMenuItem(
-                    value: 'preferences', child: Text(l.managePreferences)),
-              ],
             ),
         ],
       ),

@@ -8,29 +8,29 @@ import '../../widgets/widgets.dart';
 import '../../core/l10n.dart';
 
 /// Opens a cash shift with an opening float. Returns true when opened.
-Future<bool> showOpenShiftDialog(BuildContext context) async {
-  final opened = await showDialog<bool>(
-      context: context, builder: (_) => const _OpenShiftDialog());
+Future<bool> showOpenShiftSheet(BuildContext context) async {
+  final opened = await showAppSheet<bool>(context,
+      builder: (_) => const _OpenShiftSheet());
   return opened ?? false;
 }
 
 /// Closes the open shift: counted cash vs expected, reason required for any variance.
-Future<void> showCloseShiftDialog(BuildContext context) async {
-  final message = await showDialog<String>(
-      context: context, builder: (_) => const _CloseShiftDialog());
+Future<void> showCloseShiftSheet(BuildContext context) async {
+  final message = await showAppSheet<String>(context,
+      builder: (_) => const _CloseShiftSheet());
   if (message != null && context.mounted) showMessage(context, message);
 }
 
 final _digitsOnly = [FilteringTextInputFormatter.digitsOnly];
 
-class _OpenShiftDialog extends StatefulWidget {
-  const _OpenShiftDialog();
+class _OpenShiftSheet extends StatefulWidget {
+  const _OpenShiftSheet();
   @override
-  State<_OpenShiftDialog> createState() => _OpenShiftDialogState();
+  State<_OpenShiftSheet> createState() => _OpenShiftSheetState();
 }
 
-class _OpenShiftDialogState extends State<_OpenShiftDialog>
-    with SubmitState<_OpenShiftDialog> {
+class _OpenShiftSheetState extends State<_OpenShiftSheet>
+    with SubmitState<_OpenShiftSheet> {
   final _float = TextEditingController(text: '0');
 
   @override
@@ -46,47 +46,34 @@ class _OpenShiftDialogState extends State<_OpenShiftDialog>
   }
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
-        title: Text(context.l10n.openCashShift),
-        content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(context.l10n.countTheCashInYour,
-                  style: TextStyle(color: AppColors.muted)),
-              const SizedBox(height: 14),
-              TextField(
-                  controller: _float,
-                  keyboardType: TextInputType.number,
-                  inputFormatters: _digitsOnly,
-                  decoration: InputDecoration(
-                      labelText: context.l10n.openingFloat,
-                      suffixText: context.l10n.xaf)),
-              if (error != null) ...[
-                const SizedBox(height: 12),
-                ErrorBanner(error!)
-              ],
-            ]),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: Text(context.l10n.cancel)),
-          TextButton(
-              onPressed: busy ? null : _open,
-              child: Text(
-                  busy ? context.l10n.openingShift : context.l10n.openShift)),
-        ],
+  Widget build(BuildContext context) => AppSheet(
+        title: context.l10n.openCashShift,
+        icon: Icons.lock_open_outlined,
+        body: context.l10n.countTheCashInYour,
+        error: error,
+        busy: busy,
+        primaryLabel: context.l10n.openShift,
+        onPrimary: _open,
+        secondaryLabel: context.l10n.cancel,
+        onSecondary: () => Navigator.pop(context, false),
+        child: TextField(
+            controller: _float,
+            keyboardType: TextInputType.number,
+            inputFormatters: _digitsOnly,
+            decoration: InputDecoration(
+                labelText: context.l10n.openingFloat,
+                suffixText: context.l10n.xaf)),
       );
 }
 
-class _CloseShiftDialog extends StatefulWidget {
-  const _CloseShiftDialog();
+class _CloseShiftSheet extends StatefulWidget {
+  const _CloseShiftSheet();
   @override
-  State<_CloseShiftDialog> createState() => _CloseShiftDialogState();
+  State<_CloseShiftSheet> createState() => _CloseShiftSheetState();
 }
 
-class _CloseShiftDialogState extends State<_CloseShiftDialog>
-    with SubmitState<_CloseShiftDialog> {
+class _CloseShiftSheetState extends State<_CloseShiftSheet>
+    with SubmitState<_CloseShiftSheet> {
   final _counted = TextEditingController();
   final _reason = TextEditingController();
 
@@ -137,9 +124,16 @@ class _CloseShiftDialogState extends State<_CloseShiftDialog>
     final expected = shift?.expectedCash ?? 0;
     final counted = int.tryParse(_counted.text);
     final variance = counted == null ? null : counted - expected;
-    return AlertDialog(
-      title: Text(context.l10n.closeCashShift),
-      content: SingleChildScrollView(
+    return AppSheet(
+      title: context.l10n.closeCashShift,
+      icon: Icons.lock_outline,
+      error: error,
+      busy: busy,
+      primaryLabel: context.l10n.closeShift,
+      onPrimary: busy ? null : () => _close(expected),
+      secondaryLabel: context.l10n.cancel,
+      onSecondary: () => Navigator.pop(context),
+      child: SingleChildScrollView(
         child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -190,20 +184,8 @@ class _CloseShiftDialogState extends State<_CloseShiftDialog>
                     decoration: InputDecoration(
                         labelText: context.l10n.reasonForTheDifference)),
               ],
-              if (error != null) ...[
-                const SizedBox(height: 8),
-                ErrorBanner(error!)
-              ],
             ]),
       ),
-      actions: [
-        TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(context.l10n.cancel)),
-        TextButton(
-            onPressed: busy ? null : () => _close(expected),
-            child: Text(busy ? context.l10n.closing : context.l10n.closeShift)),
-      ],
     );
   }
 }

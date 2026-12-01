@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/l10n.dart';
 import '../../data/models.dart';
 import '../../state/app_scope.dart';
+import '../../state/app_state.dart';
+import '../cart/switch_sales_point.dart';
 import '../shell/main_shell.dart';
 
 /// A sales point: where it is, whether it is open, its hours and what it accepts, and "Order here".
@@ -18,6 +20,18 @@ class SalesPointScreen extends StatelessWidget {
 
   /// Returns the sales point to the screen that asked for one, instead of switching to the menu.
   final bool pick;
+
+  /// Makes this the sales point to order from, then opens its menu. Asks first when the cart would be emptied.
+  static Future<void> _orderHere(
+      BuildContext context, AppState app, SalesPoint p) async {
+    if (!await confirmSwitchSalesPoint(context, app.cart, p) ||
+        !context.mounted) {
+      return;
+    }
+    app.selectSalesPoint(p);
+    Navigator.of(context).popUntil((r) => r.isFirst);
+    MainShell.goTo(context, MainShell.menu);
+  }
 
   static String typeLabel(BuildContext context, String type) => switch (type) {
         'FIXED_POS' => context.l10n.typeFixed,
@@ -94,9 +108,7 @@ class SalesPointScreen extends StatelessWidget {
                 Navigator.of(context).pop(p);
                 return;
               }
-              app.selectSalesPoint(p);
-              Navigator.of(context).popUntil((r) => r.isFirst);
-              MainShell.goTo(context, MainShell.menu);
+              _orderHere(context, app, p);
             },
             child: Text(pick ? l.selectThisSalesPoint : l.orderHere),
           ),

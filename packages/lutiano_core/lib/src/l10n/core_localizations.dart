@@ -175,6 +175,12 @@ abstract class CoreLocalizations {
   /// In en, this message translates to:
   /// **'Choose from gallery'**
   String get chooseFromGallery;
+
+  /// No description provided for @addPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a photo'**
+  String get addPhoto;
 }
 
 class _CoreLocalizationsDelegate

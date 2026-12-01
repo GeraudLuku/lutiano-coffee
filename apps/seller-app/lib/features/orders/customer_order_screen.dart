@@ -36,62 +36,68 @@ class _CustomerOrderScreenState extends State<CustomerOrderScreen>
 
   Future<void> _decline() async {
     final l = context.l10n;
-    final text = await showDialog<String>(
-      context: context,
-      builder: (ctx) => DialogFields(
-          builder: (ctx, f) => AlertDialog(
-                title: Text(l.declineOrder),
-                content: TextField(
-                    controller: f[0],
-                    autofocus: true,
-                    maxLength: 200,
-                    decoration: InputDecoration(hintText: l.declineReasonHint)),
-                actions: [
-                  TextButton(
-                      onPressed: () => Navigator.of(ctx).pop(),
-                      child: Text(l.cancel)),
-                  FilledButton(
-                      onPressed: () => Navigator.of(ctx).pop(f[0].text.trim()),
-                      child: Text(l.declineOrder)),
-                ],
-              )),
-    );
-    if (text == null || text.isEmpty || !mounted) return;
+    String? problem;
+    final text = await showAppSheet<String>(context,
+        builder: (sheetCtx) => DialogFields(
+              builder: (_, f) => StatefulBuilder(
+                builder: (ctx, setLocal) => AppSheet(
+                  title: l.declineOrder,
+                  icon: Icons.block_outlined,
+                  destructive: true,
+                  error: problem,
+                  primaryLabel: l.declineOrder,
+                  onPrimary: () {
+                    final t = f[0].text.trim();
+                    if (t.isEmpty) {
+                      setLocal(() => problem = l.enterDeclineReason);
+                      return;
+                    }
+                    Navigator.of(sheetCtx).pop(t);
+                  },
+                  secondaryLabel: l.cancel,
+                  child: TextField(
+                      controller: f[0],
+                      autofocus: true,
+                      maxLength: 200,
+                      decoration:
+                          InputDecoration(hintText: l.declineReasonHint)),
+                ),
+              ),
+            ));
+    if (text == null || !mounted) return;
     await _run(
         () => AppScope.read(context).orders.reject(widget.orderId, text));
   }
 
   Future<void> _handOver(CustomerOrder o) async {
     final l = context.l10n;
-    final cashText = await showDialog<String>(
-      context: context,
-      builder: (ctx) => DialogFields(
-          initial: ['${o.totalXaf}'],
-          builder: (ctx, f) => AlertDialog(
-                title: Text(l.handOver),
-                content: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(l.handOverMessage(xaf(o.totalXaf))),
-                      const SizedBox(height: 8),
-                      TextField(
-                          controller: f[0],
-                          keyboardType: TextInputType.number,
-                          decoration: InputDecoration(
-                              labelText: l.cashReceivedLabel,
-                              suffixText: 'XAF')),
-                    ]),
-                actions: [
-                  TextButton(
-                      onPressed: () => Navigator.of(ctx).pop(),
-                      child: Text(l.cancel)),
-                  FilledButton(
-                      onPressed: () => Navigator.of(ctx).pop(f[0].text),
-                      child: Text(l.confirmHandOver)),
-                ],
-              )),
-    );
+    String? problem;
+    final cashText = await showAppSheet<String>(context,
+        builder: (sheetCtx) => DialogFields(
+              initial: ['${o.totalXaf}'],
+              builder: (_, f) => StatefulBuilder(
+                builder: (ctx, setLocal) => AppSheet(
+                  title: l.handOver,
+                  icon: Icons.payments_outlined,
+                  body: l.handOverMessage(xaf(o.totalXaf)),
+                  error: problem,
+                  primaryLabel: l.confirmHandOver,
+                  onPrimary: () {
+                    if (int.tryParse(f[0].text.trim()) == null) {
+                      setLocal(() => problem = l.enterCashReceived);
+                      return;
+                    }
+                    Navigator.of(sheetCtx).pop(f[0].text);
+                  },
+                  secondaryLabel: l.cancel,
+                  child: TextField(
+                      controller: f[0],
+                      keyboardType: TextInputType.number,
+                      decoration: InputDecoration(
+                          labelText: l.cashReceivedLabel, suffixText: l.xaf)),
+                ),
+              ),
+            ));
     if (cashText == null || !mounted) return;
     final received = int.tryParse(cashText.trim());
     final app = AppScope.read(context);
@@ -191,6 +197,7 @@ class _CustomerOrderScreenState extends State<CustomerOrderScreen>
                       : () => _run(
                           () => AppScope.read(context).orders.accept(o.id)),
                   child: Text(l.acceptOrder)),
+              const SizedBox(height: 10),
               OutlinedButton(
                   onPressed: busy ? null : _decline,
                   child: Text(l.declineOrder)),
@@ -202,10 +209,12 @@ class _CustomerOrderScreenState extends State<CustomerOrderScreen>
                       : () =>
                           _run(() => AppScope.read(context).orders.ready(o.id)),
                   child: Text(l.markReady)),
+              const SizedBox(height: 10),
               OutlinedButton(
                   onPressed: busy ? null : () => _handOver(o),
                   child: Text(l.handOver)),
-              TextButton(
+              const SizedBox(height: 10),
+              OutlinedButton(
                   onPressed: busy ? null : _decline,
                   child: Text(l.declineOrder)),
             ],

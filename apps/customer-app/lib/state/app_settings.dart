@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart' show Locale;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../data/models.dart';
+
 /// Choices kept on this phone: the app language (null follows the phone) and the sales points the customer visited lately.
 /// Without [prefs] (tests) they only last while the app runs.
 class AppSettings extends ChangeNotifier {
@@ -12,7 +14,20 @@ class AppSettings extends ChangeNotifier {
 
   static const _language = 'language',
       _recent = 'recentSalesPoints',
-      _welcomed = 'welcomed';
+      _welcomed = 'welcomed',
+      _cart = 'cart';
+
+  /// The cart as last saved on this phone (JSON), or null.
+  String? get savedCart => _prefs?.getString(_cart);
+
+  /// Saves the cart; null removes it.
+  Future<void> saveCart(String? json) async {
+    if (json == null) {
+      await _prefs?.remove(_cart);
+    } else {
+      await _prefs?.setString(_cart, json);
+    }
+  }
 
   static Future<AppSettings> load() async =>
       AppSettings(await SharedPreferences.getInstance());
@@ -39,6 +54,7 @@ class AppSettings extends ChangeNotifier {
   Future<void> markWelcomeSeen() async {
     _seenWelcome = true;
     await _prefs?.setBool(_welcomed, true);
+    notifyListeners();
   }
 
   /// The last sales points opened, newest first: {id, name}.
@@ -56,11 +72,18 @@ class AppSettings extends ChangeNotifier {
     }
   }
 
-  Future<void> rememberSalesPoint(String id, String name) async {
-    final list = [
-      {'id': id, 'name': name},
-      ...recentSalesPoints.where((p) => p['id'] != id)
-    ].take(5).toList();
+  /// Keeps what Home shows for a recent point: name, address, type and photo (the open status is fetched fresh).
+  Future<void> rememberSalesPoint(SalesPoint point) async {
+    final entry = {
+      'id': point.id,
+      'name': point.name,
+      'place': point.place,
+      'type': point.type,
+      'imageUrl': point.imageUrl ?? '',
+    };
+    final list = [entry, ...recentSalesPoints.where((p) => p['id'] != point.id)]
+        .take(5)
+        .toList();
     _recentPoints = list;
     await _prefs?.setString(_recent, jsonEncode(list));
     notifyListeners();

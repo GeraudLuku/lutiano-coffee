@@ -25,8 +25,11 @@ permissions:
 
 env:
   FLUTTER_VERSION: '3.50.0'
-  # The test API until the production API exists.
+  BUILD_NUMBER: ${{ github.run_number }}
   LUTIANO_API: 'https://test-api.lutiano.com/api/v1'
+  LUTIANO_TERMS_URL: 'https://lutiano.com/terms'
+  LUTIANO_PRIVACY_URL: 'https://lutiano.com/privacy'
+  LUTIANO_LICENSES_URL: 'https://lutiano.com/licenses'
 
 jobs:
   plan:
@@ -107,7 +110,7 @@ jobs:
         working-directory: ${{ env.APP_DIR }}
         run: |
           flutter pub get
-          flutter build apk --release --dart-define=LUTIANO_API=${{ env.LUTIANO_API }}
+          flutter build apk --release --build-number=${{ env.BUILD_NUMBER }} --dart-define=LUTIANO_API=${{ env.LUTIANO_API }} --dart-define=LUTIANO_TERMS_URL=${{ env.LUTIANO_TERMS_URL }} --dart-define=LUTIANO_PRIVACY_URL=${{ env.LUTIANO_PRIVACY_URL }} --dart-define=LUTIANO_LICENSES_URL=${{ env.LUTIANO_LICENSES_URL }}
 
       - name: Upload to Firebase App Distribution
         env:

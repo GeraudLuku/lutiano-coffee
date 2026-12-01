@@ -185,7 +185,7 @@ abstract class AppLocalizations {
   /// No description provided for @enterValidPhone.
   ///
   /// In en, this message translates to:
-  /// **'Enter a Cameroonian mobile number (6XX XX XX XX).'**
+  /// **'Enter a Cameroonian mobile number (6XX XXX XXX).'**
   String get enterValidPhone;
 
   /// No description provided for @password.
@@ -626,12 +626,6 @@ abstract class AppLocalizations {
   /// **'Add to Cart ({price})'**
   String addToCartPrice(String price);
 
-  /// No description provided for @addedToCart.
-  ///
-  /// In en, this message translates to:
-  /// **'Added to cart!'**
-  String get addedToCart;
-
   /// No description provided for @addedToCartMessage.
   ///
   /// In en, this message translates to:
@@ -1069,24 +1063,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your personal details are removed and you are signed out. This cannot be undone.'**
   String get deleteAccountWarning;
-
-  /// No description provided for @legalDraftNotice.
-  ///
-  /// In en, this message translates to:
-  /// **'Draft text, to be reviewed by LUTIANO\'s legal adviser before the app is released.'**
-  String get legalDraftNotice;
-
-  /// No description provided for @termsBody.
-  ///
-  /// In en, this message translates to:
-  /// **'## Who these terms are for\nThese terms apply to customers of LUTIANO who use this app.\n\n## Your account\nYour account is personal. Keep your password and codes private. You are responsible for what is done with your account.\n\n## Orders\nAn order is a request to a LUTIANO sales point. It is accepted by the seller and paid at the sales point. Prices and availability are those shown at the sales point when you order.\n\n## Rewards\nPoints and rewards follow the rules shown in the app. They have no cash value and can expire.\n\n## Acceptable use\nUse the app for your own purchases only. Do not try to reach data that is not yours or disturb the service.\n\n## Closing your account\nYou can delete your account from the app at any time. LUTIANO may suspend an account that does not respect these terms.\n\n## Changes and contact\nThese terms may change; the app will show the new version.'**
-  String get termsBody;
-
-  /// No description provided for @privacyBody.
-  ///
-  /// In en, this message translates to:
-  /// **'## What we keep about you\nYour name, phone number, email address if you give one, language, the orders you place and the points you earn. If you sign in with Google or Apple we keep the identifier they give us.\n\n## Why we use it\nTo prepare your orders, give you your rewards, keep your account safe and answer your requests. We do not sell your data.\n\n## Notifications\nWe keep your phone\'s notification token to tell you about your orders and rewards. Offers are sent only if you agreed.\n\n## Who can see it\nLUTIANO staff, within what their role needs, and the services we use to send SMS and notifications.\n\n## How long we keep it\nOrder records are kept as long as the accounts require. When you delete your account your personal details are removed.\n\n## Your choices\nYou can change your details, language and consent in the app, and delete your account.\n\n## Security\nYour session is kept in your phone\'s secure storage and ends when you log out.'**
-  String get privacyBody;
 
   /// No description provided for @checkout.
   ///
@@ -2125,6 +2101,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'On the log in screen choose Forgot password, or log in with a code sent to your phone.'**
   String get faqA5;
+
+  /// No description provided for @changeSalesPointTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change sales point?'**
+  String get changeSalesPointTitle;
+
+  /// No description provided for @changeSalesPointMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your cart is for {from}. Ordering from {to} empties it, because prices and availability can differ.'**
+  String changeSalesPointMessage(String from, String to);
+
+  /// No description provided for @keepCurrentSalesPoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep {from}'**
+  String keepCurrentSalesPoint(String from);
+
+  /// No description provided for @changeSalesPointAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Change location'**
+  String get changeSalesPointAction;
+
+  /// No description provided for @signInToContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to continue'**
+  String get signInToContinue;
+
+  /// No description provided for @signInToContinueMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your orders, rewards and profile are kept on your account.'**
+  String get signInToContinueMessage;
+
+  /// No description provided for @signInToPlaceOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to place your order'**
+  String get signInToPlaceOrder;
+
+  /// No description provided for @signInToSaveFavourites.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to save favourites'**
+  String get signInToSaveFavourites;
+
+  /// No description provided for @welcomeGuest.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to LUTIANO'**
+  String get welcomeGuest;
+
+  /// No description provided for @browseMenuFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse the menu first'**
+  String get browseMenuFirst;
+
+  /// No description provided for @pageUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The page could not be opened. Please try again later.'**
+  String get pageUnavailable;
+
+  /// No description provided for @earnLoyaltyPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Earn loyalty points'**
+  String get earnLoyaltyPoints;
+
+  /// No description provided for @loyaltyCardHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to show your QR code'**
+  String get loyaltyCardHint;
 }
 
 class _AppLocalizationsDelegate

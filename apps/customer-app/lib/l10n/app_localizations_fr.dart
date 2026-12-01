@@ -55,7 +55,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get enterValidPhone =>
-      'Entrez un numéro mobile camerounais (6XX XX XX XX).';
+      'Entrez un numéro mobile camerounais (6XX XXX XXX).';
 
   @override
   String get password => 'Mot de passe';
@@ -298,9 +298,6 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get addedToCart => 'Ajouté au panier !';
-
-  @override
   String addedToCartMessage(String name) {
     return '$name a été ajouté à votre panier.';
   }
@@ -531,18 +528,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get deleteAccountWarning =>
       'Vos informations personnelles sont supprimées et vous êtes déconnecté. Cette action est irréversible.';
-
-  @override
-  String get legalDraftNotice =>
-      'Texte provisoire, à faire relire par le conseil juridique de LUTIANO avant la mise en service de l\'application.';
-
-  @override
-  String get termsBody =>
-      '## À qui s\'adressent ces conditions\nCes conditions s\'appliquent aux clients de LUTIANO qui utilisent cette application.\n\n## Votre compte\nVotre compte est personnel. Gardez votre mot de passe et vos codes secrets. Vous êtes responsable de ce qui est fait avec votre compte.\n\n## Commandes\nUne commande est une demande adressée à un point de vente LUTIANO. Elle est acceptée par le vendeur et payée au point de vente. Les prix et la disponibilité sont ceux affichés au point de vente au moment de la commande.\n\n## Récompenses\nLes points et récompenses suivent les règles affichées dans l\'application. Ils n\'ont pas de valeur en espèces et peuvent expirer.\n\n## Usage acceptable\nUtilisez l\'application pour vos propres achats uniquement. N\'essayez pas d\'accéder à des données qui ne sont pas les vôtres et ne perturbez pas le service.\n\n## Fermeture du compte\nVous pouvez supprimer votre compte depuis l\'application à tout moment. LUTIANO peut suspendre un compte qui ne respecte pas ces conditions.\n\n## Modifications et contact\nCes conditions peuvent évoluer ; l\'application affichera la nouvelle version.';
-
-  @override
-  String get privacyBody =>
-      '## Ce que nous conservons sur vous\nVotre nom, numéro de téléphone, adresse e-mail si vous en donnez une, langue, les commandes que vous passez et les points que vous gagnez. Si vous vous connectez avec Google ou Apple, nous conservons l\'identifiant qu\'ils nous fournissent.\n\n## Pourquoi nous l\'utilisons\nPour préparer vos commandes, vous donner vos récompenses, sécuriser votre compte et répondre à vos demandes. Nous ne vendons pas vos données.\n\n## Notifications\nNous conservons l\'identifiant de notification de votre téléphone pour vous informer de vos commandes et récompenses. Les offres ne sont envoyées que si vous y avez consenti.\n\n## Qui peut les voir\nLe personnel de LUTIANO, dans la limite de ce que son rôle exige, et les services que nous utilisons pour envoyer SMS et notifications.\n\n## Durée de conservation\nLes enregistrements de commandes sont conservés aussi longtemps que la comptabilité l\'exige. Lorsque vous supprimez votre compte, vos informations personnelles sont supprimées.\n\n## Vos choix\nVous pouvez modifier vos informations, votre langue et vos consentements dans l\'application, et supprimer votre compte.\n\n## Sécurité\nVotre session est conservée dans le stockage sécurisé de votre téléphone et se termine à votre déconnexion.';
 
   @override
   String get checkout => 'Commande';
@@ -1114,4 +1099,50 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get faqA5 =>
       'Sur l\'écran de connexion, choisissez Mot de passe oublié, ou connectez-vous avec un code envoyé sur votre téléphone.';
+
+  @override
+  String get changeSalesPointTitle => 'Changer de point de vente ?';
+
+  @override
+  String changeSalesPointMessage(String from, String to) {
+    return 'Votre panier est pour $from. Commander à $to le videra, car les prix et les disponibilités peuvent différer.';
+  }
+
+  @override
+  String keepCurrentSalesPoint(String from) {
+    return 'Garder $from';
+  }
+
+  @override
+  String get changeSalesPointAction => 'Changer de point de vente';
+
+  @override
+  String get signInToContinue => 'Connectez-vous pour continuer';
+
+  @override
+  String get signInToContinueMessage =>
+      'Vos commandes, récompenses et profil sont liés à votre compte.';
+
+  @override
+  String get signInToPlaceOrder => 'Connectez-vous pour commander';
+
+  @override
+  String get signInToSaveFavourites =>
+      'Connectez-vous pour enregistrer vos favoris';
+
+  @override
+  String get welcomeGuest => 'Bienvenue chez LUTIANO';
+
+  @override
+  String get browseMenuFirst => 'Voir la carte d\'abord';
+
+  @override
+  String get pageUnavailable =>
+      'La page n\'a pas pu être ouverte. Réessayez plus tard.';
+
+  @override
+  String get earnLoyaltyPoints => 'Gagner des points fidélité';
+
+  @override
+  String get loyaltyCardHint => 'Appuyez pour afficher votre QR code';
 }

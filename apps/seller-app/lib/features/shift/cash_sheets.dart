@@ -10,33 +10,31 @@ import '../../core/l10n.dart';
 final _digitsOnly = [FilteringTextInputFormatter.digitsOnly];
 
 /// Asks for cash from the drawer for a business expense. Nothing leaves the drawer until a manager approves.
-Future<bool> showOutflowDialog(BuildContext context) async =>
-    await showDialog<bool>(
-        context: context, builder: (_) => const _OutflowDialog()) ??
+Future<bool> showOutflowSheet(BuildContext context) async =>
+    await showAppSheet<bool>(context, builder: (_) => const _OutflowSheet()) ??
     false;
 
 /// Records cash handed to a manager or deposited at the bank. It leaves the drawer now and stays outstanding until acknowledged.
-Future<bool> showRemittanceDialog(BuildContext context, int inDrawer) async =>
-    await showDialog<bool>(
-        context: context,
-        builder: (_) => _RemittanceDialog(inDrawer: inDrawer)) ??
+Future<bool> showRemittanceSheet(BuildContext context, int inDrawer) async =>
+    await showAppSheet<bool>(context,
+        builder: (_) => _RemittanceSheet(inDrawer: inDrawer)) ??
     false;
 
 /// Counts the cash of a closed shift again after a manager asked for it.
-Future<bool> showRecountDialog(
+Future<bool> showRecountSheet(
         BuildContext context, CashShiftDetail shift) async =>
-    await showDialog<bool>(
-        context: context, builder: (_) => _RecountDialog(shift: shift)) ??
+    await showAppSheet<bool>(context,
+        builder: (_) => _RecountSheet(shift: shift)) ??
     false;
 
-class _OutflowDialog extends StatefulWidget {
-  const _OutflowDialog();
+class _OutflowSheet extends StatefulWidget {
+  const _OutflowSheet();
   @override
-  State<_OutflowDialog> createState() => _OutflowDialogState();
+  State<_OutflowSheet> createState() => _OutflowSheetState();
 }
 
-class _OutflowDialogState extends State<_OutflowDialog>
-    with SubmitState<_OutflowDialog> {
+class _OutflowSheetState extends State<_OutflowSheet>
+    with SubmitState<_OutflowSheet> {
   final _amount = TextEditingController();
   final _description = TextEditingController();
   String _category = 'SUPPLIES';
@@ -65,9 +63,15 @@ class _OutflowDialogState extends State<_OutflowDialog>
   }
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
-        title: Text(context.l10n.requestCashOutflow),
-        content: SingleChildScrollView(
+  Widget build(BuildContext context) => AppSheet(
+        title: context.l10n.requestCashOutflow,
+        icon: Icons.outbox_outlined,
+        busy: busy,
+        primaryLabel: context.l10n.request,
+        onPrimary: _send,
+        secondaryLabel: context.l10n.cancel,
+        onSecondary: () => Navigator.pop(context, false),
+        child: SingleChildScrollView(
           child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -103,26 +107,18 @@ class _OutflowDialogState extends State<_OutflowDialog>
                 if (error != null) ErrorBanner(error!),
               ]),
         ),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: Text(context.l10n.cancel)),
-          TextButton(
-              onPressed: busy ? null : _send,
-              child: Text(busy ? context.l10n.sending : context.l10n.request)),
-        ],
       );
 }
 
-class _RemittanceDialog extends StatefulWidget {
-  const _RemittanceDialog({required this.inDrawer});
+class _RemittanceSheet extends StatefulWidget {
+  const _RemittanceSheet({required this.inDrawer});
   final int inDrawer;
   @override
-  State<_RemittanceDialog> createState() => _RemittanceDialogState();
+  State<_RemittanceSheet> createState() => _RemittanceSheetState();
 }
 
-class _RemittanceDialogState extends State<_RemittanceDialog>
-    with SubmitState<_RemittanceDialog> {
+class _RemittanceSheetState extends State<_RemittanceSheet>
+    with SubmitState<_RemittanceSheet> {
   final _amount = TextEditingController();
   final _bankReference = TextEditingController();
   String _method = 'HANDOVER';
@@ -135,7 +131,7 @@ class _RemittanceDialogState extends State<_RemittanceDialog>
     AppScope.read(context).cash.recipients().then((r) {
       if (mounted) setState(() => _recipients = r);
     }).catchError((Object e) {
-      if (mounted) setState(() => error = '$e');
+      if (mounted) setState(() => error = errorMessage(e));
     });
   }
 
@@ -177,9 +173,15 @@ class _RemittanceDialogState extends State<_RemittanceDialog>
   }
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
-        title: Text(context.l10n.recordRemittance),
-        content: SingleChildScrollView(
+  Widget build(BuildContext context) => AppSheet(
+        title: context.l10n.recordRemittance,
+        icon: Icons.account_balance_wallet_outlined,
+        busy: busy,
+        primaryLabel: context.l10n.record,
+        onPrimary: _send,
+        secondaryLabel: context.l10n.cancel,
+        onSecondary: () => Navigator.pop(context, false),
+        child: SingleChildScrollView(
           child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -235,26 +237,18 @@ class _RemittanceDialogState extends State<_RemittanceDialog>
                 ],
               ]),
         ),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: Text(context.l10n.cancel)),
-          TextButton(
-              onPressed: busy ? null : _send,
-              child: Text(busy ? context.l10n.recording : context.l10n.record)),
-        ],
       );
 }
 
-class _RecountDialog extends StatefulWidget {
-  const _RecountDialog({required this.shift});
+class _RecountSheet extends StatefulWidget {
+  const _RecountSheet({required this.shift});
   final CashShiftDetail shift;
   @override
-  State<_RecountDialog> createState() => _RecountDialogState();
+  State<_RecountSheet> createState() => _RecountSheetState();
 }
 
-class _RecountDialogState extends State<_RecountDialog>
-    with SubmitState<_RecountDialog> {
+class _RecountSheetState extends State<_RecountSheet>
+    with SubmitState<_RecountSheet> {
   final _counted = TextEditingController();
   final _reason = TextEditingController();
 
@@ -287,9 +281,15 @@ class _RecountDialogState extends State<_RecountDialog>
     final counted = int.tryParse(_counted.text);
     final variance =
         counted == null ? null : counted - widget.shift.expectedCash;
-    return AlertDialog(
-      title: Text(context.l10n.recountCash),
-      content: SingleChildScrollView(
+    return AppSheet(
+      title: context.l10n.recountCash,
+      icon: Icons.fact_check_outlined,
+      busy: busy,
+      primaryLabel: context.l10n.submitRecount,
+      onPrimary: _send,
+      secondaryLabel: context.l10n.cancel,
+      onSecondary: () => Navigator.pop(context, false),
+      child: SingleChildScrollView(
         child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -330,15 +330,6 @@ class _RecountDialogState extends State<_RecountDialog>
               ],
             ]),
       ),
-      actions: [
-        TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(context.l10n.cancel)),
-        TextButton(
-            onPressed: busy ? null : _send,
-            child:
-                Text(busy ? context.l10n.saving : context.l10n.submitRecount)),
-      ],
     );
   }
 }

@@ -1368,7 +1368,19 @@
       "opens": "{{day}} opens",
       "closes": "{{day}} closes",
       "to": "to",
-      "hint": "Customers see whether the location is open now. Leave every day off for a location that is always open."
+      "hint": "Customers see whether the location is open now. Leave every day off for a location that is always open.",
+      "columnDay": "Day",
+      "columnOpens": "Opens",
+      "columnCloses": "Closes",
+      "columnStatus": "Status",
+      "open": "Open",
+      "closed": "Closed",
+      "copyMonday": "Copy Monday's hours",
+      "copyMondayHint": "Sets Tuesday to Saturday to Monday’s opening times.",
+      "summaryRange": "{{from}} – {{to}}, {{opens}} – {{closes}}",
+      "summaryDays": "Open {{days}}, {{opens}} – {{closes}}",
+      "summaryMixed": "Hours differ by day",
+      "alwaysOpen": "No hours set: always open"
     },
     "region": {
       "region": "Region",

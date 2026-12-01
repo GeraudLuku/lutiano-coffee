@@ -3,7 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n.dart';
 import '../../state/app_scope.dart';
-import '../profile/legal_screen.dart';
+import '../../core/config.dart';
+import '../web/web_page_screen.dart';
 import 'auth_widgets.dart';
 import 'code_screen.dart';
 
@@ -85,7 +86,10 @@ class _SignUpScreenState extends State<SignUpScreen>
                 (v == null || v.trim().length < 2) ? l.enterYourName : null,
           ),
           const SizedBox(height: 12),
-          PhoneField(controller: _phone),
+          PhoneField(
+              controller: _phone,
+              hint: context.l10n.phoneNumber,
+              invalidMessage: context.l10n.enterValidPhone),
           const SizedBox(height: 12),
           TextFormField(
             controller: _email,
@@ -124,8 +128,8 @@ class _SignUpScreenState extends State<SignUpScreen>
                   Text('${l.iAgreeTo} '),
                   GestureDetector(
                       onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                          builder: (_) => LegalScreen(
-                              title: l.termsOfUse, body: l.termsBody))),
+                          builder: (_) => WebPageScreen(
+                              title: l.termsOfUse, url: AppConfig.termsUrl))),
                       child: Text(l.termsOfUse,
                           style: const TextStyle(
                               color: AppColors.blue,
@@ -133,8 +137,9 @@ class _SignUpScreenState extends State<SignUpScreen>
                   Text(' ${l.and} '),
                   GestureDetector(
                       onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                          builder: (_) => LegalScreen(
-                              title: l.privacyPolicy, body: l.privacyBody))),
+                          builder: (_) => WebPageScreen(
+                              title: l.privacyPolicy,
+                              url: AppConfig.privacyUrl))),
                       child: Text(l.privacyPolicy,
                           style: const TextStyle(
                               color: AppColors.blue,

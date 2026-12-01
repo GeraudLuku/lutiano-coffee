@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 import 'package:lutiano_seller/features/inventory/incoming_stock_screen.dart';
-import 'package:lutiano_seller/features/shift/shift_dialogs.dart';
+import 'package:lutiano_seller/features/shift/shift_sheets.dart';
 import 'package:lutiano_seller/data/models.dart';
 import 'package:lutiano_seller/state/app_scope.dart';
 import 'package:lutiano_seller/state/app_state.dart';
@@ -44,7 +44,7 @@ void main() {
       final state = AppState(api: api.client());
       bool? opened;
       await tester.pumpWidget(_host(state,
-          _button('go', (c) async => opened = await showOpenShiftDialog(c))));
+          _button('go', (c) async => opened = await showOpenShiftSheet(c))));
       await tester.tap(find.text('go'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), '10000');
@@ -65,7 +65,7 @@ void main() {
             )
       });
       await tester.pumpWidget(_host(AppState(api: api.client()),
-          _button('go', (c) async => showOpenShiftDialog(c))));
+          _button('go', (c) async => showOpenShiftSheet(c))));
       await tester.tap(find.text('go'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Open shift'));
@@ -82,7 +82,7 @@ void main() {
         (tester) async {
       final api = FakeApi({});
       await tester.pumpWidget(
-          _host(stateWithShift(api), _button('go', showCloseShiftDialog)));
+          _host(stateWithShift(api), _button('go', showCloseShiftSheet)));
       await tester.tap(find.text('go'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField).first, '13000');
@@ -101,7 +101,7 @@ void main() {
         'GET /shifts/open': (_) => (200, []),
       });
       await tester.pumpWidget(
-          _host(stateWithShift(api), _button('go', showCloseShiftDialog)));
+          _host(stateWithShift(api), _button('go', showCloseShiftSheet)));
       await tester.tap(find.text('go'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField).first, '14000');

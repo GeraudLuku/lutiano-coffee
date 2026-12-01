@@ -16,6 +16,8 @@ class AppState extends ChangeNotifier {
                 baseUrl: AppConfig.apiBase, timeout: AppConfig.requestTimeout),
         settings = settings ?? AppSettings() {
     this.settings.addListener(notifyListeners);
+    cart = CartController(onChanged: (json) => this.settings.saveCart(json))
+      ..restore(this.settings.savedCart);
     cart.addListener(
         notifyListeners); // the cart badges on Home, Menu and the tab bar follow the cart
     auth = AuthRepository(this.api);
@@ -36,7 +38,7 @@ class AppState extends ChangeNotifier {
   late final OrdersRepository orders;
   late final LoyaltyRepository loyalty;
   late final InboxRepository inbox;
-  final CartController cart = CartController();
+  late final CartController cart;
 
   Customer? customer;
 
@@ -89,8 +91,8 @@ class AppState extends ChangeNotifier {
   /// Chooses where the customer orders from. Another sales point starts an empty cart.
   void selectSalesPoint(SalesPoint point) {
     salesPoint = point;
-    cart.bindTo(point.id);
-    settings.rememberSalesPoint(point.id, point.name);
+    cart.bindTo(point.id, point.name);
+    settings.rememberSalesPoint(point);
     notifyListeners();
   }
 
@@ -99,26 +101,47 @@ class AppState extends ChangeNotifier {
     api.token = step.token;
     tokenStore?.write(step.token);
     customer = step.customer;
+    cart.adopt(step.customer.id);
     sessionExpired = false;
     notifyListeners();
     _loadAccountData();
   }
 
-  /// Signs the customer back in from the token kept on this phone, if it is still valid.
+  /// Signs the customer back in from the token kept on this phone, if it is still valid. The saved cart goes to that
+  /// account; without a session an account's cart is dropped, but a guest cart stays. A network failure keeps both.
   Future<void> restoreSession() async {
     final saved = await tokenStore?.read();
-    if (saved == null) return;
-    api.token = saved;
-    try {
-      customer = await account.me();
-      _loadAccountData();
-    } catch (e) {
-      api.token = null;
-      customer = null;
-      sessionExpired = false;
-      if (!(e is ApiException && e.isNetwork)) tokenStore?.clear();
+    if (saved == null) {
+      cart.dropAccountCart();
+    } else {
+      api.token = saved;
+      try {
+        customer = await account.me();
+        cart.adopt(customer!.id);
+        _loadAccountData();
+      } catch (e) {
+        api.token = null;
+        customer = null;
+        sessionExpired = false;
+        if (!(e is ApiException && e.isNetwork)) {
+          tokenStore?.clear();
+          cart.dropAccountCart();
+        }
+      }
     }
+    await _restoreSalesPoint();
     notifyListeners();
+  }
+
+  /// The sales point of a saved cart is loaded again, so checkout and the menu know where the cart is for.
+  Future<void> _restoreSalesPoint() async {
+    final id = cart.salesPointId;
+    if (id == null || salesPoint != null) return;
+    try {
+      salesPoint = await catalogue.salesPoint(id);
+    } catch (_) {
+      // offline: the cart waits; choosing the sales point again restores it
+    }
   }
 
   void _loadAccountData() {
@@ -142,7 +165,7 @@ class AppState extends ChangeNotifier {
     customer = null;
     _favourites = {};
     unreadNotifications = 0;
-    cart.clear();
+    cart.reset();
     salesPoint = null;
     sessionExpired = expired;
     notifyListeners();

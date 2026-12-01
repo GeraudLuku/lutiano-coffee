@@ -6,6 +6,7 @@ import '../../data/models.dart';
 import '../../state/app_scope.dart';
 import '../../state/cart_controller.dart';
 import '../cart/cart_screen.dart';
+import '../cart/switch_sales_point.dart';
 import 'order_widgets.dart';
 
 /// One order: where it stands, what was ordered, the receipt, buy again, and cancelling while it is still new.
@@ -110,23 +111,14 @@ class _OrderDetailScreenState extends State<OrderDetailScreen>
 
   Future<void> _cancel(Order o) async {
     final l = context.l10n;
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l.cancelOrderQuestion),
-        content: Text(l.cancelOrderMessage),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.of(ctx).pop(false),
-              child: Text(l.keepOrder)),
-          FilledButton(
-              style: FilledButton.styleFrom(backgroundColor: AppColors.red),
-              onPressed: () => Navigator.of(ctx).pop(true),
-              child: Text(l.cancelOrder)),
-        ],
-      ),
-    );
-    if (ok != true || !mounted) return;
+    final ok = await showConfirmSheet(context,
+        icon: Icons.event_busy_outlined,
+        title: l.cancelOrderQuestion,
+        body: l.cancelOrderMessage,
+        confirmLabel: l.cancelOrder,
+        cancelLabel: l.keepOrder,
+        destructive: true);
+    if (!ok || !mounted) return;
     final app = AppScope.read(context);
     final done = await submit(() => app.orders.cancel(o.id));
     if (done) app.ordersChanged();
@@ -147,6 +139,10 @@ class _OrderDetailScreenState extends State<OrderDetailScreen>
     final available = lines.where((r) => r.available).toList();
     if (available.isEmpty) {
       showMessage(context, l.nothingToReorder, error: true);
+      return;
+    }
+    // reordering from another sales point replaces the cart, so ask first (same as changing the sales point)
+    if (!await confirmSwitchSalesPoint(context, app.cart, point) || !mounted) {
       return;
     }
     app.selectSalesPoint(point);

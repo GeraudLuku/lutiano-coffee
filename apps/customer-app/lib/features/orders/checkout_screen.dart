@@ -1,9 +1,11 @@
 import 'package:lutiano_core/lutiano_core.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../core/l10n.dart';
 import '../../data/models.dart';
 import '../../state/app_scope.dart';
+import '../auth/guest.dart';
 import 'order_placed_screen.dart';
 
 /// Checkout: review the order, choose how to pay (cash at the sales point for now), add a note and place it.
@@ -26,6 +28,12 @@ class _CheckoutScreenState extends State<CheckoutScreen>
 
   Future<void> _place() async {
     final app = AppScope.read(context);
+    if (!app.signedIn) {
+      // a guest signs in here, then the order is placed at once
+      await openSignIn(context);
+      if (mounted && app.signedIn) await _place();
+      return;
+    }
     final point = app.salesPoint;
     if (point == null || app.cart.isEmpty) return;
     Order? order;
@@ -49,9 +57,33 @@ class _CheckoutScreenState extends State<CheckoutScreen>
     final cart = app.cart;
     final l = context.l10n;
     final point = app.salesPoint;
+    final me = app.customer;
     return Scaffold(
       appBar: AppBar(title: Text(l.checkout)),
       body: ListView(padding: const EdgeInsets.all(16), children: [
+        if (me != null) ...[
+          AppCard(
+            color: AppColors.goldSoft,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            onTap: () => showLoyaltyQrSheet(context, me),
+            child: Row(children: [
+              const Icon(Icons.qr_code_2, size: 28, color: AppColors.navy),
+              const SizedBox(width: 12),
+              Expanded(
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                    Text(l.earnLoyaltyPoints,
+                        style: const TextStyle(fontWeight: FontWeight.w800)),
+                    Text(l.loyaltyCardHint,
+                        style: const TextStyle(
+                            color: AppColors.muted, fontSize: 12.5)),
+                  ])),
+              const Icon(Icons.chevron_right, color: AppColors.navy),
+            ]),
+          ),
+          const SizedBox(height: 10),
+        ],
         if (point != null)
           AppCard(
               color: AppColors.goldSoft,
@@ -71,6 +103,8 @@ class _CheckoutScreenState extends State<CheckoutScreen>
                 child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      ProductImage(url: line.imageUrl, size: 40, radius: 8),
+                      const SizedBox(width: 10),
                       Text('${line.quantity}×  ',
                           style: const TextStyle(fontWeight: FontWeight.w800)),
                       Expanded(
@@ -133,8 +167,40 @@ class _CheckoutScreenState extends State<CheckoutScreen>
             padding: const EdgeInsets.all(12),
             child: FilledButton(
                 onPressed: busy || cart.isEmpty ? null : _place,
-                child: Text(busy ? l.placingOrder : l.placeOrder))),
+                child: Text(busy
+                    ? l.placingOrder
+                    : app.signedIn
+                        ? l.placeOrder
+                        : l.signInToPlaceOrder))),
       ),
     );
   }
+}
+
+/// The customer's loyalty QR, in a sheet that opens only when the customer asks for it.
+Future<void> showLoyaltyQrSheet(BuildContext context, Customer me) {
+  final l = context.l10n;
+  return showAppSheet<void>(context,
+      builder: (ctx) => AppSheet(
+            title: l.myLoyaltyQr,
+            icon: Icons.qr_code_2,
+            body: l.loyaltyQrHint,
+            secondaryLabel: l.close,
+            child: Column(children: [
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: AppColors.gold, width: 3)),
+                child: QrImageView(
+                    data: me.loyaltyQr,
+                    size: 220,
+                    semanticsLabel: l.myLoyaltyQr),
+              ),
+              const SizedBox(height: 10),
+              Text('${me.fullName} · ${me.code}',
+                  style: const TextStyle(color: AppColors.muted)),
+            ]),
+          ));
 }

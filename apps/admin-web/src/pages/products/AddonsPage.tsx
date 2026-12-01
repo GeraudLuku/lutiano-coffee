@@ -5,8 +5,8 @@ import { Pencil, Plus, PlusSquare } from 'lucide-react';
 import { addonsApi } from '../../api/services';
 import { useAuth } from '../../auth/AuthContext';
 import { useAction } from '../../hooks/useAction';
-import { useLoad } from '../../hooks/useLoad';
-import { DataTable, ErrorNote, Field, FormGrid, FormModal, ImageField, Note, PageHeader, Panel, Switch, TitleCell, ListState } from '../../components/ui';
+import { usePagedQuery } from '../../hooks/usePagedQuery';
+import { DataTable, ErrorNote, Field, FormGrid, FormModal, ImageField, Note, PageHeader, Pager, Panel, Switch, TitleCell, ListState } from '../../components/ui';
 import { ProductThumb, StatusPill } from '../../components/domain';
 import { uploadPicked } from '../../utils/images';
 import { xaf } from '../../utils/format';
@@ -16,7 +16,7 @@ import type { Addon } from '../../types/models';
 export function AddonsPage() {
   const { t } = useTranslation();
   const { can } = useAuth();
-  const { data, error, loading, reload } = useLoad(() => addonsApi.list(), []);
+  const { items, pager, data, error, loading, reload } = usePagedQuery((page, size) => addonsApi.list({ page, size }), []);
   const [editing, setEditing] = useState<Addon | 'new' | null>(null);
   const admin = can('ADMIN');
   return (
@@ -25,9 +25,9 @@ export function AddonsPage() {
         actions={admin && <button className="btn gold" onClick={() => setEditing('new')}><Plus size={18} />{t('products.addons.add')}</button>} />
       <ErrorNote error={error} retry={reload} />
       <Note>{t('products.addons.note')}</Note>
-      <Panel title={t('products.addons.count', { count: data?.length ?? 0 })} icon={<PlusSquare size={19} />}>
-        <ListState loading={loading} data={data} items={data ?? []} empty={{ title: t('products.addons.emptyTitle'), text: t('products.addons.emptyText') }}>
-          <DataTable rows={data ?? []} rowKey={a => a.id} columns={[
+      <Panel title={t('products.addons.count', { count: data?.total ?? 0 })} icon={<PlusSquare size={19} />}>
+        <ListState loading={loading} data={data} items={items} empty={{ title: t('products.addons.emptyTitle'), text: t('products.addons.emptyText') }}>
+          <DataTable rows={items} rowKey={a => a.id} columns={[
             { header: t('products.list.product'), cell: a => <TitleCell lead={<ProductThumb url={a.image_url} />} title={a.name} /> },
             { header: t('products.addons.price'), align: 'right', cell: a => `+${xaf(a.price_xaf)}` },
             { header: t('products.addons.offering'), cell: a => <OfferedBy products={a.products ?? []} /> },
@@ -36,6 +36,7 @@ export function AddonsPage() {
             ...(admin ? [{ header: '', align: 'right' as const, cell: (a: Addon) => <button className="btn sm" onClick={() => setEditing(a)}><Pencil size={14} />{t('products.addons.edit')}</button> }] : []),
           ]} />
         </ListState>
+        <Pager {...pager} />
       </Panel>
       {editing && <AddonModal addon={editing === 'new' ? undefined : editing} onClose={() => setEditing(null)} onDone={() => { setEditing(null); reload(); }} />}
     </>

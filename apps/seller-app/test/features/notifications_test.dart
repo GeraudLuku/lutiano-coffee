@@ -201,12 +201,12 @@ void main() {
     });
     await tester.pumpWidget(_host(_state(api), const NotificationsScreen()));
     await tester.pumpAndSettle();
-    await tester.tap(find.byType(PopupMenuButton<String>));
+    await tester.tap(find.byIcon(Icons.more_vert));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Mark all as read'));
     await tester.pumpAndSettle();
     expect(posts['read']!['ids'], isNull);
-    await tester.tap(find.byType(PopupMenuButton<String>));
+    await tester.tap(find.byIcon(Icons.more_vert));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Clear read'));
     await tester.pumpAndSettle();

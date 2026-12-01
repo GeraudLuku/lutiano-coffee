@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/l10n.dart';
 import '../../state/app_scope.dart';
 import '../orders/checkout_screen.dart';
+import '../auth/auth_flow.dart';
 import '../shell/main_shell.dart';
 
 /// The cart of the sales point being ordered from.
@@ -43,6 +44,8 @@ class CartScreen extends StatelessWidget {
                     child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
+                          ProductImage(url: line.imageUrl, size: 56),
+                          const SizedBox(width: 12),
                           Expanded(
                               child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -86,6 +89,8 @@ class CartScreen extends StatelessWidget {
                     child: FilledButton(
                         onPressed: () => Navigator.of(context).push(
                             MaterialPageRoute(
+                                settings:
+                                    const RouteSettings(name: checkoutRoute),
                                 builder: (_) => const CheckoutScreen())),
                         child: Text(l.proceedToCheckout)))),
       ),

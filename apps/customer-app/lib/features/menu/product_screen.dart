@@ -5,6 +5,7 @@ import '../../core/l10n.dart';
 import '../../data/models.dart';
 import '../../state/app_scope.dart';
 import '../../state/cart_controller.dart';
+import '../auth/guest.dart';
 import '../cart/cart_screen.dart';
 import '../scan/sales_points_screen.dart';
 
@@ -43,26 +44,10 @@ class _ProductScreenState extends State<ProductScreen> {
     app.cart.add(line);
     if (!mounted) return;
     final l = context.l10n;
-    await showDialog<void>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        icon: const Icon(Icons.check_circle, color: AppColors.green, size: 48),
-        title: Text(l.addedToCart),
-        content: Text(l.addedToCartMessage(item.name)),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.of(ctx).pop(),
-              child: Text(l.continueShopping)),
-          FilledButton(
-              onPressed: () {
-                Navigator.of(ctx).pop();
-                Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const CartScreen()));
-              },
-              child: Text(l.viewCart(app.cart.count))),
-        ],
-      ),
-    );
+    showMessage(context, l.addedToCartMessage(item.name),
+        actionLabel: l.viewCart(app.cart.count),
+        onAction: () => Navigator.of(context)
+            .push(MaterialPageRoute(builder: (_) => const CartScreen())));
   }
 
   @override
@@ -76,11 +61,7 @@ class _ProductScreenState extends State<ProductScreen> {
           tooltip: fav ? l.removeFromFavourites : l.addToFavourites,
           icon: Icon(fav ? Icons.favorite : Icons.favorite_border,
               color: fav ? AppColors.red : null),
-          onPressed: () => app.toggleFavourite(item.id).catchError((e) {
-            if (context.mounted) {
-              showMessage(context, errorMessage(e), error: true);
-            }
-          }),
+          onPressed: () => toggleFavouriteOrSignIn(context, app, item.id),
         ),
       ]),
       body: ListView(padding: const EdgeInsets.all(16), children: [

@@ -1,0 +1,11 @@
+title = "LUTIANO gitleaks config"
+
+[extend]
+useDefault = true
+
+# Stock request keys are made by the seller app from the time in microseconds and a
+# random number (apps/seller-app/lib/features/requests/request_summary_screen.dart).
+# They are idempotency keys, not credentials, and the contract baseline records them.
+[allowlist]
+description = "Client-made stock request idempotency keys: sr-<microseconds>-<random>"
+regexes = ['''sr-[0-9]{16}-[0-9]{1,10}''']

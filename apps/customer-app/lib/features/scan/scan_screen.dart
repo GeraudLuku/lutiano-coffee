@@ -34,26 +34,21 @@ class _ScanScreenState extends State<ScanScreen> {
 
   Future<void> _typeCode() async {
     final l = context.l10n;
-    final code = await showDialog<String>(
-      context: context,
-      builder: (ctx) => DialogFields(
-          builder: (ctx, f) => AlertDialog(
-                title: Text(l.enterCodeManually),
-                content: TextField(
+    final code = await showAppSheet<String>(context,
+        builder: (sheetCtx) => DialogFields(
+              builder: (_, f) => AppSheet(
+                title: l.enterCodeManually,
+                icon: Icons.keyboard_outlined,
+                primaryLabel: l.continueLabel,
+                onPrimary: () => Navigator.of(sheetCtx).pop(f[0].text),
+                secondaryLabel: l.cancel,
+                child: TextField(
                     controller: f[0],
                     autofocus: true,
                     decoration:
                         InputDecoration(hintText: l.salesPointCodeHint)),
-                actions: [
-                  TextButton(
-                      onPressed: () => Navigator.of(ctx).pop(),
-                      child: Text(l.cancel)),
-                  FilledButton(
-                      onPressed: () => Navigator.of(ctx).pop(f[0].text),
-                      child: Text(l.continueLabel)),
-                ],
-              )),
-    );
+              ),
+            ));
     if (code != null && code.trim().isNotEmpty && mounted) {
       _done = true;
       Navigator.of(context).pop(code.trim());

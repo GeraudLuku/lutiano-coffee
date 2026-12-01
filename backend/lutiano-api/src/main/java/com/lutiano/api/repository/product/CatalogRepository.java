@@ -10,6 +10,9 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import com.lutiano.api.definitions.enums.SearchType;
 import com.lutiano.api.entity.PricedAddon;
+import com.lutiano.api.models.request.PageRequest;
+import com.lutiano.api.models.response.PageResponse;
+import com.lutiano.api.utils.SqlFilter;
 
 /** Catalogue settings: product categories and add-ons. */
 @Repository
@@ -26,6 +29,11 @@ public class CatalogRepository {
   // ----- categories -----
 
   public List<Map<String, Object>> categories() { return db.queryForList(CATEGORY_SELECT + " order by c.sort_order, c.name"); }
+
+  /** One page of categories in sort order. */
+  public PageResponse<Map<String, Object>> categoriesPage(PageRequest req) {
+    return new SqlFilter(CATEGORY_SELECT).page(db, "order by c.sort_order, c.name, c.id", req);
+  }
 
   public Optional<Map<String, Object>> category(String id) { return db.queryForList(CATEGORY_SELECT + " where c.id=?", id).stream().findFirst(); }
 
@@ -57,13 +65,13 @@ public class CatalogRepository {
   // ----- add-ons -----
 
   /** Every add-on with the products that offer it ({@code products}: id and name, by name). */
-  public List<Map<String, Object>> addons() {
-    List<Map<String, Object>> rows = db.queryForList(ADDON_SELECT + " order by a.sort_order, a.name");
+  public PageResponse<Map<String, Object>> addonsPage(PageRequest req) {
+    PageResponse<Map<String, Object>> page = new SqlFilter(ADDON_SELECT).page(db, "order by a.sort_order, a.name, a.id", req);
     Map<Object, List<Map<String, Object>>> offered = new HashMap<>();
     for (Map<String, Object> l : db.queryForList("select pa.addon_id, p.id, p.name from product_addon pa join product p on p.id=pa.product_id order by p.name, p.id"))
       offered.computeIfAbsent(l.remove("addon_id"), k -> new ArrayList<>()).add(l);
-    for (Map<String, Object> a : rows) a.put("products", offered.getOrDefault(a.get("id"), List.of()));
-    return rows;
+    for (Map<String, Object> a : page.items()) a.put("products", offered.getOrDefault(a.get("id"), List.of()));
+    return page;
   }
 
   public Optional<Map<String, Object>> addon(String id) { return db.queryForList(ADDON_SELECT + " where a.id=?", id).stream().findFirst(); }
@@ -72,8 +80,9 @@ public class CatalogRepository {
     return db.queryForList("select a.* from addon a join product_addon pa on pa.addon_id=a.id where pa.product_id=? order by a.sort_order,a.name", productId);
   }
 
-  public List<Map<String, Object>> activeAddons() {
-    return db.queryForList("select id,name,price_xaf,sort_order,image_url from addon where active=true order by sort_order,name");
+  /** One page of active add-ons for the Seller app. */
+  public PageResponse<Map<String, Object>> activeAddonsPage(PageRequest req) {
+    return new SqlFilter("select id,name,price_xaf,sort_order,image_url from addon").and("active=?", true).page(db, "order by sort_order,name,id", req);
   }
 
   /** Active sellable products an add-on applies to (a parent's link covers its variants). */

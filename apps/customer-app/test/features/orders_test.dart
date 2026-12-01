@@ -40,6 +40,7 @@ Map<String, Object?> _order(String status) => {
 
 AppState _stateWithCart(FakeApi api) {
   final state = AppState(api: api.client());
+  state.customer = Customer.fromJson(customerJson());
   state.selectSalesPoint(SalesPoint.fromJson(salesPointJson));
   final item = MenuItem.fromJson(cappuccino);
   state.cart.add(CartLine.of(item, size: item.sizes.last, addons: item.addons));

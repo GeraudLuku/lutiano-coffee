@@ -73,24 +73,24 @@ class IncomingStockScreen extends StatelessWidget {
   }
 
   Future<void> _confirm(BuildContext context, IncomingAllocation a) async {
-    final message = await showDialog<String>(
-        context: context, builder: (_) => _ConfirmDialog(allocation: a));
+    final message = await showAppSheet<String>(context,
+        builder: (_) => _ConfirmSheet(allocation: a));
     if (message == null || !context.mounted) return;
     AppScope.read(context).dataChanged();
     showMessage(context, message);
   }
 }
 
-class _ConfirmDialog extends StatefulWidget {
-  const _ConfirmDialog({required this.allocation});
+class _ConfirmSheet extends StatefulWidget {
+  const _ConfirmSheet({required this.allocation});
   final IncomingAllocation allocation;
 
   @override
-  State<_ConfirmDialog> createState() => _ConfirmDialogState();
+  State<_ConfirmSheet> createState() => _ConfirmSheetState();
 }
 
-class _ConfirmDialogState extends State<_ConfirmDialog>
-    with SubmitState<_ConfirmDialog> {
+class _ConfirmSheetState extends State<_ConfirmSheet>
+    with SubmitState<_ConfirmSheet> {
   late final TextEditingController _qty =
       TextEditingController(text: '${widget.allocation.sentQuantity}');
   final _note = TextEditingController();
@@ -131,9 +131,15 @@ class _ConfirmDialogState extends State<_ConfirmDialog>
   Widget build(BuildContext context) {
     final sent = widget.allocation.sentQuantity;
     final differs = int.tryParse(_qty.text) != sent;
-    return AlertDialog(
-      title: Text(context.l10n.confirmProduct(widget.allocation.productName)),
-      content: SingleChildScrollView(
+    return AppSheet(
+      title: context.l10n.confirmProduct(widget.allocation.productName),
+      icon: Icons.inventory_2_outlined,
+      busy: busy,
+      primaryLabel: context.l10n.confirm,
+      onPrimary: _submit,
+      secondaryLabel: context.l10n.cancel,
+      onSecondary: () => Navigator.pop(context),
+      child: SingleChildScrollView(
         child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -161,14 +167,6 @@ class _ConfirmDialogState extends State<_ConfirmDialog>
               ],
             ]),
       ),
-      actions: [
-        TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(context.l10n.cancel)),
-        TextButton(
-            onPressed: busy ? null : _submit,
-            child: Text(busy ? context.l10n.saving : context.l10n.confirm)),
-      ],
     );
   }
 }

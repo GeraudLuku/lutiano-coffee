@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/l10n.dart';
 import '../../data/models.dart';
 import '../../state/app_scope.dart';
+import '../auth/guest.dart';
 
 /// A product as a card: photo, name and price (from the lowest size when sold by size).
 class MenuCard extends StatelessWidget {
@@ -89,11 +90,7 @@ class MenuRow extends StatelessWidget {
               tooltip: fav ? l.removeFromFavourites : l.addToFavourites,
               icon: Icon(fav ? Icons.favorite : Icons.favorite_border,
                   color: fav ? AppColors.red : AppColors.muted),
-              onPressed: () => app.toggleFavourite(item.id).catchError((e) {
-                if (context.mounted) {
-                  showMessage(context, errorMessage(e), error: true);
-                }
-              }),
+              onPressed: () => toggleFavouriteOrSignIn(context, app, item.id),
             ),
           ]),
         ),

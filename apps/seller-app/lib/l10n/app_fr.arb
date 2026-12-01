@@ -246,7 +246,6 @@
   "close": "Fermer",
   "receiptConfirmedDifference": "Réception confirmée. La différence a été signalée.",
   "confirm": "Confirmer",
-  "openingShift": "Ouverture…",
   "closing": "Fermeture…",
   "enterYourCurrentPassword": "Saisissez votre mot de passe actuel",
   "useAtLeast10": "Utilisez au moins 10 caractères",
@@ -274,7 +273,6 @@
   "confirmPayment": "Confirmer le paiement",
   "checking": "Vérification…",
   "request": "Demander",
-  "recording": "Enregistrement…",
   "record": "Enregistrer",
   "submitRecount": "Envoyer le recomptage",
   "recountSubmitted": "Recomptage envoyé.",
@@ -1513,5 +1511,8 @@
   "rewardAlreadyUsed": "Cette récompense a déjà été utilisée.",
   "rewardExpiredCode": "Cette récompense a expiré.",
   "giveReward": "Donner la récompense",
-  "rewardGiven": "Récompense donnée."
+  "rewardGiven": "Récompense donnée.",
+  "enterDeclineReason": "Indiquez le motif. Le client le voit.",
+  "enterCashReceived": "Indiquez le montant reçu en espèces.",
+  "enterValidPhone": "Saisissez un numéro de mobile camerounais (6XX XXX XXX)."
 }

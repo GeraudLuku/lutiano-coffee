@@ -176,4 +176,17 @@ class ApiContractTest extends ApiIntegrationTest {
     assertSuccessEnvelope(body(r));
     assertEquals("sent", body(r).path("data").path("status").asText());
   }
+
+  /** Categories, add-ons and reorder alerts are lists: every one pages at five, and size is capped at 200. */
+  @Test void categoriesAddonsAndReorderAlertsArePagedFiveByDefault() throws Exception {
+    String auth = "Bearer " + staffToken("admin@lutiano.local");
+    for (String path : List.of("/product-categories", "/addons", "/inventory/reorder", "/loyalty/rules", "/loyalty/rewards", "/loyalty/tiers")) {
+      JsonNode page = body(mvc.perform(get(API + path).header("Authorization", auth)).andExpect(status().isOk()).andReturn());
+      assertSuccessEnvelope(page);
+      assertTrue(keys(page.path("data")).containsAll(List.of("items", "page", "pages", "size", "total")), path + " " + keys(page.path("data")));
+      assertEquals(5, page.path("data").path("size").asInt(), path);
+      assertTrue(page.path("data").path("items").size() <= 5, path);
+    }
+    assertEquals(200, body(mvc.perform(get(API + "/addons?size=999").header("Authorization", auth)).andReturn()).path("data").path("size").asInt());
+  }
 }

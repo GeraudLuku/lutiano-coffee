@@ -225,11 +225,18 @@ public class OrderService {
     Map<String, Object> o = atMyOperation(seller, id);
     if (!orders.transition(id, List.of("ACCEPTED", "READY"), "COLLECTED", "closed_at", seller.id(), null)) throw new ApiException(HttpStatus.CONFLICT, "Accept the order before handing it over, or it was already handled.", "msg.accept_the_order_before_handing_it_over");
     List<LineItemRequest> lines = new ArrayList<>();
-    for (Map<String, Object> l : orders.lines(id))
-      lines.add(new LineItemRequest((String) l.get("product_id"), Rows.asInt(l.get("quantity")),
-          ((List<Map<String, Object>>) l.get("addons")).stream().map(a -> (String) a.get("addon_id")).toList()));
+    Map<String, SaleService.AgreedLine> agreed = new LinkedHashMap<>();
+    for (Map<String, Object> l : orders.lines(id)) {
+      List<Map<String, Object>> addons = (List<Map<String, Object>>) l.get("addons");
+      String productId = (String) l.get("product_id");
+      List<String> addonIds = addons.stream().map(a -> (String) a.get("addon_id")).toList();
+      lines.add(new LineItemRequest(productId, Rows.asInt(l.get("quantity")), addonIds));
+      List<PricedAddon> pricedAddons = addons.stream()
+          .map(a -> new PricedAddon((String) a.get("addon_id"), (String) a.get("addon_name"), Rows.asLong(a.get("unit_price_xaf")))).toList();
+      agreed.putIfAbsent(SaleService.lineKey(productId, addonIds), new SaleService.AgreedLine(productId, addonIds, Rows.asLong(l.get("unit_price_xaf")), pricedAddons));
+    }
     var input = new SaleRequest((String) o.get("operation_id"), lines, cashReceivedXaf, PaymentService.CASH, QrCodeService.CUSTOMER_PREFIX + orders.loyaltyToken((String) o.get("customer_id")));
-    SaleService.SaleResult result = sales.complete(seller, "order:" + id, input);
+    SaleService.SaleResult result = sales.completeAgreed(seller, "order:" + id, input, agreed);
     String saleId = (String) result.sale().get("id");
     orders.setSale(id, saleId, Rows.asLong(result.sale().get("total_xaf")));
     long points = orders.pointsOfSale(saleId);

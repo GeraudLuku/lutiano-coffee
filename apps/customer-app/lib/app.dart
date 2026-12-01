@@ -3,7 +3,6 @@ import 'package:lutiano_core/lutiano_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'core/l10n.dart';
-import 'features/auth/login_screen.dart';
 import 'features/auth/welcome_screen.dart';
 import 'features/notifications/notification_target.dart';
 import 'features/notifications/notifications_screen.dart';
@@ -131,9 +130,7 @@ class _Root extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
-    if (app.signedIn) return const MainShell();
-    return app.settings.seenWelcome
-        ? const LoginScreen()
-        : const WelcomeScreen();
+    if (app.signedIn || app.settings.seenWelcome) return const MainShell();
+    return const WelcomeScreen();
   }
 }

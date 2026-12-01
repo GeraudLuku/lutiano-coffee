@@ -65,7 +65,10 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
           Text(_sent ? l.enterCodeAndNewPassword : l.weWillSendCode,
               style: const TextStyle(color: AppColors.muted)),
           const SizedBox(height: 18),
-          PhoneField(controller: _phone),
+          PhoneField(
+              controller: _phone,
+              hint: context.l10n.phoneNumber,
+              invalidMessage: context.l10n.enterValidPhone),
           if (_sent) ...[
             const SizedBox(height: 12),
             TextFormField(

@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/config.dart';
 import '../../core/l10n.dart';
-import 'legal_screen.dart';
+import '../web/web_page_screen.dart';
 
 class AboutScreen extends StatelessWidget {
   const AboutScreen({super.key});
@@ -31,25 +31,23 @@ class AboutScreen extends StatelessWidget {
             MenuTile(
                 icon: Icons.description_outlined,
                 title: l.termsOfUse,
-                onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                    builder: (_) =>
-                        LegalScreen(title: l.termsOfUse, body: l.termsBody)))),
+                onTap: () => _open(context, l.termsOfUse, AppConfig.termsUrl)),
             MenuTile(
                 icon: Icons.privacy_tip_outlined,
                 title: l.privacyPolicy,
-                onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                    builder: (_) => LegalScreen(
-                        title: l.privacyPolicy, body: l.privacyBody)))),
+                onTap: () =>
+                    _open(context, l.privacyPolicy, AppConfig.privacyUrl)),
             MenuTile(
                 icon: Icons.code,
                 title: l.licenses,
-                onTap: () => showLicensePage(
-                    context: context,
-                    applicationName: l.appTitle,
-                    applicationVersion: AppConfig.appVersion)),
+                onTap: () => _open(context, l.licenses, AppConfig.licensesUrl)),
           ]),
         ),
       ]),
     );
   }
+
+  void _open(BuildContext context, String title, String url) =>
+      Navigator.of(context).push(MaterialPageRoute(
+          builder: (_) => WebPageScreen(title: title, url: url)));
 }

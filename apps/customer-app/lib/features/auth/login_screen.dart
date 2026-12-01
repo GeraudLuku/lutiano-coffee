@@ -99,7 +99,10 @@ class _LoginScreenState extends State<LoginScreen>
             InfoNote(l.sessionEnded),
             const SizedBox(height: 12)
           ],
-          PhoneField(controller: _phone),
+          PhoneField(
+              controller: _phone,
+              hint: context.l10n.phoneNumber,
+              invalidMessage: context.l10n.enterValidPhone),
           const SizedBox(height: 12),
           PasswordField(
               controller: _password,

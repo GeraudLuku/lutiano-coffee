@@ -32,17 +32,13 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       await Navigator.of(context)
           .push(MaterialPageRoute(builder: (_) => screen));
     } else if (mounted) {
-      await showDialog<void>(
-        context: context,
-        builder: (ctx) => AlertDialog(
-            title: Text(notificationTitle(context, n)),
-            content: Text(n.body),
-            actions: [
-              TextButton(
-                  onPressed: () => Navigator.of(ctx).pop(),
-                  child: Text(context.l10n.close))
-            ]),
-      );
+      await showAppSheet<void>(context,
+          builder: (ctx) => AppSheet(
+                title: notificationTitle(context, n),
+                icon: Icons.notifications_outlined,
+                body: n.body,
+                secondaryLabel: context.l10n.close,
+              ));
     }
     if (mounted) setState(() => _version++);
   }

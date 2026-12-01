@@ -68,7 +68,8 @@ void main() {
 
     await tester.tap(find.text('Add to Cart (${xaf(2300)})'));
     await tester.pumpAndSettle();
-    expect(find.text('Added to cart!'), findsOneWidget);
+    expect(find.textContaining('was added to your cart'), findsOneWidget);
+    expect(find.text('View cart (1)'), findsOneWidget);
     expect(state.cart.count, 1);
     expect(state.cart.totalXaf, 2300);
     expect(state.cart.lines.single.productId, 'v2',

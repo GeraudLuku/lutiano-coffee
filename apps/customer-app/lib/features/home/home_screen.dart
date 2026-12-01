@@ -4,13 +4,16 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/l10n.dart';
 import '../../data/models.dart';
 import '../../state/app_scope.dart';
+import '../auth/guest.dart';
+import '../scan/sales_point_card.dart';
+import '../scan/sales_point_screen.dart';
 import '../cart/cart_screen.dart';
+import '../menu/category_tile.dart';
 import '../menu/menu_screen.dart';
 import '../notifications/notifications_screen.dart';
 import '../menu/menu_widgets.dart';
 import '../menu/product_screen.dart';
 import '../scan/sales_point_banner.dart';
-import '../scan/sales_point_screen.dart';
 import '../scan/sales_points_screen.dart';
 import '../scan/scan_flow.dart';
 import '../shell/main_shell.dart';
@@ -23,19 +26,33 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
     final l = context.l10n;
-    final me = app.customer!;
+    final me = app.customer;
     final recent = app.settings.recentSalesPoints;
     return Scaffold(
       body: SafeArea(
         child: AsyncView<
-            ({List<MenuCategory> categories, List<MenuItem> popular})>(
-          key: ValueKey('home-${me.id}'),
+            ({
+              List<MenuCategory> categories,
+              List<MenuItem> popular,
+              Map<String, bool> open
+            })>(
+          key: ValueKey('home-${me?.id ?? 'guest'}'),
           load: () async {
             final results = await Future.wait(
                 [app.catalogue.categories(), app.catalogue.products(size: 6)]);
+            final open = <String, bool>{};
+            for (final p in recent) {
+              try {
+                open[p['id']!] =
+                    (await app.catalogue.salesPoint(p['id']!)).openNow;
+              } catch (_) {
+                // the card still shows without its open status
+              }
+            }
             return (
               categories: results[0] as List<MenuCategory>,
-              popular: (results[1] as Paged<MenuItem>).items
+              popular: (results[1] as Paged<MenuItem>).items,
+              open: open,
             );
           },
           builder: (context, data, _) =>
@@ -45,7 +62,7 @@ class HomeScreen extends StatelessWidget {
                   radius: 22,
                   backgroundColor: AppColors.gold,
                   child: Text(
-                      me.firstName.isEmpty
+                      me == null || me.firstName.isEmpty
                           ? '?'
                           : me.firstName[0].toUpperCase(),
                       style: const TextStyle(
@@ -57,7 +74,7 @@ class HomeScreen extends StatelessWidget {
                   child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                    Text(l.hello(me.firstName),
+                    Text(me == null ? l.welcomeGuest : l.hello(me.firstName),
                         style: const TextStyle(
                             fontSize: 20, fontWeight: FontWeight.w800)),
                     Text(l.coffeeLover,
@@ -65,8 +82,10 @@ class HomeScreen extends StatelessWidget {
                   ])),
               IconButton(
                   tooltip: l.notifications,
-                  onPressed: () => Navigator.of(context).push(MaterialPageRoute(
-                      builder: (_) => const NotificationsScreen())),
+                  onPressed: () => app.signedIn
+                      ? Navigator.of(context).push(MaterialPageRoute(
+                          builder: (_) => const NotificationsScreen()))
+                      : openSignIn(context),
                   icon: Badge(
                       isLabelVisible: app.unreadNotifications > 0,
                       label: Text('${app.unreadNotifications}'),
@@ -114,35 +133,6 @@ class HomeScreen extends StatelessWidget {
                             builder: (_) => const SalesPointsScreen())),
                     icon: const Icon(Icons.storefront_outlined),
                     label: Text(l.findASalesPoint))),
-            if (recent.isNotEmpty) ...[
-              SectionLabel(l.recentSalesPoints),
-              for (final p in recent)
-                MenuTile(
-                    icon: Icons.history,
-                    title: p['name'] ?? '',
-                    onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                        builder: (_) =>
-                            SalesPointScreen(salesPointId: p['id']!)))),
-            ],
-            if (data.categories.isNotEmpty) ...[
-              SectionLabel(l.categories),
-              SizedBox(
-                height: 44,
-                child: ListView(scrollDirection: Axis.horizontal, children: [
-                  for (final c in data.categories)
-                    Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: ActionChip(
-                            label: Text(c.name),
-                            onPressed: () {
-                              Navigator.of(context).push(MaterialPageRoute(
-                                  builder: (_) => MenuScreen(
-                                      initialCategory: c.name,
-                                      standalone: true)));
-                            })),
-                ]),
-              ),
-            ],
             if (data.popular.isNotEmpty) ...[
               SectionLabel(l.popularDrinks,
                   trailing: TextButton(
@@ -150,19 +140,60 @@ class HomeScreen extends StatelessWidget {
                       child: Text(l.seeAll))),
               SizedBox(
                 height: 190,
-                child: ListView(scrollDirection: Axis.horizontal, children: [
-                  for (final item in data.popular)
-                    Padding(
-                        padding: const EdgeInsets.only(right: 12),
-                        child: SizedBox(
-                            width: 150,
-                            child: MenuCard(
-                                item: item,
-                                onTap: () => Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                        builder: (_) =>
-                                            ProductScreen(item: item))))))
-                ]),
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: data.popular.length,
+                  separatorBuilder: (_, __) => const SizedBox(width: 12),
+                  itemBuilder: (context, i) {
+                    final item = data.popular[i];
+                    return SizedBox(
+                        width: 150,
+                        child: MenuCard(
+                            item: item,
+                            onTap: () => Navigator.of(context).push(
+                                MaterialPageRoute(
+                                    builder: (_) =>
+                                        ProductScreen(item: item)))));
+                  },
+                ),
+              ),
+            ],
+            if (recent.isNotEmpty) ...[
+              SectionLabel(l.recentSalesPoints),
+              for (final p in recent)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: SalesPointCard(
+                    name: p['name'] ?? '',
+                    place: p['place'] ?? '',
+                    imageUrl:
+                        (p['imageUrl'] ?? '').isEmpty ? null : p['imageUrl'],
+                    openNow: data.open[p['id']],
+                    onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                        builder: (_) =>
+                            SalesPointScreen(salesPointId: p['id']!))),
+                  ),
+                ),
+            ],
+            if (data.categories.isNotEmpty) ...[
+              SectionLabel(l.categories),
+              SizedBox(
+                height: CategoryTile.height,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: data.categories.length,
+                  separatorBuilder: (_, __) => const SizedBox(width: 10),
+                  itemBuilder: (context, i) {
+                    final c = data.categories[i];
+                    return CategoryTile(
+                        category: c,
+                        onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute(
+                                builder: (_) => MenuScreen(
+                                    initialCategory: c.name,
+                                    standalone: true))));
+                  },
+                ),
               ),
             ],
           ]),

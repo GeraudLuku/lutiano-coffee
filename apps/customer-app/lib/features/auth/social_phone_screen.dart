@@ -74,7 +74,11 @@ class _SocialPhoneScreenState extends State<SocialPhoneScreen>
                 (v == null || v.trim().length < 2) ? l.enterYourName : null,
           ),
           const SizedBox(height: 12),
-          PhoneField(controller: _phone, textInputAction: TextInputAction.done),
+          PhoneField(
+              controller: _phone,
+              hint: context.l10n.phoneNumber,
+              invalidMessage: context.l10n.enterValidPhone,
+              textInputAction: TextInputAction.done),
           const SizedBox(height: 8),
           CheckboxListTile(
             contentPadding: EdgeInsets.zero,

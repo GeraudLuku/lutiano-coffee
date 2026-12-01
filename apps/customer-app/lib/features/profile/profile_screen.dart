@@ -9,7 +9,6 @@ import '../support/help_support_screen.dart';
 import 'about_screen.dart';
 import 'edit_profile_screen.dart';
 import 'language_screen.dart';
-import 'legal_screen.dart';
 import 'security_screen.dart';
 
 /// My profile: who I am, and the way into the account screens.
@@ -87,16 +86,6 @@ class ProfileScreen extends StatelessWidget {
                 icon: Icons.info_outline,
                 title: l.aboutLutiano,
                 onTap: () => push(const AboutScreen())),
-            MenuTile(
-                icon: Icons.description_outlined,
-                title: l.termsOfUse,
-                onTap: () =>
-                    push(LegalScreen(title: l.termsOfUse, body: l.termsBody))),
-            MenuTile(
-                icon: Icons.privacy_tip_outlined,
-                title: l.privacyPolicy,
-                onTap: () => push(
-                    LegalScreen(title: l.privacyPolicy, body: l.privacyBody))),
           ]),
         ),
         const SizedBox(height: 16),
@@ -107,24 +96,14 @@ class ProfileScreen extends StatelessWidget {
           icon: const Icon(Icons.logout),
           label: Text(l.logOut),
           onPressed: () async {
-            final ok = await showDialog<bool>(
-              context: context,
-              builder: (ctx) => AlertDialog(
-                title: Text(l.logOutQuestion),
-                content: Text(l.logOutConfirm),
-                actions: [
-                  TextButton(
-                      onPressed: () => Navigator.of(ctx).pop(false),
-                      child: Text(l.cancel)),
-                  FilledButton(
-                      style: FilledButton.styleFrom(
-                          backgroundColor: AppColors.red),
-                      onPressed: () => Navigator.of(ctx).pop(true),
-                      child: Text(l.logOut)),
-                ],
-              ),
-            );
-            if (ok == true) app.signOut();
+            final ok = await showConfirmSheet(context,
+                icon: Icons.logout,
+                title: l.logOutQuestion,
+                body: l.logOutConfirm,
+                confirmLabel: l.logOut,
+                cancelLabel: l.cancel,
+                destructive: true);
+            if (ok) app.signOut();
           },
         ),
       ]),

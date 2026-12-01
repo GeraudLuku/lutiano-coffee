@@ -50,6 +50,11 @@ class WelcomeScreen extends StatelessWidget {
                 onPressed: () => open(const LoginScreen()),
                 child: Text('${l.alreadyHaveAccount} ${l.logIn}',
                     style: const TextStyle(color: Colors.white))),
+            const SizedBox(height: 8),
+            TextButton(
+                onPressed: () => app.settings.markWelcomeSeen(),
+                child: Text(l.browseMenuFirst,
+                    style: const TextStyle(color: Colors.white))),
           ]),
         ),
       ),

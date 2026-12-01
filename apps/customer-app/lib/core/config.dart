@@ -9,6 +9,14 @@ class AppConfig {
   static const appVersion = '0.1.0';
   static const requestTimeout = Duration(seconds: 20);
 
+  /// Pages opened in the app's embedded browser. Set them per environment with --dart-define; the defaults are placeholders.
+  static const termsUrl = String.fromEnvironment('LUTIANO_TERMS_URL',
+      defaultValue: 'https://lutiano.com/terms');
+  static const privacyUrl = String.fromEnvironment('LUTIANO_PRIVACY_URL',
+      defaultValue: 'https://lutiano.com/privacy');
+  static const licensesUrl = String.fromEnvironment('LUTIANO_LICENSES_URL',
+      defaultValue: 'https://lutiano.com/licenses');
+
   /// The OAuth web/server client id of the Google project (the API checks the token was issued for it).
   static const googleClientId =
       String.fromEnvironment('LUTIANO_GOOGLE_CLIENT_ID');

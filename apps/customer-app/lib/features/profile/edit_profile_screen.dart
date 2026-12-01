@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n.dart';
 import '../../state/app_scope.dart';
-import '../auth/auth_widgets.dart';
 
 /// Name, email, marketing consent and the phone number (changed with an SMS code).
 class EditProfileScreen extends StatefulWidget {
@@ -49,68 +48,84 @@ class _EditProfileScreenState extends State<EditProfileScreen>
     final l = context.l10n;
     final app = AppScope.read(context);
     var sent = false;
+    var busy = false;
     String? problem;
-    await showDialog<void>(
-      context: context,
-      builder: (ctx) => DialogFields(
-          count: 2,
-          builder: (ctx, f) => StatefulBuilder(
-                builder: (ctx, setLocal) => AlertDialog(
-                  title: Text(l.changePhoneNumber),
-                  content: Column(mainAxisSize: MainAxisSize.min, children: [
-                    TextField(
-                        controller: f[0],
-                        enabled: !sent,
-                        keyboardType: TextInputType.phone,
-                        decoration: InputDecoration(
-                            hintText: l.newPhoneNumber, prefixText: '+237 ')),
-                    if (sent)
-                      TextField(
+    await showAppSheet<void>(context,
+        builder: (sheetCtx) => DialogFields(
+              count: 2,
+              builder: (_, f) => StatefulBuilder(
+                builder: (ctx, setLocal) => AppSheet(
+                  title: l.changePhoneNumber,
+                  icon: Icons.phone_outlined,
+                  body: sent ? l.enterCodeSentTo('+237 ${f[0].text}') : null,
+                  busy: busy,
+                  error: problem,
+                  primaryLabel: sent ? l.verify : l.sendCode,
+                  onPrimary: () async {
+                    if (!sent) {
+                      if (!phoneValid(f[0].text)) {
+                        setLocal(() => problem = l.enterValidPhone);
+                        return;
+                      }
+                      setLocal(() {
+                        busy = true;
+                        problem = null;
+                      });
+                      try {
+                        await app.account.startPhoneChange(phoneValue(f[0]));
+                        setLocal(() {
+                          sent = true;
+                          busy = false;
+                        });
+                      } catch (e) {
+                        setLocal(() {
+                          problem = errorMessage(e);
+                          busy = false;
+                        });
+                      }
+                      return;
+                    }
+                    setLocal(() {
+                      busy = true;
+                      problem = null;
+                    });
+                    try {
+                      await app.account.confirmPhoneChange(f[1].text.trim());
+                      await app.reloadProfile();
+                      if (sheetCtx.mounted) Navigator.of(sheetCtx).pop();
+                    } catch (e) {
+                      setLocal(() {
+                        problem = errorMessage(e);
+                        busy = false;
+                      });
+                    }
+                  },
+                  secondaryLabel: l.cancel,
+                  child: sent
+                      ? TextField(
                           controller: f[1],
                           keyboardType: TextInputType.number,
+                          textAlign: TextAlign.center,
                           maxLength: 6,
-                          decoration:
-                              InputDecoration(hintText: l.sixDigitCode)),
-                    if (problem != null)
-                      Padding(
-                          padding: const EdgeInsets.only(top: 8),
-                          child: Text(problem!,
-                              style: const TextStyle(color: AppColors.red))),
-                  ]),
-                  actions: [
-                    TextButton(
-                        onPressed: () => Navigator.of(ctx).pop(),
-                        child: Text(l.cancel)),
-                    FilledButton(
-                      onPressed: () async {
-                        try {
-                          if (!sent) {
-                            if (!phoneValid(f[0].text)) {
-                              setLocal(() => problem = l.enterValidPhone);
-                              return;
-                            }
-                            await app.account.startPhoneChange(
-                                '+237${f[0].text.replaceAll(' ', '')}');
-                            setLocal(() {
-                              sent = true;
-                              problem = null;
-                            });
-                          } else {
-                            await app.account
-                                .confirmPhoneChange(f[1].text.trim());
-                            await app.reloadProfile();
-                            if (ctx.mounted) Navigator.of(ctx).pop();
-                          }
-                        } catch (e) {
-                          setLocal(() => problem = errorMessage(e));
-                        }
-                      },
-                      child: Text(sent ? l.verify : l.sendCode),
-                    ),
-                  ],
+                          decoration: InputDecoration(hintText: l.sixDigitCode))
+                      : Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                              Text(l.newPhoneNumber,
+                                  style: const TextStyle(
+                                      color: AppColors.navy,
+                                      fontWeight: FontWeight.w700)),
+                              const SizedBox(height: 8),
+                              PhoneField(
+                                controller: f[0],
+                                hint: '6XX XXX XXX',
+                                invalidMessage: l.enterValidPhone,
+                                autofocus: true,
+                              ),
+                            ]),
                 ),
-              )),
-    );
+              ),
+            ));
   }
 
   @override

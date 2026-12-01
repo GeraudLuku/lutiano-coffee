@@ -69,13 +69,13 @@ public class InventoryService {
   public PageResponse<Map<String, Object>> discrepancies(PageRequest req) { return inventory.discrepancies(req); }
 
   /** Reorder alerts with a suggested quantity that tops stock up to three times the threshold. */
-  public List<Map<String, Object>> reorder() {
+  public PageResponse<Map<String, Object>> reorder(PageRequest req) {
     List<Map<String, Object>> rows = inventory.reorderAlerts();
     for (Map<String, Object> r : rows) {
       int threshold = Rows.asInt(r.get("low_stock_threshold")), qty = Rows.asInt(r.get("quantity")), inbound = Rows.asInt(r.get("inbound"));
       r.put("suggested_quantity", Math.max(0, Math.max(threshold * 3, threshold + 1) - qty - inbound));
     }
-    return rows;
+    return PageResponse.slice(rows, req);
   }
 
   @Transactional

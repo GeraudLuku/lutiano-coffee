@@ -5,5 +5,9 @@
  "inventory GET /api/v1/dashboard": [
   ".body.data.inactiveSellers"
  ],
- "_why": "ties on last_sale_at (never sold) are ordered arbitrarily by the original query, so which sellers appear first differs between two runs"
+ "_why": "ties on last_sale_at (never sold) are ordered arbitrarily by the original query, so which sellers appear first differs between two runs",
+ "admin GET /api/v1/admin/search/status": [
+  ".body.data.outbox"
+ ],
+ "_why2": "search outbox counters change as the queue drains; the three list endpoints changed from arrays to pages on purpose (see docs/backend-structure.md)"
 }

@@ -53,6 +53,14 @@ public class SaleService {
   /** `created` is false when an idempotent retry returned the existing sale. */
   public record SaleResult(Map<String, Object> sale, boolean created) {}
 
+  /** A line the customer agreed to when ordering: the product, its add-ons and the unit prices shown then. */
+  public record AgreedLine(String productId, List<String> addonIds, long unitPrice, List<PricedAddon> addons) {}
+
+  /** Key that matches a sale line to its agreed line: product plus sorted add-on ids. */
+  public static String lineKey(String productId, List<String> addonIds) {
+    return productId + "|" + String.join(",", addonIds.stream().distinct().sorted().toList());
+  }
+
   private record MergedLine(String productId, List<String> addonIds, int quantity) {}
   private record PricedLine(String productId, String name, long unitPrice, List<PricedAddon> addons, int quantity) {
     long addonsUnit() { return addons.stream().mapToLong(PricedAddon::priceXaf).sum(); }
@@ -101,6 +109,16 @@ public class SaleService {
 
   @Transactional
   public SaleResult complete(Actor seller, String idempotencyKey, SaleRequest in) {
+    return record(seller, idempotencyKey, in, null);
+  }
+
+  /** Records a customer order's hand-over at the prices the customer was shown when ordering, not today's prices. */
+  @Transactional
+  public SaleResult completeAgreed(Actor seller, String idempotencyKey, SaleRequest in, Map<String, AgreedLine> agreed) {
+    return record(seller, idempotencyKey, in, agreed);
+  }
+
+  private SaleResult record(Actor seller, String idempotencyKey, SaleRequest in, Map<String, AgreedLine> agreed) {
     if (idempotencyKey == null || idempotencyKey.isBlank() || idempotencyKey.length() > 120) throw new ApiException(HttpStatus.BAD_REQUEST, "Idempotency-Key must be 1-120 characters.", "msg.idempotency_key_must_be_1_120_characters");
     var previous = sales.findByIdempotencyKey(idempotencyKey);
     if (previous.isPresent()) {
@@ -119,7 +137,7 @@ public class SaleService {
 
     String saleId = UUID.randomUUID().toString();
     String reference = references.dated("SL", "sale_reference_seq");
-    List<PricedLine> lines = priceAndReserve(operationId, mergeLines(in.lines()), new StockLedger.Ref("sale", saleId, reference), seller.id());
+    List<PricedLine> lines = priceAndReserve(operationId, mergeLines(in.lines()), new StockLedger.Ref("sale", saleId, reference), seller.id(), agreed);
     long total = 0;
     for (PricedLine l : lines) total = Math.addExact(total, l.total());
     Long cash = in.cashReceivedXaf();
@@ -160,18 +178,33 @@ public class SaleService {
   }
 
   /**
-   * Prices each line at the current central price plus add-ons, then deducts stock for tracked products
-   * (one deduction per product, in id order so concurrent sales lock rows in the same order). Any failure fails the whole sale.
+   * Prices each line, then deducts stock for tracked products (one deduction per product, in id order so concurrent sales lock
+   * rows in the same order). Without agreed prices a line takes the current central price plus add-ons. With agreed prices (a
+   * customer order's hand-over) a line takes the price the customer was shown, even if the product has since been deactivated.
+   * Any failure fails the whole sale.
    */
-  private List<PricedLine> priceAndReserve(String operationId, List<MergedLine> lines, StockLedger.Ref ref, String sellerId) {
+  private List<PricedLine> priceAndReserve(String operationId, List<MergedLine> lines, StockLedger.Ref ref, String sellerId, Map<String, AgreedLine> agreed) {
     List<PricedLine> out = new ArrayList<>();
     TreeMap<String, Integer> stockNeeded = new TreeMap<>();
     Map<String, String> names = new HashMap<>();
     for (MergedLine line : lines) {
-      Map<String, Object> p = products.findSellable(line.productId())
-          .orElseThrow(() -> new ApiException(HttpStatus.CONFLICT, "A product in this sale is no longer available. Refresh the catalogue.", "msg.a_product_in_this_sale_is_no"));
-      List<PricedAddon> priced = addons.priceFor(line.productId(), (String) p.get("parent_id"), line.addonIds());
-      out.add(new PricedLine(line.productId(), (String) p.get("name"), Rows.asLong(p.get("price_xaf")), priced, line.quantity()));
+      Map<String, Object> p;
+      List<PricedAddon> priced;
+      long unit;
+      if (agreed == null) {
+        p = products.findSellable(line.productId())
+            .orElseThrow(() -> new ApiException(HttpStatus.CONFLICT, "A product in this sale is no longer available. Refresh the catalogue.", "msg.a_product_in_this_sale_is_no"));
+        priced = addons.priceFor(line.productId(), (String) p.get("parent_id"), line.addonIds());
+        unit = Rows.asLong(p.get("price_xaf"));
+      } else {
+        AgreedLine a = agreed.get(lineKey(line.productId(), line.addonIds()));
+        if (a == null) throw new ApiException(HttpStatus.CONFLICT, "The order no longer matches what was agreed.", "msg.the_order_no_longer_matches");
+        p = products.findById(line.productId())
+            .orElseThrow(() -> new ApiException(HttpStatus.CONFLICT, "A product in this order no longer exists.", "msg.a_product_in_this_order_no_longer"));
+        priced = a.addons();
+        unit = a.unitPrice();
+      }
+      out.add(new PricedLine(line.productId(), (String) p.get("name"), unit, priced, line.quantity()));
       if (Boolean.TRUE.equals(p.get("track_stock"))) {
         stockNeeded.merge(line.productId(), line.quantity(), Math::addExact);
         names.put(line.productId(), (String) p.get("name"));

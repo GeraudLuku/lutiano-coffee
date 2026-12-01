@@ -70,7 +70,7 @@ public class LoyaltyController {
   }
 
   @GetMapping("/rules")
-  public ResponseEntity<GenericApiResponse<List<LoyaltyRuleV2Response>>> rules(Authentication a) { current.require(a, ADMIN); return Responses.list(configService.rules(), LoyaltyRuleV2Response.class); }
+  public ResponseEntity<GenericApiResponse<PageResponse<LoyaltyRuleV2Response>>> rules(PageRequest paging, Authentication a) { current.require(a, ADMIN); return Responses.page(PageResponse.slice(configService.rules(), paging), LoyaltyRuleV2Response.class); }
 
   @PostMapping("/rules")
   public ResponseEntity<GenericApiResponse<Map<String, Object>>> createRule(@RequestBody EarningRuleRequest body, Authentication a) {
@@ -88,7 +88,7 @@ public class LoyaltyController {
   }
 
   @GetMapping("/tiers")
-  public ResponseEntity<GenericApiResponse<List<LoyaltyTierResponse>>> tiers(Authentication a) { current.require(a, ADMIN); return Responses.list(configService.tiers(), LoyaltyTierResponse.class); }
+  public ResponseEntity<GenericApiResponse<PageResponse<LoyaltyTierResponse>>> tiers(PageRequest paging, Authentication a) { current.require(a, ADMIN); return Responses.page(PageResponse.slice(configService.tiers(), paging), LoyaltyTierResponse.class); }
 
   @PutMapping("/tiers/{code:[A-Z_]+}")
   public ResponseEntity<GenericApiResponse<List<Map<String, Object>>>> updateTier(@PathVariable String code, @RequestBody TierRequest body, Authentication a) {
@@ -96,7 +96,7 @@ public class LoyaltyController {
   }
 
   @GetMapping("/rewards")
-  public ResponseEntity<GenericApiResponse<List<LoyaltyRewardResponse>>> rewards(Authentication a) { current.require(a, ADMIN); return Responses.list(configService.rewards(), LoyaltyRewardResponse.class); }
+  public ResponseEntity<GenericApiResponse<PageResponse<LoyaltyRewardResponse>>> rewards(PageRequest paging, Authentication a) { current.require(a, ADMIN); return Responses.page(PageResponse.slice(configService.rewards(), paging), LoyaltyRewardResponse.class); }
 
   @PostMapping("/rewards")
   public ResponseEntity<GenericApiResponse<Map<String, Object>>> createReward(@RequestBody RewardRequest body, Authentication a) {

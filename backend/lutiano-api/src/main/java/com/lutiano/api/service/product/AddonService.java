@@ -14,6 +14,8 @@ import org.springframework.web.multipart.MultipartFile;
 import com.lutiano.api.repository.product.CatalogRepository;
 import com.lutiano.api.models.request.product.AddonRequest;
 import com.lutiano.api.entity.PricedAddon;
+import com.lutiano.api.models.request.PageRequest;
+import com.lutiano.api.models.response.PageResponse;
 
 /** Add-ons (extra shot, syrup…) that add a price per unit to a sale line. They do not track stock. */
 @Service
@@ -28,7 +30,7 @@ public class AddonService {
     this.catalog = catalog; this.audit = audit; this.images = images;
   }
 
-  public List<Map<String, Object>> list() { return catalog.addons(); }
+  public PageResponse<Map<String, Object>> list(PageRequest req) { return catalog.addonsPage(req); }
 
   public Map<String, Object> get(String id) { return catalog.addon(id).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Add-on not found.", "msg.add_on_not_found")); }
 
@@ -36,10 +38,10 @@ public class AddonService {
   public List<Map<String, Object>> forProduct(String productId) { return catalog.addonsForProduct(productId); }
 
   /** Active add-ons with the sellable product ids each applies to (parents expanded to their variants), for the Seller app. */
-  public List<Map<String, Object>> forSellers() {
-    List<Map<String, Object>> rows = catalog.activeAddons();
-    for (Map<String, Object> a : rows) a.put("product_ids", catalog.addonProductIds(a.get("id")));
-    return rows;
+  public PageResponse<Map<String, Object>> forSellers(PageRequest req) {
+    PageResponse<Map<String, Object>> page = catalog.activeAddonsPage(req);
+    for (Map<String, Object> a : page.items()) a.put("product_ids", catalog.addonProductIds(a.get("id")));
+    return page;
   }
 
   /**

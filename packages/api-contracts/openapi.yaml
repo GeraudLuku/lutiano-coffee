@@ -1861,13 +1861,19 @@ paths:
       tags:
       - catalog-settings-controller
       operationId: categories
+      parameters:
+      - name: paging
+        in: query
+        required: true
+        schema:
+          $ref: "#/components/schemas/PageRequest"
       responses:
         "200":
           description: OK
           content:
             '*/*':
               schema:
-                $ref: "#/components/schemas/GenericApiResponseListProductCategoryResponse"
+                $ref: "#/components/schemas/GenericApiResponsePageResponseProductCategoryResponse"
     post:
       tags:
       - catalog-settings-controller
@@ -2673,13 +2679,19 @@ paths:
       tags:
       - loyalty-controller
       operationId: rules
+      parameters:
+      - name: paging
+        in: query
+        required: true
+        schema:
+          $ref: "#/components/schemas/PageRequest"
       responses:
         "200":
           description: OK
           content:
             '*/*':
               schema:
-                $ref: "#/components/schemas/GenericApiResponseListLoyaltyRuleV2Response"
+                $ref: "#/components/schemas/GenericApiResponsePageResponseLoyaltyRuleV2Response"
     post:
       tags:
       - loyalty-controller
@@ -2702,13 +2714,19 @@ paths:
       tags:
       - loyalty-controller
       operationId: rewards
+      parameters:
+      - name: paging
+        in: query
+        required: true
+        schema:
+          $ref: "#/components/schemas/PageRequest"
       responses:
         "200":
           description: OK
           content:
             '*/*':
               schema:
-                $ref: "#/components/schemas/GenericApiResponseListLoyaltyRewardResponse"
+                $ref: "#/components/schemas/GenericApiResponsePageResponseLoyaltyRewardResponse"
     post:
       tags:
       - loyalty-controller
@@ -4653,13 +4671,19 @@ paths:
       tags:
       - catalog-settings-controller
       operationId: addons
+      parameters:
+      - name: paging
+        in: query
+        required: true
+        schema:
+          $ref: "#/components/schemas/PageRequest"
       responses:
         "200":
           description: OK
           content:
             '*/*':
               schema:
-                $ref: "#/components/schemas/GenericApiResponseListAddonResponse"
+                $ref: "#/components/schemas/GenericApiResponsePageResponseAddonResponse"
     post:
       tags:
       - catalog-settings-controller
@@ -6484,13 +6508,19 @@ paths:
       tags:
       - loyalty-controller
       operationId: tiers
+      parameters:
+      - name: paging
+        in: query
+        required: true
+        schema:
+          $ref: "#/components/schemas/PageRequest"
       responses:
         "200":
           description: OK
           content:
             '*/*':
               schema:
-                $ref: "#/components/schemas/GenericApiResponseListLoyaltyTierResponse"
+                $ref: "#/components/schemas/GenericApiResponsePageResponseLoyaltyTierResponse"
   /loyalty/overview:
     get:
       tags:
@@ -6710,13 +6740,19 @@ paths:
       tags:
       - inventory-controller
       operationId: reorder
+      parameters:
+      - name: paging
+        in: query
+        required: true
+        schema:
+          $ref: "#/components/schemas/PageRequest"
       responses:
         "200":
           description: OK
           content:
             '*/*':
               schema:
-                $ref: "#/components/schemas/GenericApiResponseListReorderResponse"
+                $ref: "#/components/schemas/GenericApiResponsePageResponseReorderResponse"
   /inventory/movements:
     get:
       tags:
@@ -11801,20 +11837,43 @@ components:
         timestamp:
           type: string
           format: date-time
-    GenericApiResponseListProductCategoryResponse:
+    GenericApiResponsePageResponseProductCategoryResponse:
       type: object
       properties:
         success:
           type: boolean
         data:
-          type: array
-          items:
-            $ref: "#/components/schemas/ProductCategoryResponse"
+          $ref: "#/components/schemas/PageResponseProductCategoryResponse"
         error:
           $ref: "#/components/schemas/ErrorBody"
         timestamp:
           type: string
           format: date-time
+    PageResponseProductCategoryResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProductCategoryResponse"
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        total:
+          type: integer
+          format: int64
+        pages:
+          type: integer
+          format: int32
+        summary:
+          type: object
+          additionalProperties:
+            type: object
+        truncated:
+          type: boolean
     ProductCategoryResponse:
       type: object
       properties:
@@ -14277,15 +14336,13 @@ components:
             type: object
         truncated:
           type: boolean
-    GenericApiResponseListLoyaltyTierResponse:
+    GenericApiResponsePageResponseLoyaltyTierResponse:
       type: object
       properties:
         success:
           type: boolean
         data:
-          type: array
-          items:
-            $ref: "#/components/schemas/LoyaltyTierResponse"
+          $ref: "#/components/schemas/PageResponseLoyaltyTierResponse"
         error:
           $ref: "#/components/schemas/ErrorBody"
         timestamp:
@@ -14321,6 +14378,31 @@ components:
           additionalProperties:
             type: object
           writeOnly: true
+    PageResponseLoyaltyTierResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/LoyaltyTierResponse"
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        total:
+          type: integer
+          format: int64
+        pages:
+          type: integer
+          format: int32
+        summary:
+          type: object
+          additionalProperties:
+            type: object
+        truncated:
+          type: boolean
     GenericApiResponseSettingResponse:
       type: object
       properties:
@@ -14368,15 +14450,13 @@ components:
           additionalProperties:
             type: object
           writeOnly: true
-    GenericApiResponseListLoyaltyRuleV2Response:
+    GenericApiResponsePageResponseLoyaltyRuleV2Response:
       type: object
       properties:
         success:
           type: boolean
         data:
-          type: array
-          items:
-            $ref: "#/components/schemas/LoyaltyRuleV2Response"
+          $ref: "#/components/schemas/PageResponseLoyaltyRuleV2Response"
         error:
           $ref: "#/components/schemas/ErrorBody"
         timestamp:
@@ -14423,15 +14503,38 @@ components:
           additionalProperties:
             type: object
           writeOnly: true
-    GenericApiResponseListLoyaltyRewardResponse:
+    PageResponseLoyaltyRuleV2Response:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/LoyaltyRuleV2Response"
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        total:
+          type: integer
+          format: int64
+        pages:
+          type: integer
+          format: int32
+        summary:
+          type: object
+          additionalProperties:
+            type: object
+        truncated:
+          type: boolean
+    GenericApiResponsePageResponseLoyaltyRewardResponse:
       type: object
       properties:
         success:
           type: boolean
         data:
-          type: array
-          items:
-            $ref: "#/components/schemas/LoyaltyRewardResponse"
+          $ref: "#/components/schemas/PageResponseLoyaltyRewardResponse"
         error:
           $ref: "#/components/schemas/ErrorBody"
         timestamp:
@@ -14485,6 +14588,31 @@ components:
           additionalProperties:
             type: object
           writeOnly: true
+    PageResponseLoyaltyRewardResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/LoyaltyRewardResponse"
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        total:
+          type: integer
+          format: int64
+        pages:
+          type: integer
+          format: int32
+        summary:
+          type: object
+          additionalProperties:
+            type: object
+        truncated:
+          type: boolean
     GenericApiResponsePageResponseRedemptionItemResponse:
       type: object
       properties:
@@ -15240,20 +15368,43 @@ components:
         timestamp:
           type: string
           format: date-time
-    GenericApiResponseListReorderResponse:
+    GenericApiResponsePageResponseReorderResponse:
       type: object
       properties:
         success:
           type: boolean
         data:
-          type: array
-          items:
-            $ref: "#/components/schemas/ReorderResponse"
+          $ref: "#/components/schemas/PageResponseReorderResponse"
         error:
           $ref: "#/components/schemas/ErrorBody"
         timestamp:
           type: string
           format: date-time
+    PageResponseReorderResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReorderResponse"
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        total:
+          type: integer
+          format: int64
+        pages:
+          type: integer
+          format: int32
+        summary:
+          type: object
+          additionalProperties:
+            type: object
+        truncated:
+          type: boolean
     ReorderResponse:
       type: object
       properties:
@@ -18853,20 +19004,43 @@ components:
           additionalProperties:
             type: object
           writeOnly: true
-    GenericApiResponseListAddonResponse:
+    GenericApiResponsePageResponseAddonResponse:
       type: object
       properties:
         success:
           type: boolean
         data:
-          type: array
-          items:
-            $ref: "#/components/schemas/AddonResponse"
+          $ref: "#/components/schemas/PageResponseAddonResponse"
         error:
           $ref: "#/components/schemas/ErrorBody"
         timestamp:
           type: string
           format: date-time
+    PageResponseAddonResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/AddonResponse"
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        total:
+          type: integer
+          format: int64
+        pages:
+          type: integer
+          format: int32
+        summary:
+          type: object
+          additionalProperties:
+            type: object
+        truncated:
+          type: boolean
     DeleteAccountRequest:
       type: object
       properties:

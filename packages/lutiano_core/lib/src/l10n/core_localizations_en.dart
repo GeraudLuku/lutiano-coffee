@@ -49,4 +49,7 @@ class CoreLocalizationsEn extends CoreLocalizations {
 
   @override
   String get chooseFromGallery => 'Choose from gallery';
+
+  @override
+  String get addPhoto => 'Add a photo';
 }

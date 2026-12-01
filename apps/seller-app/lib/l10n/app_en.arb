@@ -246,7 +246,6 @@
   "close": "Close",
   "receiptConfirmedDifference": "Receipt confirmed. The difference has been reported.",
   "confirm": "Confirm",
-  "openingShift": "Opening…",
   "closing": "Closing…",
   "enterYourCurrentPassword": "Enter your current password",
   "useAtLeast10": "Use at least 10 characters",
@@ -274,7 +273,6 @@
   "confirmPayment": "Confirm Payment",
   "checking": "Checking…",
   "request": "Request",
-  "recording": "Recording…",
   "record": "Record",
   "submitRecount": "Submit recount",
   "recountSubmitted": "Recount submitted.",
@@ -1558,5 +1556,8 @@
         "type": "int"
       }
     }
-  }
+  },
+  "enterDeclineReason": "Enter the reason. The customer sees it.",
+  "enterCashReceived": "Enter the cash received.",
+  "enterValidPhone": "Enter a Cameroonian mobile number (6XX XXX XXX)."
 }

@@ -4,8 +4,8 @@ import 'package:lutiano_core/lutiano_core.dart';
 import '../../data/models.dart';
 import '../../state/app_scope.dart';
 import '../../widgets/widgets.dart';
-import 'cash_dialogs.dart';
-import 'shift_dialogs.dart';
+import 'cash_sheets.dart';
+import 'shift_sheets.dart';
 import 'shift_detail_screen.dart';
 import 'shift_lists.dart';
 import '../../core/l10n.dart';
@@ -57,7 +57,7 @@ class _CashShiftScreenState extends State<CashShiftScreen> {
                   padding: const EdgeInsets.only(bottom: 12),
                   child: AppCard(
                     color: AppColors.amberSoft,
-                    onTap: () => _after(showRecountDialog(context, s),
+                    onTap: () => _after(showRecountSheet(context, s),
                         context.l10n.recountSubmitted),
                     child: Row(children: [
                       const Icon(Icons.calculate_outlined,
@@ -93,7 +93,7 @@ class _CashShiftScreenState extends State<CashShiftScreen> {
                   title: context.l10n.noOpenCashShift,
                   message: context.l10n.openAShiftWithYour,
                   action: FilledButton(
-                      onPressed: () => _after(showOpenShiftDialog(context),
+                      onPressed: () => _after(showOpenShiftSheet(context),
                           context.l10n.shiftOpened),
                       child: Text(context.l10n.openShift)),
                 )
@@ -155,18 +155,18 @@ class _CashShiftScreenState extends State<CashShiftScreen> {
         Wrap(spacing: 8, runSpacing: 8, children: [
           OutlinedButton.icon(
               onPressed: () => _after(
-                  showOutflowDialog(context), context.l10n.outflowRequested),
+                  showOutflowSheet(context), context.l10n.outflowRequested),
               icon: const Icon(Icons.outbox_outlined),
               label: Text(context.l10n.requestOutflow)),
           OutlinedButton.icon(
               onPressed: () => _after(
-                  showRemittanceDialog(context, s.expectedCash),
+                  showRemittanceSheet(context, s.expectedCash),
                   context.l10n.remittanceRecorded),
               icon: const Icon(Icons.payments_outlined),
               label: Text(context.l10n.recordRemittance)),
           FilledButton.icon(
               onPressed: () async {
-                await showCloseShiftDialog(context);
+                await showCloseShiftSheet(context);
                 if (mounted) setState(() => _version++);
               },
               icon: const Icon(Icons.lock_outline),

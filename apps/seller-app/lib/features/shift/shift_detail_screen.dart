@@ -5,7 +5,7 @@ import '../../core/l10n.dart';
 import '../../data/models.dart';
 import '../../state/app_scope.dart';
 import '../../widgets/widgets.dart';
-import 'cash_dialogs.dart';
+import 'cash_sheets.dart';
 import 'cash_shift_screen.dart';
 import 'shift_lists.dart';
 
@@ -23,7 +23,7 @@ class _ShiftDetailScreenState extends State<ShiftDetailScreen> {
   int _version = 0;
 
   Future<void> _recount(CashShiftDetail shift) async {
-    if (!await showRecountDialog(context, shift) || !mounted) return;
+    if (!await showRecountSheet(context, shift) || !mounted) return;
     showMessage(context, context.l10n.recountSubmitted);
     AppScope.read(context).dataChanged();
     setState(() => _version++);

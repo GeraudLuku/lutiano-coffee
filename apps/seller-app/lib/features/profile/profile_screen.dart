@@ -147,24 +147,15 @@ class ProfileScreen extends StatelessWidget {
   Future<void> _confirmSignOut(BuildContext context) async {
     final app = AppScope.read(context);
     final hasCart = !app.cart.isEmpty;
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(context.l10n.signOut2),
-        content: Text(hasCart
-            ? context.l10n.cartWillBeCleared
-            : context.l10n.needToSignInAgain),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: Text(context.l10n.cancel)),
-          TextButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: Text(context.l10n.signOut3)),
-        ],
-      ),
-    );
-    if (ok == true) app.signOut();
+    final l = context.l10n;
+    final ok = await showConfirmSheet(context,
+        icon: Icons.logout,
+        title: l.signOut2,
+        body: hasCart ? l.cartWillBeCleared : l.needToSignInAgain,
+        confirmLabel: l.signOut3,
+        cancelLabel: l.cancel,
+        destructive: true);
+    if (ok) app.signOut();
   }
 }
 

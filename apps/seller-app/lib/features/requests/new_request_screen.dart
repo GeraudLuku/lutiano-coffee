@@ -43,36 +43,30 @@ class _NewRequestScreenState extends State<NewRequestScreen> {
       });
 
   Future<void> _edit(StockItem item, int current) async {
-    final value = await showDialog<int>(
-        context: context,
-        builder: (context) => DialogFields(
+    final value = await showAppSheet<int>(context,
+        builder: (sheetCtx) => DialogFields(
             initial: [current > 0 ? '$current' : ''],
-            builder: (context, f) => AlertDialog(
-                  title: Text(item.product.name),
-                  content: TextField(
+            builder: (_, f) => AppSheet(
+                  title: item.product.name,
+                  icon: Icons.edit_outlined,
+                  primaryLabel: context.l10n.confirm,
+                  onPrimary: () =>
+                      Navigator.pop(sheetCtx, int.tryParse(f[0].text) ?? 0),
+                  secondaryLabel: context.l10n.cancel,
+                  child: TextField(
                       controller: f[0],
                       autofocus: true,
                       keyboardType: TextInputType.number,
+                      textAlign: TextAlign.center,
                       decoration: InputDecoration(
                           labelText: context.l10n.totalQuantity)),
-                  actions: [
-                    TextButton(
-                        onPressed: () => Navigator.pop(context),
-                        child: Text(context.l10n.cancel)),
-                    TextButton(
-                        onPressed: () => Navigator.pop(
-                            context, int.tryParse(f[0].text) ?? 0),
-                        child: Text(context.l10n.confirm)),
-                  ],
                 )));
     if (value != null) _set(item, value);
   }
 
   Future<void> _fromPrevious() async {
     final app = AppScope.read(context);
-    final picked = await showModalBottomSheet<StockRequest>(
-        context: context,
-        isScrollControlled: true,
+    final picked = await showAppSheet<StockRequest>(context,
         builder: (context) =>
             _PreviousRequests(operationId: app.operation!.id));
     if (picked == null || !mounted) return;

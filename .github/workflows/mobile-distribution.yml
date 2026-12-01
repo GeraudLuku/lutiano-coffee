@@ -1,17 +1,24 @@
-name: mobile-distribution
+name: mobile-distribution-develop
 
 # Builds the Android APKs for the seller and customer apps and sends them to
 # Firebase App Distribution. Runs on pushes to develop and main that touch the apps.
 
 on:
   push:
-    branches: [develop, main]
+    branches: [develop]
     paths:
       - 'apps/seller-app/**'
       - 'apps/customer-app/**'
       - 'packages/lutiano_core/**'
       - '.github/workflows/mobile-distribution.yml'
   workflow_dispatch:
+    inputs:
+      app:
+        description: Which app do you want to build?
+        type: choice
+        options: [both, seller-app, customer-app]
+        default: both
+        required: true
 
 permissions:
   contents: read
@@ -22,6 +29,24 @@ env:
   LUTIANO_API: 'https://test-api.lutiano.com/api/v1'
 
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.pick.outputs.matrix }}
+    steps:
+      - id: pick
+        env:
+          APP: ${{ inputs.app || 'both' }}
+        run: |
+          case "$APP" in
+            seller-app)
+              M='[{"app":"seller-app","package":"com.lutiano.lutiano_seller"}]' ;;
+            customer-app)
+              M='[{"app":"customer-app","package":"com.lutiano.lutiano_customer"}]' ;;
+            *)
+              M='[{"app":"seller-app","package":"com.lutiano.lutiano_seller"},{"app":"customer-app","package":"com.lutiano.lutiano_customer"}]' ;;
+          esac
+          echo "matrix=$M" >> "$GITHUB_OUTPUT"
   android:
     name: ${{ matrix.app }} APK
     runs-on: ubuntu-latest
@@ -29,14 +54,10 @@ jobs:
     concurrency:
       group: mobile-distribution-${{ matrix.app }}-${{ github.ref }}
       cancel-in-progress: true
+    needs: plan
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - app: seller-app
-            package: com.lutiano.lutiano_seller
-          - app: customer-app
-            package: com.lutiano.lutiano_customer
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     env:
       APP_DIR: apps/${{ matrix.app }}
       APK: apps/${{ matrix.app }}/build/app/outputs/flutter-apk/app-release.apk

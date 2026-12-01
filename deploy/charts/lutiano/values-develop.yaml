@@ -5,7 +5,7 @@ cert-manager:
   clusterResourceNamespace: lutiano-develop
 
 api:
-  tag: sha-f7e3bb1
+  tag: sha-6b0606b
   config:
     DB_URL: jdbc:mariadb://mariadb:3306/lutiano
     DB_USER: lutiano
@@ -26,7 +26,7 @@ api:
     LUTIANO_APPLE_AUDIENCES: "com.lutiano.lutianoCustomer"
 
 admin:
-  tag: sha-f7e3bb1
+  tag: sha-6b0606b
   config:
     API_BASE_URL: https://test-api.lutiano.com/api/v1
 

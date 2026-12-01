@@ -40,11 +40,11 @@ jobs:
         run: |
           case "$APP" in
             seller-app)
-              M='[{"app":"seller-app","package":"com.lutiano.lutiano_seller"}]' ;;
+              M='{"include":[{"app":"seller-app","package":"com.lutiano.lutiano_seller"}]}' ;;
             customer-app)
-              M='[{"app":"customer-app","package":"com.lutiano.lutiano_customer"}]' ;;
+              M='{"include":[{"app":"customer-app","package":"com.lutiano.lutiano_customer"}]}' ;;
             *)
-              M='[{"app":"seller-app","package":"com.lutiano.lutiano_seller"},{"app":"customer-app","package":"com.lutiano.lutiano_customer"}]' ;;
+              M='{"include":[{"app":"seller-app","package":"com.lutiano.lutiano_seller"},{"app":"customer-app","package":"com.lutiano.lutiano_customer"}]}' ;;
           esac
           echo "matrix=$M" >> "$GITHUB_OUTPUT"
   android:

@@ -1,7 +1,7 @@
 name: mobile-distribution-develop
 
 # Builds the Android APKs for the seller and customer apps and sends them to
-# Firebase App Distribution. Runs on pushes to develop and main that touch the apps.
+# Firebase App Distribution. Runs on pushes to develop that touch the apps.
 
 on:
   push:

@@ -14,7 +14,7 @@ export function RuleModal({ rule, onClose, onDone }: { rule?: EarningRule; onClo
   const L = useLoyaltyLabels();
   const m = 'loyalty.ruleModal';
   const products = useLoad(() => productsApi.all('catalog'), []);
-  const categories = useLoad(() => categoriesApi.list(), []);
+  const categories = useLoad(() => categoriesApi.all(), []);
   const [name, setName] = useState(rule?.name ?? '');
   const [method, setMethod] = useState<RuleMethod>(rule?.method ?? 'RATE');
   const [scope, setScope] = useState<RuleScope>(rule?.scope ?? 'CATEGORY');

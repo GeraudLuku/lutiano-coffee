@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Bell } from 'lucide-react';
 import { dashboardApi, INBOX_CHANGED, notificationsApi } from '../api/services';
 import { useOutsideClick } from '../hooks/useOutsideClick';
-import { dateTime } from '../utils/format';
+import { ago } from '../utils/format';
 import { notificationLink } from '../utils/notifications';
 import type { Attention, InboxMessage } from '../types/models';
 
@@ -59,17 +59,21 @@ export function AlertsMenu() {
       </button>
       {open && (
         <div className="dropdown notif-list">
-          <h4>{t('alerts.recent')}{unread > 0 ? ` · ${t('alerts.unread', { count: unread })}` : ''}</h4>
-          {recent.length === 0 ? <p className="muted">{t('alerts.noMessages')}</p>
-            : recent.map(m => (
-              <button key={m.id} className={`notif-msg${m.read_at ? '' : ' unread'}`} onClick={() => read(m)}>
-                <b>{m.event_name}</b>{m.body}<small>{dateTime(m.created_at)}</small>
-              </button>))}
-          {unread > 0 && <button className="notif-all" onClick={async () => { await notificationsApi.markRead().catch(() => undefined); load(); }}>{t('alerts.markAll')}</button>}
-          <h4 className="sub">{t('alerts.needsAttention')}</h4>
-          {active.length === 0 ? <p className="muted">{t('alerts.nothing')}</p>
-            : active.map(([k, label, to]) => <button key={k} onClick={() => go(to)}><b>{att![k]}</b>{t(label)}</button>)}
-          <button className="notif-all" onClick={() => go('/notifications')}>{t('alerts.viewAll')}</button>
+          <div className="notif-body">
+            <h4>{t('alerts.recent')}{unread > 0 ? ` · ${t('alerts.unread', { count: unread })}` : ''}</h4>
+            {recent.length === 0 ? <p className="muted">{t('alerts.noMessages')}</p>
+              : recent.map(m => (
+                <button key={m.id} className={`notif-msg${m.read_at ? '' : ' unread'}`} onClick={() => read(m)}>
+                  <b className="ellip">{m.event_name}</b><span className="notif-text">{m.body}</span><small>{ago(m.created_at)}</small>
+                </button>))}
+            <h4 className="sub">{t('alerts.needsAttention')}</h4>
+            {active.length === 0 ? <p className="muted">{t('alerts.nothing')}</p>
+              : active.map(([k, label, to]) => <button key={k} className="notif-work" onClick={() => go(to)}><b>{att![k]}</b><span className="ellip">{t(label)}</span></button>)}
+          </div>
+          <div className="notif-foot">
+            {unread > 0 && <button className="notif-all" onClick={async () => { await notificationsApi.markRead().catch(() => undefined); load(); }}>{t('alerts.markAll')}</button>}
+            <button className="notif-all" onClick={() => go('/notifications')}>{t('alerts.viewAll')}</button>
+          </div>
         </div>
       )}
     </div>

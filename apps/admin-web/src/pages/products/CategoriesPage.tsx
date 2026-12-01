@@ -4,8 +4,8 @@ import { Pencil, Plus, Tags } from 'lucide-react';
 import { categoriesApi } from '../../api/services';
 import { useAuth } from '../../auth/AuthContext';
 import { useAction } from '../../hooks/useAction';
-import { useLoad } from '../../hooks/useLoad';
-import { DataTable, ErrorNote, Field, FormGrid, FormModal, ImageField, PageHeader, Panel, Switch, TitleCell, ListState } from '../../components/ui';
+import { usePagedQuery } from '../../hooks/usePagedQuery';
+import { DataTable, ErrorNote, Field, FormGrid, FormModal, ImageField, PageHeader, Pager, Panel, Switch, TitleCell, ListState } from '../../components/ui';
 import { ProductThumb, StatusPill } from '../../components/domain';
 import { uploadPicked } from '../../utils/images';
 import { num } from '../../utils/format';
@@ -15,7 +15,7 @@ import type { Category } from '../../types/models';
 export function CategoriesPage() {
   const { t } = useTranslation();
   const { can } = useAuth();
-  const { data, error, loading, reload } = useLoad(() => categoriesApi.list(), []);
+  const { items, pager, data, error, loading, reload } = usePagedQuery((page, size) => categoriesApi.list({ page, size }), []);
   const [editing, setEditing] = useState<Category | 'new' | null>(null);
   const admin = can('ADMIN');
   return (
@@ -23,9 +23,9 @@ export function CategoriesPage() {
       <PageHeader title={t('products.categories.title')} subtitle={t('products.categories.subtitle')} crumbs={[[t('products.list.crumbProducts'), '/products'], [t('products.categories.title')]]}
         actions={admin && <button className="btn gold" onClick={() => setEditing('new')}><Plus size={18} />{t('products.categories.add')}</button>} />
       <ErrorNote error={error} retry={reload} />
-      <Panel title={t('products.categories.count', { count: data?.length ?? 0 })} icon={<Tags size={19} />}>
-        <ListState loading={loading} data={data} items={data ?? []} empty={{ title: t('products.categories.emptyTitle') }}>
-          <DataTable rows={data ?? []} rowKey={c => c.id} columns={[
+      <Panel title={t('products.categories.count', { count: data?.total ?? 0 })} icon={<Tags size={19} />}>
+        <ListState loading={loading} data={data} items={items} empty={{ title: t('products.categories.emptyTitle') }}>
+          <DataTable rows={items} rowKey={c => c.id} columns={[
             { header: t('products.categories.name'), cell: c => <TitleCell lead={<ProductThumb url={c.image_url} />} title={c.name} sub={c.description ?? undefined} /> },
             { header: t('products.categories.products'), align: 'right', cell: c => num(c.product_count) },
             { header: t('products.categories.sortOrder'), align: 'right', cell: c => c.sort_order },
@@ -33,6 +33,7 @@ export function CategoriesPage() {
             ...(admin ? [{ header: '', align: 'right' as const, cell: (c: Category) => <button className="btn sm" onClick={() => setEditing(c)}><Pencil size={14} />{t('products.categories.edit')}</button> }] : []),
           ]} />
         </ListState>
+        <Pager {...pager} />
       </Panel>
       {editing && <CategoryModal category={editing === 'new' ? undefined : editing} onClose={() => setEditing(null)} onDone={() => { setEditing(null); reload(); }} />}
     </>

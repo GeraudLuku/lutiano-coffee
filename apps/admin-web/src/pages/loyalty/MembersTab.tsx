@@ -18,7 +18,7 @@ export function MembersTab() {
   const nav = useNavigate();
   const [params, setParams] = useSearchParams();
   const tier = params.get('tier') ?? '';
-  const tiers = useLoad(() => loyaltyApi.tiers(), []);
+  const tiers = useLoad(() => loyaltyApi.tiersAll(), []);
   const [q, setQ, search] = useDebouncedState('');
   const [adding, setAdding] = useState(false);
   const { data, items, error, loading, reload, pager } = usePagedQuery((page, size) => customersApi.list({ q: search, tier, page, size }), [tier, search]);

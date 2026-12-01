@@ -4,7 +4,8 @@ import { Info, Pencil, Plus, Target, Trash2 } from 'lucide-react';
 import { loyaltyApi } from '../../api/services';
 import { useAction } from '../../hooks/useAction';
 import { useLoad } from '../../hooks/useLoad';
-import { ConfirmDialog, DataTable, ErrorNote, LabelPill, Panel, TitleCell, ListState } from '../../components/ui';
+import { usePagedQuery } from '../../hooks/usePagedQuery';
+import { ConfirmDialog, DataTable, ErrorNote, LabelPill, Pager, Panel, TitleCell, ListState } from '../../components/ui';
 import { date, num, xaf } from '../../utils/format';
 import { useLoyaltyLabels } from '../../i18n/shared';
 import type { EarningRule } from '../../types/models';
@@ -25,7 +26,7 @@ export function RulesTab({ onEditDefault }: { onEditDefault: () => void }) {
   const { t } = useTranslation();
   const L = useLoyaltyLabels();
   const m = 'loyalty.rules';
-  const { data, error, loading, reload } = useLoad(() => loyaltyApi.rules(), []);
+  const { items, pager, data, error, loading, reload } = usePagedQuery((page, size) => loyaltyApi.rules({ page, size }), []);
   const settings = useLoad(() => loyaltyApi.settings(), []);
   const [editing, setEditing] = useState<EarningRule | 'new' | null>(null);
   const [deleting, setDeleting] = useState<EarningRule | null>(null);
@@ -64,8 +65,8 @@ export function RulesTab({ onEditDefault }: { onEditDefault: () => void }) {
       </div>
       <Panel title={t(`${m}.specificTitle`)} action={<button className="btn gold sm" onClick={() => setEditing('new')}><Plus size={15} />{t(`${m}.add`)}</button>}>
         <ErrorNote error={error || action.error} retry={reload} />
-        <ListState loading={loading} data={data} items={data ?? []} empty={{ title: t(`${m}.emptyTitle`) }}>
-          <DataTable rows={data ?? []} rowKey={r => r.id} columns={[
+        <ListState loading={loading} data={data} items={items} empty={{ title: t(`${m}.emptyTitle`) }}>
+          <DataTable rows={items} rowKey={r => r.id} columns={[
             { header: t(`${m}.colName`), cell: r => <b>{r.name}</b> },
             { header: t(`${m}.colApplies`), cell: r => appliesTo(r) },
             { header: t(`${m}.colMethod`), cell: r => L.ruleMethod(r.method)[0] },
@@ -80,6 +81,7 @@ export function RulesTab({ onEditDefault }: { onEditDefault: () => void }) {
             ) },
           ]} />
         </ListState>
+        <Pager {...pager} />
       </Panel>
       {editing && <RuleModal rule={editing === 'new' ? undefined : editing} onClose={() => setEditing(null)} onDone={() => { setEditing(null); reload(); }} />}
       {deleting && (

@@ -115,7 +115,7 @@ export function DashboardPage() {
             </Panel>
           </div>
 
-          <div className="grid-2">
+          <div className="grid-2 grid-start">
             <Panel title={t('dashboard.activities.title')} icon={<Clock size={19} />} action={<Link className="link" to="/settings?tab=audit">{t('dashboard.activities.viewAll')} <ArrowRight size={15} /></Link>}>
               <PagedActivity showModule />
             </Panel>

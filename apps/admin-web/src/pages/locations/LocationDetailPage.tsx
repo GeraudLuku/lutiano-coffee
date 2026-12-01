@@ -14,6 +14,7 @@ import { channelName } from '../../i18n/labels';
 import type { OperationDetail } from '../../types/models';
 import { QrCodePanel } from './QrCodePanel';
 import { LocationPaymentsTab } from './LocationPaymentsTab';
+import { LocationStockTab } from './LocationStockTab';
 import { MAX_IMAGE_BYTES } from '../../utils/images';
 
 type Tab = 'overview' | 'stock' | 'sales' | 'payments' | 'seller' | 'activity';
@@ -117,7 +118,7 @@ export function LocationDetailPage() {
           </div>
         </>
       )}
-      {tab === 'stock' && <Panel title={t('locations.detail.stockAtLocation')} icon={<Layers size={19} />}><ProductStockTable rows={stock.data ?? []} /></Panel>}
+      {tab === 'stock' && <LocationStockTab operationId={o.id} />}
       {tab === 'sales' && (
         <Panel title={t('locations.detail.recentSales')} icon={<ShoppingCart size={19} />} action={<Link className="link" to={`/sales?operation=${o.id}`}>{t('locations.detail.openInSales')}</Link>}>
           <PagedSales operationId={o.id} variant="byLocation" />

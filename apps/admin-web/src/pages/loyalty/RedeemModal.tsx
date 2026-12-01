@@ -12,7 +12,7 @@ export function RedeemModal({ customer: c, onClose, onDone }: { customer: Custom
   const { t } = useTranslation();
   const L = useLoyaltyLabels();
   const m = 'loyalty.redeem';
-  const rewards = useLoad(() => loyaltyApi.rewards(), []);
+  const rewards = useLoad(() => loyaltyApi.rewardsAll(), []);
   const ops = useLoad(() => operationsApi.all(), []);
   const [rewardId, setRewardId] = useState('');
   const [operationId, setOperationId] = useState('');

@@ -107,14 +107,18 @@ export const productsApi = {
 };
 
 export const categoriesApi = {
-  list: () => http.get<Category[]>('/product-categories'),
+  list: (f: PageParams = {}) => http.get<Page<Category>>(`/product-categories${qs({ ...f })}`),
+  /** Every category (for dropdowns); fetched page by page. */
+  all: () => fetchAll((page, size) => http.get<Page<Category>>(`/product-categories${qs({ page, size })}`)),
   create: (body: CategoryInput) => http.post<Category>('/product-categories', body),
   update: (id: string, body: CategoryInput) => http.put<Category>(`/product-categories/${id}`, body),
   uploadImage: (id: string, file: File) => http.upload<{ imageUrl: string }>(`/product-categories/${id}/image`, file),
 };
 
 export const addonsApi = {
-  list: () => http.get<Addon[]>('/addons'),
+  list: (f: PageParams = {}) => http.get<Page<Addon>>(`/addons${qs({ ...f })}`),
+  /** Every add-on (for pickers); fetched page by page. */
+  all: () => fetchAll((page, size) => http.get<Page<Addon>>(`/addons${qs({ page, size })}`)),
   create: (body: AddonInput) => http.post<Addon>('/addons', body),
   update: (id: string, body: AddonInput) => http.put<Addon>(`/addons/${id}`, body),
   uploadImage: (id: string, file: File) => http.upload<{ imageUrl: string }>(`/addons/${id}/image`, file),
@@ -124,10 +128,12 @@ export const inventoryApi = {
   central: () => http.get<CentralStock[]>('/inventory/central'),
   /** Every location's stock (the API pages it; this reads all pages). */
   locations: (operationId?: string) => fetchAll((page, size) => http.get<Page<LocationStock>>(`/inventory${qs({ operationId, page, size })}`)),
+  /** One page of one location's stock (the location's Stock tab). */
+  locationPage: (operationId: string, f: PageParams = {}) => http.get<Page<LocationStock>>(`/inventory${qs({ operationId, ...f })}`),
   receipts: (f: PageParams = {}) => http.get<Page<StockReceipt>>(`/inventory/receipts${qs({ ...f })}`),
   recordReceipt: (body: ReceiptInput) => http.post('/inventory/receipts', body),
   discrepancies: (f: PageParams = {}) => http.get<Page<Discrepancy>>(`/inventory/discrepancies${qs({ ...f })}`),
-  reorder: () => http.get<ReorderAlert[]>('/inventory/reorder'),
+  reorder: (f: PageParams = {}) => http.get<Page<ReorderAlert>>(`/inventory/reorder${qs({ ...f })}`),
   approvals: () => http.get<Approvals>('/inventory/approvals'),
   /** location: 'CENTRAL', an operation id, or undefined for all. Dates are Douala days. */
   ledger: (f: PageParams & { location?: string; productId?: string; type?: string; from?: string; to?: string }) =>
@@ -257,14 +263,18 @@ export const loyaltyApi = {
   settings: () => http.get<LoyaltySettings>('/loyalty/settings'),
   saveSettings: (body: { programActive: boolean; basePoints: number; baseAmountXaf: number; pointValueXaf: number; expiryMonths: number; expiryNoticeDays: number; minRedeemPoints: number }) =>
     http.put<LoyaltySettings>('/loyalty/settings', body),
-  rules: () => http.get<EarningRule[]>('/loyalty/rules'),
+  rules: (f: PageParams = {}) => http.get<Page<EarningRule>>(`/loyalty/rules${qs({ ...f })}`),
   createRule: (body: RuleInput) => http.post<EarningRule>('/loyalty/rules', body),
   updateRule: (id: string, body: RuleInput) => http.put<EarningRule>(`/loyalty/rules/${id}`, body),
   deleteRule: (id: string) => http.del<void>(`/loyalty/rules/${id}`),
-  tiers: () => http.get<LoyaltyTier[]>('/loyalty/tiers'),
+  tiers: (f: PageParams = {}) => http.get<Page<LoyaltyTier>>(`/loyalty/tiers${qs({ ...f })}`),
+  /** Every tier (ranges and pickers); fetched page by page. */
+  tiersAll: () => fetchAll((page, size) => http.get<Page<LoyaltyTier>>(`/loyalty/tiers${qs({ page, size })}`)),
   updateTier: (code: string, body: { name: string; color: string; minAnnualSpendXaf: number; multiplierPct: number; benefits?: string; active: boolean }) =>
     http.put<LoyaltyTier[]>(`/loyalty/tiers/${code}`, body),
-  rewards: () => http.get<Reward[]>('/loyalty/rewards'),
+  rewards: (f: PageParams = {}) => http.get<Page<Reward>>(`/loyalty/rewards${qs({ ...f })}`),
+  /** Every reward (pickers); fetched page by page. */
+  rewardsAll: () => fetchAll((page, size) => http.get<Page<Reward>>(`/loyalty/rewards${qs({ page, size })}`)),
   createReward: (body: RewardInput) => http.post<Reward>('/loyalty/rewards', body),
   updateReward: (id: string, body: RewardInput) => http.put<Reward>(`/loyalty/rewards/${id}`, body),
   redemptions: (f: PageParams & { status?: string; from?: string; to?: string } = {}) => http.get<Page<Redemption>>(`/loyalty/redemptions${qs({ ...f })}`),

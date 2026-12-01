@@ -32,7 +32,7 @@ export function ProductFormPage() {
   const nav = useNavigate();
   const editing = !!id;
   const existing = useLoad(() => (id ? productsApi.get(id) : Promise.resolve(null)), [id]);
-  const categories = useLoad(() => categoriesApi.list(), []);
+  const categories = useLoad(() => categoriesApi.all(), []);
   const [f, setF] = useState<FormState>(EMPTY);
   const [file, setFile] = useState<File | null>(null);
   const [drafts, setDrafts] = useState<VariantDraft[]>([]);

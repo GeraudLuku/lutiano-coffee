@@ -21,7 +21,7 @@ export function ProductsListPage() {
   const { t } = useTranslation();
   const nav = useNavigate();
   const { can } = useAuth();
-  const categories = useLoad(() => categoriesApi.list(), []);
+  const categories = useLoad(() => categoriesApi.all(), []);
   const [q, setQ, search] = useDebouncedState('');
   const [category, setCategory] = useState('');
   const [status, setStatus] = useState('');

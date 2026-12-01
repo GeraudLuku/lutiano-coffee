@@ -4,7 +4,8 @@ import { Pencil } from 'lucide-react';
 import { loyaltyApi } from '../../api/services';
 import { useAction } from '../../hooks/useAction';
 import { useLoad } from '../../hooks/useLoad';
-import { DataTable, ErrorNote, Field, FormGrid, FormModal, LabelPill, Loading, Panel, Switch } from '../../components/ui';
+import { usePagedQuery } from '../../hooks/usePagedQuery';
+import { DataTable, ErrorNote, Field, FormGrid, FormModal, LabelPill, Loading, Pager, Panel, Switch } from '../../components/ui';
 import { num, xaf } from '../../utils/format';
 import type { LoyaltyTier } from '../../types/models';
 import { TierBadge } from './TierBadge';
@@ -13,17 +14,20 @@ import { TierBadge } from './TierBadge';
 export function TiersTab() {
   const { t } = useTranslation();
   const m = 'loyalty.tiers';
-  const { data, error, loading, reload } = useLoad(() => loyaltyApi.tiers(), []);
+  // every tier is needed for the qualification ranges and the member shares; the table shows one page at a time
+  const all = useLoad(() => loyaltyApi.tiersAll(), []);
+  const { items, pager, data, error, loading, reload } = usePagedQuery((page, size) => loyaltyApi.tiers({ page, size }), []);
+  const every = all.data ?? [];
   const [editing, setEditing] = useState<LoyaltyTier | null>(null);
-  const total = (data ?? []).reduce((s, x) => s + Number(x.members), 0);
-  const next = (i: number) => data?.[i + 1]?.min_annual_spend_xaf;
+  const total = every.reduce((s, x) => s + Number(x.members), 0);
+  const next = (i: number) => every[i + 1]?.min_annual_spend_xaf;
   return (
     <Panel title={t(`${m}.title`)}>
       <ErrorNote error={error} retry={reload} />
       {loading && !data ? <Loading /> : (
-        <DataTable rows={data ?? []} rowKey={x => x.code} columns={[
+        <DataTable rows={items} rowKey={x => x.code} columns={[
           { header: t(`${m}.colTier`), cell: x => <TierBadge name={x.name} color={x.color} /> },
-          { header: t(`${m}.colQualification`), cell: x => { const i = data!.indexOf(x); return next(i) ? t(`${m}.range`, { from: xaf(x.min_annual_spend_xaf), to: xaf(Number(next(i)) - 1) }) : t(`${m}.atLeast`, { amount: xaf(x.min_annual_spend_xaf) }); } },
+          { header: t(`${m}.colQualification`), cell: x => { const i = every.findIndex(a => a.code === x.code); return next(i) ? t(`${m}.range`, { from: xaf(x.min_annual_spend_xaf), to: xaf(Number(next(i)) - 1) }) : t(`${m}.atLeast`, { amount: xaf(x.min_annual_spend_xaf) }); } },
           { header: t(`${m}.colMultiplier`), cell: x => <b>{(x.multiplier_pct / 100).toFixed(2).replace(/0$/, '')}×</b> },
           { header: t(`${m}.colBenefits`), cell: x => <span className="muted small">{x.benefits ?? '—'}</span> },
           { header: t(`${m}.colMembers`), align: 'right', cell: x => `${num(x.members)}${total ? ` (${Math.round((Number(x.members) / total) * 100)}%)` : ''}` },
@@ -31,8 +35,9 @@ export function TiersTab() {
           { header: '', cell: x => <button className="icon-btn" aria-label={t(`${m}.editAria`, { name: x.name })} onClick={() => setEditing(x)}><Pencil size={15} /></button> },
         ]} />
       )}
+      <Pager {...pager} />
       <p className="muted small">{t(`${m}.footnote`)}</p>
-      {editing && <TierModal tier={editing} onClose={() => setEditing(null)} onDone={() => { setEditing(null); reload(); }} />}
+      {editing && <TierModal tier={editing} onClose={() => setEditing(null)} onDone={() => { setEditing(null); reload(); all.reload(); }} />}
     </Panel>
   );
 }

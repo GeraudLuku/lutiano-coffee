@@ -3,7 +3,11 @@ package com.lutiano.api.api;
 import com.lutiano.api.service.order.PickupCodeAttempts;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -26,6 +30,26 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class CustomerOrderPriceTest extends ApiIntegrationTest {
   private static final String OPERATION = "10000000-0000-4000-8000-000000000001";   // Bonapriso Cafe, seeded by V2
   private static final String ESPRESSO = "30000000-0000-4000-8000-000000000001";    // 2,000 XAF in V2
+
+  @Autowired private JdbcTemplate jdbc;
+  private List<Map<String, Object>> savedHours;
+
+  /**
+   * Orders are refused outside a location's opening hours, and the seeded hours follow the wall clock, so these tests take the
+   * location's hours away (no hours means always open) and put them back afterwards.
+   */
+  @BeforeEach void openAllDay() {
+    savedHours = jdbc.queryForList("SELECT weekday, opens, closes FROM operation_hours WHERE operation_id = ?", OPERATION);
+    jdbc.update("DELETE FROM operation_hours WHERE operation_id = ?", OPERATION);
+  }
+
+  @AfterEach void restoreHours() {
+    jdbc.update("DELETE FROM operation_hours WHERE operation_id = ?", OPERATION);
+    for (Map<String, Object> h : savedHours) {
+      jdbc.update("INSERT INTO operation_hours (operation_id, weekday, opens, closes) VALUES (?, ?, ?, ?)",
+          OPERATION, h.get("weekday"), h.get("opens"), h.get("closes"));
+    }
+  }
 
   @Test void handOverChargesThePriceTheCustomerWasShownEvenAfterAPriceChange() throws Exception {
     String seller = staffToken("seller@lutiano.local");

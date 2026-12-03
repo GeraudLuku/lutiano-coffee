@@ -4129,6 +4129,42 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/GenericApiResponseMapStringObject"
+  /customer/auth/checkout/verify:
+    post:
+      tags:
+      - customer-auth-controller
+      operationId: checkoutVerify
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PhoneCodeRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/GenericApiResponseMapStringObject"
+  /customer/auth/checkout/request:
+    post:
+      tags:
+      - customer-auth-controller
+      operationId: checkoutRequest
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CheckoutRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/GenericApiResponseMapStringObject"
   /commissions/rules:
     get:
       tags:
@@ -5336,6 +5372,33 @@ paths:
       operationId: operations
       parameters:
       - name: q
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: lat
+        in: query
+        required: false
+        schema:
+          type: number
+          format: double
+      - name: lng
+        in: query
+        required: false
+        schema:
+          type: number
+          format: double
+      - name: category
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: open
+        in: query
+        required: false
+        schema:
+          type: boolean
+      - name: sort
         in: query
         required: false
         schema:
@@ -8094,6 +8157,8 @@ components:
           type: array
           items:
             type: string
+        category:
+          type: string
     OperatingHoursRequest:
       type: object
       properties:
@@ -8817,6 +8882,17 @@ components:
         challenge:
           type: string
         code:
+          type: string
+    CheckoutRequest:
+      type: object
+      properties:
+        phone:
+          type: string
+        firstName:
+          type: string
+        acceptTerms:
+          type: boolean
+        language:
           type: string
     CommissionRuleRequest:
       type: object
@@ -11126,10 +11202,15 @@ components:
       properties:
         address:
           type: string
+        category:
+          type: string
         city:
           type: string
         code:
           type: string
+        distance_m:
+          type: integer
+          format: int64
         description:
           type: object
         id:
@@ -11194,6 +11275,8 @@ components:
       type: object
       properties:
         address:
+          type: string
+        category:
           type: string
         city:
           type: string
@@ -12899,6 +12982,8 @@ components:
         active:
           type: boolean
         address:
+          type: string
+        category:
           type: string
         city:
           type: string

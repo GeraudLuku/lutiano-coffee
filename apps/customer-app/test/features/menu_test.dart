@@ -59,7 +59,14 @@ void main() {
         state: state));
     await tester.pumpAndSettle();
 
-    expect(find.text('Add to Cart (${xaf(1200)})'), findsOneWidget);
+    // the sizes cost different amounts, so none is picked for the customer
+    expect(find.text('from ${xaf(1200)}'), findsOneWidget);
+    expect(
+        tester
+            .widget<FilledButton>(
+                find.widgetWithText(FilledButton, 'Choose a size'))
+            .onPressed,
+        isNull);
     await tester.tap(find.textContaining('Large'));
     await tester.pump();
     await tester.tap(find.text('Caramel Syrup'));

@@ -20,7 +20,7 @@ class WelcomeScreen extends StatelessWidget {
     }
 
     return Scaffold(
-      backgroundColor: AppColors.navyDeep,
+      backgroundColor: context.tokens.brandDeep,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(24),
@@ -32,15 +32,15 @@ class WelcomeScreen extends StatelessWidget {
             const Spacer(),
             Text(l.welcomeHeadline,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                    color: Colors.white,
+                style: TextStyle(
+                    color: context.tokens.onBrand,
                     fontSize: 32,
                     height: 1.1,
                     fontWeight: FontWeight.w800)),
             const SizedBox(height: 12),
             Text(l.welcomeSubtitle,
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: AppColors.white70, fontSize: 15)),
+                style: TextStyle(color: context.tokens.onBrandMuted, fontSize: 15)),
             const Spacer(flex: 2),
             FilledButton(
                 onPressed: () => open(const SignUpScreen()),
@@ -49,12 +49,12 @@ class WelcomeScreen extends StatelessWidget {
             TextButton(
                 onPressed: () => open(const LoginScreen()),
                 child: Text('${l.alreadyHaveAccount} ${l.logIn}',
-                    style: const TextStyle(color: Colors.white))),
+                    style: TextStyle(color: context.tokens.onBrand))),
             const SizedBox(height: 8),
             TextButton(
                 onPressed: () => app.settings.markWelcomeSeen(),
                 child: Text(l.browseMenuFirst,
-                    style: const TextStyle(color: Colors.white))),
+                    style: TextStyle(color: context.tokens.onBrand))),
           ]),
         ),
       ),

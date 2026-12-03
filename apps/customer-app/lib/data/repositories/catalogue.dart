@@ -27,6 +27,13 @@ class CatalogueRepository {
   Future<MenuItem> product(String id) async => MenuItem.fromJson(
       (await _api.get('/public/products/$id') as Map).cast<String, dynamic>());
 
+  /// The products that sold most at one sales point over the last 30 days, most sold first.
+  Future<Paged<MenuItem>> popularAt(String salesPointId, {int size = 6}) async =>
+      Paged.fromJson(
+          await _api.page('/public/products/popular',
+              query: {'operationId': salesPointId}, size: size),
+          MenuItem.fromJson);
+
   /// The menu at one sales point: each product says whether it is available there now.
   Future<Paged<MenuItem>> productsAt(String salesPointId,
           {String? category, String? q, int page = 1, int size = 20}) async =>
@@ -40,11 +47,29 @@ class CatalogueRepository {
               size: size),
           MenuItem.fromJson);
 
-  Future<Paged<SalesPoint>> salesPoints(
-          {String? q, int page = 1, int size = 20}) async =>
+  /// The sales points matching the filters. With [lat] and [lng] each one gets its distance; [byDistance] lists the nearest first.
+  Future<Paged<SalesPoint>> salesPoints({
+    String? q,
+    double? lat,
+    double? lng,
+    String? category,
+    bool openOnly = false,
+    bool byDistance = false,
+    int page = 1,
+    int size = 20,
+  }) async =>
       Paged.fromJson(
           await _api.page('/public/operations',
-              query: {if (q != null && q.isNotEmpty) 'q': q},
+              query: {
+                if (q != null && q.isNotEmpty) 'q': q,
+                if (lat != null && lng != null) ...{
+                  'lat': '$lat',
+                  'lng': '$lng',
+                },
+                if (category != null) 'category': category,
+                if (openOnly) 'open': 'true',
+                if (byDistance) 'sort': 'distance',
+              },
               page: page,
               size: size),
           SalesPoint.fromJson);

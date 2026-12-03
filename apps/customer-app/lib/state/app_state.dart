@@ -50,6 +50,12 @@ class AppState extends ChangeNotifier {
   /// Unread notifications (the bell's badge).
   int unreadNotifications = 0;
 
+  static const _resumeGap = Duration(seconds: 30);
+  DateTime? _lastResume;
+
+  /// The token of a session that could not be checked because the network was down at start; retried on resume.
+  String? _pendingToken;
+
   /// Changes when an order changes (a push arrived, or the customer acted), so order lists reload.
   int ordersVersion = 0;
 
@@ -84,7 +90,11 @@ class AppState extends ChangeNotifier {
   bool pushRegistered = false;
 
   /// Called first on sign-out, so the phone stops receiving this person's notifications.
-  VoidCallback? beforeSignOut;
+  /// [expired] says the session already ended, so the server can no longer be asked.
+  void Function({bool expired})? beforeSignOut;
+
+  /// Called after signing out every other device, which makes the server forget all of the person's phones: this one registers again.
+  VoidCallback? afterTokenReplaced;
 
   bool get signedIn => customer != null;
 
@@ -101,6 +111,7 @@ class AppState extends ChangeNotifier {
     api.token = step.token;
     tokenStore?.write(step.token);
     customer = step.customer;
+    _pendingToken = null;
     cart.adopt(step.customer.id);
     sessionExpired = false;
     notifyListeners();
@@ -114,23 +125,51 @@ class AppState extends ChangeNotifier {
     if (saved == null) {
       cart.dropAccountCart();
     } else {
-      api.token = saved;
-      try {
-        customer = await account.me();
-        cart.adopt(customer!.id);
-        _loadAccountData();
-      } catch (e) {
-        api.token = null;
-        customer = null;
-        sessionExpired = false;
-        if (!(e is ApiException && e.isNetwork)) {
-          tokenStore?.clear();
-          cart.dropAccountCart();
-        }
-      }
+      await _signInWith(saved);
     }
     await _restoreSalesPoint();
     notifyListeners();
+  }
+
+  /// Tries the token again. Offline at start the token is kept (not signed out), so this is where the session comes back.
+  Future<void> _signInWith(String token) async {
+    api.token = token;
+    try {
+      customer = await account.me();
+      _pendingToken = null;
+      cart.adopt(customer!.id);
+      _loadAccountData();
+    } catch (e) {
+      api.token = null;
+      customer = null;
+      sessionExpired = false;
+      if (e is ApiException && e.isNetwork) {
+        _pendingToken = token;
+      } else {
+        _pendingToken = null;
+        tokenStore?.clear();
+        cart.dropAccountCart();
+      }
+    }
+  }
+
+  /// The phone came back to the app: sign back in if the network was down at start, then look again for news.
+  /// Looks are throttled, so quick flips between screens and apps do not call the server each time.
+  Future<void> resumed({DateTime? now}) async {
+    final at = now ?? DateTime.now();
+    final last = _lastResume;
+    if (last != null && at.difference(last) < _resumeGap) return;
+    _lastResume = at;
+    final pending = _pendingToken;
+    if (pending != null && !signedIn) {
+      await _signInWith(pending);
+      notifyListeners();
+    }
+    if (signedIn) {
+      refreshUnread();
+      ordersChanged();
+      loyaltyChanged();
+    }
   }
 
   /// The sales point of a saved cart is loaded again, so checkout and the menu know where the cart is for.
@@ -155,14 +194,16 @@ class AppState extends ChangeNotifier {
   void replaceToken(String token) {
     api.token = token;
     tokenStore?.write(token);
+    afterTokenReplaced?.call();
   }
 
   void signOut({bool expired = false}) {
-    if (!expired) beforeSignOut?.call();
+    beforeSignOut?.call(expired: expired);
     pushRegistered = false;
     api.token = null;
     tokenStore?.clear();
     customer = null;
+    _pendingToken = null;
     _favourites = {};
     unreadNotifications = 0;
     cart.reset();

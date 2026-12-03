@@ -6,6 +6,7 @@ import '../../state/app_scope.dart';
 import '../orders/checkout_screen.dart';
 import '../auth/auth_flow.dart';
 import '../shell/main_shell.dart';
+import 'cart_extras.dart';
 
 /// The cart of the sales point being ordered from.
 class CartScreen extends StatelessWidget {
@@ -55,14 +56,14 @@ class CartScreen extends StatelessWidget {
                                         fontWeight: FontWeight.w800)),
                                 if (line.sizeName != null)
                                   Text(line.sizeName!,
-                                      style: const TextStyle(
-                                          color: AppColors.muted,
+                                      style: TextStyle(
+                                          color: context.tokens.muted,
                                           fontSize: 12.5)),
                                 if (line.addons.isNotEmpty)
                                   Text(
                                       '+ ${line.addons.map((a) => a.name).join(', ')}',
-                                      style: const TextStyle(
-                                          color: AppColors.muted,
+                                      style: TextStyle(
+                                          color: context.tokens.muted,
                                           fontSize: 12.5)),
                                 const SizedBox(height: 6),
                                 QuantityStepper(
@@ -80,6 +81,12 @@ class CartScreen extends StatelessWidget {
                 const Divider(height: 28),
                 InfoRow(l.total, xaf(cart.totalXaf), bold: true),
                 const SizedBox(height: 12),
+                if (app.customer != null)
+                  PointsHint(amountXaf: cart.totalXaf),
+                if (app.salesPoint != null) ...[
+                  SectionLabel(l.popularHere),
+                  PopularHere(salesPointId: app.salesPoint!.id),
+                ],
               ]),
         bottomNavigationBar: cart.isEmpty
             ? null

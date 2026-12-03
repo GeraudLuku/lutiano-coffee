@@ -2,6 +2,7 @@ import 'package:lutiano_core/lutiano_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n.dart';
+import '../web/web_page_screen.dart';
 
 /// The dark sign-in page: the LUTIANO mark, a title and a white card for the form.
 class AuthScaffold extends StatelessWidget {
@@ -11,7 +12,7 @@ class AuthScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        backgroundColor: AppColors.navyDeep,
+        backgroundColor: context.tokens.brandDeep,
         body: SafeArea(
           child: Column(children: [
             // the back arrow sits on the same dark page (no separate bar, so nothing is cut off behind it)
@@ -23,7 +24,7 @@ class AuthScaffold extends StatelessWidget {
                     ? IconButton(
                         tooltip:
                             MaterialLocalizations.of(context).backButtonTooltip,
-                        icon: const Icon(Icons.arrow_back, color: Colors.white),
+                        icon: Icon(Icons.arrow_back, color: context.tokens.onBrand),
                         onPressed: () => Navigator.of(context).maybePop())
                     : null,
               ),
@@ -115,3 +116,23 @@ class _PasswordFieldState extends State<PasswordField> {
         },
       );
 }
+
+/// A link to a legal page: its name, a 48-pixel tap target.
+Widget legalLink(BuildContext context, String label, String url) => Semantics(
+      link: true,
+      child: InkWell(
+        onTap: () => Navigator.of(context).push(MaterialPageRoute(
+            builder: (_) => WebPageScreen(title: label, url: url))),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Align(
+            widthFactor: 1,
+            alignment: Alignment.centerLeft,
+            child: Text(label,
+                style: TextStyle(
+                    color: context.tokens.info,
+                    decoration: TextDecoration.underline)),
+          ),
+        ),
+      ),
+    );

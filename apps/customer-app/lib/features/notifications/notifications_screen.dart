@@ -81,7 +81,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             onSelected: (c) => setState(() => _category = c)),
         Expanded(
           child: PagedListView<AppNotification>(
-            key: ValueKey('inbox-$_category-$_version-${app.ordersVersion}'),
+            key: ValueKey('inbox-$_category-$_version'),
+            refreshKey: app.ordersVersion,
             fetch: (page, size) => app.inbox
                 .notifications(category: _category, page: page, size: size),
             empty: EmptyState(
@@ -89,14 +90,14 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 title: l.noNotifications,
                 message: l.noNotificationsMessage),
             itemBuilder: (context, n, _, __) => Padding(
-              padding: const EdgeInsets.only(bottom: 10),
+              padding: EdgeInsets.only(bottom: 10),
               child: AppCard(
-                color: n.isRead ? Colors.white : AppColors.goldSoft,
+                color: n.isRead ? context.tokens.surface : context.tokens.accentSoft,
                 onTap: () => _open(n),
                 child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(categoryIcon(n.category), color: AppColors.amber),
+                      Icon(categoryIcon(n.category), color: context.tokens.warning),
                       const SizedBox(width: 12),
                       Expanded(
                           child: Column(
@@ -112,14 +113,14 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                                 maxLines: 3, overflow: TextOverflow.ellipsis),
                             const SizedBox(height: 4),
                             Text(dateTime(n.createdAt),
-                                style: const TextStyle(
-                                    color: AppColors.muted, fontSize: 12)),
+                                style: TextStyle(
+                                    color: context.tokens.muted, fontSize: 12)),
                           ])),
                       if (!n.isRead)
-                        const Padding(
+                        Padding(
                             padding: EdgeInsets.only(left: 8, top: 4),
                             child: CircleAvatar(
-                                radius: 5, backgroundColor: AppColors.red)),
+                                radius: 5, backgroundColor: context.tokens.danger)),
                     ]),
               ),
             ),

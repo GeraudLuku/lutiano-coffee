@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/l10n.dart';
 import '../../state/app_scope.dart';
 import '../../core/config.dart';
-import '../web/web_page_screen.dart';
 import 'auth_widgets.dart';
 import 'code_screen.dart';
 
@@ -73,7 +72,7 @@ class _SignUpScreenState extends State<SignUpScreen>
           Text(l.createYourAccount,
               style:
                   const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
-          Text(l.joinLutiano, style: const TextStyle(color: AppColors.muted)),
+          Text(l.joinLutiano, style: TextStyle(color: context.tokens.muted)),
           const SizedBox(height: 18),
           TextFormField(
             controller: _name,
@@ -126,31 +125,16 @@ class _SignUpScreenState extends State<SignUpScreen>
                 padding: const EdgeInsets.only(top: 10),
                 child: Wrap(children: [
                   Text('${l.iAgreeTo} '),
-                  GestureDetector(
-                      onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                          builder: (_) => WebPageScreen(
-                              title: l.termsOfUse, url: AppConfig.termsUrl))),
-                      child: Text(l.termsOfUse,
-                          style: const TextStyle(
-                              color: AppColors.blue,
-                              decoration: TextDecoration.underline))),
+                  legalLink(context, l.termsOfUse, AppConfig.termsUrl),
                   Text(' ${l.and} '),
-                  GestureDetector(
-                      onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                          builder: (_) => WebPageScreen(
-                              title: l.privacyPolicy,
-                              url: AppConfig.privacyUrl))),
-                      child: Text(l.privacyPolicy,
-                          style: const TextStyle(
-                              color: AppColors.blue,
-                              decoration: TextDecoration.underline))),
+                  legalLink(context, l.privacyPolicy, AppConfig.privacyUrl),
                 ]),
               ),
             ),
           ]),
           if (_termsError)
             Text(l.acceptTermsToContinue,
-                style: const TextStyle(color: AppColors.red, fontSize: 12.5)),
+                style: TextStyle(color: context.tokens.danger, fontSize: 12.5)),
           const SizedBox(height: 12),
           if (error != null) ErrorBanner(error!),
           FilledButton(

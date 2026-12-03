@@ -48,19 +48,19 @@ class _HowItWorksScreenState extends State<HowItWorksScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             child: Column(children: [
               ListTile(
-                  leading: const Icon(Icons.shopping_bag_outlined,
-                      color: AppColors.amber),
+                  leading: Icon(Icons.shopping_bag_outlined,
+                      color: context.tokens.warning),
                   title: Text(l.earnPoints),
                   subtitle:
                       Text(l.earnRule(r.basePoints, xaf(r.baseAmountXaf)))),
               ListTile(
                   leading:
-                      const Icon(Icons.card_giftcard, color: AppColors.amber),
+                      Icon(Icons.card_giftcard, color: context.tokens.warning),
                   title: Text(l.usePoints),
                   subtitle: Text(l.useRule(r.minRedeem))),
               ListTile(
                   leading:
-                      const Icon(Icons.event_outlined, color: AppColors.amber),
+                      Icon(Icons.event_outlined, color: context.tokens.warning),
                   title: Text(l.pointsValidity),
                   subtitle: Text(l.validityRule(r.expiryMonths))),
             ]),
@@ -70,7 +70,7 @@ class _HowItWorksScreenState extends State<HowItWorksScreen> {
             for (final rule in r.rules)
               ListTile(
                   dense: true,
-                  leading: const Icon(Icons.bolt, color: AppColors.gold),
+                  leading: Icon(Icons.bolt, color: context.tokens.accent),
                   title: Text(rule.name)),
           ],
           SectionLabel(l.pointsEstimate),

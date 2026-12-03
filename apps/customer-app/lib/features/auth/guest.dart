@@ -34,7 +34,7 @@ class SignInPrompt extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            const Icon(Icons.person_outline, size: 56, color: AppColors.muted),
+            Icon(Icons.person_outline, size: 56, color: context.tokens.muted),
             const SizedBox(height: 16),
             Text(l.signInToContinue,
                 textAlign: TextAlign.center,
@@ -43,7 +43,7 @@ class SignInPrompt extends StatelessWidget {
             const SizedBox(height: 8),
             Text(l.signInToContinueMessage,
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: AppColors.muted)),
+                style: TextStyle(color: context.tokens.muted)),
             const SizedBox(height: 24),
             FilledButton(
                 onPressed: () => openSignIn(context), child: Text(l.logIn)),

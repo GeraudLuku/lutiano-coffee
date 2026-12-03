@@ -62,6 +62,10 @@ class Order {
     this.note,
     this.reason,
     this.saleId,
+    this.pickupCode,
+    this.acceptBy,
+    this.itemsPreview = const [],
+    this.imageUrl,
     this.lines = const [],
     this.timeline = const [],
   });
@@ -77,6 +81,10 @@ class Order {
         note: asStringOrNull(j['note']),
         reason: asStringOrNull(j['reason']),
         saleId: asStringOrNull(j['sale_id']),
+        pickupCode: asStringOrNull(j['pickup_code']),
+        acceptBy: j['accept_by'] == null ? null : asTime(j['accept_by']),
+        itemsPreview: asStringList(j['items_preview']),
+        imageUrl: asStringOrNull(j['image_url']),
         lines: asList(j['lines']).map(OrderLine.fromJson).toList(),
         timeline: asList(j['timeline'])
             .map((t) => OrderStep(
@@ -89,6 +97,18 @@ class Order {
   final int totalXaf;
   final DateTime placedAt;
   final String? note, reason, saleId;
+
+  /// The four digits the customer shows at the counter to collect the order (null for orders placed before codes).
+  final String? pickupCode;
+
+  /// While the order waits to be accepted: when it expires if nobody accepts it.
+  final DateTime? acceptBy;
+
+  /// What the order holds, as "2× Cappuccino" (the order lists show it without loading the order).
+  final List<String> itemsPreview;
+
+  /// The picture of the order's first product (null when it has none).
+  final String? imageUrl;
   final List<OrderLine> lines;
   final List<OrderStep> timeline;
 }

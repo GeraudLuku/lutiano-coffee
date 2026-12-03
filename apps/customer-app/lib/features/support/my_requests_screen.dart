@@ -11,9 +11,9 @@ StatusChip requestStatusChip(BuildContext context, String status) {
   return switch (status) {
     'RESOLVED' => StatusChip(l.reqResolved),
     'IN_PROGRESS' => StatusChip(l.reqInProgress,
-        color: AppColors.blue, background: AppColors.blueSoft),
+        tone: StatusTone.info),
     _ => StatusChip(l.reqOpen,
-        color: AppColors.amber, background: AppColors.amberSoft),
+        tone: StatusTone.warning),
   };
 }
 
@@ -28,7 +28,8 @@ class MyRequestsScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l.myRequests)),
       body: PagedListView<SupportRequest>(
-        key: ValueKey('requests-${app.ordersVersion}'),
+        key: const ValueKey('requests'),
+        refreshKey: app.ordersVersion,
         fetch: (page, size) => app.inbox.requests(page: page, size: size),
         empty: EmptyState(
             icon: Icons.inbox_outlined,
@@ -47,8 +48,8 @@ class MyRequestsScreen extends StatelessWidget {
                     Text(r.subject,
                         style: const TextStyle(fontWeight: FontWeight.w800)),
                     Text('${r.reference} · ${dateTime(r.createdAt)}',
-                        style: const TextStyle(
-                            color: AppColors.muted, fontSize: 12.5)),
+                        style: TextStyle(
+                            color: context.tokens.muted, fontSize: 12.5)),
                   ])),
               requestStatusChip(context, r.status),
             ]),

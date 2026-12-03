@@ -3,8 +3,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n.dart';
 
-/// A sales point, shown the same way everywhere: photo, name, address, open status and an arrow.
-/// It sizes to its content, so it works in a grid cell and in a plain list.
+/// A sales point as a row: photo, name, distance and address, the open or closed status, and an arrow to its details.
+/// [onTap] is the row's own tap (the list selects the point on the map with it); [onOpen] opens the details, and when it is
+/// null the row's tap opens them.
 class SalesPointCard extends StatelessWidget {
   const SalesPointCard({
     super.key,
@@ -13,6 +14,10 @@ class SalesPointCard extends StatelessWidget {
     this.place = '',
     this.imageUrl,
     this.openNow,
+    this.status,
+    this.distance,
+    this.selected = false,
+    this.onOpen,
   });
 
   final String name;
@@ -21,60 +26,80 @@ class SalesPointCard extends StatelessWidget {
 
   /// Null when the status is not known; no chip is shown then.
   final bool? openNow;
+
+  /// The status line to show, when the caller has worked it out (for example "Closed · Opens at 7:00 AM").
+  final String? status;
+
+  /// The distance text ("150 m"), when the position is known.
+  final String? distance;
+  final bool selected;
   final VoidCallback onTap;
+  final VoidCallback? onOpen;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final t = context.tokens;
+    final statusText =
+        status ?? (openNow == null ? '' : (openNow! ? l.openNow : l.closedNow));
+    final line = [
+      if (distance != null) distance!,
+      if (place.isNotEmpty) place,
+    ].join(' · ');
     return AppCard(
-      padding: EdgeInsets.zero,
+      padding: const EdgeInsets.all(10),
+      color: selected ? t.accentSoft : null,
       onTap: onTap,
-      child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox(
-                height: 112,
-                width: double.infinity,
-                child: ProductImage(url: imageUrl, radius: 0)),
-            Padding(
-              padding: const EdgeInsets.all(12),
-              child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(name,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontWeight: FontWeight.w800)),
-                    if (place.isNotEmpty) ...[
-                      const SizedBox(height: 4),
-                      Row(children: [
-                        const Icon(Icons.place_outlined,
-                            size: 14, color: AppColors.muted),
-                        const SizedBox(width: 4),
-                        Expanded(
-                            child: Text(place,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                    color: AppColors.muted, fontSize: 12))),
-                      ]),
-                    ],
-                    const SizedBox(height: 10),
-                    Row(children: [
-                      if (openNow == true)
-                        StatusChip(l.openNow)
-                      else if (openNow == false)
-                        StatusChip(l.closedNow,
-                            color: AppColors.red,
-                            background: AppColors.redSoft),
-                      const Spacer(),
-                      const Icon(Icons.chevron_right, color: AppColors.navy),
-                    ]),
+      semanticLabel: [name, line, statusText]
+          .where((part) => part.isNotEmpty)
+          .join(', '),
+      child: Row(children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(12),
+          child: SizedBox(
+              width: 64,
+              height: 64,
+              child: ProductImage(url: imageUrl, radius: 0)),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontWeight: FontWeight.w800)),
+                if (line.isNotEmpty) ...[
+                  const SizedBox(height: 2),
+                  Row(children: [
+                    Icon(Icons.place_outlined, size: 14, color: t.muted),
+                    const SizedBox(width: 4),
+                    Expanded(
+                        child: Text(line,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(color: t.muted, fontSize: 12.5))),
                   ]),
-            ),
-          ]),
+                ],
+                if (statusText.isNotEmpty) ...[
+                  const SizedBox(height: 6),
+                  StatusChip(statusText,
+                      tone: openNow == false
+                          ? StatusTone.danger
+                          : StatusTone.success),
+                ],
+              ]),
+        ),
+        if (onOpen != null)
+          IconButton(
+              tooltip: l.salesPoint,
+              icon: Icon(Icons.chevron_right, color: t.brand),
+              onPressed: onOpen)
+        else
+          Icon(Icons.chevron_right, color: t.brand),
+      ]),
     );
   }
 }

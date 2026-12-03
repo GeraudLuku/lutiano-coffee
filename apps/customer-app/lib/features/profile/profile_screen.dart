@@ -29,22 +29,22 @@ class ProfileScreen extends StatelessWidget {
           child: Column(children: [
             CircleAvatar(
                 radius: 40,
-                backgroundColor: AppColors.gold,
+                backgroundColor: context.tokens.accent,
                 child: Text(
                     me.firstName.isEmpty ? '?' : me.firstName[0].toUpperCase(),
-                    style: const TextStyle(
+                    style: TextStyle(
                         fontSize: 32,
                         fontWeight: FontWeight.w800,
-                        color: AppColors.navy))),
+                        color: context.tokens.brand))),
             const SizedBox(height: 10),
             Text(me.fullName,
                 style:
                     const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
-            Text(me.phone, style: const TextStyle(color: AppColors.muted)),
+            Text(me.phone, style: TextStyle(color: context.tokens.muted)),
             if (me.tier != null) ...[
-              const SizedBox(height: 6),
+              SizedBox(height: 6),
               StatusChip(_tier(me.tier!),
-                  color: AppColors.amber, background: AppColors.amberSoft)
+                  tone: StatusTone.warning)
             ],
           ]),
         ),
@@ -72,6 +72,18 @@ class ProfileScreen extends StatelessWidget {
                 icon: Icons.language,
                 title: l.language,
                 onTap: () => push(const LanguageScreen())),
+            ListenableBuilder(
+              listenable: app.settings,
+              builder: (context, _) => MenuTile(
+                  icon: Icons.dark_mode_outlined,
+                  title: context.coreL10n.themeTitle,
+                  subtitle: themeModeLabel(context, app.settings.themeMode),
+                  onTap: () async {
+                    final mode =
+                        await showThemeChoice(context, app.settings.themeMode);
+                    if (mode != null) await app.settings.setThemeMode(mode);
+                  }),
+            ),
           ]),
         ),
         const SizedBox(height: 12),
@@ -88,11 +100,11 @@ class ProfileScreen extends StatelessWidget {
                 onTap: () => push(const AboutScreen())),
           ]),
         ),
-        const SizedBox(height: 16),
+        SizedBox(height: 16),
         OutlinedButton.icon(
           style: OutlinedButton.styleFrom(
-              foregroundColor: AppColors.red,
-              side: const BorderSide(color: AppColors.red)),
+              foregroundColor: context.tokens.danger,
+              side: BorderSide(color: context.tokens.danger)),
           icon: const Icon(Icons.logout),
           label: Text(l.logOut),
           onPressed: () async {

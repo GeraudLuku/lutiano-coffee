@@ -7,7 +7,7 @@ import '../../state/app_scope.dart';
 import '../../state/cart_controller.dart';
 import '../auth/guest.dart';
 import '../cart/cart_screen.dart';
-import '../scan/sales_points_screen.dart';
+import '../cart/switch_sales_point.dart';
 
 /// One product: photo, description, size, add-ons and quantity, then "Add to cart".
 class ProductScreen extends StatefulWidget {
@@ -20,7 +20,7 @@ class ProductScreen extends StatefulWidget {
 
 class _ProductScreenState extends State<ProductScreen> {
   late ProductSize? _size =
-      widget.item.sizes.isEmpty ? null : widget.item.sizes.first;
+      widget.item.sizeRequired ? null : widget.item.sizes.firstOrNull;
   final Set<String> _addons = {};
   int _quantity = 1;
 
@@ -33,13 +33,10 @@ class _ProductScreenState extends State<ProductScreen> {
 
   Future<void> _add() async {
     final app = AppScope.read(context);
-    if (app.salesPoint == null) {
-      final chosen = await Navigator.of(context).push<SalesPoint>(
-          MaterialPageRoute(
-              builder: (_) => const SalesPointsScreen(pick: true)));
-      if (chosen == null || !mounted) return;
-      app.selectSalesPoint(chosen);
+    if (app.salesPoint == null && await pickSalesPoint(context, app) == null) {
+      return;
     }
+    if (!mounted) return;
     final line = _line;
     app.cart.add(line);
     if (!mounted) return;
@@ -55,40 +52,42 @@ class _ProductScreenState extends State<ProductScreen> {
     final l = context.l10n;
     final app = AppScope.of(context);
     final fav = app.isFavourite(item.id);
+    final needsSize = item.hasSizes && _size == null;
     return Scaffold(
       appBar: AppBar(title: Text(item.name), actions: [
         IconButton(
           tooltip: fav ? l.removeFromFavourites : l.addToFavourites,
           icon: Icon(fav ? Icons.favorite : Icons.favorite_border,
-              color: fav ? AppColors.red : null),
+              color: fav ? context.tokens.danger : null),
           onPressed: () => toggleFavouriteOrSignIn(context, app, item.id),
         ),
       ]),
       body: ListView(padding: const EdgeInsets.all(16), children: [
         SizedBox(
-            height: 220, child: ProductImage(url: item.imageUrl, radius: 16)),
+            height: 280, child: DetailPhoto(url: item.imageUrl, radius: 16)),
         const SizedBox(height: 14),
         Row(children: [
           Expanded(
               child: Text(item.name,
                   style: const TextStyle(
                       fontSize: 22, fontWeight: FontWeight.w800))),
-          Text(xaf(_size?.priceXaf ?? item.priceXaf),
-              style: const TextStyle(
+          Text(
+              needsSize
+                  ? l.fromPrice(xaf(item.priceXaf))
+                  : xaf(_size?.priceXaf ?? item.priceXaf),
+              style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w800,
-                  color: AppColors.amber)),
+                  color: context.tokens.warning)),
         ]),
         if (item.description != null && item.description!.isNotEmpty) ...[
           const SizedBox(height: 6),
           Text(item.description!)
         ],
         if (!item.available) ...[
-          const SizedBox(height: 10),
+          SizedBox(height: 10),
           InfoNote(l.unavailableHere,
-              icon: Icons.info_outline,
-              color: AppColors.red,
-              background: AppColors.redSoft)
+              icon: Icons.info_outline, tone: StatusTone.danger)
         ],
         if (item.hasSizes) ...[
           SectionLabel(l.size),
@@ -97,7 +96,7 @@ class _ProductScreenState extends State<ProductScreen> {
               ChoiceChip(
                   label: Text('${s.name} · ${xaf(s.priceXaf)}'),
                   selected: _size?.id == s.id,
-                  selectedColor: AppColors.gold,
+                  selectedColor: context.tokens.accent,
                   showCheckmark: false,
                   onSelected: (_) => setState(() => _size = s)),
           ]),
@@ -111,7 +110,13 @@ class _ProductScreenState extends State<ProductScreen> {
               value: _addons.contains(a.id),
               onChanged: (v) => setState(
                   () => v == true ? _addons.add(a.id) : _addons.remove(a.id)),
-              title: Text(a.name),
+              title: Row(children: [
+                if (a.imageUrl != null) ...[
+                  ProductImage(url: a.imageUrl, size: 40, radius: 8),
+                  const SizedBox(width: 10),
+                ],
+                Expanded(child: Text(a.name)),
+              ]),
               secondary: Text('+${xaf(a.priceXaf)}',
                   style: const TextStyle(fontWeight: FontWeight.w700)),
             ),
@@ -130,8 +135,16 @@ class _ProductScreenState extends State<ProductScreen> {
             const SizedBox(width: 12),
             Expanded(
                 child: FilledButton(
-                    onPressed: item.available ? _add : null,
-                    child: Text(l.addToCartPrice(xaf(_line.totalXaf))))),
+                    onPressed: item.available && !needsSize ? _add : null,
+                    // one line: the label shrinks to the button's width instead of wrapping
+                    child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                            needsSize
+                                ? l.chooseSizeToAdd
+                                : l.addToCartPrice(xaf(_line.totalXaf)),
+                            maxLines: 1,
+                            softWrap: false)))),
           ]),
         ),
       ),

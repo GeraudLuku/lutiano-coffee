@@ -62,7 +62,7 @@ class _SocialPhoneScreenState extends State<SocialPhoneScreen>
               style:
                   const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
           Text(l.addYourPhoneWhy,
-              style: const TextStyle(color: AppColors.muted)),
+              style: TextStyle(color: context.tokens.muted)),
           const SizedBox(height: 18),
           TextFormField(
             controller: _name,
@@ -89,7 +89,7 @@ class _SocialPhoneScreenState extends State<SocialPhoneScreen>
                 style: const TextStyle(fontSize: 14)),
             subtitle: !_terms && _form.currentState != null
                 ? Text(l.acceptTermsToContinue,
-                    style: const TextStyle(color: AppColors.red))
+                    style: TextStyle(color: context.tokens.danger))
                 : null,
           ),
           if (error != null) ErrorBanner(error!),

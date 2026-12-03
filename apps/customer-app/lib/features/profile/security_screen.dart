@@ -174,11 +174,11 @@ class SecurityScreen extends StatelessWidget {
                     l.signedOutEverywhere)),
           ]),
         ),
-        const SizedBox(height: 16),
+        SizedBox(height: 16),
         OutlinedButton.icon(
             style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.red,
-                side: const BorderSide(color: AppColors.red)),
+                foregroundColor: context.tokens.danger,
+                side: BorderSide(color: context.tokens.danger)),
             icon: const Icon(Icons.delete_outline),
             label: Text(l.deleteAccount),
             onPressed: () => _delete(context)),

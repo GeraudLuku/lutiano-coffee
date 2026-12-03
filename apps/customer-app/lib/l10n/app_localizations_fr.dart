@@ -111,6 +111,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get fullName => 'Nom complet';
 
   @override
+  String get firstName => 'Prénom';
+
+  @override
+  String get checkoutSignInTitle => 'Confirmez votre numéro';
+
+  @override
+  String get checkoutSignInMessage =>
+      'Nous enverrons un code par SMS. Une fois confirmé, votre commande est placée sur votre compte.';
+
+  @override
   String get enterYourName => 'Entrez votre nom.';
 
   @override
@@ -240,6 +250,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get popularDrinks => 'Boissons populaires';
+
+  @override
+  String get orderAgain => 'Recommander';
+
+  @override
+  String get popularHere => 'Populaire ici';
 
   @override
   String get seeAll => 'Voir tout';
@@ -382,6 +398,108 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get closedNow => 'Fermé';
+
+  @override
+  String get nearby => 'À proximité';
+
+  @override
+  String get cafe => 'Café';
+
+  @override
+  String get restaurant => 'Restaurant';
+
+  @override
+  String get otherType => 'Autre';
+
+  @override
+  String get allTypes => 'Tous';
+
+  @override
+  String get filters => 'Filtres';
+
+  @override
+  String get sortBy => 'Trier par';
+
+  @override
+  String get sortNearest => 'Plus proche';
+
+  @override
+  String get sortName => 'Nom';
+
+  @override
+  String get showOnMap => 'Carte';
+
+  @override
+  String get nearbySalesPoints => 'Points de vente proches';
+
+  @override
+  String resultsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count résultats',
+      one: '1 résultat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String walkMinutes(int minutes) {
+    return '≈ $minutes min';
+  }
+
+  @override
+  String opensAt(String time) {
+    return 'Ouvre à $time';
+  }
+
+  @override
+  String closedOpensAt(String time) {
+    return 'Fermé · Ouvre à $time';
+  }
+
+  @override
+  String opensOnAt(String day, String time) {
+    return 'Ouvre $day à $time';
+  }
+
+  @override
+  String get locationNeededTitle => 'Autorisation de localisation requise';
+
+  @override
+  String get locationNeededBody =>
+      'Autorisez la localisation pour voir les points de vente près de vous, du plus proche au plus loin.';
+
+  @override
+  String get allowLocation => 'Autoriser la localisation';
+
+  @override
+  String get openSettings => 'Ouvrir les réglages';
+
+  @override
+  String get noInternetTitle => 'Pas de connexion internet';
+
+  @override
+  String get noInternetBody => 'Vérifiez votre connexion et réessayez.';
+
+  @override
+  String get tryAgain => 'Réessayer';
+
+  @override
+  String get showResults => 'Afficher les résultats';
+
+  @override
+  String get reset => 'Réinitialiser';
+
+  @override
+  String get menuSection => 'Menu';
+
+  @override
+  String get myLocation => 'Ma position';
+
+  @override
+  String get nearbyNeedsLocation =>
+      'Autorisez la localisation pour trier par distance.';
 
   @override
   String get openingHours => 'Horaires d\'ouverture';
@@ -589,6 +707,25 @@ class AppLocalizationsFr extends AppLocalizations {
   String get filterCancelled => 'Annulées';
 
   @override
+  String get orderWaitingForSeller => 'En attente du vendeur';
+
+  @override
+  String get orderPreparing => 'En préparation';
+
+  @override
+  String get orderCollectedStatus => 'Récupérée';
+
+  @override
+  String get trackYourOrders => 'Suivez et gérez vos commandes';
+
+  @override
+  String get searchOrders => 'Rechercher une commande';
+
+  @override
+  String get noMatchingOrders =>
+      'Aucune commande ne correspond à votre recherche.';
+
+  @override
   String get noOrdersYet => 'Aucune commande';
 
   @override
@@ -603,6 +740,18 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get orderTracking => 'Suivi de la commande';
+
+  @override
+  String acceptCountdown(String time) {
+    return 'Le vendeur doit accepter dans $time, sinon la commande est annulée.';
+  }
+
+  @override
+  String get pickupCodeTitle => 'Votre code de retrait';
+
+  @override
+  String get pickupCodeHint =>
+      'Montrez ce code au comptoir pour récupérer votre commande.';
 
   @override
   String get viewReceipt => 'Voir le reçu';
@@ -1145,4 +1294,18 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get loyaltyCardHint => 'Appuyez pour afficher votre QR code';
+
+  @override
+  String get chooseSizeToAdd => 'Choisissez une taille';
+
+  @override
+  String get checkoutPickupAt => 'À retirer à';
+
+  @override
+  String get checkoutChooseSalesPoint => 'Choisissez où retirer votre commande';
+
+  @override
+  String aboutPointsEarned(int points) {
+    return 'Environ $points pts avec cette commande';
+  }
 }

@@ -35,7 +35,7 @@ class MenuCard extends StatelessWidget {
                 item.hasSizes
                     ? l.fromPrice(xaf(item.priceXaf))
                     : xaf(item.priceXaf),
-                style: const TextStyle(color: AppColors.muted, fontSize: 12.5)),
+                style: TextStyle(color: context.tokens.muted, fontSize: 12.5)),
           ]),
         ),
       ]),
@@ -73,8 +73,8 @@ class MenuRow extends StatelessWidget {
                     Text(item.description!,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                            color: AppColors.muted, fontSize: 12.5)),
+                        style: TextStyle(
+                            color: context.tokens.muted, fontSize: 12.5)),
                   const SizedBox(height: 2),
                   Text(
                       item.hasSizes
@@ -83,13 +83,13 @@ class MenuRow extends StatelessWidget {
                       style: const TextStyle(fontWeight: FontWeight.w700)),
                   if (!item.available)
                     Text(l.unavailableHere,
-                        style: const TextStyle(
-                            color: AppColors.red, fontSize: 12)),
+                        style: TextStyle(
+                            color: context.tokens.danger, fontSize: 12)),
                 ])),
             IconButton(
               tooltip: fav ? l.removeFromFavourites : l.addToFavourites,
               icon: Icon(fav ? Icons.favorite : Icons.favorite_border,
-                  color: fav ? AppColors.red : AppColors.muted),
+                  color: fav ? context.tokens.danger : context.tokens.muted),
               onPressed: () => toggleFavouriteOrSignIn(context, app, item.id),
             ),
           ]),

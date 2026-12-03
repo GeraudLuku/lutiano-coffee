@@ -35,6 +35,23 @@ class AuthRepository {
       AuthStep.fromJson(_map(await _api.post('/customer/auth/otp/verify',
           body: {'phone': phone, 'code': code})));
 
+  /// Sends the checkout code. The answer is the same for a known and an unknown number.
+  Future<void> checkoutRequest(
+          {required String firstName,
+          required String phone,
+          required String language}) =>
+      _api.post('/customer/auth/checkout/request', body: {
+        'firstName': firstName,
+        'phone': phone,
+        'language': language,
+        'acceptTerms': true,
+      });
+
+  /// Checks the checkout code: signs the customer in, creating the account for a new number.
+  Future<AuthStep> checkoutVerify(String phone, String code) async =>
+      AuthStep.fromJson(_map(await _api.post('/customer/auth/checkout/verify',
+          body: {'phone': phone, 'code': code})));
+
   Future<AuthStep> login(String phone, String password) async =>
       AuthStep.fromJson(_map(await _api.post('/customer/auth/login',
           body: {'phone': phone, 'password': password})));

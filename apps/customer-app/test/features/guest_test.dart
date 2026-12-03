@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:lutiano_core/lutiano_core.dart';
 import 'package:lutiano_core/testing.dart';
 import 'package:lutiano_customer/data/models.dart';
 import 'package:lutiano_customer/features/auth/auth_flow.dart';
-import 'package:lutiano_customer/features/auth/login_screen.dart';
 import 'package:lutiano_customer/features/orders/checkout_screen.dart';
 import 'package:lutiano_customer/features/shell/main_shell.dart';
 import 'package:lutiano_customer/state/app_state.dart';
@@ -35,7 +35,7 @@ void main() {
     expect(find.text('Sign in to continue'), findsOneWidget);
   });
 
-  testWidgets('checkout asks a guest to sign in before the order is placed',
+  testWidgets('checkout asks a guest for a name and number before the order is placed',
       (tester) async {
     tester.view.physicalSize = const Size(800, 1800);
     tester.view.devicePixelRatio = 1;
@@ -50,9 +50,12 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Place Order'), findsNothing);
-    await tester.tap(find.text('Sign in to place your order'));
+    // a guest gives a name and a number on the checkout page itself
+    expect(find.byType(PhoneField), findsOneWidget);
+    // nothing is sent until the name and the terms are given
+    await tester.tap(find.text('Send code'));
     await tester.pumpAndSettle();
-    expect(find.byType(LoginScreen), findsOneWidget);
+    expect(state.signedIn, isFalse);
     expect(state.cart.isEmpty, isFalse, reason: 'the cart waits for sign-in');
   });
 

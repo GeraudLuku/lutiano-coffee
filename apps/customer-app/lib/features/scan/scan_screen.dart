@@ -59,11 +59,11 @@ class _ScanScreenState extends State<ScanScreen> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: context.tokens.scannerBackground,
       appBar: AppBar(
           title: Text(l.scanToOrder),
-          backgroundColor: Colors.black,
-          foregroundColor: Colors.white),
+          backgroundColor: context.tokens.scannerBackground,
+          foregroundColor: context.tokens.onImage),
       body: Stack(children: [
         MobileScanner(
             controller: _controller,
@@ -73,18 +73,18 @@ class _ScanScreenState extends State<ScanScreen> {
                     padding: const EdgeInsets.all(24),
                     child: Text(l.cameraUnavailable,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(color: Colors.white))))),
+                        style: TextStyle(color: context.tokens.onImage))))),
         Positioned(
           left: 0,
           right: 0,
           bottom: 32,
           child: Column(children: [
-            Text(l.pointAtQr, style: const TextStyle(color: Colors.white)),
-            const SizedBox(height: 12),
+            Text(l.pointAtQr, style: TextStyle(color: context.tokens.onImage)),
+            SizedBox(height: 12),
             OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(
-                    foregroundColor: Colors.white,
-                    side: const BorderSide(color: Colors.white)),
+                    foregroundColor: context.tokens.onImage,
+                    side: BorderSide(color: context.tokens.onImage)),
                 onPressed: _typeCode,
                 icon: const Icon(Icons.keyboard_outlined),
                 label: Text(l.enterCodeManually)),

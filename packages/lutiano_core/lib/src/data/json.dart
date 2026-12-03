@@ -12,3 +12,7 @@ DateTime asTime(Object? v) =>
 DateTime? asTimeOrNull(Object? v) => v == null ? null : DateTime.tryParse('$v');
 List<Map<String, dynamic>> asList(Object? v) =>
     (v as List? ?? const []).cast<Map<String, dynamic>>();
+
+/// A list of plain values (strings, ids), not of objects: use [asList] for objects.
+List<String> asStringList(Object? v) =>
+    (v as List? ?? const []).map(asString).toList();

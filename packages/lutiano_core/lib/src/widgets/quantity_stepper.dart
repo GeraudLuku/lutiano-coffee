@@ -15,52 +15,74 @@ class QuantityStepper extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       Row(mainAxisSize: MainAxisSize.min, children: [
-        _btn(Icons.remove, onMinus, context.coreL10n.decreaseQuantity),
-        InkWell(
-          onTap: onEdit,
-          child: SizedBox(
-              width: onEdit == null ? 30 : 44,
-              height: 40,
-              child: Center(
-                  child: Text('$value',
-                      style: const TextStyle(fontWeight: FontWeight.w800)))),
+        _btn(context, Icons.remove, onMinus, context.coreL10n.decreaseQuantity),
+        Semantics(
+          liveRegion: true,
+          label: context.coreL10n.quantityValue('$value'),
+          child: InkWell(
+            onTap: onEdit,
+            child: SizedBox(
+                width: onEdit == null ? 30 : 44,
+                height: 48,
+                child: Center(
+                    child: Text('$value',
+                        style: const TextStyle(fontWeight: FontWeight.w800)))),
+          ),
         ),
-        _btn(Icons.add, onPlus, context.coreL10n.increaseQuantity),
+        _btn(context, Icons.add, onPlus, context.coreL10n.increaseQuantity),
       ]);
 
-  Widget _btn(IconData icon, VoidCallback? onTap, String label) => SizedBox(
-        width: 40,
-        height: 40,
-        child: IconButton.outlined(
-          tooltip: label,
-          padding: EdgeInsets.zero,
-          iconSize: 18,
-          onPressed: onTap,
-          icon: Icon(icon),
-          style: IconButton.styleFrom(
-              side: const BorderSide(color: AppColors.line)),
+  /// A 48-pixel tap target around the 40-pixel round button it looks like.
+  Widget _btn(BuildContext context, IconData icon, VoidCallback? onTap,
+          String label) =>
+      Semantics(
+        button: true,
+        enabled: onTap != null,
+        label: label,
+        child: ExcludeSemantics(
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: onTap,
+            child: SizedBox(
+              width: 48,
+              height: 48,
+              child: Center(
+                child: Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(color: context.tokens.line)),
+                  child: Icon(icon,
+                      size: 20,
+                      color: onTap == null
+                          ? context.tokens.muted
+                          : context.tokens.ink),
+                ),
+              ),
+            ),
+          ),
         ),
       );
 }
 
-/// Round gold "+" used on product cards.
 class AddButton extends StatelessWidget {
   const AddButton({super.key, this.onPressed});
   final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) => SizedBox(
-        width: 40,
-        height: 40,
+        width: 48,
+        height: 48,
         child: IconButton.filled(
           tooltip: context.coreL10n.addToCart,
           padding: EdgeInsets.zero,
           onPressed: onPressed,
-          icon: const Icon(Icons.add, size: 20),
+          icon: Icon(Icons.add, size: 20),
           style: IconButton.styleFrom(
-              backgroundColor: AppColors.gold,
-              foregroundColor: AppColors.navy,
-              disabledBackgroundColor: AppColors.line),
+              backgroundColor: context.tokens.accent,
+              foregroundColor: context.tokens.brand,
+              disabledBackgroundColor: context.tokens.line),
         ),
       );
 }

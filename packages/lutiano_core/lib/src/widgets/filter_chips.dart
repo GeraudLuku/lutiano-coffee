@@ -34,7 +34,7 @@ class FilterChips<T> extends StatelessWidget {
                   label: Text(label),
                   selected: selected == value,
                   showCheckmark: false,
-                  selectedColor: AppColors.gold,
+                  selectedColor: context.tokens.accent,
                   onSelected: (_) => onSelected(value),
                 ),
               ),

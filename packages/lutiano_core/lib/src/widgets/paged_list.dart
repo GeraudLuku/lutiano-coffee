@@ -90,9 +90,13 @@ class PagedListView<T> extends StatefulWidget {
     this.onPage,
     this.columns = 1,
     this.childAspectRatio = 1,
+    this.refreshKey,
   });
 
   final Future<Paged<T>> Function(int page, int size) fetch;
+
+  /// When this changes the list starts again from page 1 in place: the rows stay on screen meanwhile (no skeleton).
+  final Object? refreshKey;
 
   /// Builds one row. [items] is everything loaded so far, so a row can look at its neighbours (to show a day heading, say).
   final Widget Function(BuildContext context, T item, int index, List<T> items)
@@ -133,6 +137,12 @@ class _PagedListViewState<T> extends State<PagedListView<T>> {
   void initState() {
     super.initState();
     _controller.refresh();
+  }
+
+  @override
+  void didUpdateWidget(PagedListView<T> old) {
+    super.didUpdateWidget(old);
+    if (old.refreshKey != widget.refreshKey) _controller.refresh();
   }
 
   @override

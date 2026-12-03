@@ -6,15 +6,18 @@ import '../core/api_client.dart';
 
 /// Loads data with [load], shows loading / error-with-retry states, and supports pull-to-refresh.
 /// Call the `reload` passed to [builder] after a mutation.
+/// When [refreshKey] changes, the data reloads in place: the shown data stays on screen meanwhile (no skeleton).
 class AsyncView<T> extends StatefulWidget {
   const AsyncView(
       {super.key,
       required this.load,
       required this.builder,
+      this.refreshKey,
       this.skeleton = const SkeletonDetail()});
 
   /// Shown while the data loads, shaped like the screen that follows.
   final Widget skeleton;
+  final Object? refreshKey;
   final Future<T> Function() load;
   final Widget Function(
       BuildContext context, T data, Future<void> Function() reload) builder;
@@ -32,6 +35,12 @@ class _AsyncViewState<T> extends State<AsyncView<T>> {
   void initState() {
     super.initState();
     _reload();
+  }
+
+  @override
+  void didUpdateWidget(AsyncView<T> old) {
+    super.didUpdateWidget(old);
+    if (old.refreshKey != widget.refreshKey) _reload();
   }
 
   Future<void> _reload() async {

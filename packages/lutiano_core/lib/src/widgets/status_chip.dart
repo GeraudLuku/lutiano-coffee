@@ -2,23 +2,25 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/theme.dart';
 
-/// A small coloured pill with a status word (green by default).
+/// A small coloured pill with a status word.
 class StatusChip extends StatelessWidget {
-  const StatusChip(this.label,
-      {super.key,
-      this.color = AppColors.green,
-      this.background = AppColors.greenSoft});
+  const StatusChip(this.label, {super.key, this.tone = StatusTone.success});
 
   final String label;
-  final Color color, background;
+  final StatusTone tone;
 
   @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-        decoration: BoxDecoration(
-            color: background, borderRadius: BorderRadius.circular(20)),
-        child: Text(label,
-            style: TextStyle(
-                color: color, fontWeight: FontWeight.w700, fontSize: 12)),
-      );
+  Widget build(BuildContext context) {
+    final colors = context.tokens.tone(tone);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+          color: colors.background, borderRadius: BorderRadius.circular(20)),
+      child: Text(label,
+          style: TextStyle(
+              color: colors.foreground,
+              fontWeight: FontWeight.w700,
+              fontSize: 12)),
+    );
+  }
 }

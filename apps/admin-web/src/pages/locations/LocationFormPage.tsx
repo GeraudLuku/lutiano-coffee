@@ -9,14 +9,14 @@ import { ChoiceTiles, ErrorNote, Field, FormGrid, ImageField, Loading, Note, Pag
 import { CODE_PREFIX } from '../../utils/labels';
 import { channelName } from '../../i18n/labels';
 import { uploadPicked } from '../../utils/images';
-import type { OperationInput } from '../../types/models';
+import type { OperationCategory, OperationInput } from '../../types/models';
 import { TYPE_ICON } from './locationTypes';
 import { RegionCityFields } from './RegionCityFields';
 import { PositionPicker } from './LocationMaps';
 import { EMPTY_HOURS, OpeningHoursField, draftToHours, hoursToDraft, type HoursDraft } from './OpeningHoursField';
-import { OPERATION_TYPES as TYPES } from '../../utils/codes';
+import { OPERATION_CATEGORIES, OPERATION_TYPES as TYPES } from '../../utils/codes';
 
-const EMPTY: OperationInput = { name: '', type: 'FIXED_POS', address: '', description: '', city: '', region: '', latitude: null, longitude: null, active: true, paymentMethods: [] };
+const EMPTY: OperationInput = { name: '', type: 'FIXED_POS', category: 'OTHER', address: '', description: '', city: '', region: '', latitude: null, longitude: null, active: true, paymentMethods: [] };
 
 export function LocationFormPage() {
   const { t } = useTranslation();
@@ -35,7 +35,7 @@ export function LocationFormPage() {
   useEffect(() => {
     const d = existing.data;
     if (d) setHours(hoursToDraft(d.hours));
-    if (d) setF({ name: d.name, type: d.type, address: d.address ?? '', description: d.description ?? '', city: d.city ?? '', region: d.region ?? '', latitude: d.latitude, longitude: d.longitude, active: d.active, paymentMethods: d.payment_methods });
+    if (d) setF({ name: d.name, type: d.type, category: d.category, address: d.address ?? '', description: d.description ?? '', city: d.city ?? '', region: d.region ?? '', latitude: d.latitude, longitude: d.longitude, active: d.active, paymentMethods: d.payment_methods });
   }, [existing.data]);
   // New locations start by accepting every method; the ones not usable yet are accepted automatically once enabled.
   useEffect(() => { if (!editing && methods.data && f.paymentMethods.length === 0) setF(prev => ({ ...prev, paymentMethods: methods.data!.map(m => m.code) })); }, [editing, methods.data]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -79,6 +79,11 @@ export function LocationFormPage() {
             </FormGrid>
             <Field label={t('locations.form.type')} required group>
               <ChoiceTiles name="type" columns={3} value={f.type} onChange={ty => set('type', ty)} options={types} />
+            </Field>
+            <Field label={t('locations.form.category')} hint={t('locations.form.categoryHint')}>
+              <select className="input" value={f.category} onChange={e => set('category', e.target.value as OperationCategory)}>
+                {OPERATION_CATEGORIES.map(c => <option key={c} value={c}>{t(`locations.form.categories.${c}`)}</option>)}
+              </select>
             </Field>
             <Field label={t('locations.form.description')} hint={`${f.description.length} / 200`}><textarea className="input" rows={3} value={f.description} onChange={e => set('description', e.target.value)} maxLength={200} placeholder={t('locations.form.descriptionPlaceholder')} /></Field>
             <Field label={t('locations.form.address')}><input className="input" value={f.address} onChange={e => set('address', e.target.value)} maxLength={255} /></Field>

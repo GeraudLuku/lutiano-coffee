@@ -173,6 +173,14 @@
       "cancelConfirm": "Cancel Order",
       "cancelledToast": "Order cancelled.",
       "modalTitle": "Order",
+      "pickupCode": "Pickup code",
+      "copyPickupCode": "Copy pickup code",
+      "pickupCodeCopied": "Pickup code copied.",
+      "pickupCodeCopyFailed": "Could not copy the pickup code.",
+      "copy": "Copy",
+      "copied": "Copied",
+      "overrideReason": "Handed over without the pickup code:",
+      "acceptBy": "Accept by {{time}}, or it is cancelled automatically.",
       "note": "Note:",
       "reason": "Reason:",
       "item": "Item",
@@ -1488,6 +1496,9 @@
       "addSubtitle": "Create a new sales operation and generate its permanent QR code.",
       "back": "Back to Locations",
       "locationInfo": "Location Information",
+      "category": "Category",
+      "categoryHint": "Shows the location as a café or a restaurant in the Customer app.",
+      "categories": { "CAFE": "Café", "RESTAURANT": "Restaurant", "OTHER": "Other" },
       "name": "Location Name",
       "codeLabel": "Location Code",
       "codeHintEdit": "Codes never change; they are printed with the QR code.",
@@ -3827,7 +3838,8 @@
       "none": "No activity recorded yet."
     },
     "forbidden": "You do not have permission to do this.",
-    "requestFailed": "Request failed ({{status}})."
+        "networkError": "Cannot reach the LUTIANO server. Check your connection and try again.",
+"requestFailed": "Request failed ({{status}})."
   },
   "customers": {
     "page": {

@@ -69,6 +69,14 @@ a { color: inherit; text-decoration: none; }
 .filter-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
 .filter-chips button { display: inline-flex; gap: 6px; align-items: center; padding: 5px 10px; border-radius: 999px; background: var(--gold-soft); color: var(--ink); font-size: 12.5px; font-weight: 600; }
 .row-actions { display: inline-flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
+.pickup-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.pickup-code { display: inline-flex; align-items: center; gap: 14px; padding: 6px 8px 6px 14px; border: 1px solid var(--gold); border-radius: 10px; background: var(--gold-soft); color: var(--ink); font: inherit; cursor: pointer; transition: background 0.15s, box-shadow 0.15s; }
+.pickup-code:hover { background: #ffe89a; box-shadow: 0 0 0 3px rgba(245, 184, 0, 0.22); }
+.pickup-code:active { transform: translateY(1px); }
+.pickup-code:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.pickup-digits { font-size: 18px; font-weight: 800; letter-spacing: 6px; }
+.pickup-copy { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 7px; background: #fff; color: var(--ink-2); font-size: 12.5px; font-weight: 600; border: 1px solid var(--line); }
+.pickup-code:hover .pickup-copy { color: var(--ink); border-color: var(--gold); }
 .delta-in { color: var(--green); }
 .delta-out { color: var(--red); }
 .count-input { width: 96px; text-align: right; padding: 7px 10px; }

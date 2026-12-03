@@ -173,6 +173,14 @@
       "cancelConfirm": "Annuler la commande",
       "cancelledToast": "Commande annulée.",
       "modalTitle": "Commande",
+      "pickupCode": "Code de retrait",
+      "copyPickupCode": "Copier le code de retrait",
+      "pickupCodeCopied": "Code de retrait copié.",
+      "pickupCodeCopyFailed": "Impossible de copier le code de retrait.",
+      "copy": "Copier",
+      "copied": "Copié",
+      "overrideReason": "Remis sans le code de retrait :",
+      "acceptBy": "À accepter avant {{time}}, sinon la commande est annulée automatiquement.",
       "note": "Note :",
       "reason": "Motif :",
       "item": "Article",
@@ -1488,6 +1496,9 @@
       "addSubtitle": "Créez un point de vente et générez son QR code permanent.",
       "back": "Retour aux points de vente",
       "locationInfo": "Informations du point de vente",
+      "category": "Catégorie",
+      "categoryHint": "Affiche le point de vente comme café ou restaurant dans l'application client.",
+      "categories": { "CAFE": "Café", "RESTAURANT": "Restaurant", "OTHER": "Autre" },
       "name": "Nom du point de vente",
       "codeLabel": "Code du point de vente",
       "codeHintEdit": "Les codes ne changent jamais ; ils sont imprimés avec le QR code.",
@@ -3827,7 +3838,8 @@
       "none": "Aucune activité enregistrée pour le moment."
     },
     "forbidden": "Vous n'avez pas l'autorisation de faire cela.",
-    "requestFailed": "La requête a échoué ({{status}})."
+        "networkError": "Impossible de joindre le serveur LUTIANO. Vérifiez votre connexion et réessayez.",
+"requestFailed": "La requête a échoué ({{status}})."
   },
   "customers": {
     "page": {

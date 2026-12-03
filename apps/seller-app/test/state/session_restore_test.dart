@@ -65,6 +65,16 @@ void main() {
     expect(store.token, isNull);
   });
 
+  test('every sign-out stops push, saying whether the session had expired', () {
+    final state =
+        AppState(api: FakeApi({}).client(), tokenStore: _MemoryStore('x'));
+    final calls = <bool>[];
+    state.beforeSignOut = ({bool expired = false}) => calls.add(expired);
+    state.signOut();
+    state.signOut(expired: true);
+    expect(calls, [false, true]);
+  });
+
   test('no saved token means the sign-in screen', () async {
     final state =
         AppState(api: FakeApi({}).client(), tokenStore: _MemoryStore());

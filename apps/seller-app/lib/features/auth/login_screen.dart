@@ -38,7 +38,7 @@ class _LoginScreenState extends State<LoginScreen>
   Widget build(BuildContext context) {
     final expired = AppScope.of(context).sessionExpired;
     return Scaffold(
-      backgroundColor: AppColors.navyDeep,
+      backgroundColor: context.tokens.brandDeep,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -62,7 +62,7 @@ class _LoginScreenState extends State<LoginScreen>
                                 style: TextStyle(
                                     fontSize: 22, fontWeight: FontWeight.w800)),
                             Text(context.l10n.signInToYourSeller,
-                                style: TextStyle(color: AppColors.muted)),
+                                style: TextStyle(color: context.tokens.muted)),
                             const SizedBox(height: 18),
                             if (expired && error == null) ...[
                               InfoNote(context.l10n.yourSessionEndedPleaseSign),

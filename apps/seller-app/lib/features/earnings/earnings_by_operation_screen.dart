@@ -46,8 +46,8 @@ class _EarningsByOperationScreenState extends State<EarningsByOperationScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Row(children: [
-                                  const Icon(Icons.storefront_outlined,
-                                      color: AppColors.blue),
+                                  Icon(Icons.storefront_outlined,
+                                      color: context.tokens.info),
                                   const SizedBox(width: 10),
                                   Expanded(
                                       child: Text(o.name,

@@ -14,7 +14,7 @@ StatusChip completedChip(BuildContext context) =>
 StatusChip stockChip(BuildContext context, StockLevel level) => switch (level) {
       StockLevel.healthy => StatusChip(context.l10n.inStock),
       StockLevel.low => StatusChip(context.l10n.lowStock,
-          color: AppColors.amber, background: AppColors.amberSoft),
+          tone: StatusTone.warning),
       StockLevel.out => StatusChip(context.l10n.outOfStock,
-          color: AppColors.red, background: AppColors.redSoft),
+          tone: StatusTone.danger),
     };

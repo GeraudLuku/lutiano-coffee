@@ -38,11 +38,11 @@ class MySupportRequestsScreen extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(fontWeight: FontWeight.w800)),
                     Text('${r.reference} · ${dayMonthYear(r.createdAt)}',
-                        style: const TextStyle(
-                            color: AppColors.muted, fontSize: 12.5)),
+                        style: TextStyle(
+                            color: context.tokens.muted, fontSize: 12.5)),
                   ])),
               supportStatusChip(context, r.status),
-              const Icon(Icons.chevron_right, color: AppColors.muted),
+              Icon(Icons.chevron_right, color: context.tokens.muted),
             ]),
           ),
         ),

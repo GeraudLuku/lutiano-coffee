@@ -34,8 +34,8 @@ class SupportDetailsScreen extends StatelessWidget {
                             fontWeight: FontWeight.w800, fontSize: 16)),
                     Text(
                         '${supportTypeLabel(context, r.type)} · ${dateTime(r.createdAt)}',
-                        style: const TextStyle(
-                            color: AppColors.muted, fontSize: 12.5)),
+                        style: TextStyle(
+                            color: context.tokens.muted, fontSize: 12.5)),
                   ])),
               supportStatusChip(context, r.status),
             ]),
@@ -51,11 +51,11 @@ class SupportDetailsScreen extends StatelessWidget {
               if (r.attachmentName != null) ...[
                 const SizedBox(height: 8),
                 Row(children: [
-                  const Icon(Icons.attach_file,
-                      size: 16, color: AppColors.muted),
+                  Icon(Icons.attach_file,
+                      size: 16, color: context.tokens.muted),
                   Expanded(
                       child: Text(r.attachmentName!,
-                          style: const TextStyle(color: AppColors.muted))),
+                          style: TextStyle(color: context.tokens.muted))),
                 ]),
               ],
             ]),
@@ -66,8 +66,7 @@ class SupportDetailsScreen extends StatelessWidget {
           else
             InfoNote(r.reply!,
                 icon: Icons.mark_chat_read_outlined,
-                color: AppColors.green,
-                background: AppColors.greenSoft),
+                tone: StatusTone.success),
         ]),
       ),
     );

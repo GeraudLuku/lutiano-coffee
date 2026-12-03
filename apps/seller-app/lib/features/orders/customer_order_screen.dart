@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/l10n.dart';
 import '../../data/models.dart';
 import '../../state/app_scope.dart';
+import '../customer/scan_customer_screen.dart';
 import 'order_widgets.dart';
 
 /// One customer order: what was ordered, the customer's note, its progress, and the next step for the seller.
@@ -30,7 +31,27 @@ class _CustomerOrderScreenState extends State<CustomerOrderScreen>
     });
     if (ok && mounted) {
       setState(() {});
-      AppScope.read(context).dataChanged();
+      AppScope.read(context).ordersChanged();
+      AppScope.read(context).dataChanged(); // a hand-over is also a sale
+    }
+  }
+
+  // Another screen changed this order (a push arrived): reload it in place, keeping what is shown.
+  int _ordersVersion = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _ordersVersion = AppScope.read(context).ordersVersion;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final version = AppScope.of(context).ordersVersion;
+    if (version != _ordersVersion) {
+      _ordersVersion = version;
+      _order = AppScope.read(context).orders.get(widget.orderId);
     }
   }
 
@@ -72,9 +93,10 @@ class _CustomerOrderScreenState extends State<CustomerOrderScreen>
   Future<void> _handOver(CustomerOrder o) async {
     final l = context.l10n;
     String? problem;
-    final cashText = await showAppSheet<String>(context,
+    final handOver = await showAppSheet<(String, String, String)>(context,
         builder: (sheetCtx) => DialogFields(
-              initial: ['${o.totalXaf}'],
+              count: 3,
+              initial: ['${o.totalXaf}', '', ''],
               builder: (_, f) => StatefulBuilder(
                 builder: (ctx, setLocal) => AppSheet(
                   title: l.handOver,
@@ -87,22 +109,67 @@ class _CustomerOrderScreenState extends State<CustomerOrderScreen>
                       setLocal(() => problem = l.enterCashReceived);
                       return;
                     }
-                    Navigator.of(sheetCtx).pop(f[0].text);
+                    final typed = f[1].text.trim();
+                    if (typed.isNotEmpty && !RegExp(r'^\d{4}$').hasMatch(typed)) {
+                      setLocal(() => problem = l.enterPickupCode);
+                      return;
+                    }
+                    final codeGiven = typed.isNotEmpty;
+                    if (!codeGiven && f[2].text.trim().isEmpty) {
+                      setLocal(() => problem = l.enterPickupCode);
+                      return;
+                    }
+                    Navigator.of(sheetCtx).pop((
+                      f[0].text.trim(),
+                      f[1].text.trim(),
+                      f[2].text.trim()
+                    ));
                   },
                   secondaryLabel: l.cancel,
-                  child: TextField(
-                      controller: f[0],
-                      keyboardType: TextInputType.number,
-                      decoration: InputDecoration(
-                          labelText: l.cashReceivedLabel, suffixText: l.xaf)),
+                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                    TextField(
+                        controller: f[0],
+                        keyboardType: TextInputType.number,
+                        decoration: InputDecoration(
+                            labelText: l.cashReceivedLabel,
+                            suffixText: l.xaf)),
+                    const SizedBox(height: 12),
+                    Text(l.pickupCodeLabel,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: context.tokens.muted)),
+                    const SizedBox(height: 10),
+                    OtpBoxes(controller: f[1], length: 4),
+                    const SizedBox(height: 14),
+                    OutlinedButton.icon(
+                        onPressed: () async {
+                          final scanned = await scanPickupQr(ctx);
+                          if (scanned == null) return;
+                          if (RegExp(r'^\d{4}$').hasMatch(scanned)) {
+                            f[1].text = scanned;
+                          } else {
+                            setLocal(() => problem = l.enterPickupCode);
+                          }
+                        },
+                        icon: const Icon(Icons.qr_code_scanner),
+                        label: Text(l.scanPickupCode)),
+                    const SizedBox(height: 12),
+                    TextField(
+                        controller: f[2],
+                        decoration: InputDecoration(
+                            labelText: l.overrideReasonLabel,
+                            helperText: l.overrideReasonHint,
+                            helperMaxLines: 2)),
+                  ]),
                 ),
               ),
             ));
-    if (cashText == null || !mounted) return;
-    final received = int.tryParse(cashText.trim());
+    if (handOver == null || !mounted) return;
     final app = AppScope.read(context);
-    await _run(
-        () => app.orders.collect(widget.orderId, cashReceivedXaf: received));
+    final (cash, code, reason) = handOver;
+    await _run(() => app.orders.collect(widget.orderId,
+        cashReceivedXaf: int.parse(cash),
+        pickupCode: code.isEmpty ? null : code,
+        overrideReason: reason.isEmpty ? null : reason));
     if (mounted && error == null) showMessage(context, l.orderHandedOver);
   }
 
@@ -114,7 +181,7 @@ class _CustomerOrderScreenState extends State<CustomerOrderScreen>
       body: FutureBuilder<CustomerOrder>(
         future: _order,
         builder: (context, snap) {
-          if (snap.connectionState != ConnectionState.done) {
+          if (snap.connectionState != ConnectionState.done && !snap.hasData) {
             return const SkeletonDetail();
           }
           if (snap.hasError) {
@@ -133,7 +200,7 @@ class _CustomerOrderScreenState extends State<CustomerOrderScreen>
             ]),
             const SizedBox(height: 4),
             Text('${o.customerName} · ${o.operationName}',
-                style: const TextStyle(color: AppColors.muted)),
+                style: TextStyle(color: context.tokens.muted)),
             if (o.note != null && o.note!.isNotEmpty) ...[
               const SizedBox(height: 12),
               InfoNote('${l.customerNote}: ${o.note}',
@@ -143,9 +210,9 @@ class _CustomerOrderScreenState extends State<CustomerOrderScreen>
                 o.reason!.isNotEmpty &&
                 !o.status.isOpen &&
                 o.status != OrderStatus.collected) ...[
-              const SizedBox(height: 12),
+              SizedBox(height: 12),
               InfoNote(o.reason!,
-                  color: AppColors.red, background: AppColors.redSoft)
+                  tone: StatusTone.danger)
             ],
             SectionLabel(l.orderItems),
             AppCard(
@@ -169,8 +236,8 @@ class _CustomerOrderScreenState extends State<CustomerOrderScreen>
                                 if (line.addons.isNotEmpty)
                                   Text(
                                       '+ ${line.addons.map((a) => a.name).join(', ')}',
-                                      style: const TextStyle(
-                                          color: AppColors.muted,
+                                      style: TextStyle(
+                                          color: context.tokens.muted,
                                           fontSize: 12.5)),
                               ])),
                           Text(xaf(line.totalXaf)),

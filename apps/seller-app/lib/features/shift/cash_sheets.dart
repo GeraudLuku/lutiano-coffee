@@ -77,7 +77,7 @@ class _OutflowSheetState extends State<_OutflowSheet>
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(context.l10n.cashLeavesYourDrawerOnly,
-                    style: TextStyle(color: AppColors.muted)),
+                    style: TextStyle(color: context.tokens.muted)),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
                   initialValue: _category,
@@ -187,7 +187,7 @@ class _RemittanceSheetState extends State<_RemittanceSheet>
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(context.l10n.inYourDrawer(xaf(widget.inDrawer)),
-                    style: const TextStyle(color: AppColors.muted)),
+                    style: TextStyle(color: context.tokens.muted)),
                 const SizedBox(height: 10),
                 SegmentedButton<String>(
                   segments: [
@@ -316,8 +316,8 @@ class _RecountSheetState extends State<_RecountSheet>
                 Text(
                     context.l10n.varianceValue(
                         '${variance > 0 ? '+' : ''}${xaf(variance)}'),
-                    style: const TextStyle(
-                        color: AppColors.red, fontWeight: FontWeight.w700)),
+                    style: TextStyle(
+                        color: context.tokens.danger, fontWeight: FontWeight.w700)),
                 TextField(
                     controller: _reason,
                     maxLength: 500,

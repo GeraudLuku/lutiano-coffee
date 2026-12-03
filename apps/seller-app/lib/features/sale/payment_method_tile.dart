@@ -21,13 +21,13 @@ class PaymentMethodTile extends StatelessWidget {
     final usable = method.usable;
     final tile = AppCard(
       color: selected
-          ? AppColors.goldSoft
-          : (usable ? null : AppColors.background),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          ? context.tokens.accentSoft
+          : (usable ? null : context.tokens.background),
+      padding: EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       onTap: usable ? onTap : null,
       child: Row(children: [
         Icon(method.isCash ? Icons.payments_outlined : Icons.phone_android,
-            color: usable ? AppColors.navy : AppColors.muted),
+            color: usable ? context.tokens.brand : context.tokens.muted),
         const SizedBox(width: 12),
         Expanded(
           child:
@@ -35,17 +35,17 @@ class PaymentMethodTile extends StatelessWidget {
             Text(method.label,
                 style: TextStyle(
                     fontWeight: FontWeight.w800,
-                    color: usable ? AppColors.ink : AppColors.muted)),
+                    color: usable ? context.tokens.ink : context.tokens.muted)),
             if (!usable)
               Text(context.l10n.comingSoon,
-                  style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                  style: TextStyle(fontSize: 12, color: context.tokens.muted)),
           ]),
         ),
         if (selected)
-          const Icon(Icons.check_circle, color: AppColors.gold)
+          Icon(Icons.check_circle, color: context.tokens.accent)
         else
           Icon(usable ? Icons.radio_button_unchecked : Icons.lock_outline,
-              color: AppColors.muted, size: 20),
+              color: context.tokens.muted, size: 20),
       ]),
     );
     return Padding(

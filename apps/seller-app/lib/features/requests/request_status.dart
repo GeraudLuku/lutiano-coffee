@@ -19,13 +19,13 @@ StatusChip requestStatusChip(BuildContext context, RequestStatus s) {
   final label = requestStatusLabel(context, s);
   return switch (s) {
     RequestStatus.pending => StatusChip(label,
-        color: AppColors.amber, background: AppColors.amberSoft),
+        tone: StatusTone.warning),
     RequestStatus.approved || RequestStatus.completed => StatusChip(label),
     RequestStatus.inFulfillment =>
-      StatusChip(label, color: AppColors.blue, background: AppColors.blueSoft),
+      StatusChip(label, tone: StatusTone.info),
     RequestStatus.rejected =>
-      StatusChip(label, color: AppColors.red, background: AppColors.redSoft),
+      StatusChip(label, tone: StatusTone.danger),
     RequestStatus.cancelled => StatusChip(label,
-        color: AppColors.muted, background: AppColors.background),
+        tone: StatusTone.neutral),
   };
 }

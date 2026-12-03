@@ -23,7 +23,7 @@ class AboutScreen extends StatelessWidget {
               style: TextStyle(fontWeight: FontWeight.w700)),
           Text(context.l10n.versionValue(AppConfig.appVersion),
               textAlign: TextAlign.center,
-              style: const TextStyle(color: AppColors.muted)),
+              style: TextStyle(color: context.tokens.muted)),
           const SizedBox(height: 24),
           AppCard(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),

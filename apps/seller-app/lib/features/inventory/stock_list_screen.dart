@@ -40,7 +40,7 @@ class _StockListScreenState extends State<StockListScreen> {
             child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Text(op.name,
-                    style: const TextStyle(color: AppColors.muted)))),
+                    style: TextStyle(color: context.tokens.muted)))),
         Expanded(
           child: PagedListView<StockItem>(
             key: ValueKey(

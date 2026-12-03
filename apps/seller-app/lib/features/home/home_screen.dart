@@ -64,7 +64,7 @@ class HomeScreen extends StatelessWidget {
                           Icons.receipt_outlined,
                           context.l10n.customerOrders,
                           () => _push(context, const CustomerOrdersScreen()),
-                          badge: data.orders),
+                          badge: app.openOrders),
                       QuickAction(Icons.card_giftcard, context.l10n.scanReward,
                           () => scanReward(context)),
                       QuickAction(
@@ -106,11 +106,8 @@ Future<void> startNewSale(BuildContext context) async {
 
 /// What Home needs besides the seller's figures: how many deliveries wait, and a fresh look at the cash shift.
 class _HomeData {
-  _HomeData(this.incoming, this.orders);
+  _HomeData(this.incoming);
   final int incoming;
-
-  /// Customer orders waiting for the seller.
-  final int orders;
 
   static Future<_HomeData> load(BuildContext context, Operation op) async {
     final app = AppScope.read(context);
@@ -118,10 +115,8 @@ class _HomeData {
     final results = await Future.wait([
       app.inventory.incomingPage(op.id, size: 1),
       app.refreshShift(),
-      app.orders.counts().catchError((_) => const OrderCounts(0, 0, 0))
     ]);
-    return _HomeData((results[0] as Paged<IncomingAllocation>).total,
-        (results[2] as OrderCounts).open);
+    return _HomeData((results[0] as Paged<IncomingAllocation>).total);
   }
 }
 

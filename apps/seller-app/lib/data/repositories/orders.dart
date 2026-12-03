@@ -38,8 +38,11 @@ class OrdersRepository {
   Future<CustomerOrder> ready(String id) => _act(id, 'ready');
   Future<CustomerOrder> reject(String id, String reason) =>
       _act(id, 'reject', {'reason': reason});
-  Future<CustomerOrder> collect(String id, {int? cashReceivedXaf}) => _act(
-      id,
-      'collect',
-      {if (cashReceivedXaf != null) 'cashReceivedXaf': cashReceivedXaf});
+  Future<CustomerOrder> collect(String id,
+          {int? cashReceivedXaf, String? pickupCode, String? overrideReason}) =>
+      _act(id, 'collect', {
+        if (cashReceivedXaf != null) 'cashReceivedXaf': cashReceivedXaf,
+        if (pickupCode != null) 'pickupCode': pickupCode,
+        if (overrideReason != null) 'overrideReason': overrideReason,
+      });
 }

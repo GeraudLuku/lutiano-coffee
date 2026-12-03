@@ -75,11 +75,11 @@ class _MyRequestsScreenState extends State<MyRequestsScreen> {
                         Text(
                             context.l10n.requestItemsLine(
                                 dayMonthYear(r.createdAt), r.itemCount),
-                            style: const TextStyle(
-                                color: AppColors.muted, fontSize: 12.5)),
+                            style: TextStyle(
+                                color: context.tokens.muted, fontSize: 12.5)),
                       ])),
                   requestStatusChip(context, r.status),
-                  const Icon(Icons.chevron_right, color: AppColors.muted),
+                  Icon(Icons.chevron_right, color: context.tokens.muted),
                 ]),
               ),
             ),

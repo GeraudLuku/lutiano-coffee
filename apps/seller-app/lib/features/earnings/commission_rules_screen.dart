@@ -21,12 +21,11 @@ class CommissionRulesScreen extends StatelessWidget {
         key: ValueKey('rules-${app.dataVersion}'),
         fetch: (page, size) => app.earnings.rulesPage(page: page, size: size),
         header: (context, _) => Padding(
-          padding: const EdgeInsets.only(bottom: 12),
+          padding: EdgeInsets.only(bottom: 12),
           child: Column(children: [
             InfoNote(l.rulesIntro,
                 icon: Icons.info_outline,
-                color: AppColors.amber,
-                background: AppColors.amberSoft),
+                tone: StatusTone.warning),
             const SizedBox(height: 8),
             InfoNote(l.rulesNote),
           ]),
@@ -43,8 +42,8 @@ class CommissionRulesScreen extends StatelessWidget {
                     Text(r.productName,
                         style: const TextStyle(fontWeight: FontWeight.w800)),
                     Text(r.category,
-                        style: const TextStyle(
-                            color: AppColors.muted, fontSize: 12.5)),
+                        style: TextStyle(
+                            color: context.tokens.muted, fontSize: 12.5)),
                   ])),
               Text(ruleText(context, r.basis, r.rate),
                   style: const TextStyle(fontWeight: FontWeight.w700)),

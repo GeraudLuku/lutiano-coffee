@@ -77,6 +77,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'Dirigez la caméra vers le QR de fidélité du client.';
 
   @override
+  String get scanPickupCode => 'Scanner le code de retrait';
+
+  @override
+  String get pointTheCameraAtPickup =>
+      'Dirigez la caméra vers le QR affiché dans l\'application du client.';
+
+  @override
   String get saleDetails => 'Détails de la vente';
 
   @override
@@ -1199,10 +1206,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get manager => 'responsable';
-
-  @override
-  String get errNetwork =>
-      'Impossible de joindre le serveur LUTIANO. Vérifiez votre connexion et réessayez.';
 
   @override
   String get errSessionExpired => 'Votre session a expiré. Reconnectez-vous.';
@@ -2340,6 +2343,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get alwaysOn => 'Toujours activée';
 
   @override
+  String get newOrdersAlwaysOn =>
+      'Les nouvelles commandes des clients vous parviennent toujours.';
+
+  @override
+  String get viewOrder => 'Voir la commande';
+
+  @override
   String get preferencesIntro =>
       'Choisissez les notifications à recevoir dans l\'application.';
 
@@ -2845,6 +2855,21 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get orderHandedOver => 'Commande remise et enregistrée comme vente.';
+
+  @override
+  String get pickupCodeLabel =>
+      'Code de retrait (affiché dans l\'application du client)';
+
+  @override
+  String get enterPickupCode =>
+      'Saisissez le code de retrait à 4 chiffres affiché par le client.';
+
+  @override
+  String get overrideReasonLabel => 'Motif, si le code ne peut pas être saisi';
+
+  @override
+  String get overrideReasonHint =>
+      'Seulement après trop de mauvais codes. Enregistré sur la commande.';
 
   @override
   String get customerNote => 'Note du client';

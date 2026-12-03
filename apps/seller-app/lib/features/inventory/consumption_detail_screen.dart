@@ -16,11 +16,10 @@ class ConsumptionDetailScreen extends StatelessWidget {
     final m = movement;
     return Scaffold(
       appBar: AppBar(title: Text(context.l10n.consumptionDetail)),
-      body: ListView(padding: const EdgeInsets.all(16), children: [
+      body: ListView(padding: EdgeInsets.all(16), children: [
         InfoNote(context.l10n.linkedToSale,
             icon: Icons.receipt_long_outlined,
-            color: AppColors.navy,
-            background: AppColors.goldSoft),
+            tone: StatusTone.accent),
         const SizedBox(height: 12),
         AppCard(
           child: Column(children: [

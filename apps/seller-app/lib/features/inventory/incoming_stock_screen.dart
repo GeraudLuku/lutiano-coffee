@@ -53,13 +53,12 @@ class IncomingStockScreen extends StatelessWidget {
                                 Text(
                                     context.l10n.unitsSentAt(a.sentQuantity,
                                         dateTime(a.dispatchedAt)),
-                                    style: const TextStyle(
-                                        color: AppColors.muted,
+                                    style: TextStyle(
+                                        color: context.tokens.muted,
                                         fontSize: 12.5)),
                               ])),
                           StatusChip(context.l10n.inTransit,
-                              color: AppColors.blue,
-                              background: AppColors.blueSoft),
+                              tone: StatusTone.info),
                         ]),
                         const SizedBox(height: 10),
                         FilledButton(

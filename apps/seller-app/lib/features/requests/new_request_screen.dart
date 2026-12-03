@@ -154,8 +154,8 @@ class _NewRequestScreenState extends State<NewRequestScreen> {
                               style:
                                   const TextStyle(fontWeight: FontWeight.w800)),
                           Text(context.l10n.stockNow(item.quantity),
-                              style: const TextStyle(
-                                  color: AppColors.muted, fontSize: 12.5)),
+                              style: TextStyle(
+                                  color: context.tokens.muted, fontSize: 12.5)),
                         ])),
                     QuantityStepper(
                       value: quantity,
@@ -188,7 +188,7 @@ class _SelectionBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Material(
         elevation: 8,
-        color: Colors.white,
+        color: context.tokens.surface,
         child: SafeArea(
           top: false,
           child: Padding(
@@ -201,7 +201,7 @@ class _SelectionBar extends StatelessWidget {
                     Text(context.l10n.productsSelected(products),
                         style: const TextStyle(fontWeight: FontWeight.w700)),
                     Text(context.l10n.totalQuantityValue(quantity),
-                        style: const TextStyle(color: AppColors.muted)),
+                        style: TextStyle(color: context.tokens.muted)),
                   ])),
               // the theme's buttons fill the width; in a row this one keeps its own size
               FilledButton(
@@ -256,10 +256,10 @@ class _PreviousRequests extends StatelessWidget {
                                 .join(', '),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                                color: AppColors.muted, fontSize: 12.5)),
+                            style: TextStyle(
+                                color: context.tokens.muted, fontSize: 12.5)),
                       ])),
-                  const Icon(Icons.chevron_right, color: AppColors.muted),
+                  Icon(Icons.chevron_right, color: context.tokens.muted),
                 ]),
               ),
             ),

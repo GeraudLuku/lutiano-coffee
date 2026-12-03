@@ -28,9 +28,9 @@ StatusChip supportStatusChip(BuildContext context, SupportStatus s) {
   final label = supportStatusLabel(context, s);
   return switch (s) {
     SupportStatus.open => StatusChip(label,
-        color: AppColors.amber, background: AppColors.amberSoft),
+        tone: StatusTone.warning),
     SupportStatus.inProgress =>
-      StatusChip(label, color: AppColors.blue, background: AppColors.blueSoft),
+      StatusChip(label, tone: StatusTone.info),
     SupportStatus.resolved => StatusChip(label),
   };
 }

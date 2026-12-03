@@ -76,6 +76,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Point the camera at the customer\'s loyalty QR code.';
 
   @override
+  String get scanPickupCode => 'Scan the pickup code';
+
+  @override
+  String get pointTheCameraAtPickup =>
+      'Point the camera at the QR code on the customer\'s app.';
+
+  @override
   String get saleDetails => 'Sale Details';
 
   @override
@@ -1190,10 +1197,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get manager => 'manager';
-
-  @override
-  String get errNetwork =>
-      'Cannot reach the LUTIANO server. Check your connection and try again.';
 
   @override
   String get errSessionExpired => 'Your session has expired. Sign in again.';
@@ -2322,6 +2325,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get alwaysOn => 'Always on';
 
   @override
+  String get newOrdersAlwaysOn => 'New customer orders always reach you.';
+
+  @override
+  String get viewOrder => 'View order';
+
+  @override
   String get preferencesIntro =>
       'Choose which notifications you want to receive in the app.';
 
@@ -2824,6 +2833,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get orderHandedOver => 'Order handed over and recorded as a sale.';
+
+  @override
+  String get pickupCodeLabel => 'Pickup code (from the customer\'s app)';
+
+  @override
+  String get enterPickupCode =>
+      'Enter the 4-digit pickup code the customer shows.';
+
+  @override
+  String get overrideReasonLabel => 'Reason, if the code cannot be entered';
+
+  @override
+  String get overrideReasonHint =>
+      'Only after too many wrong codes. Saved on the order.';
 
   @override
   String get customerNote => 'Customer note';

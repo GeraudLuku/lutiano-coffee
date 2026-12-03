@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart' show Locale;
+import 'package:lutiano_core/lutiano_core.dart';
+import 'package:material_ui/material_ui.dart' show ThemeMode;
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Choices the seller makes on this phone: the app language (null follows the phone), whether the receipt is offered after a sale,
@@ -9,14 +11,25 @@ class AppSettings extends ChangeNotifier {
   final SharedPreferences? _prefs;
 
   static const _language = 'language',
+      _theme = 'themeMode',
       _receipt = 'showReceipt',
       _operation = 'defaultOperation';
 
   static Future<AppSettings> load() async =>
       AppSettings(await SharedPreferences.getInstance());
 
-  String? _lang, _op;
+  String? _lang, _op, _themeName;
   bool? _showReceipt;
+
+  /// The theme the seller chose; System follows the phone.
+  ThemeMode get themeMode =>
+      themeModeFromName(_themeName ?? _prefs?.getString(_theme));
+
+  Future<void> setThemeMode(ThemeMode mode) async {
+    _themeName = themeModeName(mode);
+    await _prefs?.setString(_theme, _themeName!);
+    notifyListeners();
+  }
 
   /// The chosen language code, or null to follow the phone.
   String? get languageCode => _lang ?? _prefs?.getString(_language);

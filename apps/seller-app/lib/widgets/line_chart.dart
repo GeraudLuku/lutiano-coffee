@@ -37,35 +37,37 @@ class MiniLineChart extends StatelessWidget {
                 const SizedBox(width: 6),
                 Text(s.name,
                     style:
-                        const TextStyle(fontSize: 12, color: AppColors.muted)),
+                        TextStyle(fontSize: 12, color: context.tokens.muted)),
               ]),
           ]),
           const SizedBox(height: 8),
           SizedBox(
               height: height,
               width: double.infinity,
-              child: CustomPaint(painter: _LinePainter(series))),
+              child: CustomPaint(
+                  painter: _LinePainter(series, context.tokens.line))),
           const SizedBox(height: 6),
           Row(children: [
             for (final l in labels)
               Expanded(
                   child: Text(l,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
-                          fontSize: 11, color: AppColors.muted))),
+                      style: TextStyle(
+                          fontSize: 11, color: context.tokens.muted))),
           ]),
         ]),
       );
 }
 
 class _LinePainter extends CustomPainter {
-  _LinePainter(this.series);
+  _LinePainter(this.series, this.gridColor);
   final List<LineSeries> series;
+  final Color gridColor;
 
   @override
   void paint(Canvas canvas, Size size) {
     final grid = Paint()
-      ..color = AppColors.line
+      ..color = gridColor
       ..strokeWidth = 1;
     for (var i = 0; i <= 3; i++) {
       final y = size.height * i / 3;
@@ -98,5 +100,6 @@ class _LinePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_LinePainter old) => old.series != series;
+  bool shouldRepaint(_LinePainter old) =>
+      old.series != series || old.gridColor != gridColor;
 }

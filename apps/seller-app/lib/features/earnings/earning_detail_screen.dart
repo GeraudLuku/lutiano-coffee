@@ -26,18 +26,17 @@ class EarningDetailScreen extends StatelessWidget {
           return ListView(padding: const EdgeInsets.all(16), children: [
             AppCard(
               child: Row(children: [
-                const Icon(Icons.receipt_long_outlined, color: AppColors.gold),
+                Icon(Icons.receipt_long_outlined, color: context.tokens.accent),
                 const SizedBox(width: 12),
                 Expanded(
                     child: Text(s.reference,
-                        style: const TextStyle(
+                        style: TextStyle(
                             fontWeight: FontWeight.w800, fontSize: 16))),
                 StatusChip(
                     s.reversed > 0 ? l.refundedCommission : l.statusCompleted,
-                    color: s.reversed > 0 ? AppColors.amber : AppColors.green,
-                    background: s.reversed > 0
-                        ? AppColors.amberSoft
-                        : AppColors.greenSoft),
+                    tone: s.reversed > 0
+                        ? StatusTone.warning
+                        : StatusTone.success),
               ]),
             ),
             SectionLabel(l.saleInformation),

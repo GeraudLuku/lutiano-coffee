@@ -52,15 +52,16 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final calls = <String>[];
+    var status = 'PLACED'; // the server keeps the order's status: reloads after an action show it
     final api = FakeApi({
-      'GET /seller/orders/o1': (_) => (200, _order('PLACED')),
+      'GET /seller/orders/o1': (_) => (200, _order(status)),
       'POST /seller/orders/o1/accept': (_) {
         calls.add('accept');
-        return (200, _order('ACCEPTED'));
+        return (200, _order(status = 'ACCEPTED'));
       },
       'POST /seller/orders/o1/ready': (_) {
         calls.add('ready');
-        return (200, _order('READY'));
+        return (200, _order(status = 'READY'));
       },
     });
     await tester.pumpWidget(AppScope(

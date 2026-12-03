@@ -112,7 +112,7 @@ class _CartLineTile extends StatelessWidget {
               Text(p.name, style: const TextStyle(fontWeight: FontWeight.w800)),
               Text(xaf(p.priceXaf),
                   style:
-                      const TextStyle(color: AppColors.muted, fontSize: 12.5)),
+                      TextStyle(color: context.tokens.muted, fontSize: 12.5)),
               const SizedBox(height: 6),
               QuantityStepper(
                   value: qty,
@@ -122,7 +122,7 @@ class _CartLineTile extends StatelessWidget {
                       : () => cart.add(p, available: available)),
               if (qty > available)
                 Text(context.l10n.notEnoughStockReduceThe,
-                    style: TextStyle(color: AppColors.red, fontSize: 12)),
+                    style: TextStyle(color: context.tokens.danger, fontSize: 12)),
             ]),
           ),
           Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
@@ -130,7 +130,7 @@ class _CartLineTile extends StatelessWidget {
                 tooltip: context.l10n.remove,
                 onPressed: () => cart.deleteLine(p.id),
                 icon:
-                    const Icon(Icons.close, size: 20, color: AppColors.muted)),
+                    Icon(Icons.close, size: 20, color: context.tokens.muted)),
             Text(xaf(p.priceXaf * qty),
                 style: const TextStyle(fontWeight: FontWeight.w800)),
           ]),

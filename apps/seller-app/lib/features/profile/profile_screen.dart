@@ -31,7 +31,7 @@ class ProfileScreen extends StatelessWidget {
           child: Row(children: [
             CircleAvatar(
               radius: 34,
-              backgroundColor: AppColors.navy,
+              backgroundColor: context.tokens.brand,
               backgroundImage: app.api.mediaUrl(user.imageUrl) == null
                   ? null
                   : NetworkImage(app.api.mediaUrl(user.imageUrl)!),
@@ -41,8 +41,8 @@ class ProfileScreen extends StatelessWidget {
                       user.firstName.isEmpty
                           ? '?'
                           : user.firstName[0].toUpperCase(),
-                      style: const TextStyle(
-                          color: AppColors.gold,
+                      style: TextStyle(
+                          color: context.tokens.accent,
                           fontSize: 28,
                           fontWeight: FontWeight.w800)),
             ),
@@ -55,7 +55,7 @@ class ProfileScreen extends StatelessWidget {
                       style: const TextStyle(
                           fontWeight: FontWeight.w800, fontSize: 18)),
                   Text(op?.type.sellerRole(context.l10n) ?? context.l10n.seller,
-                      style: const TextStyle(color: AppColors.muted)),
+                      style: TextStyle(color: context.tokens.muted)),
                   const SizedBox(height: 6),
                   activeChip(context),
                 ])),
@@ -92,19 +92,19 @@ class ProfileScreen extends StatelessWidget {
           _Shortcut(
               icon: Icons.badge_outlined,
               label: context.l10n.myRole,
-              color: AppColors.purple,
+              color: context.tokens.highlight,
               onTap: () => push(const RolePermissionsScreen())),
-          const SizedBox(width: 10),
+          SizedBox(width: 10),
           _Shortcut(
               icon: Icons.storefront_outlined,
               label: context.l10n.operation,
-              color: AppColors.amber,
+              color: context.tokens.warning,
               onTap: op == null ? null : () => push(const MyOperationScreen())),
-          const SizedBox(width: 10),
+          SizedBox(width: 10),
           _Shortcut(
               icon: Icons.shield_outlined,
               label: context.l10n.security,
-              color: AppColors.green,
+              color: context.tokens.success,
               onTap: () => push(const SecurityScreen())),
         ]),
         const SizedBox(height: 12),
@@ -128,18 +128,18 @@ class ProfileScreen extends StatelessWidget {
                 onTap: () => push(const AboutScreen())),
           ]),
         ),
-        const SizedBox(height: 16),
+        SizedBox(height: 16),
         FilledButton.icon(
           style: FilledButton.styleFrom(
-              backgroundColor: AppColors.red, foregroundColor: Colors.white),
+              backgroundColor: context.tokens.danger, foregroundColor: context.tokens.onBrand),
           onPressed: () => _confirmSignOut(context),
           icon: const Icon(Icons.logout),
           label: Text(context.l10n.signOut),
         ),
-        const SizedBox(height: 8),
+        SizedBox(height: 8),
         Text(context.l10n.yourNamePhoneAndRole,
             textAlign: TextAlign.center,
-            style: TextStyle(color: AppColors.muted, fontSize: 12.5)),
+            style: TextStyle(color: context.tokens.muted, fontSize: 12.5)),
       ]),
     );
   }

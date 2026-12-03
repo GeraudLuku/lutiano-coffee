@@ -89,7 +89,8 @@ class NotificationPreference {
       {required this.category,
       required this.inApp,
       required this.push,
-      required this.locked});
+      required this.locked,
+      this.alwaysOn = false});
 
   factory NotificationPreference.fromJson(Map<String, dynamic> j) =>
       NotificationPreference(
@@ -97,8 +98,10 @@ class NotificationPreference {
         inApp: asBool(j['in_app']),
         push: asBool(j['push']),
         locked: asBool(j['locked']),
+        // some events in this category reach the seller whatever the switches say (a new order)
+        alwaysOn: (j['always_on'] as List?)?.isNotEmpty ?? false,
       );
 
   final NotificationCategory category;
-  final bool inApp, push, locked;
+  final bool inApp, push, locked, alwaysOn;
 }

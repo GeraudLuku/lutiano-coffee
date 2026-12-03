@@ -111,8 +111,8 @@ class _ProductCard extends StatelessWidget {
                         style: TextStyle(
                             fontSize: 12,
                             color: remaining <= 0
-                                ? AppColors.red
-                                : AppColors.muted)),
+                                ? context.tokens.danger
+                                : context.tokens.muted)),
                     const SizedBox(height: 4),
                     Row(children: [
                       Expanded(
@@ -121,10 +121,9 @@ class _ProductCard extends StatelessWidget {
                                   fontWeight: FontWeight.w800))),
                       if (inCart > 0)
                         Padding(
-                            padding: const EdgeInsets.only(right: 6),
+                            padding: EdgeInsets.only(right: 6),
                             child: StatusChip('×$inCart',
-                                color: AppColors.navy,
-                                background: AppColors.goldSoft)),
+                                tone: StatusTone.accent)),
                       AddButton(
                           onPressed: remaining <= 0
                               ? null

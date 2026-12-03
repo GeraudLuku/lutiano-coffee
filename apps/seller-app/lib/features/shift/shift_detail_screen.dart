@@ -43,7 +43,7 @@ class _ShiftDetailScreenState extends State<ShiftDetailScreen> {
           return ListView(padding: const EdgeInsets.all(16), children: [
             AppCard(
               child: Row(children: [
-                const Icon(Icons.lock_clock_outlined, color: AppColors.gold),
+                Icon(Icons.lock_clock_outlined, color: context.tokens.accent),
                 const SizedBox(width: 12),
                 Expanded(
                     child: Column(
@@ -56,8 +56,8 @@ class _ShiftDetailScreenState extends State<ShiftDetailScreen> {
                           s.closedAt == null
                               ? l.shiftOpenSince(hhmm(s.openedAt))
                               : '${hhmm(s.openedAt)} – ${hhmm(s.closedAt!)}',
-                          style: const TextStyle(
-                              color: AppColors.muted, fontSize: 12.5)),
+                          style: TextStyle(
+                              color: context.tokens.muted, fontSize: 12.5)),
                     ])),
                 if (!s.isOpen) shiftReviewChip(context, s.reviewStatus),
               ]),
@@ -83,11 +83,10 @@ class _ShiftDetailScreenState extends State<ShiftDetailScreen> {
               ]),
             ),
             if (s.varianceReason != null) ...[
-              const SizedBox(height: 10),
+              SizedBox(height: 10),
               InfoNote(l.requestReasonValue(s.varianceReason!),
                   icon: Icons.notes,
-                  color: AppColors.amber,
-                  background: AppColors.amberSoft),
+                  tone: StatusTone.warning),
             ],
             if (!s.isOpen) _Review(shift: s),
             if (s.recountRequested) ...[
@@ -135,11 +134,10 @@ class _Review extends StatelessWidget {
     final l = context.l10n;
     if (s.reviewStatus == null || s.reviewStatus == 'NOT_REQUIRED') {
       return Padding(
-          padding: const EdgeInsets.only(top: 10),
+          padding: EdgeInsets.only(top: 10),
           child: InfoNote(l.shiftNotReviewed,
               icon: Icons.check_circle_outline,
-              color: AppColors.green,
-              background: AppColors.greenSoft));
+              tone: StatusTone.success));
     }
     final lines = [
       if (s.reviewedByName != null && s.reviewedAt != null)
@@ -179,16 +177,16 @@ class _CountRow extends StatelessWidget {
           Text(c.isRecount ? l.recountLabel : l.closingCount,
               style: const TextStyle(fontWeight: FontWeight.w800)),
           Text(l.expectedCountedValue(xaf(c.expectedXaf), xaf(c.countedXaf)),
-              style: const TextStyle(color: AppColors.muted, fontSize: 12.5)),
+              style: TextStyle(color: context.tokens.muted, fontSize: 12.5)),
           Text(l.countedByWhen(c.countedByName ?? '', dateTime(c.createdAt)),
-              style: const TextStyle(color: AppColors.muted, fontSize: 12.5)),
+              style: TextStyle(color: context.tokens.muted, fontSize: 12.5)),
           if (c.reason != null)
             Text(c.reason!, style: const TextStyle(fontSize: 12.5)),
         ])),
         Text(v == 0 ? xaf(0) : '${v > 0 ? '+' : ''}${xaf(v)}',
             style: TextStyle(
                 fontWeight: FontWeight.w800,
-                color: v == 0 ? AppColors.green : AppColors.red)),
+                color: v == 0 ? context.tokens.success : context.tokens.danger)),
       ]),
     );
   }

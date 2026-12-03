@@ -42,11 +42,10 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
         appBar: AppBar(title: Text(context.l10n.security)),
         body: Form(
           key: _form,
-          child: ListView(padding: const EdgeInsets.all(16), children: [
+          child: ListView(padding: EdgeInsets.all(16), children: [
             InfoNote(context.l10n.keepYourAccountSecureUse,
                 icon: Icons.shield_outlined,
-                color: AppColors.green,
-                background: AppColors.greenSoft),
+                tone: StatusTone.success),
             const SizedBox(height: 16),
             TextFormField(
                 controller: _current,

@@ -2,7 +2,6 @@ package com.lutiano.api.service.inventory;
 
 import org.springframework.http.HttpStatus;
 import com.lutiano.api.exception.ApiException;
-import com.lutiano.api.utils.Validate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;

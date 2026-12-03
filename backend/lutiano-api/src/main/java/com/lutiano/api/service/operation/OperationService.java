@@ -33,11 +33,13 @@ import com.lutiano.api.repository.operation.OperationRepository;
 import com.lutiano.api.models.request.operation.OperatingHoursRequest;
 import com.lutiano.api.models.request.operation.OperationRequest;
 import com.lutiano.api.utils.Enums;
+import com.lutiano.api.definitions.enums.OperationCategory;
 import com.lutiano.api.definitions.enums.OperationType;
 
 @Service
 public class OperationService {
   public static final Set<String> TYPES = Enums.names(OperationType.class);
+  public static final Set<String> CATEGORIES = Enums.names(OperationCategory.class);
   /** Code prefix per location type, e.g. FP-001 (design: Sales Locations board). */
   private static final Map<String, String> CODE_PREFIX = Map.of("FIXED_POS", "FP", "MOBILE", "MB", "MARKET_AGENT", "MA");
   private static final int CODE_ATTEMPTS = 5;
@@ -100,7 +102,7 @@ public class OperationService {
     for (int attempt = 0; attempt < CODE_ATTEMPTS; attempt++) {
       String code = String.format("%s-%03d", prefix, operations.maxCodeNumber(prefix) + 1 + attempt);
       try {
-        operations.insert(id, UUID.randomUUID().toString(), c.name, code, c.type, c.address, c.description, c.city, c.region, c.latitude, c.longitude, c.active);
+        operations.insert(id, UUID.randomUUID().toString(), c.name, code, c.type, c.address, c.description, c.city, c.region, c.latitude, c.longitude, c.active, c.category);
         return code;
       } catch (DuplicateKeyException e) {
         // Another location was created with this code at the same moment; try the next number.
@@ -111,7 +113,7 @@ public class OperationService {
 
   public Map<String, Object> update(Actor actor, String id, OperationRequest in) {
     Clean c = clean(in);
-    if (operations.update(id, c.name, c.type, c.address, c.description, c.city, c.region, c.latitude, c.longitude) != 1) throw new ApiException(HttpStatus.NOT_FOUND, "Sales location not found.", "msg.sales_location_not_found");
+    if (operations.update(id, c.name, c.type, c.address, c.description, c.city, c.region, c.latitude, c.longitude, c.category) != 1) throw new ApiException(HttpStatus.NOT_FOUND, "Sales location not found.", "msg.sales_location_not_found");
     operations.setAcceptedMethods(id, c.methods);
     audit.log(actor, "OPERATION_UPDATED", "operation", id);
     return get(id);
@@ -155,7 +157,7 @@ public class OperationService {
     return new QrImage((String) row.get("code"), qr.operationPng((String) row.get("qr_token")));
   }
 
-  private record Clean(String name, String type, String address, String description, String city, String region, Double latitude, Double longitude, boolean active, List<String> methods) {}
+  private record Clean(String name, String type, String address, String description, String city, String region, Double latitude, Double longitude, boolean active, String category, List<String> methods) {}
 
   private Clean clean(OperationRequest in) {
     String region = Validate.optional(in.region(), "Region", 80);
@@ -167,7 +169,8 @@ public class OperationService {
         Validate.text(in.name(), "Location name", 150),
         Validate.oneOf(in.type() == null ? "FIXED_POS" : in.type(), "Location type", TYPES),
         Validate.optional(in.address(), "Address", 255), Validate.optional(in.description(), "Description", 200), Validate.optional(in.city(), "City", 80), region,
-        round(in.latitude()), round(in.longitude()), in.active() == null || in.active(), methods(in.paymentMethods()));
+        round(in.latitude()), round(in.longitude()), in.active() == null || in.active(),
+        Validate.oneOf(in.category() == null ? "OTHER" : in.category(), "Category", CATEGORIES), methods(in.paymentMethods()));
   }
 
   /** The payment methods a location accepts: known methods only, and at least one that can be used today. Defaults to all. */

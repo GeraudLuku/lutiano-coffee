@@ -5306,6 +5306,29 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/GenericApiResponseMapStringObject"
+  /public/products/popular:
+    get:
+      tags:
+      - public-catalogue-controller
+      operationId: popular
+      parameters:
+      - name: operationId
+        in: query
+        required: true
+        schema:
+          type: string
+      - name: paging
+        in: query
+        required: true
+        schema:
+          $ref: "#/components/schemas/PageRequest"
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/GenericApiResponsePageResponseCatalogueProductItemResponse"
   /public/operations:
     get:
       tags:
@@ -8363,6 +8386,10 @@ components:
         cashReceivedXaf:
           type: integer
           format: int64
+        pickupCode:
+          type: string
+        overrideReason:
+          type: string
     SearchRequest:
       type: object
       properties:
@@ -11012,6 +11039,76 @@ components:
           additionalProperties:
             type: object
           writeOnly: true
+    CatalogueProductItemResponse:
+      type: object
+      properties:
+        addons:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProductItemAddonResponse"
+        available:
+          type: boolean
+        category:
+          type: string
+        description:
+          type: string
+        id:
+          type: string
+        image_url:
+          type: object
+        kind:
+          type: string
+        name:
+          type: string
+        price_xaf:
+          type: integer
+          format: int64
+        variants:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProductItemVariantResponse"
+        other:
+          type: object
+          additionalProperties:
+            type: object
+          writeOnly: true
+    GenericApiResponsePageResponseCatalogueProductItemResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          $ref: "#/components/schemas/PageResponseCatalogueProductItemResponse"
+        error:
+          $ref: "#/components/schemas/ErrorBody"
+        timestamp:
+          type: string
+          format: date-time
+    PageResponseCatalogueProductItemResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/CatalogueProductItemResponse"
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        total:
+          type: integer
+          format: int64
+        pages:
+          type: integer
+          format: int32
+        summary:
+          type: object
+          additionalProperties:
+            type: object
+        truncated:
+          type: boolean
     GenericApiResponsePageResponseOperationItemResponse:
       type: object
       properties:
@@ -11133,76 +11230,6 @@ components:
           additionalProperties:
             type: object
           writeOnly: true
-    CatalogueProductItemResponse:
-      type: object
-      properties:
-        addons:
-          type: array
-          items:
-            $ref: "#/components/schemas/ProductItemAddonResponse"
-        available:
-          type: boolean
-        category:
-          type: string
-        description:
-          type: string
-        id:
-          type: string
-        image_url:
-          type: object
-        kind:
-          type: string
-        name:
-          type: string
-        price_xaf:
-          type: integer
-          format: int64
-        variants:
-          type: array
-          items:
-            $ref: "#/components/schemas/ProductItemVariantResponse"
-        other:
-          type: object
-          additionalProperties:
-            type: object
-          writeOnly: true
-    GenericApiResponsePageResponseCatalogueProductItemResponse:
-      type: object
-      properties:
-        success:
-          type: boolean
-        data:
-          $ref: "#/components/schemas/PageResponseCatalogueProductItemResponse"
-        error:
-          $ref: "#/components/schemas/ErrorBody"
-        timestamp:
-          type: string
-          format: date-time
-    PageResponseCatalogueProductItemResponse:
-      type: object
-      properties:
-        items:
-          type: array
-          items:
-            $ref: "#/components/schemas/CatalogueProductItemResponse"
-        page:
-          type: integer
-          format: int32
-        size:
-          type: integer
-          format: int32
-        total:
-          type: integer
-          format: int64
-        pages:
-          type: integer
-          format: int32
-        summary:
-          type: object
-          additionalProperties:
-            type: object
-        truncated:
-          type: boolean
     CategoryItemResponse:
       type: object
       properties:

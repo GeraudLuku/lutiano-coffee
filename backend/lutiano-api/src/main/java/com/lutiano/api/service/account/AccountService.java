@@ -24,6 +24,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import com.lutiano.api.repository.account.AccountRepository;
+import com.lutiano.api.repository.notification.DeviceTokenRepository;
 import com.lutiano.api.utils.Enums;
 import com.lutiano.api.definitions.enums.StaffActivity;
 
@@ -43,9 +44,12 @@ public class AccountService {
   private final OtpService otp;
   private final ImageStorage images;
   private final AuditService audit;
+  private final DeviceTokenRepository devices;
 
-  public AccountService(AccountRepository account, StaffRepository staff, AuthService auth, TokenService tokens, OtpService otp, ImageStorage images, AuditService audit) {
+  public AccountService(AccountRepository account, StaffRepository staff, AuthService auth, TokenService tokens, OtpService otp, ImageStorage images, AuditService audit,
+                        DeviceTokenRepository devices) {
     this.account = account; this.staff = staff; this.auth = auth; this.tokens = tokens; this.otp = otp; this.images = images; this.audit = audit;
+    this.devices = devices;
   }
 
   /** Changes the name and/or the language (fr or en); what is left out stays as it is. */
@@ -96,6 +100,7 @@ public class AccountService {
   public Map<String, Object> signOutEverywhere(Actor me, String role) {
     Instant now = Instant.now().truncatedTo(ChronoUnit.SECONDS);   // token times are whole seconds: the new token is not older than this
     account.revokeTokensBefore(me.id(), Timestamp.from(now));
+    devices.forgetUser(me.id());
     TokenService.IssuedToken token = tokens.issue(me.id(), role);
     audit.log(me, "SESSIONS_REVOKED", "staff_user", me.id(), "signed out of every other device");
     Map<String, Object> out = new LinkedHashMap<>();

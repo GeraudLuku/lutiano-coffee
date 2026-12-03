@@ -3,6 +3,7 @@ package com.lutiano.api.service.customer;
 import org.springframework.http.HttpStatus;
 import com.lutiano.api.exception.ApiException;
 import com.lutiano.api.repository.account.AccountRepository;
+import com.lutiano.api.repository.notification.DeviceTokenRepository;
 import com.lutiano.api.service.audit.AuditService;
 import com.lutiano.api.service.auth.TokenService;
 import com.lutiano.api.models.response.PageResponse;
@@ -50,11 +51,13 @@ public class CustomerProfileService {
   private final ImageStorage images;
   private final AuditService audit;
   private final CustomerAuthCodes codes;
+  private final DeviceTokenRepository devices;
 
   public CustomerProfileService(CustomerAccountRepository customers, PointsRepository points, AccountRepository account, OtpService otp, TokenService tokens,
-                                PasswordEncoder encoder, StringRedisTemplate redis, ImageStorage images, AuditService audit, CustomerAuthCodes codes) {
+                                PasswordEncoder encoder, StringRedisTemplate redis, ImageStorage images, AuditService audit, CustomerAuthCodes codes,
+                                DeviceTokenRepository devices) {
     this.customers = customers; this.points = points; this.account = account; this.otp = otp; this.tokens = tokens; this.encoder = encoder;
-    this.redis = redis; this.images = images; this.audit = audit; this.codes = codes;
+    this.redis = redis; this.images = images; this.audit = audit; this.codes = codes; this.devices = devices;
   }
 
   /** What the app shows about the signed-in customer. The password hash never leaves the server. */
@@ -136,6 +139,7 @@ public class CustomerProfileService {
   /** Signs out every other device: older tokens stop working and this device gets a fresh one. */
   public Map<String, Object> signOutEverywhere(Actor me) {
     customers.revokeSessions(me.id(), wholeSecondNow());
+    devices.forgetUser(me.id());
     TokenService.IssuedToken token = tokens.issueCustomer(me.id());
     audit.log(me, "SESSIONS_REVOKED", "customer", me.id(), "signed out of every other device");
     return Map.of("token", token.value(), "expiresAt", token.expiresAt().toString());

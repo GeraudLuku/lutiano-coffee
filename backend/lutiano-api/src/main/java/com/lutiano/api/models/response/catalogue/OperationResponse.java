@@ -9,6 +9,7 @@ import java.util.Map;
 
 public record OperationResponse(
     String address,
+    String category,
     String city,
     String code,
     Object description,

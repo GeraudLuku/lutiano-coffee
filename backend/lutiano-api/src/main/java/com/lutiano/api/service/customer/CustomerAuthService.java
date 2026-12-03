@@ -1,5 +1,6 @@
 package com.lutiano.api.service.customer;
 
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
 import com.lutiano.api.exception.ApiException;
 import com.lutiano.api.service.audit.AuditService;
@@ -23,6 +24,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import com.lutiano.api.repository.customer.CustomerAccountRepository;
+import com.lutiano.api.models.request.customer.CheckoutRequest;
 import com.lutiano.api.models.request.customer.SignUpRequest;
 
 /**
@@ -60,7 +62,7 @@ public class CustomerAuthService {
   public Map<String, Object> signUp(SignUpRequest in) {
     String phone = Phones.require(in.phone(), "Phone");
     String name = Validate.text(in.fullName(), "Full name", 150);
-    if (!Boolean.TRUE.equals(in.acceptTerms())) throw new ApiException(HttpStatus.BAD_REQUEST, "Accept the Terms of Service and the Privacy Policy to create an account.", "msg.accept_the_terms_of_service_and_the");
+    requireTerms(in.acceptTerms());
     String language = Validate.language(in.language(), "fr");
     String email = blank(in.email()) ? "" : Validate.email(in.email());
     String hash = "";
@@ -80,8 +82,7 @@ public class CustomerAuthService {
   @Transactional
   public Map<String, Object> verifySignUp(String rawPhone, String code, String client) {
     String phone = Phones.require(rawPhone, "Phone");
-    Map<Object, Object> pending = redis.opsForHash().entries("csignup:" + phone);
-    if (pending.isEmpty()) throw new ApiException(HttpStatus.BAD_REQUEST, "This code has expired, or none was requested. Ask for a new one.", "msg.this_code_has_expired_or_none_was");
+    Map<Object, Object> pending = pendingOrThrow("csignup:" + phone);
     otp.verify(SIGNUP, phone, code);
     String name = (String) pending.get("name"), email = emptyToNull((String) pending.get("email")), hash = emptyToNull((String) pending.get("hash")), language = (String) pending.get("language");
     Map<String, Object> existing = customers.byPhone(phone).orElse(null);
@@ -172,6 +173,61 @@ public class CustomerAuthService {
     audit.log(actor(id, phone, (String) c.get("full_name")), "PASSWORD_RESET", "customer", id);
   }
 
+  // ----- checkout: a guest orders with a first name and a phone number, the number proven by an SMS code -----
+
+  /** The version of the terms the customer accepts at checkout. A change to the terms text is a new version. */
+  public static final String TERMS_VERSION = "1";
+  private static final String CHECKOUT_PENDING = "ccheckout:";
+
+  /**
+   * Sends the checkout code. The answer and the message are the same for a known and an unknown number, so checkout cannot be
+   * used to find out who has an account. The details wait in Redis until the code is entered.
+   */
+  public Map<String, Object> checkoutRequest(CheckoutRequest in) {
+    String phone = Phones.require(in.phone(), "Phone");
+    String name = Validate.text(in.firstName(), "First name", 150);
+    requireTerms(in.acceptTerms());
+    String language = Validate.language(in.language(), "fr");
+    String key = CHECKOUT_PENDING + phone;
+    redis.opsForHash().putAll(key, Map.of("name", name, "language", language));
+    redis.expire(key, PENDING_TTL);
+    sendCode(OtpService.CUSTOMER_CHECKOUT, phone, null, name, phone, language);
+    return sent();
+  }
+
+  /**
+   * Checks the code, then signs the customer in. A new number gets a new account with the typed first name. A known number is signed
+   * in as it is: its name, email, password and language are never changed here. A code works once, so two verifies cannot both
+   * succeed, and the unique phone number stops a duplicate account even if two requests race.
+   */
+  @Transactional
+  public Map<String, Object> verifyCheckout(String rawPhone, String code, String client) {
+    String phone = Phones.require(rawPhone, "Phone");
+    Map<Object, Object> pending = pendingOrThrow(CHECKOUT_PENDING + phone);
+    otp.verify(OtpService.CUSTOMER_CHECKOUT, phone, code);
+    redis.delete(CHECKOUT_PENDING + phone);
+    String id = checkoutAccount(phone, (String) pending.get("name"), (String) pending.get("language"));
+    customers.markCheckoutVerified(id, TERMS_VERSION);
+    return session(id, client);
+  }
+
+  /** The account for a verified number: the existing one (if it is active), or a new one. */
+  private String checkoutAccount(String phone, String name, String language) {
+    Map<String, Object> existing = customers.byPhone(phone).orElse(null);
+    if (existing != null) {
+      if (!"ACTIVE".equals(existing.get("status"))) throw new ApiException(HttpStatus.CONFLICT, "This account is suspended. Contact the LUTIANO team.", "msg.this_account_is_suspended_contact_the_lutiano");
+      return (String) existing.get("id");
+    }
+    String id = UUID.randomUUID().toString();
+    try {
+      customers.insertRegistered(id, references.plain("CU", "customer_code_seq"), name, phone, null, null, language);
+      return id;
+    } catch (DuplicateKeyException e) {
+      // another request for the same number created the account first
+      return customers.byPhone(phone).map(c -> (String) c.get("id")).orElseThrow(() -> e);
+    }
+  }
+
   // ----- shared -----
 
   /** Starts a session: a token for the customer and their profile. */
@@ -196,6 +252,18 @@ public class CustomerAuthService {
   private Map<String, Object> sent() { return Map.of("status", "sent", "resendAfterSeconds", otp.cooldownSeconds()); }
 
   static Actor actor(String id, String phone, String name) { return new Actor(id, phone, name, Roles.CUSTOMER); }
+
+  /** The form waiting for its code under this key (a sign-up or a checkout). Throws when it has expired or was never sent. */
+  private Map<Object, Object> pendingOrThrow(String key) {
+    Map<Object, Object> pending = redis.opsForHash().entries(key);
+    if (pending.isEmpty()) throw new ApiException(HttpStatus.BAD_REQUEST, "This code has expired, or none was requested. Ask for a new one.", "msg.this_code_has_expired_or_none_was");
+    return pending;
+  }
+
+  /** The terms of service and privacy policy must be accepted to create an account. */
+  private static void requireTerms(Boolean accepted) {
+    if (!Boolean.TRUE.equals(accepted)) throw new ApiException(HttpStatus.BAD_REQUEST, "Accept the Terms of Service and the Privacy Policy to create an account.", "msg.accept_the_terms_of_service_and_the");
+  }
 
   /** A failure to send is not shown, so an unknown number and a known one look the same. */
   private static void quietly(Runnable r) {

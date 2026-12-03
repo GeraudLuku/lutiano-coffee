@@ -9,7 +9,6 @@ import java.util.List;
 import java.util.Map;
 import com.lutiano.api.utils.Periods;
 import com.lutiano.api.utils.Rows;
-import com.lutiano.api.utils.Validate;
 import org.springframework.stereotype.Service;
 import java.sql.Timestamp;
 import com.lutiano.api.repository.reports.ReportRepository;

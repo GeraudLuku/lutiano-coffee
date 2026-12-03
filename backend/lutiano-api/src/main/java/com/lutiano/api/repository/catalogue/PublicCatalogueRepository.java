@@ -1,5 +1,9 @@
 package com.lutiano.api.repository.catalogue;
 
+import java.sql.Time;
+import java.time.LocalTime;
+import java.time.ZonedDateTime;
+import java.util.Objects;
 import java.util.ArrayList;
 import com.lutiano.api.utils.Candidates;
 import com.lutiano.api.models.response.PageResponse;
@@ -24,7 +28,16 @@ public class PublicCatalogueRepository {
       " from product p";
   private static final String MENU_RULE = "p.kind<>'VARIANT' and p.active=true and (p.kind<>'PARENT' or exists (select 1 from product v where v.parent_id=p.id and v.active=true))" +
       " and exists (select 1 from product_category c where c.name=p.category and c.active=true)";
-  private static final String OPERATION = "select o.id,o.name,o.code,o.type,o.address,o.description,o.image_url,o.city,o.region,o.latitude,o.longitude from operation o";
+  private static final String OPERATION_COLUMNS = "o.id,o.name,o.code,o.type,o.address,o.description,o.image_url,o.city,o.region,o.latitude,o.longitude,o.category";
+  private static final String OPERATION = "select " + OPERATION_COLUMNS + " from operation o";
+  /** Great-circle distance in metres from the point (latitude ?, longitude ?) to the location; null when the location has no position. */
+  private static final String DISTANCE_M = "round(6371000*2*asin(sqrt(power(sin(radians(o.latitude-?)/2),2)+cos(radians(?))*cos(radians(o.latitude))*power(sin(radians(o.longitude-?)/2),2))))";
+
+  /**
+   * A search of the sales locations: free text, the point distances are measured from (null for none), one category, only those open
+   * now, and whether to list the nearest first (otherwise by name). {@code now} is the Douala time the open check uses.
+   */
+  public record OperationSearch(String q, Double lat, Double lng, String category, boolean openOnly, boolean byDistance, ZonedDateTime now) {}
   private final JdbcTemplate db;
 
   public PublicCatalogueRepository(JdbcTemplate db) { this.db = db; }
@@ -35,6 +48,21 @@ public class PublicCatalogueRepository {
 
   public PageResponse<Map<String, Object>> products(String category, Candidates text, PageRequest req) {
     return new SqlFilter(MENU).and(MENU_RULE).and("p.category=?", category).searchIds(text, "p.id").page(db, "order by p.sort_order, p.name, p.id", req);
+  }
+
+  /** The products that sold most at one location over the last 30 days, most sold first. A size counts toward its group. */
+  public PageResponse<Map<String, Object>> popular(String operationId, PageRequest req) {
+    String sold = "select coalesce(v.parent_id,v.id) product_id, sum(l.quantity) sold from sale_line l join sale s on s.id=l.sale_id" +
+        " join product v on v.id=l.product_id where s.operation_id=? and s.created_at >= NOW() - INTERVAL 30 DAY group by coalesce(v.parent_id,v.id)";
+    Long total = db.queryForObject("select count(*) from (" + sold + ") ranked", Long.class, operationId);
+    List<String> ids = db.queryForList(sold + " order by sold desc, product_id limit ? offset ?", operationId, req.size(), req.offset())
+        .stream().map(r -> (String) r.get("product_id")).toList();
+    if (ids.isEmpty()) return PageResponse.of(List.of(), req, total == null ? 0 : total);
+    String in = String.join(",", ids.stream().map(i -> "?").toList());
+    Map<String, Map<String, Object>> byId = new HashMap<>();
+    for (Map<String, Object> p : db.queryForList(MENU + " where p.id in (" + in + ") and " + MENU_RULE, ids.toArray())) byId.put((String) p.get("id"), p);
+    // the sales order, not the menu's: the most sold first, skipping any no longer on the menu
+    return PageResponse.of(ids.stream().map(byId::get).filter(Objects::nonNull).toList(), req, total == null ? 0 : total);
   }
 
   public Optional<Map<String, Object>> product(String id) {
@@ -63,8 +91,16 @@ public class PublicCatalogueRepository {
 
   // ----- sales locations -----
 
-  public PageResponse<Map<String, Object>> operations(String q, PageRequest req) {
-    return new SqlFilter(OPERATION).and("o.active=true").search(q, "o.name", "o.city", "o.address").page(db, "order by o.name, o.id", req);
+  /** The active locations matching the search, each with its distance_m (null without a position). Open-now is joined on today's hours. */
+  public PageResponse<Map<String, Object>> operations(OperationSearch s, PageRequest req) {
+    LocalTime t = s.now().toLocalTime();
+    SqlFilter f = new SqlFilter("select " + OPERATION_COLUMNS + "," + DISTANCE_M + " distance_m from operation o" +
+        " left join operation_hours h on h.operation_id=o.id and h.weekday=? and ? >= h.opens and ? < h.closes",
+        s.lat(), s.lat(), s.lng(), s.now().getDayOfWeek().getValue(), Time.valueOf(t), Time.valueOf(t));
+    f.and("o.active=true").search(s.q(), "o.name", "o.city", "o.address").and("o.category=?", s.category());
+    // a location with no hours counts as open (see PublicCatalogueService.openAt)
+    if (s.openOnly()) f.and("(h.operation_id is not null or not exists (select 1 from operation_hours x where x.operation_id=o.id))");
+    return f.page(db, s.byDistance() ? "order by distance_m is null, distance_m, o.name, o.id" : "order by o.name, o.id", req);
   }
 
   public Optional<Map<String, Object>> operation(String id) { return db.queryForList(OPERATION + " where o.id=? and o.active=true", id).stream().findFirst(); }

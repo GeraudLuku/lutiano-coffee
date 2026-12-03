@@ -3,7 +3,6 @@ package com.lutiano.api.security;
 import org.springframework.http.HttpStatus;
 import com.lutiano.api.exception.ApiException;
 import java.time.Instant;
-import com.lutiano.api.utils.Validate;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Component;

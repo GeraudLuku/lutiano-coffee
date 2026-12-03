@@ -6,15 +6,12 @@ import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.time.Duration;
 import java.util.HexFormat;
-import java.util.List;
 import java.util.Map;
-import com.lutiano.api.utils.Validate;
 import com.lutiano.api.service.notification.NotificationService;
 import com.lutiano.api.proxy.SmsUtil;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 import java.security.NoSuchAlgorithmException;
 import com.lutiano.api.config.AppProperties;
 import com.lutiano.api.definitions.enums.SmsStatus;
@@ -26,6 +23,8 @@ import com.lutiano.api.definitions.enums.SmsStatus;
  */
 @Service
 public class OtpService {
+  /** The code that proves a phone number at checkout. Always limited per hour, even outside live mode. */
+  public static final String CUSTOMER_CHECKOUT = "customer-checkout";
   private static final SecureRandom RANDOM = new SecureRandom();
 
   private final StringRedisTemplate redis;
@@ -58,8 +57,9 @@ public class OtpService {
     }
     Long asked = redis.opsForValue().increment(hourKey);
     if (asked != null && asked == 1) redis.expire(hourKey, Duration.ofHours(1));
-    // The hourly limit protects the SMS budget, so it applies only when messages really go out.
-    if (sms.isLive() && asked != null && asked > maxPerHour) throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "Too many codes were requested. Try again in an hour.", "msg.too_many_codes_were_requested_try_again");
+    // The hourly limit protects the SMS budget, so it applies only when messages really go out. Checkout codes are always limited,
+    // so a dev or test server cannot be used to flood a number.
+    if ((sms.isLive() || CUSTOMER_CHECKOUT.equals(purpose)) && asked != null && asked > maxPerHour) throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "Too many codes were requested. Try again in an hour.", "msg.too_many_codes_were_requested_try_again");
     String code = code();
     redis.opsForHash().putAll(key, Map.of("h", hash(purpose, subject, code), "a", "0"));
     redis.expire(key, ttl);
@@ -85,8 +85,11 @@ public class OtpService {
     boolean devAccepted = !sms.isLive() && !devCode.isBlank() && devCode.equals(given);
     if (!devAccepted && !MessageDigest.isEqual(stored.toString().getBytes(StandardCharsets.UTF_8), hash(purpose, subject, given).getBytes(StandardCharsets.UTF_8)))
       throw new ApiException(HttpStatus.BAD_REQUEST, "That code is not correct. " + Math.max(maxAttempts - (attempts == null ? 0 : attempts), 0) + " tries left.", "msg.that_code_is_not_correct_tries_left", String.valueOf(Math.max(maxAttempts - (attempts == null ? 0 : attempts), 0)));
-    // The code is spent, so the next sign-in may ask for a new one straight away.
-    redis.delete(List.of(key, key("cd", purpose, subject)));
+    // The code is spent. The delete decides the winner: of two concurrent verifies with the right code, only the one that
+    // removes the key succeeds, so a code cannot be used twice.
+    if (!Boolean.TRUE.equals(redis.delete(key))) throw new ApiException(HttpStatus.BAD_REQUEST, "This code has expired, or none was requested. Ask for a new one.", "msg.this_code_has_expired_or_none_was");
+    // the next sign-in may ask for a new code straight away
+    redis.delete(key("cd", purpose, subject));
   }
 
   private String code() {

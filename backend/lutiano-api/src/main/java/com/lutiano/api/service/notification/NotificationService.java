@@ -9,7 +9,6 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.function.Supplier;
 import com.lutiano.api.utils.Phones;
-import com.lutiano.api.utils.Validate;
 import com.lutiano.api.service.notification.NotificationCatalog.Event;
 import com.lutiano.api.proxy.SmsUtil;
 import org.slf4j.Logger;

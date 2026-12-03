@@ -11,6 +11,7 @@ import java.util.Map;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.springframework.core.task.SyncTaskExecutor;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.web.server.ResponseStatusException;
@@ -36,7 +37,7 @@ class InAppNotificationsTest {
     Flyway.configure().dataSource(maria.getJdbcUrl(), maria.getUsername(), maria.getPassword()).load().migrate();
     db = new JdbcTemplate(new DriverManagerDataSource(maria.getJdbcUrl(), maria.getUsername(), maria.getPassword()));
     repo = new AppNotificationRepository(db);
-    service = new InAppNotifications(repo, new PushSender(new DeviceTokenRepository(db), new org.springframework.core.task.SyncTaskExecutor(), new com.lutiano.api.config.AppProperties.Push("")), new DeviceTokenRepository(db));
+    service = new InAppNotifications(repo, new PushSender(new DeviceTokenRepository(db), new SyncTaskExecutor(), new AppProperties.Push("")), new DeviceTokenRepository(db));
   }
 
   @Test void theBrandPrefixOfAnSmsTextIsDropped() {
@@ -111,5 +112,13 @@ class InAppNotificationsTest {
     db.update("update app_notification set read_at=UTC_TIMESTAMP(), cleared_at=date_sub(UTC_TIMESTAMP(), interval 10 day) where recipient_id='rec6' and body='recent'");
     assertEquals(1, repo.purgeCleared(90));
     assertEquals(1, db.queryForObject("select count(*) from app_notification where recipient_id='rec6'", Integer.class));
+  }
+
+  @Test void aNewCustomerOrderReachesTheSellerEvenWhenSalesIsSwitchedOff() {
+    service.savePreference(actor("rec7"), "SALES", false, false);
+    service.record("rec7", NotificationCatalog.ORDER_PLACED, "LUTIANO: new order ORD-20261203-00001", "en", "customer_order", "22222222-2222-2222-2222-222222222222");
+    assertEquals(1, service.list(actor("rec7"), null, null, null, PageRequest.of(1, 10)).total());
+    var sales = service.preferences(actor("rec7")).stream().filter(r -> "SALES".equals(r.get("category"))).findFirst().orElseThrow();
+    assertEquals(List.of("ORDER_PLACED"), sales.get("always_on"));
   }
 }

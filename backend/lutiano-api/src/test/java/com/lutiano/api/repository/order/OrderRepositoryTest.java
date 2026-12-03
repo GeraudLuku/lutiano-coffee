@@ -31,7 +31,7 @@ class OrderRepositoryTest {
   }
 
   private static String order(String id, String customer, String op) {
-    repo.insert(id, "ORD-" + id, customer, op, 1000, null, "key-" + id);
+    repo.insert(id, "ORD-" + id, customer, op, 1000, null, "key-" + id, "1234");
     repo.insertLine(id, 1, "p1", "Latte", 1000, 0, 1);
     return id;
   }

@@ -9,6 +9,7 @@ import com.lutiano.api.utils.Periods;
 import com.lutiano.api.utils.Rows;
 import com.lutiano.api.utils.Validate;
 import com.lutiano.api.repository.operation.OperationRepository;
+import com.lutiano.api.service.operation.OperationService;
 import com.lutiano.api.service.operation.QrCodeService;
 import com.lutiano.api.service.search.SearchPrincipal;
 import com.lutiano.api.service.search.SearchService;
@@ -20,6 +21,7 @@ import java.util.List;
 import java.util.Map;
 import org.springframework.stereotype.Service;
 import com.lutiano.api.repository.catalogue.PublicCatalogueRepository;
+import com.lutiano.api.repository.catalogue.PublicCatalogueRepository.OperationSearch;
 
 /** The public menu and sales locations, shaped for the Customer app (sizes and add-ons attached, "open now" worked out). */
 @Service
@@ -56,10 +58,30 @@ public class PublicCatalogueService {
     }
   }
 
+  /** The products that sold most at a location over the last 30 days, each saying whether it can be had there now. */
+  public PageResponse<Map<String, Object>> popular(String operationId, PageRequest req) {
+    String id = Validate.id(operationId, "Sales location");
+    repo.operation(id).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Sales location not found.", "msg.sales_location_not_found"));
+    PageResponse<Map<String, Object>> page = repo.popular(id, req);
+    attach(page.items());
+    Map<String, Boolean> available = repo.availability(id, page.items().stream().map(p -> (String) p.get("id")).toList());
+    page.items().forEach(p -> p.put("available", available.getOrDefault((String) p.get("id"), false)));
+    return page;
+  }
+
   // ----- sales locations -----
 
-  public PageResponse<Map<String, Object>> operations(String q, PageRequest req) {
-    PageResponse<Map<String, Object>> page = repo.operations(q, req);
+  /**
+   * The active locations. lat and lng go together and give each one's distance_m; sort "distance" lists the nearest first, anything else by
+   * name; category is CAFE, RESTAURANT or OTHER; open true keeps only the locations open now (false or missing keeps all).
+   */
+  public PageResponse<Map<String, Object>> operations(String q, Double lat, Double lng, String category, Boolean open, String sort, PageRequest req) {
+    if ((lat == null) != (lng == null)) throw new ApiException(HttpStatus.BAD_REQUEST, "Send both latitude and longitude.", "msg.send_both_latitude_and_longitude");
+    if (lat != null && (Math.abs(lat) > 90 || Math.abs(lng) > 180)) throw new ApiException(HttpStatus.BAD_REQUEST, "The position is not on Earth.", "msg.the_position_is_not_on_earth");
+    boolean byDistance = "distance".equals(sort);
+    if (byDistance && lat == null) throw new ApiException(HttpStatus.BAD_REQUEST, "Sorting by distance needs a position.", "msg.sorting_by_distance_needs_a_position");
+    String cat = category == null || category.isBlank() ? null : Validate.oneOf(category, "Category", OperationService.CATEGORIES);
+    PageResponse<Map<String, Object>> page = repo.operations(new OperationSearch(q, lat, lng, cat, Boolean.TRUE.equals(open), byDistance, ZonedDateTime.now(Periods.DOUALA)), req);
     page.items().forEach(o -> o.put("open_now", openNow(operations.hours((String) o.get("id")))));
     return page;
   }

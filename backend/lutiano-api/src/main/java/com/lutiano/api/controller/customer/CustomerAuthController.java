@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.*;
 import com.lutiano.api.service.customer.ClientAddress;
 import com.lutiano.api.service.customer.CustomerAuthService;
 import com.lutiano.api.service.customer.CustomerSocialService;
+import com.lutiano.api.models.request.customer.CheckoutRequest;
 import com.lutiano.api.models.request.customer.CustomerLoginRequest;
 import com.lutiano.api.models.request.customer.CustomerResetPasswordRequest;
 import com.lutiano.api.models.request.customer.PhoneCodeRequest;
@@ -57,6 +58,20 @@ public class CustomerAuthController {
   public ResponseEntity<GenericApiResponse<Map<String, Object>>> verifyCode(@RequestBody PhoneCodeRequest body, HttpServletRequest req) {
     limit(req);
     return Responses.ok(service.verifyCode(body.phone(), body.code(), client(req)));
+  }
+
+  /** Sends the checkout code; answers the same for every number, registered or not. */
+  @PostMapping("/checkout/request")
+  public ResponseEntity<GenericApiResponse<Map<String, Object>>> checkoutRequest(@RequestBody CheckoutRequest body, HttpServletRequest req) {
+    limit(req);
+    return Responses.accepted(service.checkoutRequest(body));
+  }
+
+  /** The code at checkout: signs the customer in, creating the account for a new number. */
+  @PostMapping("/checkout/verify")
+  public ResponseEntity<GenericApiResponse<Map<String, Object>>> checkoutVerify(@RequestBody PhoneCodeRequest body, HttpServletRequest req) {
+    limit(req);
+    return Responses.ok(service.verifyCheckout(body.phone(), body.code(), client(req)));
   }
 
   @PostMapping("/login")

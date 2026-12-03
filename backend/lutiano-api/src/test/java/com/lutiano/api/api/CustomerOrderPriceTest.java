@@ -1,5 +1,7 @@
 package com.lutiano.api.api;
 
+import com.lutiano.api.service.order.PickupCodeAttempts;
+
 import com.fasterxml.jackson.databind.JsonNode;
 import org.junit.jupiter.api.Test;
 
@@ -11,6 +13,7 @@ import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -39,9 +42,10 @@ class CustomerOrderPriceTest extends ApiIntegrationTest {
 
     mvc.perform(post(API + "/seller/orders/" + orderId + "/accept").header("Authorization", "Bearer " + seller)).andExpect(status().isOk());
     mvc.perform(post(API + "/seller/orders/" + orderId + "/ready").header("Authorization", "Bearer " + seller)).andExpect(status().isOk());
+    String pickup = placed.path("pickup_code").asText();
     setEspressoPrice(admin, 3_000);
     try {
-      mvc.perform(withJson(post(API + "/seller/orders/" + orderId + "/collect").header("Authorization", "Bearer " + seller), Map.of("cashReceivedXaf", 10_000)))
+      mvc.perform(withJson(post(API + "/seller/orders/" + orderId + "/collect").header("Authorization", "Bearer " + seller), Map.of("cashReceivedXaf", 10_000, "pickupCode", pickup)))
           .andExpect(status().isOk());
 
       JsonNode collected = order(customer, orderId);
@@ -52,9 +56,14 @@ class CustomerOrderPriceTest extends ApiIntegrationTest {
       assertEquals(4_000, sale.path("total_xaf").asLong(), "the sale is recorded at the placed price");
       assertEquals(2_000, sale.path("lines").get(0).path("unit_price_xaf").asLong(), "the sale line keeps the placed unit price");
 
-      mvc.perform(withJson(post(API + "/seller/orders/" + orderId + "/collect").header("Authorization", "Bearer " + seller), Map.of("cashReceivedXaf", 5_000)))
+      mvc.perform(withJson(post(API + "/seller/orders/" + orderId + "/collect").header("Authorization", "Bearer " + seller), Map.of("cashReceivedXaf", 5_000, "pickupCode", pickup)))
           .andExpect(status().isConflict());
       assertEquals(saleId, order(customer, orderId).path("sale_id").asText(), "a repeated hand-over records no second sale");
+
+      JsonNode popular = body(mvc.perform(get(API + "/public/products/popular?operationId=" + OPERATION)).andExpect(status().isOk()).andReturn()).path("data").path("items");
+      boolean soldHere = false;
+      for (JsonNode p : popular) soldHere |= ESPRESSO.equals(p.path("id").asText());
+      assertTrue(soldHere, "a product sold at this location in the last 30 days is popular there");
     } finally {
       setEspressoPrice(admin, 2_000);
     }
@@ -87,7 +96,8 @@ class CustomerOrderPriceTest extends ApiIntegrationTest {
       mvc.perform(withJson(put(API + "/addons/" + addon).header("Authorization", "Bearer " + admin),
               Map.of("name", "Test syrup", "priceXaf", 500, "sortOrder", 99, "active", true))).andExpect(status().isOk());
       try {
-        mvc.perform(withJson(post(API + "/seller/orders/" + orderId + "/collect").header("Authorization", "Bearer " + seller), Map.of("cashReceivedXaf", 10_000)))
+        mvc.perform(withJson(post(API + "/seller/orders/" + orderId + "/collect").header("Authorization", "Bearer " + seller),
+                Map.of("cashReceivedXaf", 10_000, "pickupCode", placed.path("pickup_code").asText())))
             .andExpect(status().isOk());
         JsonNode collected = order(customer, orderId);
         assertEquals(2 * (2_000 + 300), collected.path("total_xaf").asLong(), "the add-on keeps the price it was shown at");
@@ -102,6 +112,71 @@ class CustomerOrderPriceTest extends ApiIntegrationTest {
       mvc.perform(withJson(put(API + "/products/" + ESPRESSO + "/addons").header("Authorization", "Bearer " + admin), Map.of("addonIds", originalAddons)))
           .andExpect(status().isOk());
     }
+  }
+
+  @Test void handOverNeedsTheCodeTheCustomerShowsAndTheSellerDoesNotSeeIt() throws Exception {
+    String seller = staffToken("seller@lutiano.local");
+    String customer = newCustomer();
+    openShift(seller);
+
+    JsonNode placed = body(mvc.perform(withJson(post(API + "/customer/orders")
+            .header("Authorization", "Bearer " + customer).header("Idempotency-Key", UUID.randomUUID().toString()),
+            Map.of("operationId", OPERATION, "lines", List.of(Map.of("productId", ESPRESSO, "quantity", 1, "addonIds", List.of())))))
+        .andExpect(status().isCreated()).andReturn()).path("data");
+    String orderId = placed.path("id").asText();
+    String code = placed.path("pickup_code").asText();
+    assertTrue(code.matches("\\d{4}"), "the customer gets a four-digit pickup code");
+    assertTrue(placed.path("accept_by").isTextual() || placed.path("accept_by").isNumber(), "the customer sees by when the order must be accepted");
+
+    mvc.perform(post(API + "/seller/orders/" + orderId + "/accept").header("Authorization", "Bearer " + seller)).andExpect(status().isOk());
+    mvc.perform(post(API + "/seller/orders/" + orderId + "/ready").header("Authorization", "Bearer " + seller)).andExpect(status().isOk());
+
+    JsonNode forSeller = body(mvc.perform(get(API + "/seller/orders/" + orderId).header("Authorization", "Bearer " + seller)).andReturn()).path("data");
+    assertTrue(forSeller.path("pickup_code").isMissingNode() || forSeller.path("pickup_code").isNull(), "the seller asks for the code; it is not shown to them");
+
+    String wrong = code.equals("0000") ? "1111" : "0000";
+    mvc.perform(withJson(post(API + "/seller/orders/" + orderId + "/collect").header("Authorization", "Bearer " + seller), Map.of("cashReceivedXaf", 2_000, "pickupCode", wrong)))
+        .andExpect(status().isConflict());
+    mvc.perform(withJson(post(API + "/seller/orders/" + orderId + "/collect").header("Authorization", "Bearer " + seller), Map.of("cashReceivedXaf", 2_000)))
+        .andExpect(status().isConflict());
+    assertEquals("READY", order(customer, orderId).path("status").asText(), "a refused hand-over changes nothing");
+
+    mvc.perform(withJson(post(API + "/seller/orders/" + orderId + "/collect").header("Authorization", "Bearer " + seller), Map.of("cashReceivedXaf", 2_000, "pickupCode", code)))
+        .andExpect(status().isOk());
+    assertEquals("COLLECTED", order(customer, orderId).path("status").asText());
+  }
+
+  @Test void aPickupCodeLocksAfterFiveWrongTriesUntilAnOverrideGivesAReason() throws Exception {
+    String seller = staffToken("seller@lutiano.local");
+    String admin = staffToken("admin@lutiano.local");
+    String customer = newCustomer();
+    openShift(seller);
+
+    JsonNode placed = body(mvc.perform(withJson(post(API + "/customer/orders")
+            .header("Authorization", "Bearer " + customer).header("Idempotency-Key", UUID.randomUUID().toString()),
+            Map.of("operationId", OPERATION, "lines", List.of(Map.of("productId", ESPRESSO, "quantity", 1, "addonIds", List.of())))))
+        .andExpect(status().isCreated()).andReturn()).path("data");
+    String orderId = placed.path("id").asText();
+    String code = placed.path("pickup_code").asText();
+    String wrong = code.equals("0000") ? "1111" : "0000";
+    mvc.perform(post(API + "/seller/orders/" + orderId + "/accept").header("Authorization", "Bearer " + seller)).andExpect(status().isOk());
+    mvc.perform(post(API + "/seller/orders/" + orderId + "/ready").header("Authorization", "Bearer " + seller)).andExpect(status().isOk());
+
+    for (int i = 0; i < PickupCodeAttempts.LOCK_AFTER; i++)
+      mvc.perform(withJson(post(API + "/seller/orders/" + orderId + "/collect").header("Authorization", "Bearer " + seller), Map.of("cashReceivedXaf", 2_000, "pickupCode", wrong)))
+          .andExpect(status().isConflict());
+    mvc.perform(withJson(post(API + "/seller/orders/" + orderId + "/collect").header("Authorization", "Bearer " + seller), Map.of("cashReceivedXaf", 2_000, "pickupCode", code)))
+        .andExpect(status().isConflict());
+    assertEquals("READY", order(customer, orderId).path("status").asText(), "a locked order is not handed over on the code alone");
+
+    mvc.perform(withJson(post(API + "/seller/orders/" + orderId + "/collect").header("Authorization", "Bearer " + seller),
+            Map.of("cashReceivedXaf", 2_000, "overrideReason", "Customer lost the code; checked the phone number")))
+        .andExpect(status().isOk());
+    assertEquals("COLLECTED", order(customer, orderId).path("status").asText());
+
+    JsonNode forAdmin = body(mvc.perform(get(API + "/orders/" + orderId).header("Authorization", "Bearer " + admin)).andReturn()).path("data");
+    assertEquals("Customer lost the code; checked the phone number", forAdmin.path("pickup_override_reason").asText(), "admin sees why the code was skipped");
+    assertEquals(PickupCodeAttempts.LOCK_AFTER, forAdmin.path("pickup_attempts").asInt());
   }
 
   private String newCustomer() throws Exception {

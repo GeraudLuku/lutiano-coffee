@@ -72,4 +72,37 @@ class CoreLocalizationsFr extends CoreLocalizations {
 
   @override
   String get themeDark => 'Sombre';
+
+  @override
+  String get updateSoftTitle => 'Une nouvelle version est disponible';
+
+  @override
+  String updateSoftBody(String appName) {
+    return 'Mettez à jour $appName pour profiter des dernières améliorations.';
+  }
+
+  @override
+  String get updateForcedTitle => 'Une mise à jour est nécessaire';
+
+  @override
+  String updateForcedBody(String appName) {
+    return 'Mettez à jour $appName pour continuer à l’utiliser.';
+  }
+
+  @override
+  String get updateMaintenanceTitle => 'Nous revenons très vite';
+
+  @override
+  String updateMaintenanceBody(String appName) {
+    return '$appName est momentanément indisponible. Réessayez dans quelques minutes.';
+  }
+
+  @override
+  String get updateNow => 'Mettre à jour';
+
+  @override
+  String get updateLater => 'Plus tard';
+
+  @override
+  String get updateCheckAgain => 'Réessayer';
 }

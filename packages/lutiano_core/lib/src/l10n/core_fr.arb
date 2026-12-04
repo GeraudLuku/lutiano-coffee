@@ -26,5 +26,17 @@
   "themeTitle": "Apparence",
   "themeSystem": "Comme le téléphone",
   "themeLight": "Clair",
-  "themeDark": "Sombre"
+  "themeDark": "Sombre",
+  "updateSoftTitle": "Une nouvelle version est disponible",
+  "updateSoftBody": "Mettez à jour {appName} pour profiter des dernières améliorations.",
+  "@updateSoftBody": {"placeholders": {"appName": {"type": "String"}}},
+  "updateForcedTitle": "Une mise à jour est nécessaire",
+  "updateForcedBody": "Mettez à jour {appName} pour continuer à l’utiliser.",
+  "@updateForcedBody": {"placeholders": {"appName": {"type": "String"}}},
+  "updateMaintenanceTitle": "Nous revenons très vite",
+  "updateMaintenanceBody": "{appName} est momentanément indisponible. Réessayez dans quelques minutes.",
+  "@updateMaintenanceBody": {"placeholders": {"appName": {"type": "String"}}},
+  "updateNow": "Mettre à jour",
+  "updateLater": "Plus tard",
+  "updateCheckAgain": "Réessayer"
 }

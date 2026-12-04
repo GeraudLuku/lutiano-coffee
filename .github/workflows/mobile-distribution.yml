@@ -1,11 +1,13 @@
-name: mobile-distribution-develop
+name: mobile
 
-# Builds the Android APKs for the seller and customer apps and sends them to
-# Firebase App Distribution. Runs on pushes to develop that touch the apps.
+# Checks, then builds the seller and customer Android apps for the branch:
+# - develop: an APK sent to Firebase App Distribution (testers). No Shorebird.
+# - main: a Shorebird release (AAB) uploaded to Google Play. Never sent to testers, and never sent to Shorebird from develop.
+# Runs on pushes to develop or main that touch the apps.
 
 on:
   push:
-    branches: [develop]
+    branches: [develop, main]
     paths:
       - 'apps/seller-app/**'
       - 'apps/customer-app/**'
@@ -25,11 +27,12 @@ permissions:
 
 env:
   FLUTTER_VERSION: '3.50.0'
-  BUILD_NUMBER: ${{ github.run_number }}
-  LUTIANO_API: 'https://test-api.lutiano.com/api/v1'
-  LUTIANO_TERMS_URL: 'https://lutiano.com/terms'
-  LUTIANO_PRIVACY_URL: 'https://lutiano.com/privacy'
-  LUTIANO_LICENSES_URL: 'https://lutiano.com/licenses'
+  # Repository variables (Settings → Secrets and variables → Actions → Variables), not hardcoded here.
+  LUTIANO_API_TEST: ${{ vars.LUTIANO_API_TEST }}
+  LUTIANO_API_PRODUCTION: ${{ vars.LUTIANO_API_PRODUCTION }}
+  LUTIANO_TERMS_URL: ${{ vars.LUTIANO_TERMS_URL }}
+  LUTIANO_PRIVACY_URL: ${{ vars.LUTIANO_PRIVACY_URL }}
+  LUTIANO_LICENSES_URL: ${{ vars.LUTIANO_LICENSES_URL }}
 
 jobs:
   plan:
@@ -50,12 +53,20 @@ jobs:
               M='{"include":[{"app":"seller-app","package":"com.lutiano.lutiano_seller"},{"app":"customer-app","package":"com.lutiano.lutiano_customer"}]}' ;;
           esac
           echo "matrix=$M" >> "$GITHUB_OUTPUT"
+
+      - name: Check the build variables are set
+        run: |
+          # Fails before any app is built, so a missing variable cannot ship an empty URL.
+          test -n "$LUTIANO_API_TEST" || { echo "Set the LUTIANO_API_TEST repository variable"; exit 1; }
+          test -n "$LUTIANO_TERMS_URL" || { echo "Set the LUTIANO_TERMS_URL repository variable"; exit 1; }
+          test -n "$LUTIANO_PRIVACY_URL" || { echo "Set the LUTIANO_PRIVACY_URL repository variable"; exit 1; }
+          test -n "$LUTIANO_LICENSES_URL" || { echo "Set the LUTIANO_LICENSES_URL repository variable"; exit 1; }
   android:
-    name: ${{ matrix.app }} APK
+    name: ${{ matrix.app }} ${{ github.ref_name }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     concurrency:
-      group: mobile-distribution-${{ matrix.app }}-${{ github.ref }}
+      group: mobile-${{ matrix.app }}-${{ github.ref }}
       cancel-in-progress: true
     needs: plan
     strategy:
@@ -64,8 +75,27 @@ jobs:
     env:
       APP_DIR: apps/${{ matrix.app }}
       APK: apps/${{ matrix.app }}/build/app/outputs/flutter-apk/app-release.apk
+      AAB: apps/${{ matrix.app }}/build/app/outputs/bundle/release/app-release.aab
+      SHOREBIRD_TOKEN: ${{ secrets.SHOREBIRD_TOKEN }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the build number counts every commit, and the version name comes from the release tags
+
+      - name: Work out the version from Git
+        run: |
+          # The version name is the latest release tag (v0.2.0 gives 0.2.0). The build number is the commit count, which only
+          # goes up, so every build installs over the one before it. The gate compares this number with the Remote Config policy.
+          TAG=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || true)
+          TAG=${TAG#v}
+          echo "BUILD_NAME=${TAG:-0.0.0}" >> "$GITHUB_ENV"
+          echo "BUILD_NUMBER=$(git rev-list --count HEAD)" >> "$GITHUB_ENV"
+
+      - name: Check the production API is set (main only)
+        if: github.ref == 'refs/heads/main'
+        run: |
+          # A store build must never talk to the test API, so main stops here until the variable exists.
+          test -n "${{ $LUTIANO_API_PRODUCTION }}" || { echo "Set the LUTIANO_API_PRODUCTION repository variable first"; exit 1; }
 
       - uses: actions/setup-java@v4
         with:
@@ -106,29 +136,66 @@ jobs:
           printf 'storeFile=upload-keystore.jks\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
             "$STORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > "$APP_DIR/android/key.properties"
 
-      - name: Build the release APK
+      - name: Check the app (analyze and test)
         working-directory: ${{ env.APP_DIR }}
         run: |
           flutter pub get
-          flutter build apk --release --build-number=${{ env.BUILD_NUMBER }} --dart-define=LUTIANO_API=${{ env.LUTIANO_API }} --dart-define=LUTIANO_TERMS_URL=${{ env.LUTIANO_TERMS_URL }} --dart-define=LUTIANO_PRIVACY_URL=${{ env.LUTIANO_PRIVACY_URL }} --dart-define=LUTIANO_LICENSES_URL=${{ env.LUTIANO_LICENSES_URL }}
+          flutter analyze
+          flutter test
 
-      - name: Upload to Firebase App Distribution
+      - name: Build and send the develop APK to testers
+        if: github.ref != 'refs/heads/main'
+        working-directory: ${{ env.APP_DIR }}
         env:
           SERVICE_ACCOUNT_B64: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_B64 }}
           TESTER_GROUP: ${{ vars.FIREBASE_TESTER_GROUP || 'testers' }}
         run: |
+          flutter build apk --release --build-name=$BUILD_NAME --build-number=$BUILD_NUMBER --dart-define=LUTIANO_API=$LUTIANO_API_TEST --dart-define=LUTIANO_TERMS_URL=$LUTIANO_TERMS_URL --dart-define=LUTIANO_PRIVACY_URL=$LUTIANO_PRIVACY_URL --dart-define=LUTIANO_LICENSES_URL=$LUTIANO_LICENSES_URL
+
           test -n "$SERVICE_ACCOUNT_B64" || { echo "Missing secret FIREBASE_SERVICE_ACCOUNT_B64"; exit 1; }
           echo "$SERVICE_ACCOUNT_B64" | base64 -d > "$RUNNER_TEMP/firebase-service-account.json"
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/firebase-service-account.json"
           APP_ID=$(jq -r --arg pkg "${{ matrix.package }}" \
             '.client[] | select(.client_info.android_client_info.package_name == $pkg) | .client_info.mobilesdk_app_id' \
-            "$APP_DIR/android/app/google-services.json" | head -n 1)
+            "android/app/google-services.json" | head -n 1)
           test -n "$APP_ID" || { echo "No Firebase app for ${{ matrix.package }}"; exit 1; }
           npm install -g firebase-tools
-          firebase appdistribution:distribute "$APK" \
+          firebase appdistribution:distribute "$GITHUB_WORKSPACE/$APK" \
             --app "$APP_ID" \
             --groups "$TESTER_GROUP" \
-            --release-notes "${{ matrix.app }} ${GITHUB_SHA::7} from ${GITHUB_REF_NAME}"
+            --release-notes "${{ matrix.app }} ${BUILD_NAME} (${BUILD_NUMBER}) ${GITHUB_SHA::7} from ${GITHUB_REF_NAME}"
+
+      - name: Set up Shorebird (main only)
+        if: github.ref == 'refs/heads/main'
+        uses: shorebirdtech/setup-shorebird@v1
+        with:
+          cache: true
+
+      - name: Shorebird release (main only)
+        if: github.ref == 'refs/heads/main'
+        uses: shorebirdtech/shorebird-release@v1
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          platform: android
+          working-directory: ${{ env.APP_DIR }}
+          args: >-
+            --build-name=${{ env.BUILD_NAME }} --build-number=${{ env.BUILD_NUMBER }}
+            -- --dart-define=LUTIANO_API=${{ env.LUTIANO_API_PRODUCTION }}
+            --dart-define=LUTIANO_TERMS_URL=${{ env.LUTIANO_TERMS_URL }}
+            --dart-define=LUTIANO_PRIVACY_URL=${{ env.LUTIANO_PRIVACY_URL }}
+            --dart-define=LUTIANO_LICENSES_URL=${{ env.LUTIANO_LICENSES_URL }}
+
+      # Google Play track for the main build. Set the repository variable PLAY_TRACK (Settings → Secrets and variables →
+      # Actions → Variables) to one of: internal (default, up to 100 listed testers), alpha (closed testing), beta (open
+      # testing), production (all users). Production needs an earlier track to have a release first.
+      - name: Upload to Google Play (main only)
+        if: github.ref == 'refs/heads/main'
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: ${{ matrix.package }}
+          releaseFiles: ${{ env.AAB }}
+          tracks: ${{ vars.PLAY_TRACK || 'internal' }}
 
       - name: Remove the secrets from the runner
         if: always()
@@ -139,7 +206,15 @@ jobs:
                 "$RUNNER_TEMP/firebase-service-account.json"
 
       - uses: actions/upload-artifact@v4
+        if: github.ref != 'refs/heads/main'
         with:
           name: ${{ matrix.app }}-apk-${{ github.sha }}
           path: ${{ env.APK }}
           retention-days: 14
+
+      - uses: actions/upload-artifact@v4
+        if: github.ref == 'refs/heads/main'
+        with:
+          name: ${{ matrix.app }}-aab-${{ github.sha }}
+          path: ${{ env.AAB }}
+          retention-days: 30

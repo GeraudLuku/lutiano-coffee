@@ -21,7 +21,7 @@ class AboutScreen extends StatelessWidget {
         Text(l.tagline,
             textAlign: TextAlign.center,
             style: const TextStyle(fontWeight: FontWeight.w700)),
-        Text(l.versionValue(AppConfig.appVersion),
+        Text(l.versionValue(UpdateController.instance.versionName),
             textAlign: TextAlign.center,
             style: TextStyle(color: context.tokens.muted)),
         const SizedBox(height: 24),

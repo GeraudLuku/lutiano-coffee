@@ -129,8 +129,8 @@ class _CustomerAppState extends State<CustomerApp> with WidgetsBindingObserver {
             onGenerateTitle: (context) => context.l10n.appTitle,
             debugShowCheckedModeBanner: false,
             scrollBehavior: const AppScrollBehavior(),
-            builder: (context, child) =>
-                MediaUrls(toUrl: widget.state.api.mediaUrl, child: child!),
+            builder: (context, child) => UpdateGate(
+                child: MediaUrls(toUrl: widget.state.api.mediaUrl, child: child!)),
             localizationsDelegates: const [
               AppLocalizations.delegate,
               CoreLocalizations.delegate,

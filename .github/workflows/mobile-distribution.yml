@@ -95,7 +95,7 @@ jobs:
         if: github.ref == 'refs/heads/main'
         run: |
           # A store build must never talk to the test API, so main stops here until the variable exists.
-          test -n "${{ $LUTIANO_API_PRODUCTION }}" || { echo "Set the LUTIANO_API_PRODUCTION repository variable first"; exit 1; }
+          test -n "$LUTIANO_API_PRODUCTION" || { echo "Set the LUTIANO_API_PRODUCTION repository variable first"; exit 1; }
 
       - uses: actions/setup-java@v4
         with:

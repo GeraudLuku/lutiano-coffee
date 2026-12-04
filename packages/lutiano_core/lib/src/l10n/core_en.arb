@@ -26,5 +26,17 @@
   "themeTitle": "Appearance",
   "themeSystem": "Same as phone",
   "themeLight": "Light",
-  "themeDark": "Dark"
+  "themeDark": "Dark",
+  "updateSoftTitle": "A new version is ready",
+  "updateSoftBody": "Update {appName} to get the latest improvements.",
+  "@updateSoftBody": {"placeholders": {"appName": {"type": "String"}}},
+  "updateForcedTitle": "It’s time for an update!",
+  "updateForcedBody": "Update {appName} to keep using it.",
+  "@updateForcedBody": {"placeholders": {"appName": {"type": "String"}}},
+  "updateMaintenanceTitle": "We’ll be right back",
+  "updateMaintenanceBody": "{appName} is temporarily unavailable. Try again in a few minutes.",
+  "@updateMaintenanceBody": {"placeholders": {"appName": {"type": "String"}}},
+  "updateNow": "Update now",
+  "updateLater": "Later",
+  "updateCheckAgain": "Check again"
 }

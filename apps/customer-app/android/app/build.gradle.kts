@@ -22,7 +22,8 @@ val keyProperties = Properties().apply {
 
 android {
     namespace = "com.lutiano.lutiano_customer"
-    compileSdk = flutter.compileSdkVersion
+    // 37: androidx.core 1.19 (pulled in by the Firebase and notification plugins) requires it.
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {

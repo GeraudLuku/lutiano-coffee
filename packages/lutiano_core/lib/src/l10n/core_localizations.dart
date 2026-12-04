@@ -217,6 +217,60 @@ abstract class CoreLocalizations {
   /// In en, this message translates to:
   /// **'Dark'**
   String get themeDark;
+
+  /// No description provided for @updateSoftTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A new version is ready'**
+  String get updateSoftTitle;
+
+  /// No description provided for @updateSoftBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Update {appName} to get the latest improvements.'**
+  String updateSoftBody(String appName);
+
+  /// No description provided for @updateForcedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'It’s time for an update!'**
+  String get updateForcedTitle;
+
+  /// No description provided for @updateForcedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Update {appName} to keep using it.'**
+  String updateForcedBody(String appName);
+
+  /// No description provided for @updateMaintenanceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'We’ll be right back'**
+  String get updateMaintenanceTitle;
+
+  /// No description provided for @updateMaintenanceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{appName} is temporarily unavailable. Try again in a few minutes.'**
+  String updateMaintenanceBody(String appName);
+
+  /// No description provided for @updateNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Update now'**
+  String get updateNow;
+
+  /// No description provided for @updateLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get updateLater;
+
+  /// No description provided for @updateCheckAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Check again'**
+  String get updateCheckAgain;
 }
 
 class _CoreLocalizationsDelegate

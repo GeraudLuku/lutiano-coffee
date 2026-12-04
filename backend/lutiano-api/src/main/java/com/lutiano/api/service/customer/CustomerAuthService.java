@@ -63,7 +63,7 @@ public class CustomerAuthService {
     String phone = Phones.require(in.phone(), "Phone");
     String name = Validate.text(in.fullName(), "Full name", 150);
     requireTerms(in.acceptTerms());
-    String language = Validate.language(in.language(), "fr");
+    String language = Validate.language(in.language(), Validate.requestLanguage());
     String email = blank(in.email()) ? "" : Validate.email(in.email());
     String hash = "";
     if (!blank(in.password())) { Validate.password(in.password()); hash = encoder.encode(in.password()); }
@@ -187,7 +187,7 @@ public class CustomerAuthService {
     String phone = Phones.require(in.phone(), "Phone");
     String name = Validate.text(in.firstName(), "First name", 150);
     requireTerms(in.acceptTerms());
-    String language = Validate.language(in.language(), "fr");
+    String language = Validate.language(in.language(), Validate.requestLanguage());
     String key = CHECKOUT_PENDING + phone;
     redis.opsForHash().putAll(key, Map.of("name", name, "language", language));
     redis.expire(key, PENDING_TTL);

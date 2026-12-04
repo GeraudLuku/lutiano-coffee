@@ -17,7 +17,7 @@ import com.lutiano.api.utils.Phones;
 import com.lutiano.api.utils.Validate;
 import com.lutiano.api.service.notification.NotificationCatalog.Event;
 import com.lutiano.api.security.Actor;
-import com.lutiano.api.proxy.SmsUtil;
+import com.lutiano.api.proxy.SmsClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.HashSet;
@@ -35,10 +35,10 @@ public class NotificationAdminService {
 
   private final NotificationRepository repo;
   private final NotificationService notifications;
-  private final SmsUtil sms;
+  private final SmsClient sms;
   private final AuditService audit;
 
-  public NotificationAdminService(NotificationRepository repo, NotificationService notifications, SmsUtil sms, AuditService audit) {
+  public NotificationAdminService(NotificationRepository repo, NotificationService notifications, SmsClient sms, AuditService audit) {
     this.repo = repo; this.notifications = notifications; this.sms = sms; this.audit = audit;
   }
 

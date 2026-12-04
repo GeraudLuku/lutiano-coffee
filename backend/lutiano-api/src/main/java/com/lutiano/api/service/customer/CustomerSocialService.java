@@ -83,7 +83,7 @@ public class CustomerSocialService {
     if (name == null || name.isBlank()) throw new ApiException(HttpStatus.BAD_REQUEST, "Enter your full name.", "msg.enter_your_full_name");
     Map<String, Object> existing = customers.byPhone(phone).orElse(null);
     if (existing != null && !"ACTIVE".equals(existing.get("status"))) throw new ApiException(HttpStatus.CONFLICT, "This account is suspended. Contact the LUTIANO team.", "msg.this_account_is_suspended_contact_the_lutiano");
-    String language = Validate.language(in.language(), "fr");
+    String language = Validate.language(in.language(), Validate.requestLanguage());
     String key = "csocial:" + in.ticket();
     redis.opsForHash().putAll(key, Map.of("phone", phone, "fullName", name, "language", language));
     redis.expire(key, TICKET_TTL);

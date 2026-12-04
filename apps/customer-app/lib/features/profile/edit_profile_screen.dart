@@ -112,8 +112,8 @@ class _EditProfileScreenState extends State<EditProfileScreen>
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                               Text(l.newPhoneNumber,
-                                  style: const TextStyle(
-                                      color: AppColors.navy,
+                                  style: TextStyle(
+                                      color: context.tokens.brand,
                                       fontWeight: FontWeight.w700)),
                               const SizedBox(height: 8),
                               PhoneField(

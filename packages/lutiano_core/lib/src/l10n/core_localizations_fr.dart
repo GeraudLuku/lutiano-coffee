@@ -27,11 +27,16 @@ class CoreLocalizationsFr extends CoreLocalizations {
   String get increaseQuantity => 'Augmenter la quantité';
 
   @override
+  String quantityValue(String value) {
+    return 'Quantité $value';
+  }
+
+  @override
   String get errUnexpected => 'Une erreur est survenue. Réessayez.';
 
   @override
   String get errNetwork =>
-      'Impossible de joindre le serveur LUTIANO. Vérifiez votre connexion et réessayez.';
+      'Connexion impossible pour le moment. Vérifiez votre connexion internet et réessayez.';
 
   @override
   String get errSessionExpired => 'Votre session a expiré. Reconnectez-vous.';
@@ -52,4 +57,19 @@ class CoreLocalizationsFr extends CoreLocalizations {
 
   @override
   String get addPhoto => 'Ajouter une photo';
+
+  @override
+  String get orderAlertsChannel => 'Alertes de commande';
+
+  @override
+  String get themeTitle => 'Apparence';
+
+  @override
+  String get themeSystem => 'Comme le téléphone';
+
+  @override
+  String get themeLight => 'Clair';
+
+  @override
+  String get themeDark => 'Sombre';
 }

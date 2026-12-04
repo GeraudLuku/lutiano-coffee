@@ -121,7 +121,7 @@ public class SearchIndexer {
   }
 
   /** Pending and failed counts for the administrator status screen. */
-  public java.util.Map<String, Object> outboxStatus() { return outbox.status(); }
+  public Map<String, Object> outboxStatus() { return outbox.status(); }
 
   /** Puts failed changes back in the queue; returns how many. */
   public int retryFailed() { return outbox.retryFailed(); }

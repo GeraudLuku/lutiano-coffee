@@ -27,10 +27,10 @@ class ProductImage extends StatelessWidget {
   Widget build(BuildContext context) {
     final resolved = MediaUrls.resolve(context, url);
     final placeholder = Container(
-      color: AppColors.goldSoft,
+      color: context.tokens.accentSoft,
       alignment: Alignment.center,
       child:
-          Icon(Icons.coffee, color: AppColors.navy, size: (size ?? 64) * 0.45),
+          Icon(Icons.coffee, color: context.tokens.brand, size: (size ?? 64) * 0.45),
     );
     return ClipRRect(
       borderRadius: BorderRadius.circular(radius),

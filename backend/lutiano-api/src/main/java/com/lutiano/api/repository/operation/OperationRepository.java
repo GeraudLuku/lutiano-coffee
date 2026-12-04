@@ -14,7 +14,7 @@ import com.lutiano.api.definitions.enums.SearchType;
 
 @Repository
 public class OperationRepository {
-  private static final String COLUMNS = "o.id,o.name,o.code,o.type,o.address,o.description,o.image_url,o.city,o.region,o.latitude,o.longitude,o.active,o.created_at";
+  private static final String COLUMNS = "o.id,o.name,o.code,o.type,o.address,o.description,o.image_url,o.city,o.region,o.latitude,o.longitude,o.category,o.active,o.created_at";
   private static final String SELLER_NAMES = "(select group_concat(u.full_name order by u.full_name separator ', ') from seller_operation x join staff_user u on u.id=x.seller_id where x.operation_id=o.id) seller_names";
   private final JdbcTemplate db;
   private final SearchOutbox search;
@@ -54,16 +54,16 @@ public class OperationRepository {
   }
 
   public void insert(String id, String qrToken, String name, String code, String type, String address, String description, String city, String region,
-                     Double latitude, Double longitude, boolean active) {
-    db.update("insert into operation(id,qr_token,name,code,type,address,description,city,region,latitude,longitude,active,created_at) values(?,?,?,?,?,?,?,?,?,?,?,?,UTC_TIMESTAMP())",
-        id, qrToken, name, code, type, address, description, city, region, latitude, longitude, active);
+                     Double latitude, Double longitude, boolean active, String category) {
+    db.update("insert into operation(id,qr_token,name,code,type,address,description,city,region,latitude,longitude,active,category,created_at) values(?,?,?,?,?,?,?,?,?,?,?,?,?,UTC_TIMESTAMP())",
+        id, qrToken, name, code, type, address, description, city, region, latitude, longitude, active, category);
     search.changed(SearchType.OPERATION, id);
   }
 
   /** The code is not updatable: it is printed with the permanent QR code. */
-  public int update(String id, String name, String type, String address, String description, String city, String region, Double latitude, Double longitude) {
-    int n = db.update("update operation set name=?,type=?,address=?,description=?,city=?,region=?,latitude=?,longitude=? where id=?",
-        name, type, address, description, city, region, latitude, longitude, id);
+  public int update(String id, String name, String type, String address, String description, String city, String region, Double latitude, Double longitude, String category) {
+    int n = db.update("update operation set name=?,type=?,address=?,description=?,city=?,region=?,latitude=?,longitude=?,category=? where id=?",
+        name, type, address, description, city, region, latitude, longitude, category, id);
     search.changed(SearchType.OPERATION, id);
     search.changedAll(SearchType.SALE, db.queryForList("select id from sale where operation_id=?", String.class, id));   // sales embed the location's name
     return n;

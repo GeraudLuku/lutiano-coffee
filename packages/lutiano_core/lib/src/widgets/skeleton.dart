@@ -84,7 +84,7 @@ class SkeletonBox extends StatelessWidget {
           width: width,
           height: height,
           decoration: BoxDecoration(
-            color: Color.lerp(AppColors.line, AppColors.background, t * 0.6),
+            color: Color.lerp(context.tokens.line, context.tokens.background, t * 0.6),
             borderRadius: BorderRadius.circular(radius),
           ),
         );

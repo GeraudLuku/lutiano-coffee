@@ -21,11 +21,11 @@ class HomeHeader extends StatelessWidget {
     return Row(children: [
       CircleAvatar(
         radius: 24,
-        backgroundColor: AppColors.navy,
+        backgroundColor: context.tokens.brand,
         child: Text(
             user.firstName.isEmpty ? '?' : user.firstName[0].toUpperCase(),
-            style: const TextStyle(
-                color: AppColors.gold,
+            style: TextStyle(
+                color: context.tokens.accent,
                 fontWeight: FontWeight.w800,
                 fontSize: 20)),
       ),
@@ -33,7 +33,7 @@ class HomeHeader extends StatelessWidget {
       Expanded(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(greeting(context.l10n, DateTime.now()),
-              style: const TextStyle(color: AppColors.muted)),
+              style: TextStyle(color: context.tokens.muted)),
           Text(user.firstName,
               style:
                   const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
@@ -46,19 +46,19 @@ class HomeHeader extends StatelessWidget {
               child: Container(
                 margin: const EdgeInsets.only(top: 4),
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                    EdgeInsets.symmetric(horizontal: 10, vertical: 3),
                 decoration: BoxDecoration(
-                    color: AppColors.gold,
+                    color: context.tokens.accent,
                     borderRadius: BorderRadius.circular(20)),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
                   Text(op.type.sellerRole(context.l10n),
-                      style: const TextStyle(
+                      style: TextStyle(
                           fontWeight: FontWeight.w700,
                           fontSize: 12,
-                          color: AppColors.navy)),
+                          color: context.tokens.brand)),
                   if (app.operations.length > 1)
-                    const Icon(Icons.expand_more,
-                        size: 16, color: AppColors.navy),
+                    Icon(Icons.expand_more,
+                        size: 16, color: context.tokens.brand),
                 ]),
               ),
             ),
@@ -71,8 +71,8 @@ class HomeHeader extends StatelessWidget {
         icon: Badge(
             isLabelVisible: app.unreadNotifications > 0,
             label: Text('${app.unreadNotifications}'),
-            child: const Icon(Icons.notifications_none,
-                color: AppColors.navy, size: 28)),
+            child: Icon(Icons.notifications_none,
+                color: context.tokens.brand, size: 28)),
       ),
     ]);
   }
@@ -164,7 +164,7 @@ class TodayPerformanceCard extends StatelessWidget {
                 child: Text(context.l10n.myDay,
                     style: const TextStyle(fontWeight: FontWeight.w800))),
             Text(dayMonthYear(DateTime.now()),
-                style: const TextStyle(color: AppColors.muted, fontSize: 12.5)),
+                style: TextStyle(color: context.tokens.muted, fontSize: 12.5)),
           ]),
           const SizedBox(height: 14),
           SummaryBuilder(
@@ -187,8 +187,7 @@ class TodayPerformanceCard extends StatelessWidget {
                           icon: Icons.shopping_cart_outlined,
                           label: context.l10n.orders,
                           value: '${today.orders}',
-                          iconColor: AppColors.purple,
-                          iconBg: AppColors.purpleSoft)),
+                          tone: StatusTone.highlight)),
                 ]),
                 const SizedBox(height: 12),
                 Row(children: [
@@ -197,8 +196,7 @@ class TodayPerformanceCard extends StatelessWidget {
                           icon: Icons.savings_outlined,
                           label: context.l10n.myCommission,
                           value: xaf(today.commissionXaf),
-                          iconColor: AppColors.amber,
-                          iconBg: AppColors.amberSoft)),
+                          tone: StatusTone.warning)),
                   Expanded(
                       child: MetricTile(
                           icon: Icons.star_outline,
@@ -246,12 +244,12 @@ class ShiftCard extends StatelessWidget {
     final app = AppScope.of(context);
     final shift = app.shift;
     return AppCard(
-      color: AppColors.navy,
+      color: context.tokens.brand,
       onTap: () => Navigator.of(context)
-          .push(MaterialPageRoute(builder: (_) => const CashShiftScreen())),
+          .push(MaterialPageRoute(builder: (_) => CashShiftScreen())),
       child: Row(children: [
         Icon(shift == null ? Icons.lock_clock_outlined : Icons.point_of_sale,
-            color: AppColors.gold),
+            color: context.tokens.accent),
         const SizedBox(width: 12),
         Expanded(
           child:
@@ -260,14 +258,14 @@ class ShiftCard extends StatelessWidget {
                 shift == null
                     ? context.l10n.cashShiftClosed
                     : context.l10n.shiftOpenSince(hhmm(shift.openedAt)),
-                style: const TextStyle(
-                    color: Colors.white, fontWeight: FontWeight.w700)),
+                style: TextStyle(
+                    color: context.tokens.onBrand, fontWeight: FontWeight.w700)),
             // a shift left open since an earlier day is flagged: the drawer should be counted and closed
             if (shift != null && isBeforeToday(shift.openedAt))
               Text(context.l10n.shiftOpenedEarlier(dayMonth(shift.openedAt)),
                   maxLines: 2,
-                  style: const TextStyle(
-                      color: AppColors.gold,
+                  style: TextStyle(
+                      color: context.tokens.accent,
                       fontSize: 12.5,
                       fontWeight: FontWeight.w700))
             else
@@ -275,13 +273,13 @@ class ShiftCard extends StatelessWidget {
                   shift == null
                       ? context.l10n.openAShiftToStartSelling
                       : context.l10n.expectedCashValue(xaf(shift.expectedCash)),
-                  style: const TextStyle(
-                      color: AppColors.white70, fontSize: 12.5)),
+                  style: TextStyle(
+                      color: context.tokens.onBrandMuted, fontSize: 12.5)),
           ]),
         ),
         TextButton(
           style: TextButton.styleFrom(
-              backgroundColor: AppColors.gold, foregroundColor: AppColors.navy),
+              backgroundColor: context.tokens.accent, foregroundColor: context.tokens.brand),
           onPressed: () => shift == null
               ? showOpenShiftSheet(context)
               : showCloseShiftSheet(context),
@@ -318,13 +316,14 @@ class QuickActionGrid extends StatelessWidget {
             AppCard(
               padding: const EdgeInsets.all(8),
               onTap: a.onTap,
+              semanticLabel: a.badge > 0 ? '${a.label}, ${a.badge}' : a.label,
               child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Badge(
                         isLabelVisible: a.badge > 0,
                         label: Text('${a.badge}'),
-                        child: Icon(a.icon, color: AppColors.navy, size: 28)),
+                        child: Icon(a.icon, color: context.tokens.brand, size: 28)),
                     const SizedBox(height: 8),
                     Text(a.label,
                         textAlign: TextAlign.center,

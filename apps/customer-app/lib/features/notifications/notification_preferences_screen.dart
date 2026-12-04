@@ -57,7 +57,7 @@ class _NotificationPreferencesScreenState
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
                     secondary:
-                        Icon(categoryIcon(p.category), color: AppColors.amber),
+                        Icon(categoryIcon(p.category), color: context.tokens.warning),
                     title: Text(categoryLabel(context, p.category)),
                     subtitle:
                         Text(p.locked ? l.alwaysOn : _hint(l, p.category)),

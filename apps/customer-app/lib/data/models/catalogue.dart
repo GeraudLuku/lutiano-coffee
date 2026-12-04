@@ -23,13 +23,19 @@ class ProductSize {
 }
 
 class Addon {
-  const Addon({required this.id, required this.name, required this.priceXaf});
+  const Addon(
+      {required this.id,
+      required this.name,
+      required this.priceXaf,
+      this.imageUrl});
   factory Addon.fromJson(Map<String, dynamic> j) => Addon(
       id: asString(j['id']),
       name: asString(j['name']),
-      priceXaf: asInt(j['price_xaf']));
+      priceXaf: asInt(j['price_xaf']),
+      imageUrl: asStringOrNull(j['image_url']));
   final String id, name;
   final int priceXaf;
+  final String? imageUrl;
 }
 
 /// A product on the menu. A product with [sizes] is sold by size (its price is the lowest one).
@@ -68,6 +74,9 @@ class MenuItem {
   final bool available;
 
   bool get hasSizes => sizes.isNotEmpty;
+
+  /// Sizes at different prices must be chosen by the customer: picking one for them would pick the price too.
+  bool get sizeRequired => sizes.map((s) => s.priceXaf).toSet().length > 1;
 }
 
 class OpeningHours {
@@ -93,6 +102,10 @@ class SalesPoint {
     this.imageUrl,
     this.hours = const [],
     this.paymentMethods = const [],
+    this.category = 'OTHER',
+    this.latitude,
+    this.longitude,
+    this.distanceM,
   });
 
   factory SalesPoint.fromJson(Map<String, dynamic> j) => SalesPoint(
@@ -108,6 +121,12 @@ class SalesPoint {
         paymentMethods: ((j['payment_methods'] as List?) ?? const [])
             .map((e) => '$e')
             .toList(),
+        category: asString(j['category']).isEmpty
+            ? 'OTHER'
+            : asString(j['category']),
+        latitude: (j['latitude'] as num?)?.toDouble(),
+        longitude: (j['longitude'] as num?)?.toDouble(),
+        distanceM: j['distance_m'] == null ? null : asInt(j['distance_m']),
       );
 
   final String id, name, type;
@@ -116,6 +135,39 @@ class SalesPoint {
   final List<OpeningHours> hours;
   final List<String> paymentMethods;
 
+  /// CAFE, RESTAURANT or OTHER.
+  final String category;
+  final double? latitude, longitude;
+
+  /// Metres from the customer's position, when the list was asked for one.
+  final int? distanceM;
+
   String get place =>
       [address, city].whereType<String>().where((s) => s.isNotEmpty).join(', ');
+
+  /// The first opening after [nowDouala], a wall-clock time in Douala (1 hour ahead of UTC), within the next week; null when no
+  /// hours are set. [daysAhead] is 0 when it is later the same day.
+  ({int weekday, String opens, int daysAhead})? nextOpening(DateTime nowDouala) {
+    if (hours.isEmpty) return null;
+    final nowMinutes = nowDouala.hour * 60 + nowDouala.minute;
+    for (var ahead = 0; ahead < 7; ahead++) {
+      final day = nowDouala.add(Duration(days: ahead));
+      final opens = hours
+          .where((h) => h.weekday == day.weekday)
+          .map((h) => h.opens)
+          .toList()
+        ..sort();
+      for (final time in opens) {
+        if (ahead > 0 || _minutesOf(time) > nowMinutes) {
+          return (weekday: day.weekday, opens: time, daysAhead: ahead);
+        }
+      }
+    }
+    return null;
+  }
+
+  static int _minutesOf(String hhmm) {
+    final parts = hhmm.split(':');
+    return int.parse(parts[0]) * 60 + int.parse(parts[1]);
+  }
 }

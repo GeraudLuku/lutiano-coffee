@@ -6,7 +6,6 @@ import java.io.InputStream;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
-import com.lutiano.api.utils.Validate;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import com.lutiano.api.config.AppProperties;

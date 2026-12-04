@@ -41,16 +41,29 @@ public class PublicCatalogueController {
     return Responses.page(service.products(category, q, paging), ProductItemResponse.class);
   }
 
+  /** The products that sold most at a location in the last 30 days, most sold first, each saying whether it is available there now. */
+  @GetMapping("/products/popular")
+  public ResponseEntity<GenericApiResponse<PageResponse<CatalogueProductItemResponse>>> popular(@RequestParam String operationId, PageRequest paging, HttpServletRequest req) {
+    limit(req);
+    return Responses.page(service.popular(operationId, paging), CatalogueProductItemResponse.class);
+  }
+
   @GetMapping("/products" + ID)
   public ResponseEntity<GenericApiResponse<Map<String, Object>>> product(@PathVariable String id, HttpServletRequest req) {
     limit(req);
     return Responses.ok(service.product(id));
   }
 
+  /**
+   * q (text), lat and lng (both, to get distance_m and to sort by distance), category (CAFE, RESTAURANT or OTHER), open=true (only those open
+   * now), sort=distance (nearest first) or name (the default).
+   */
   @GetMapping("/operations")
-  public ResponseEntity<GenericApiResponse<PageResponse<OperationItemResponse>>> operations(@RequestParam(required = false) String q, PageRequest paging, HttpServletRequest req) {
+  public ResponseEntity<GenericApiResponse<PageResponse<OperationItemResponse>>> operations(@RequestParam(required = false) String q, @RequestParam(required = false) Double lat,
+                                          @RequestParam(required = false) Double lng, @RequestParam(required = false) String category, @RequestParam(required = false) Boolean open,
+                                          @RequestParam(required = false) String sort, PageRequest paging, HttpServletRequest req) {
     limit(req);
-    return Responses.page(service.operations(q, paging), OperationItemResponse.class);
+    return Responses.page(service.operations(q, lat, lng, category, open, sort, paging), OperationItemResponse.class);
   }
 
   @GetMapping("/operations" + ID)

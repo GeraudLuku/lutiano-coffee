@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/services.dart';
 import 'package:lutiano_core/lutiano_core.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -81,20 +80,16 @@ class _CodeScreenState extends State<CodeScreen> with SubmitState<CodeScreen> {
             style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
         const SizedBox(height: 6),
         Text(l.enterCodeSentTo(widget.phoneHint),
-            style: const TextStyle(color: AppColors.muted)),
+            style: TextStyle(color: context.tokens.muted)),
         const SizedBox(height: 18),
-        TextField(
+        OtpBoxes(
           controller: _code,
           autofocus: true,
-          keyboardType: TextInputType.number,
-          textAlign: TextAlign.center,
-          maxLength: 6,
-          style: const TextStyle(
-              fontSize: 26, letterSpacing: 8, fontWeight: FontWeight.w800),
-          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
           onChanged: (_) => setState(() {}),
+          onCompleted: (_) {
+            if (!busy) _verify();
+          },
           onSubmitted: (_) => _verify(),
-          decoration: const InputDecoration(counterText: ''),
         ),
         const SizedBox(height: 12),
         if (error != null) ErrorBanner(error!),

@@ -12,7 +12,7 @@ Future<T?> showAppSheet<T>(BuildContext context,
       isScrollControlled: true,
       showDragHandle: true,
       useSafeArea: true,
-      backgroundColor: Colors.white,
+      backgroundColor: context.tokens.surface,
       shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
       builder: builder,
@@ -78,15 +78,15 @@ class AppSheet extends StatelessWidget {
                   onPressed: busy ? null : onPrimary,
                   style: destructive
                       ? FilledButton.styleFrom(
-                          backgroundColor: AppColors.red,
-                          foregroundColor: Colors.white)
+                          backgroundColor: context.tokens.danger,
+                          foregroundColor: context.tokens.surface)
                       : null,
                   child: busy
-                      ? const SizedBox(
+                      ? SizedBox(
                           width: 20,
                           height: 20,
                           child: CircularProgressIndicator(
-                              strokeWidth: 2, color: Colors.white))
+                              strokeWidth: 2, color: context.tokens.surface))
                       : Text(primaryLabel!),
                 ),
               ],
@@ -153,11 +153,12 @@ class _SheetHeader extends StatelessWidget {
   final IconData? icon;
   final bool destructive;
 
-  Color get _tint => destructive ? AppColors.red : AppColors.navy;
-  Color get _tile => destructive ? AppColors.redSoft : AppColors.goldSoft;
-
   @override
-  Widget build(BuildContext context) => Column(
+  Widget build(BuildContext context) {
+    final tint = destructive ? context.tokens.danger : context.tokens.brand;
+    final tile =
+        destructive ? context.tokens.dangerSoft : context.tokens.accentSoft;
+    return Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -167,25 +168,26 @@ class _SheetHeader extends StatelessWidget {
                 width: 64,
                 height: 64,
                 decoration: BoxDecoration(
-                    color: _tile, borderRadius: BorderRadius.circular(18)),
-                child: Icon(icon, color: _tint, size: 30),
+                    color: tile, borderRadius: BorderRadius.circular(18)),
+                child: Icon(icon, color: tint, size: 30),
               ),
             ),
           if (icon != null) const SizedBox(height: 16),
           Text(title,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                  color: AppColors.navy,
+              style: TextStyle(
+                  color: context.tokens.brand,
                   fontSize: 22,
                   fontWeight: FontWeight.w800)),
           if (body != null && body!.isNotEmpty) ...[
             const SizedBox(height: 8),
             Text(body!,
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: AppColors.muted, height: 1.4)),
+                style: TextStyle(color: context.tokens.muted, height: 1.4)),
           ],
         ],
       );
+  }
 }
 
 /// One row of an action sheet.
@@ -214,8 +216,8 @@ Future<T?> showActionSheet<T>(
                 const SizedBox(height: 12),
                 for (final o in options)
                   ListTile(
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 8),
-                    leading: Icon(o.icon, color: AppColors.navy),
+                    contentPadding: EdgeInsets.symmetric(horizontal: 8),
+                    leading: Icon(o.icon, color: context.tokens.brand),
                     title: Text(o.title,
                         style: const TextStyle(fontWeight: FontWeight.w700)),
                     onTap: () => Navigator.of(ctx).pop(o.value),
@@ -245,7 +247,7 @@ Future<T?> showChoiceSheet<T>(
                         o.selected
                             ? Icons.radio_button_checked
                             : Icons.radio_button_unchecked,
-                        color: AppColors.navy),
+                        color: context.tokens.brand),
                     title: Text(o.title,
                         style: const TextStyle(fontWeight: FontWeight.w700)),
                     subtitle: o.subtitle == null ? null : Text(o.subtitle!),

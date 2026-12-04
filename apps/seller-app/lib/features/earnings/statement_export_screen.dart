@@ -62,11 +62,10 @@ class _StatementExportScreenState extends State<StatementExportScreen> {
           ),
         ),
       ),
-      body: ListView(padding: const EdgeInsets.all(16), children: [
+      body: ListView(padding: EdgeInsets.all(16), children: [
         InfoNote(l.statementIntro,
             icon: Icons.description_outlined,
-            color: AppColors.navy,
-            background: AppColors.goldSoft),
+            tone: StatusTone.accent),
         SectionLabel(l.selectPeriod),
         FilterChips<int>(
           padding: EdgeInsets.zero,
@@ -84,7 +83,7 @@ class _StatementExportScreenState extends State<StatementExportScreen> {
             _months == 1
                 ? monthLabel(currentMonth())
                 : '${monthLabel(recentMonths(_months).last)} – ${monthLabel(currentMonth())}',
-            style: const TextStyle(color: AppColors.muted)),
+            style: TextStyle(color: context.tokens.muted)),
         SectionLabel(l.statementIncludes),
         AppCard(
           child: Column(children: [
@@ -101,7 +100,7 @@ class _StatementExportScreenState extends State<StatementExportScreen> {
         if (_sections.isEmpty) ...[
           const SizedBox(height: 8),
           Text(l.chooseOneSection,
-              style: const TextStyle(color: AppColors.red)),
+              style: TextStyle(color: context.tokens.danger)),
         ],
       ]),
     );

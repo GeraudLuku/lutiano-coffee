@@ -80,7 +80,7 @@ class _EditProfileScreenState extends State<EditProfileScreen>
           child: Stack(children: [
             CircleAvatar(
               radius: 52,
-              backgroundColor: AppColors.navy,
+              backgroundColor: context.tokens.brand,
               backgroundImage: photo == null ? null : NetworkImage(photo),
               child: photo != null
                   ? null
@@ -88,8 +88,8 @@ class _EditProfileScreenState extends State<EditProfileScreen>
                       user.firstName.isEmpty
                           ? '?'
                           : user.firstName[0].toUpperCase(),
-                      style: const TextStyle(
-                          color: AppColors.gold,
+                      style: TextStyle(
+                          color: context.tokens.accent,
                           fontSize: 40,
                           fontWeight: FontWeight.w800)),
             ),
@@ -99,10 +99,10 @@ class _EditProfileScreenState extends State<EditProfileScreen>
               child: IconButton.filled(
                 tooltip: l.changePhoto,
                 onPressed: busy ? null : _photo,
-                icon: const Icon(Icons.photo_camera, size: 18),
+                icon: Icon(Icons.photo_camera, size: 18),
                 style: IconButton.styleFrom(
-                    backgroundColor: AppColors.gold,
-                    foregroundColor: AppColors.navy),
+                    backgroundColor: context.tokens.accent,
+                    foregroundColor: context.tokens.brand),
               ),
             ),
           ]),
@@ -197,8 +197,8 @@ class _PhoneChangeSheetState extends State<_PhoneChangeSheet>
               decoration: InputDecoration(labelText: l.confirmationCode))
           : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(l.newPhoneLabel,
-                  style: const TextStyle(
-                      color: AppColors.navy, fontWeight: FontWeight.w700)),
+                  style: TextStyle(
+                      color: context.tokens.brand, fontWeight: FontWeight.w700)),
               const SizedBox(height: 8),
               PhoneField(
                   controller: _phone,

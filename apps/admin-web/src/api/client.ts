@@ -42,7 +42,7 @@ async function failure(r: Response): Promise<never> {
 async function send(path: string, init: RequestInit): Promise<Response> {
   let r: Response;
   try { r = await fetch(API_BASE + path, init); }
-  catch { throw new ApiError(0, 'Cannot reach the LUTIANO server. Check your connection and try again.'); }
+  catch { throw new ApiError(0, i18n.t('ui.networkError')); }
   if (!r.ok) await failure(r);
   return r;
 }

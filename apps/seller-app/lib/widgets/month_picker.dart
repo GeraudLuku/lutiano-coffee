@@ -22,10 +22,10 @@ class MonthPicker extends StatelessWidget {
     return Padding(
       padding: padding,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12),
+        padding: EdgeInsets.symmetric(horizontal: 12),
         decoration: BoxDecoration(
-            color: Colors.white,
-            border: Border.all(color: AppColors.line),
+            color: context.tokens.surface,
+            border: Border.all(color: context.tokens.line),
             borderRadius: BorderRadius.circular(12)),
         child: DropdownButtonHideUnderline(
           child: DropdownButton<String>(
@@ -38,8 +38,8 @@ class MonthPicker extends StatelessWidget {
                 DropdownMenuItem(
                     value: m,
                     child: Row(children: [
-                      const Icon(Icons.calendar_today_outlined,
-                          size: 18, color: AppColors.muted),
+                      Icon(Icons.calendar_today_outlined,
+                          size: 18, color: context.tokens.muted),
                       const SizedBox(width: 10),
                       Text(monthLabel(m)),
                     ])),

@@ -147,8 +147,7 @@ class _CloseShiftSheetState extends State<_CloseShiftSheet>
                     context.l10n
                         .closeRemindOutflows(_overview!.pendingOutflows),
                     icon: Icons.outbox_outlined,
-                    color: AppColors.amber,
-                    background: AppColors.amberSoft),
+                    tone: StatusTone.warning),
               ],
               if (_overview != null &&
                   _overview!.outstandingRemittances > 0) ...[
@@ -158,8 +157,7 @@ class _CloseShiftSheetState extends State<_CloseShiftSheet>
                         _overview!.outstandingRemittances,
                         xaf(_overview!.outstandingRemittancesXaf)),
                     icon: Icons.payments_outlined,
-                    color: AppColors.amber,
-                    background: AppColors.amberSoft),
+                    tone: StatusTone.warning),
               ],
               const SizedBox(height: 10),
               TextField(
@@ -175,8 +173,8 @@ class _CloseShiftSheetState extends State<_CloseShiftSheet>
                 Text(
                     context.l10n.varianceValue(
                         '${variance > 0 ? '+' : ''}${xaf(variance)}'),
-                    style: const TextStyle(
-                        color: AppColors.red, fontWeight: FontWeight.w700)),
+                    style: TextStyle(
+                        color: context.tokens.danger, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 8),
                 TextField(
                     controller: _reason,

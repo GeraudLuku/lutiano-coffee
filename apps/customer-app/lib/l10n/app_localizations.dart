@@ -290,6 +290,24 @@ abstract class AppLocalizations {
   /// **'Full name'**
   String get fullName;
 
+  /// No description provided for @firstName.
+  ///
+  /// In en, this message translates to:
+  /// **'First name'**
+  String get firstName;
+
+  /// No description provided for @checkoutSignInTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your number'**
+  String get checkoutSignInTitle;
+
+  /// No description provided for @checkoutSignInMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'We will send a code by SMS. Once it is confirmed, your order is placed on your account.'**
+  String get checkoutSignInMessage;
+
   /// No description provided for @enterYourName.
   ///
   /// In en, this message translates to:
@@ -529,6 +547,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Popular Drinks'**
   String get popularDrinks;
+
+  /// No description provided for @orderAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Order again'**
+  String get orderAgain;
+
+  /// No description provided for @popularHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Popular here'**
+  String get popularHere;
 
   /// No description provided for @seeAll.
   ///
@@ -781,6 +811,174 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Closed now'**
   String get closedNow;
+
+  /// No description provided for @nearby.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearby'**
+  String get nearby;
+
+  /// No description provided for @cafe.
+  ///
+  /// In en, this message translates to:
+  /// **'Café'**
+  String get cafe;
+
+  /// No description provided for @restaurant.
+  ///
+  /// In en, this message translates to:
+  /// **'Restaurant'**
+  String get restaurant;
+
+  /// No description provided for @otherType.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get otherType;
+
+  /// No description provided for @allTypes.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get allTypes;
+
+  /// No description provided for @filters.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters'**
+  String get filters;
+
+  /// No description provided for @sortBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort by'**
+  String get sortBy;
+
+  /// No description provided for @sortNearest.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearest'**
+  String get sortNearest;
+
+  /// No description provided for @sortName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get sortName;
+
+  /// No description provided for @showOnMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Map'**
+  String get showOnMap;
+
+  /// No description provided for @nearbySalesPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearby sales points'**
+  String get nearbySalesPoints;
+
+  /// No description provided for @resultsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 result} other{{count} results}}'**
+  String resultsCount(int count);
+
+  /// No description provided for @walkMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'≈ {minutes} min'**
+  String walkMinutes(int minutes);
+
+  /// No description provided for @opensAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens at {time}'**
+  String opensAt(String time);
+
+  /// No description provided for @closedOpensAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed · Opens at {time}'**
+  String closedOpensAt(String time);
+
+  /// No description provided for @opensOnAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens {day} at {time}'**
+  String opensOnAt(String day, String time);
+
+  /// No description provided for @locationNeededTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Location permission needed'**
+  String get locationNeededTitle;
+
+  /// No description provided for @locationNeededBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow location to see sales points near you, nearest first.'**
+  String get locationNeededBody;
+
+  /// No description provided for @allowLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow location'**
+  String get allowLocation;
+
+  /// No description provided for @openSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get openSettings;
+
+  /// No description provided for @noInternetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection'**
+  String get noInternetTitle;
+
+  /// No description provided for @noInternetBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your connection and try again.'**
+  String get noInternetBody;
+
+  /// No description provided for @tryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get tryAgain;
+
+  /// No description provided for @showResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Show results'**
+  String get showResults;
+
+  /// No description provided for @reset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get reset;
+
+  /// No description provided for @menuSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Menu'**
+  String get menuSection;
+
+  /// No description provided for @myLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'My location'**
+  String get myLocation;
+
+  /// No description provided for @nearbyNeedsLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow location to sort by distance.'**
+  String get nearbyNeedsLocation;
 
   /// No description provided for @openingHours.
   ///
@@ -1178,6 +1376,42 @@ abstract class AppLocalizations {
   /// **'Cancelled'**
   String get filterCancelled;
 
+  /// No description provided for @orderWaitingForSeller.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for seller'**
+  String get orderWaitingForSeller;
+
+  /// No description provided for @orderPreparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing'**
+  String get orderPreparing;
+
+  /// No description provided for @orderCollectedStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Collected'**
+  String get orderCollectedStatus;
+
+  /// No description provided for @trackYourOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'Track and manage your orders'**
+  String get trackYourOrders;
+
+  /// No description provided for @searchOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'Search orders'**
+  String get searchOrders;
+
+  /// No description provided for @noMatchingOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'No orders match your search.'**
+  String get noMatchingOrders;
+
   /// No description provided for @noOrdersYet.
   ///
   /// In en, this message translates to:
@@ -1207,6 +1441,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Order Tracking'**
   String get orderTracking;
+
+  /// No description provided for @acceptCountdown.
+  ///
+  /// In en, this message translates to:
+  /// **'The seller must accept within {time}, or the order is cancelled.'**
+  String acceptCountdown(String time);
+
+  /// No description provided for @pickupCodeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your pickup code'**
+  String get pickupCodeTitle;
+
+  /// No description provided for @pickupCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Show this code at the counter to collect your order.'**
+  String get pickupCodeHint;
 
   /// No description provided for @viewReceipt.
   ///
@@ -2179,6 +2431,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tap to show your QR code'**
   String get loyaltyCardHint;
+
+  /// No description provided for @chooseSizeToAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a size'**
+  String get chooseSizeToAdd;
+
+  /// No description provided for @checkoutPickupAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick up at'**
+  String get checkoutPickupAt;
+
+  /// No description provided for @checkoutChooseSalesPoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose where to pick up your order'**
+  String get checkoutChooseSalesPoint;
+
+  /// No description provided for @aboutPointsEarned.
+  ///
+  /// In en, this message translates to:
+  /// **'About {points} pts with this order'**
+  String aboutPointsEarned(int points);
 }
 
 class _AppLocalizationsDelegate

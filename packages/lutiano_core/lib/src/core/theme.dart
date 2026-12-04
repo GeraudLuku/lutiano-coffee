@@ -1,75 +1,69 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Colours from the LUTIANO Seller design pack.
-class AppColors {
-  AppColors._();
-  static const navy = Color(0xFF0B1F3A);
-  static const navyDeep = Color(0xFF071A35);
-  static const gold = Color(0xFFF5B800);
-  static const goldSoft = Color(0xFFFFF3CC);
-  static const background = Color(0xFFF5F7FA);
-  static const ink = Color(0xFF10213D);
-  static const muted = Color(0xFF78869A);
-  static const line = Color(0xFFE6EAF0);
-  static const green = Color(0xFF12805C);
-  static const greenSoft = Color(0xFFDDF5EA);
-  static const red = Color(0xFFC0392B);
-  static const redSoft = Color(0xFFFDE8E5);
-  static const amber = Color(0xFFB26B00);
-  static const amberSoft = Color(0xFFFFF1D6);
-  static const blue = Color(0xFF1F4FD1);
-  static const blueSoft = Color(0xFFE3EBFF);
-  static const purple = Color(0xFF6B2FA3);
-  static const purpleSoft = Color(0xFFF0E6FB);
-  static const white70 = Color(0xB3FFFFFF);
-}
+import 'theme_tokens.dart';
+
+export 'theme_tokens.dart';
 
 class AppTheme {
   AppTheme._();
 
-  static ThemeData light() {
-    final scheme = ColorScheme.fromSeed(
-        seedColor: AppColors.gold,
-        primary: AppColors.navy,
-        secondary: AppColors.gold,
-        surface: Colors.white);
+  static ThemeData light() => _build(AppTokens.light, Brightness.light);
+
+  static ThemeData dark() => _build(AppTokens.dark, Brightness.dark);
+
+  static ThemeData _build(AppTokens t, Brightness brightness) {
     final radius = BorderRadius.circular(12);
+    final isDark = brightness == Brightness.dark;
+    final scheme = ColorScheme(
+      brightness: brightness,
+      primary: t.brand,
+      onPrimary: t.onBrand,
+      secondary: t.accent,
+      onSecondary: t.onAccent,
+      error: t.danger,
+      onError: t.background,
+      surface: t.surface,
+      onSurface: t.ink,
+    );
     return ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
-      scaffoldBackgroundColor: AppColors.background,
-      appBarTheme: const AppBarTheme(
-        backgroundColor: Colors.white,
-        foregroundColor: AppColors.ink,
+      extensions: [t],
+      scaffoldBackgroundColor: t.background,
+      appBarTheme: AppBarTheme(
+        backgroundColor: t.surface,
+        foregroundColor: t.ink,
         elevation: 0,
         centerTitle: true,
+        systemOverlayStyle:
+            isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
         titleTextStyle: TextStyle(
-            color: AppColors.ink, fontSize: 18, fontWeight: FontWeight.w800),
+            color: t.ink, fontSize: 18, fontWeight: FontWeight.w800),
       ),
       cardTheme: CardThemeData(
-        color: Colors.white,
+        color: t.surface,
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-            borderRadius: radius,
-            side: const BorderSide(color: AppColors.line)),
+            borderRadius: radius, side: BorderSide(color: t.line)),
       ),
-      bottomSheetTheme: const BottomSheetThemeData(
-        backgroundColor: Colors.white,
-        surfaceTintColor: Colors.transparent,
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: t.surface,
+        surfaceTintColor: t.transparent,
         showDragHandle: true,
-        shape: RoundedRectangleBorder(
+        shape: const RoundedRectangleBorder(
             borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
       ),
       dialogTheme: DialogThemeData(
-        backgroundColor: Colors.white,
-        surfaceTintColor: Colors.transparent,
+        backgroundColor: t.surface,
+        surfaceTintColor: t.transparent,
         shape: RoundedRectangleBorder(borderRadius: radius),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: AppColors.gold,
-          foregroundColor: AppColors.navy,
+          backgroundColor: t.accent,
+          foregroundColor: t.onAccent,
           minimumSize: const Size.fromHeight(52),
           textStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
           shape: RoundedRectangleBorder(borderRadius: radius),
@@ -77,42 +71,53 @@ class AppTheme {
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.navy,
+          foregroundColor: t.brand,
           minimumSize: const Size.fromHeight(50),
-          side: const BorderSide(color: AppColors.line),
+          side: BorderSide(color: t.line),
           textStyle: const TextStyle(fontWeight: FontWeight.w700),
           shape: RoundedRectangleBorder(borderRadius: radius),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: Colors.white,
+        fillColor: t.surface,
         contentPadding:
             const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
         border: OutlineInputBorder(
-            borderRadius: radius,
-            borderSide: const BorderSide(color: AppColors.line)),
+            borderRadius: radius, borderSide: BorderSide(color: t.line)),
         enabledBorder: OutlineInputBorder(
-            borderRadius: radius,
-            borderSide: const BorderSide(color: AppColors.line)),
+            borderRadius: radius, borderSide: BorderSide(color: t.line)),
         focusedBorder: OutlineInputBorder(
             borderRadius: radius,
-            borderSide: const BorderSide(color: AppColors.gold, width: 2)),
+            borderSide: BorderSide(color: t.accent, width: 2)),
       ),
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: Colors.white,
-        indicatorColor: AppColors.goldSoft,
+        backgroundColor: t.surface,
+        indicatorColor: t.accentSoft,
         labelTextStyle: WidgetStateProperty.resolveWith((s) => TextStyle(
             fontSize: 12,
             fontWeight: s.contains(WidgetState.selected)
                 ? FontWeight.w700
                 : FontWeight.w500,
-            color: s.contains(WidgetState.selected)
-                ? AppColors.navy
-                : AppColors.muted)),
+            color: s.contains(WidgetState.selected) ? t.brand : t.muted)),
       ),
-      snackBarTheme: const SnackBarThemeData(
-          behavior: SnackBarBehavior.floating, backgroundColor: AppColors.navy),
+      snackBarTheme: SnackBarThemeData(
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: t.toast,
+          contentTextStyle: TextStyle(color: t.onToast)),
     );
   }
 }
+
+/// The theme choice the user makes in the app, stored by name.
+ThemeMode themeModeFromName(String? name) => switch (name) {
+      'light' => ThemeMode.light,
+      'dark' => ThemeMode.dark,
+      _ => ThemeMode.system,
+    };
+
+String themeModeName(ThemeMode mode) => switch (mode) {
+      ThemeMode.light => 'light',
+      ThemeMode.dark => 'dark',
+      ThemeMode.system => 'system',
+    };

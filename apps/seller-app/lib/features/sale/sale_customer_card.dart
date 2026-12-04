@@ -53,13 +53,13 @@ class _SaleCustomerCardState extends State<SaleCustomerCard>
         else
           Row(children: [
             CircleAvatar(
-                backgroundColor: AppColors.goldSoft,
+                backgroundColor: context.tokens.accentSoft,
                 child: Text(
                     customer.fullName.isEmpty
                         ? '?'
                         : customer.fullName[0].toUpperCase(),
-                    style: const TextStyle(
-                        color: AppColors.navy, fontWeight: FontWeight.w800))),
+                    style: TextStyle(
+                        color: context.tokens.brand, fontWeight: FontWeight.w800))),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -74,14 +74,14 @@ class _SaleCustomerCardState extends State<SaleCustomerCard>
                           context.l10n
                               .pointsValue(groupDigits(customer.pointsBalance))
                         ].join(' · '),
-                        style: const TextStyle(
-                            color: AppColors.muted, fontSize: 12.5)),
+                        style: TextStyle(
+                            color: context.tokens.muted, fontSize: 12.5)),
                   ]),
             ),
             IconButton(
                 tooltip: context.l10n.removeCustomer,
                 onPressed: cart.detachCustomer,
-                icon: const Icon(Icons.close, color: AppColors.muted)),
+                icon: Icon(Icons.close, color: context.tokens.muted)),
           ]),
         if (error != null) ...[const SizedBox(height: 8), ErrorBanner(error!)],
       ]),

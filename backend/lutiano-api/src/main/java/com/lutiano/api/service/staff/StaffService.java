@@ -18,6 +18,7 @@ import com.lutiano.api.utils.Phones;
 import com.lutiano.api.utils.Validate;
 import com.lutiano.api.proxy.ImageStorage;
 import com.lutiano.api.repository.operation.OperationRepository;
+import com.lutiano.api.repository.notification.DeviceTokenRepository;
 import com.lutiano.api.security.Actor;
 import com.lutiano.api.security.Roles;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -43,11 +44,13 @@ public class StaffService {
   private final AuditService audit;
   private final ImageStorage images;
   private final boolean enforceEligibility;
+  private final DeviceTokenRepository devices;
 
   public StaffService(StaffRepository staff, OperationRepository operations, SellerDocumentService documents,
-                      PasswordEncoder encoder, AuditService audit, ImageStorage images, AppProperties.Sellers sellers) {
+                      PasswordEncoder encoder, AuditService audit, ImageStorage images, AppProperties.Sellers sellers, DeviceTokenRepository devices) {
     this.staff = staff; this.operations = operations; this.documents = documents;
     this.encoder = encoder; this.audit = audit; this.images = images; this.enforceEligibility = sellers.enforceEligibility();
+    this.devices = devices;
   }
 
   /** Summary: totals by role over every account. */
@@ -154,6 +157,7 @@ public class StaffService {
     String why = Validate.text(reason, "Reason", 500);
     if (staff.hasOpenShift(id)) throw new ApiException(HttpStatus.CONFLICT, "This seller has an open cash shift. Ask them to count and close it before deactivating the account.", "msg.this_seller_has_an_open_cash_shift");
     staff.deactivate(id, actor.id(), why);
+    devices.forgetUser(id);
     audit.log(actor, "STAFF_DEACTIVATED", "staff_user", id, why);
   }
 
@@ -185,6 +189,7 @@ public class StaffService {
   /** Signs the account out of every device; it must sign in again. */
   public void revokeSessions(Actor actor, String id) {
     if (staff.revokeSessions(id) != 1) throw new ApiException(HttpStatus.NOT_FOUND, "Staff member not found.", "msg.staff_member_not_found");
+    devices.forgetUser(id);
     audit.log(actor, "SESSIONS_REVOKED", "staff_user", id);
   }
 

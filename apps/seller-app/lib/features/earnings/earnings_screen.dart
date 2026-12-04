@@ -43,41 +43,41 @@ class _EarningsScreenState extends State<EarningsScreen> {
             key: ValueKey('earnings-$_month-${app.dataVersion}'),
             load: () => app.earnings.overview(month: _month),
             builder: (context, e, _) =>
-                ListView(padding: const EdgeInsets.all(16), children: [
+                ListView(padding: EdgeInsets.all(16), children: [
               AppCard(
-                color: AppColors.navy,
+                color: context.tokens.brand,
                 child: Row(children: [
-                  const Icon(Icons.savings_outlined,
-                      color: AppColors.gold, size: 32),
+                  Icon(Icons.savings_outlined,
+                      color: context.tokens.accent, size: 32),
                   const SizedBox(width: 12),
                   Expanded(
                       child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                         Text(l.myEarnings,
-                            style: const TextStyle(
-                                color: Colors.white,
+                            style: TextStyle(
+                                color: context.tokens.onBrand,
                                 fontWeight: FontWeight.w800,
                                 fontSize: 16)),
                         Text(l.earningsSubtitle,
-                            style: const TextStyle(color: AppColors.white70)),
+                            style: TextStyle(color: context.tokens.onBrandMuted)),
                       ])),
                 ]),
               ),
-              const SizedBox(height: 12),
+              SizedBox(height: 12),
               AppCard(
-                color: AppColors.greenSoft,
+                color: context.tokens.successSoft,
                 child: Row(children: [
-                  const Icon(Icons.check_circle,
-                      color: AppColors.green, size: 34),
+                  Icon(Icons.check_circle,
+                      color: context.tokens.success, size: 34),
                   const SizedBox(width: 12),
                   Expanded(
                       child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                         Text(l.totalEarnings,
-                            style: const TextStyle(
-                                color: AppColors.muted, fontSize: 12.5)),
+                            style: TextStyle(
+                                color: context.tokens.muted, fontSize: 12.5)),
                         Text(xaf(e.total),
                             style: const TextStyle(
                                 fontWeight: FontWeight.w800, fontSize: 24)),
@@ -92,11 +92,10 @@ class _EarningsScreenState extends State<EarningsScreen> {
                   bonus: e.bonus,
                   adjustments: e.adjustments),
               if (!e.isFinal) ...[
-                const SizedBox(height: 10),
+                SizedBox(height: 10),
                 InfoNote(l.provisionalNote,
                     icon: Icons.schedule,
-                    color: AppColors.amber,
-                    background: AppColors.amberSoft),
+                    tone: StatusTone.warning),
               ],
               if (e.balance != null && e.balance!.owed > 0) ...[
                 const SizedBox(height: 12),
@@ -106,8 +105,7 @@ class _EarningsScreenState extends State<EarningsScreen> {
                       icon: Icons.account_balance_wallet_outlined,
                       label: l.stillToBePaid,
                       value: xaf(e.balance!.outstanding),
-                      iconColor: AppColors.purple,
-                      iconBg: AppColors.purpleSoft),
+                      tone: StatusTone.highlight),
                 ),
               ],
               const SizedBox(height: 16),

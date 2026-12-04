@@ -4,7 +4,6 @@ import org.springframework.http.HttpStatus;
 import com.lutiano.api.exception.ApiException;
 import java.time.Duration;
 import java.util.regex.Pattern;
-import com.lutiano.api.utils.Validate;
 import org.springframework.http.CacheControl;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;

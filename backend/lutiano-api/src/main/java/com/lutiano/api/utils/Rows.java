@@ -1,6 +1,5 @@
 package com.lutiano.api.utils;
 
-import java.util.List;
 import java.util.Map;
 
 /** Helpers for the Map rows returned by JdbcTemplate.queryForList. */

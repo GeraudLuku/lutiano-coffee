@@ -10,14 +10,22 @@ class CategoryTile extends StatelessWidget {
   final MenuCategory category;
   final VoidCallback onTap;
 
-  static const double width = 150, height = 96;
+  static const double width = 150;
+
+  /// 96 pixels, growing with the text size (up to 160) so a large font still fits.
+  static double heightOf(BuildContext context) =>
+      MediaQuery.textScalerOf(context).scale(96).clamp(96.0, 160.0);
 
   @override
-  Widget build(BuildContext context) => SizedBox(
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        label: category.name,
+        onTap: onTap,
+        child: ExcludeSemantics(child: SizedBox(
         width: width,
-        height: height,
+        height: heightOf(context),
         child: Material(
-          color: AppColors.navy,
+          color: context.tokens.brand,
           borderRadius: BorderRadius.circular(16),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
@@ -25,12 +33,15 @@ class CategoryTile extends StatelessWidget {
             child: Stack(fit: StackFit.expand, children: [
               SizedBox.expand(
                   child: ProductImage(url: category.imageUrl, radius: 0)),
-              const DecoratedBox(
+              DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [Color(0x66000000), Color(0xF2000000)],
+                    colors: [
+                      context.tokens.imageScrimTop,
+                      context.tokens.imageScrimBottom
+                    ],
                   ),
                 ),
               ),
@@ -41,13 +52,13 @@ class CategoryTile extends StatelessWidget {
                 child: Text(category.name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                        color: Colors.white,
+                    style: TextStyle(
+                        color: context.tokens.onImage,
                         fontWeight: FontWeight.w800,
                         fontSize: 15)),
               ),
             ]),
           ),
         ),
-      );
+      )));
 }

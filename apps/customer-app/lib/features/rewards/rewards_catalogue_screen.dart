@@ -25,7 +25,8 @@ class RewardsCatalogueScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l.rewardsCatalogue)),
       body: PagedListView<Reward>(
-        key: ValueKey('catalogue-${app.loyaltyVersion}'),
+        key: const ValueKey('catalogue'),
+        refreshKey: app.loyaltyVersion,
         fetch: (page, size) => app.loyalty.rewards(page: page, size: size),
         empty: EmptyState(
             icon: Icons.card_giftcard,
@@ -40,13 +41,13 @@ class RewardsCatalogueScreen extends StatelessWidget {
                   width: 48,
                   height: 48,
                   decoration: BoxDecoration(
-                      color: AppColors.goldSoft,
+                      color: context.tokens.accentSoft,
                       borderRadius: BorderRadius.circular(12)),
                   child: Icon(
                       r.type == 'DISCOUNT_VOUCHER'
                           ? Icons.sell_outlined
                           : Icons.local_cafe_outlined,
-                      color: AppColors.amber)),
+                      color: context.tokens.warning)),
               const SizedBox(width: 12),
               Expanded(
                   child: Column(
@@ -55,17 +56,17 @@ class RewardsCatalogueScreen extends StatelessWidget {
                     Text(r.name,
                         style: const TextStyle(fontWeight: FontWeight.w800)),
                     Row(children: [
-                      const Icon(Icons.star, size: 16, color: AppColors.gold),
+                      Icon(Icons.star, size: 16, color: context.tokens.accent),
                       const SizedBox(width: 4),
                       Text(l.pointsValue(r.cost),
                           style: const TextStyle(fontWeight: FontWeight.w700))
                     ]),
                     if (!r.canRedeem)
                       Text(_blockedMessage(l, r),
-                          style: const TextStyle(
-                              color: AppColors.muted, fontSize: 12.5)),
+                          style: TextStyle(
+                              color: context.tokens.muted, fontSize: 12.5)),
                   ])),
-              const Icon(Icons.chevron_right, color: AppColors.muted),
+              Icon(Icons.chevron_right, color: context.tokens.muted),
             ]),
           ),
         ),
@@ -96,13 +97,13 @@ class RewardsCatalogueScreen extends StatelessWidget {
                       const SizedBox(height: 8),
                       Text(_blockedMessage(l, r),
                           textAlign: TextAlign.center,
-                          style: const TextStyle(color: AppColors.red)),
+                          style: TextStyle(color: context.tokens.danger)),
                     ],
                     const SizedBox(height: 8),
                     Text(l.redeemHint,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
-                            color: AppColors.muted, fontSize: 12.5)),
+                        style: TextStyle(
+                            color: context.tokens.muted, fontSize: 12.5)),
                   ]),
             ));
     if (ok != true || !context.mounted) return;

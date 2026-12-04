@@ -24,12 +24,12 @@ class TargetDetailsScreen extends StatelessWidget {
         key: ValueKey('target-$targetId-${app.dataVersion}'),
         load: () => app.targets.get(targetId),
         builder: (context, t, _) =>
-            ListView(padding: const EdgeInsets.all(16), children: [
+            ListView(padding: EdgeInsets.all(16), children: [
           AppCard(
-            color: AppColors.goldSoft,
+            color: context.tokens.accentSoft,
             child: Row(children: [
-              const Icon(Icons.savings_outlined,
-                  color: AppColors.amber, size: 30),
+              Icon(Icons.savings_outlined,
+                  color: context.tokens.warning, size: 30),
               const SizedBox(width: 12),
               Expanded(
                   child: Text(t.name,

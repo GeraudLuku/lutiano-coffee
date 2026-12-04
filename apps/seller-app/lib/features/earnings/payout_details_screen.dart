@@ -32,8 +32,8 @@ class PayoutDetailsScreen extends StatelessWidget {
           return ListView(padding: const EdgeInsets.all(16), children: [
             AppCard(
               child: Row(children: [
-                const Icon(Icons.account_balance_outlined,
-                    color: AppColors.navy),
+                Icon(Icons.account_balance_outlined,
+                    color: context.tokens.brand),
                 const SizedBox(width: 12),
                 Expanded(
                     child: Text(p.reference,

@@ -42,8 +42,8 @@ class MiniBarChart extends StatelessWidget {
                       : 3 + (height - 3) * points[i].value / max,
                   decoration: BoxDecoration(
                     color: highlightLast && i == points.length - 1
-                        ? AppColors.gold
-                        : const Color(0xFFFFD866),
+                        ? context.tokens.chartHighlight
+                        : context.tokens.chartBar,
                     borderRadius:
                         const BorderRadius.vertical(top: Radius.circular(5)),
                   ),
@@ -51,7 +51,7 @@ class MiniBarChart extends StatelessWidget {
                 const SizedBox(height: 6),
                 Text(points[i].label,
                     style:
-                        const TextStyle(fontSize: 11, color: AppColors.muted)),
+                        TextStyle(fontSize: 11, color: context.tokens.muted)),
               ]),
             ),
           ),

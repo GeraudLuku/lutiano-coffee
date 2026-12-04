@@ -10,7 +10,6 @@ import java.util.Map;
 import java.util.UUID;
 import com.lutiano.api.utils.Periods;
 import com.lutiano.api.utils.Rows;
-import com.lutiano.api.utils.Validate;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;

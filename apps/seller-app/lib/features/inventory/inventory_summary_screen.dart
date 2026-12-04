@@ -31,23 +31,20 @@ class _InventorySummaryScreenState extends State<InventorySummaryScreen> {
             key: ValueKey('summary-${op.id}-${app.dataVersion}-$from-$to'),
             load: () => app.inventory.summary(op.id, from: from, to: to),
             builder: (context, s, _) =>
-                ListView(padding: const EdgeInsets.all(16), children: [
+                ListView(padding: EdgeInsets.all(16), children: [
               _Figure(
                   icon: Icons.south,
-                  color: AppColors.green,
-                  background: AppColors.greenSoft,
+                  tone: StatusTone.success,
                   value: '${s.received}',
                   label: context.l10n.stockInReceived),
               _Figure(
                   icon: Icons.north,
-                  color: AppColors.red,
-                  background: AppColors.redSoft,
+                  tone: StatusTone.danger,
                   value: '${s.consumed}',
                   label: context.l10n.stockOutConsumed),
               _Figure(
                   icon: Icons.functions,
-                  color: AppColors.navy,
-                  background: AppColors.goldSoft,
+                  tone: StatusTone.accent,
                   value: '${s.net > 0 ? '+' : ''}${s.net}',
                   label: context.l10n.netMovement),
               SectionLabel(context.l10n.topConsumedProducts),
@@ -73,12 +70,11 @@ class _InventorySummaryScreenState extends State<InventorySummaryScreen> {
 class _Figure extends StatelessWidget {
   const _Figure(
       {required this.icon,
-      required this.color,
-      required this.background,
+      required this.tone,
       required this.value,
       required this.label});
   final IconData icon;
-  final Color color, background;
+  final StatusTone tone;
   final String value, label;
 
   @override
@@ -89,7 +85,6 @@ class _Figure extends StatelessWidget {
                 icon: icon,
                 label: label,
                 value: value,
-                iconColor: color,
-                iconBg: background)),
+                tone: tone)),
       );
 }

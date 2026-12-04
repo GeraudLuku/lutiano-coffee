@@ -10,6 +10,7 @@ import java.util.Map;
 public record OperationV2Response(
     Boolean active,
     String address,
+    String category,
     String city,
     String code,
     @JsonProperty("created_at") String createdAt,

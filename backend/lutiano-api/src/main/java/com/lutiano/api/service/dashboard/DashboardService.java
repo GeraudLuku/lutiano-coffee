@@ -7,7 +7,6 @@ import java.time.LocalDate;
 import java.util.*;
 import com.lutiano.api.utils.Periods;
 import com.lutiano.api.utils.Rows;
-import com.lutiano.api.utils.Validate;
 import com.lutiano.api.repository.payout.PayoutRepository;
 import org.springframework.stereotype.Service;
 import com.lutiano.api.repository.dashboard.DashboardRepository;

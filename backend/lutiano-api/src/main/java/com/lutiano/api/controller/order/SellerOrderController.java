@@ -50,6 +50,6 @@ public class SellerOrderController {
   /** Hand-over: records the cash sale; needs an open cash shift. The body is optional: { cashReceivedXaf }. */
   @PostMapping(ID + "/collect")
   public ResponseEntity<GenericApiResponse<Map<String, Object>>> collect(@PathVariable String id, @RequestBody(required = false) CollectPaymentRequest body, Authentication a) {
-    return Responses.ok(service.collect(current.require(a, SELLER), id, body == null ? null : body.cashReceivedXaf()));
+    return Responses.ok(service.collect(current.require(a, SELLER), id, body == null ? null : body.cashReceivedXaf(), body == null ? null : body.pickupCode(), body == null ? null : body.overrideReason()));
   }
 }

@@ -73,7 +73,7 @@ class _SearchFilterBarState extends State<SearchFilterBar> {
                       label: Text(c ?? context.coreL10n.all),
                       selected: widget.category == c,
                       showCheckmark: false,
-                      selectedColor: AppColors.gold,
+                      selectedColor: context.tokens.accent,
                       onSelected: (_) => widget.onCategory(c),
                     ),
                   ),

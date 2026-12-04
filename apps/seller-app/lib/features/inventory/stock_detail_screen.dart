@@ -39,7 +39,7 @@ class StockDetailScreen extends StatelessWidget {
                         style: const TextStyle(
                             fontWeight: FontWeight.w800, fontSize: 18)),
                     Text(p.category,
-                        style: const TextStyle(color: AppColors.muted)),
+                        style: TextStyle(color: context.tokens.muted)),
                     const SizedBox(height: 6),
                     stockChip(context, item.level),
                   ])),
@@ -58,11 +58,10 @@ class StockDetailScreen extends StatelessWidget {
             ]),
           ),
           if (item.level != StockLevel.healthy) ...[
-            const SizedBox(height: 12),
+            SizedBox(height: 12),
             InfoNote(context.l10n.stockAtOrBelow(p.lowStockThreshold),
                 icon: Icons.warning_amber_rounded,
-                color: AppColors.amber,
-                background: AppColors.amberSoft),
+                tone: StatusTone.warning),
           ],
           SectionLabel(context.l10n.recentMovements),
         ]),
@@ -97,8 +96,7 @@ class _Figures extends StatelessWidget {
                       icon: Icons.inventory_2_outlined,
                       label: context.l10n.currentStock,
                       value: '${item.quantity}',
-                      iconColor: AppColors.amber,
-                      iconBg: AppColors.amberSoft))),
+                      tone: StatusTone.warning))),
           const SizedBox(width: 8),
           Expanded(
               child: AppCard(
@@ -106,8 +104,7 @@ class _Figures extends StatelessWidget {
                       icon: Icons.south,
                       label: context.l10n.totalReceived,
                       value: '${ever.received}',
-                      iconColor: AppColors.green,
-                      iconBg: AppColors.greenSoft))),
+                      tone: StatusTone.success))),
           const SizedBox(width: 8),
           Expanded(
               child: AppCard(
@@ -115,8 +112,7 @@ class _Figures extends StatelessWidget {
                       icon: Icons.north,
                       label: context.l10n.consumedToday,
                       value: '${day.consumed}',
-                      iconColor: AppColors.red,
-                      iconBg: AppColors.redSoft))),
+                      tone: StatusTone.danger))),
         ]);
       },
     );

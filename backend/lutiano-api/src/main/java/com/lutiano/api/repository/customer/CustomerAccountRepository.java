@@ -45,6 +45,15 @@ public class CustomerAccountRepository {
     search.changed(SearchType.CUSTOMER, id);
   }
 
+  /**
+   * A checkout proved the phone number. Sets only the verified flag and the terms acceptance (an earlier one is kept): name,
+   * email, password and language are never changed by checkout.
+   */
+  public void markCheckoutVerified(String id, String termsVersion) {
+    db.update("update customer set phone_verified=true,terms_version=coalesce(terms_version,?),terms_accepted_at=coalesce(terms_accepted_at,UTC_TIMESTAMP()) where id=?",
+        termsVersion, id);
+  }
+
   /** Remembers when the customer last signed in. */
   public void touchLogin(String id) { db.update("update customer set last_login_at=UTC_TIMESTAMP() where id=?", id); }
 

@@ -30,7 +30,7 @@ class RequestDetailsScreen extends StatelessWidget {
           ]),
           const SizedBox(height: 4),
           Text(dateTime(r.createdAt),
-              style: const TextStyle(color: AppColors.muted)),
+              style: TextStyle(color: context.tokens.muted)),
           SectionLabel(r.subject),
           AppCard(child: Text(r.description)),
           SectionLabel(l.teamReply),
@@ -38,7 +38,7 @@ class RequestDetailsScreen extends StatelessWidget {
             InfoNote(l.noReplyYet)
           else
             AppCard(
-                color: AppColors.greenSoft,
+                color: context.tokens.successSoft,
                 child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -47,8 +47,8 @@ class RequestDetailsScreen extends StatelessWidget {
                         Padding(
                             padding: const EdgeInsets.only(top: 6),
                             child: Text(dateTime(r.repliedAt!),
-                                style: const TextStyle(
-                                    color: AppColors.muted, fontSize: 12)))
+                                style: TextStyle(
+                                    color: context.tokens.muted, fontSize: 12)))
                     ])),
         ]),
       ),

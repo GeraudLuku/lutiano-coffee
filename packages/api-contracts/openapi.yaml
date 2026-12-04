@@ -4129,6 +4129,42 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/GenericApiResponseMapStringObject"
+  /customer/auth/checkout/verify:
+    post:
+      tags:
+      - customer-auth-controller
+      operationId: checkoutVerify
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PhoneCodeRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/GenericApiResponseMapStringObject"
+  /customer/auth/checkout/request:
+    post:
+      tags:
+      - customer-auth-controller
+      operationId: checkoutRequest
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CheckoutRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/GenericApiResponseMapStringObject"
   /commissions/rules:
     get:
       tags:
@@ -5306,6 +5342,29 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/GenericApiResponseMapStringObject"
+  /public/products/popular:
+    get:
+      tags:
+      - public-catalogue-controller
+      operationId: popular
+      parameters:
+      - name: operationId
+        in: query
+        required: true
+        schema:
+          type: string
+      - name: paging
+        in: query
+        required: true
+        schema:
+          $ref: "#/components/schemas/PageRequest"
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/GenericApiResponsePageResponseCatalogueProductItemResponse"
   /public/operations:
     get:
       tags:
@@ -5313,6 +5372,33 @@ paths:
       operationId: operations
       parameters:
       - name: q
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: lat
+        in: query
+        required: false
+        schema:
+          type: number
+          format: double
+      - name: lng
+        in: query
+        required: false
+        schema:
+          type: number
+          format: double
+      - name: category
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: open
+        in: query
+        required: false
+        schema:
+          type: boolean
+      - name: sort
         in: query
         required: false
         schema:
@@ -8071,6 +8157,8 @@ components:
           type: array
           items:
             type: string
+        category:
+          type: string
     OperatingHoursRequest:
       type: object
       properties:
@@ -8363,6 +8451,10 @@ components:
         cashReceivedXaf:
           type: integer
           format: int64
+        pickupCode:
+          type: string
+        overrideReason:
+          type: string
     SearchRequest:
       type: object
       properties:
@@ -8790,6 +8882,17 @@ components:
         challenge:
           type: string
         code:
+          type: string
+    CheckoutRequest:
+      type: object
+      properties:
+        phone:
+          type: string
+        firstName:
+          type: string
+        acceptTerms:
+          type: boolean
+        language:
           type: string
     CommissionRuleRequest:
       type: object
@@ -11012,127 +11115,6 @@ components:
           additionalProperties:
             type: object
           writeOnly: true
-    GenericApiResponsePageResponseOperationItemResponse:
-      type: object
-      properties:
-        success:
-          type: boolean
-        data:
-          $ref: "#/components/schemas/PageResponseOperationItemResponse"
-        error:
-          $ref: "#/components/schemas/ErrorBody"
-        timestamp:
-          type: string
-          format: date-time
-    OperationItemResponse:
-      type: object
-      properties:
-        address:
-          type: string
-        city:
-          type: string
-        code:
-          type: string
-        description:
-          type: object
-        id:
-          type: string
-        image_url:
-          type: object
-        latitude:
-          type: number
-        longitude:
-          type: number
-        name:
-          type: string
-        open_now:
-          type: boolean
-        region:
-          type: string
-        type:
-          type: string
-        other:
-          type: object
-          additionalProperties:
-            type: object
-          writeOnly: true
-    PageResponseOperationItemResponse:
-      type: object
-      properties:
-        items:
-          type: array
-          items:
-            $ref: "#/components/schemas/OperationItemResponse"
-        page:
-          type: integer
-          format: int32
-        size:
-          type: integer
-          format: int32
-        total:
-          type: integer
-          format: int64
-        pages:
-          type: integer
-          format: int32
-        summary:
-          type: object
-          additionalProperties:
-            type: object
-        truncated:
-          type: boolean
-    GenericApiResponseOperationResponse:
-      type: object
-      properties:
-        success:
-          type: boolean
-        data:
-          $ref: "#/components/schemas/OperationResponse"
-        error:
-          $ref: "#/components/schemas/ErrorBody"
-        timestamp:
-          type: string
-          format: date-time
-    OperationResponse:
-      type: object
-      properties:
-        address:
-          type: string
-        city:
-          type: string
-        code:
-          type: string
-        description:
-          type: object
-        hours:
-          type: array
-          items:
-            type: object
-        id:
-          type: string
-        image_url:
-          type: object
-        latitude:
-          type: number
-        longitude:
-          type: number
-        name:
-          type: string
-        open_now:
-          type: boolean
-        payment_methods:
-          type: array
-          items:
-            type: string
-        region:
-          type: string
-        type:
-          type: string
-        other:
-          type: object
-          additionalProperties:
-            type: object
-          writeOnly: true
     CatalogueProductItemResponse:
       type: object
       properties:
@@ -11203,6 +11185,134 @@ components:
             type: object
         truncated:
           type: boolean
+    GenericApiResponsePageResponseOperationItemResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          $ref: "#/components/schemas/PageResponseOperationItemResponse"
+        error:
+          $ref: "#/components/schemas/ErrorBody"
+        timestamp:
+          type: string
+          format: date-time
+    OperationItemResponse:
+      type: object
+      properties:
+        address:
+          type: string
+        category:
+          type: string
+        city:
+          type: string
+        code:
+          type: string
+        distance_m:
+          type: integer
+          format: int64
+        description:
+          type: object
+        id:
+          type: string
+        image_url:
+          type: object
+        latitude:
+          type: number
+        longitude:
+          type: number
+        name:
+          type: string
+        open_now:
+          type: boolean
+        region:
+          type: string
+        type:
+          type: string
+        other:
+          type: object
+          additionalProperties:
+            type: object
+          writeOnly: true
+    PageResponseOperationItemResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/OperationItemResponse"
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        total:
+          type: integer
+          format: int64
+        pages:
+          type: integer
+          format: int32
+        summary:
+          type: object
+          additionalProperties:
+            type: object
+        truncated:
+          type: boolean
+    GenericApiResponseOperationResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          $ref: "#/components/schemas/OperationResponse"
+        error:
+          $ref: "#/components/schemas/ErrorBody"
+        timestamp:
+          type: string
+          format: date-time
+    OperationResponse:
+      type: object
+      properties:
+        address:
+          type: string
+        category:
+          type: string
+        city:
+          type: string
+        code:
+          type: string
+        description:
+          type: object
+        hours:
+          type: array
+          items:
+            type: object
+        id:
+          type: string
+        image_url:
+          type: object
+        latitude:
+          type: number
+        longitude:
+          type: number
+        name:
+          type: string
+        open_now:
+          type: boolean
+        payment_methods:
+          type: array
+          items:
+            type: string
+        region:
+          type: string
+        type:
+          type: string
+        other:
+          type: object
+          additionalProperties:
+            type: object
+          writeOnly: true
     CategoryItemResponse:
       type: object
       properties:
@@ -12872,6 +12982,8 @@ components:
         active:
           type: boolean
         address:
+          type: string
+        category:
           type: string
         city:
           type: string

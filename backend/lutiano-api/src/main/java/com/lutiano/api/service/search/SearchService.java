@@ -7,7 +7,6 @@ import co.elastic.clients.elasticsearch.core.SearchResponse;
 import co.elastic.clients.elasticsearch.core.search.Hit;
 import com.lutiano.api.models.response.PageResponse;
 import com.lutiano.api.models.request.PageRequest;
-import com.lutiano.api.utils.Validate;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashMap;

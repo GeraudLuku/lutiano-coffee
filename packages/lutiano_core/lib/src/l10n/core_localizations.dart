@@ -134,6 +134,12 @@ abstract class CoreLocalizations {
   /// **'Increase quantity'**
   String get increaseQuantity;
 
+  /// No description provided for @quantityValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity {value}'**
+  String quantityValue(String value);
+
   /// No description provided for @errUnexpected.
   ///
   /// In en, this message translates to:
@@ -143,7 +149,7 @@ abstract class CoreLocalizations {
   /// No description provided for @errNetwork.
   ///
   /// In en, this message translates to:
-  /// **'Cannot reach the LUTIANO server. Check your connection and try again.'**
+  /// **'We couldn’t connect right now. Check your internet connection and try again.'**
   String get errNetwork;
 
   /// No description provided for @errSessionExpired.
@@ -181,6 +187,36 @@ abstract class CoreLocalizations {
   /// In en, this message translates to:
   /// **'Add a photo'**
   String get addPhoto;
+
+  /// No description provided for @orderAlertsChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'Order alerts'**
+  String get orderAlertsChannel;
+
+  /// No description provided for @themeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get themeTitle;
+
+  /// No description provided for @themeSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'Same as phone'**
+  String get themeSystem;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get themeLight;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get themeDark;
 }
 
 class _CoreLocalizationsDelegate

@@ -42,12 +42,12 @@ class InventoryScreen extends StatelessWidget {
                 final value = asInt(stock.summary['value_xaf']);
                 final low = asInt(stock.summary['attention']);
                 final incoming = deliveries.total;
-                return ListView(padding: const EdgeInsets.all(16), children: [
+                return ListView(padding: EdgeInsets.all(16), children: [
                   AppCard(
-                    color: AppColors.navy,
+                    color: context.tokens.brand,
                     child: Row(children: [
-                      const Icon(Icons.inventory_2,
-                          color: AppColors.gold, size: 32),
+                      Icon(Icons.inventory_2,
+                          color: context.tokens.accent, size: 32),
                       const SizedBox(width: 12),
                       Expanded(
                           child: Column(
@@ -55,12 +55,12 @@ class InventoryScreen extends StatelessWidget {
                               children: [
                             Text(context.l10n.myInventory,
                                 style: TextStyle(
-                                    color: Colors.white,
+                                    color: context.tokens.onBrand,
                                     fontWeight: FontWeight.w800,
                                     fontSize: 16)),
                             Text(op.name,
                                 style:
-                                    const TextStyle(color: AppColors.white70)),
+                                    TextStyle(color: context.tokens.onBrandMuted)),
                           ])),
                     ]),
                   ),
@@ -72,8 +72,7 @@ class InventoryScreen extends StatelessWidget {
                                 icon: Icons.inventory_2_outlined,
                                 label: context.l10n.unitsInStock,
                                 value: '$units',
-                                iconColor: AppColors.blue,
-                                iconBg: AppColors.blueSoft))),
+                                tone: StatusTone.info))),
                     const SizedBox(width: 10),
                     Expanded(
                         child: AppCard(
@@ -82,8 +81,7 @@ class InventoryScreen extends StatelessWidget {
                           icon: Icons.warning_amber_rounded,
                           label: context.l10n.lowStock,
                           value: '$low',
-                          iconColor: AppColors.red,
-                          iconBg: AppColors.redSoft),
+                          tone: StatusTone.danger),
                     )),
                   ]),
                   const SizedBox(height: 10),
@@ -92,16 +90,15 @@ class InventoryScreen extends StatelessWidget {
                           icon: Icons.payments_outlined,
                           label: context.l10n.stockValueSellingPrice,
                           value: xaf(value),
-                          iconColor: AppColors.amber,
-                          iconBg: AppColors.amberSoft)),
+                          tone: StatusTone.warning)),
                   if (incoming > 0) ...[
-                    const SizedBox(height: 12),
+                    SizedBox(height: 12),
                     AppCard(
-                      color: AppColors.goldSoft,
+                      color: context.tokens.accentSoft,
                       onTap: () => _push(context, const IncomingStockScreen()),
                       child: Row(children: [
-                        const Icon(Icons.local_shipping_outlined,
-                            color: AppColors.navy),
+                        Icon(Icons.local_shipping_outlined,
+                            color: context.tokens.brand),
                         const SizedBox(width: 12),
                         Expanded(
                             child: Text(

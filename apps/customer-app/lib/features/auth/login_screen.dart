@@ -93,7 +93,7 @@ class _LoginScreenState extends State<LoginScreen>
               style:
                   const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
           Text(l.accessYourOrders,
-              style: const TextStyle(color: AppColors.muted)),
+              style: TextStyle(color: context.tokens.muted)),
           const SizedBox(height: 18),
           if (expired && error == null) ...[
             InfoNote(l.sessionEnded),

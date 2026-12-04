@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart' show Locale;
+import 'package:lutiano_core/lutiano_core.dart';
+import 'package:material_ui/material_ui.dart' show ThemeMode;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/models.dart';
@@ -13,6 +15,7 @@ class AppSettings extends ChangeNotifier {
   final SharedPreferences? _prefs;
 
   static const _language = 'language',
+      _theme = 'themeMode',
       _recent = 'recentSalesPoints',
       _welcomed = 'welcomed',
       _cart = 'cart';
@@ -32,7 +35,7 @@ class AppSettings extends ChangeNotifier {
   static Future<AppSettings> load() async =>
       AppSettings(await SharedPreferences.getInstance());
 
-  String? _lang;
+  String? _lang, _themeName;
   List<Map<String, String>>? _recentPoints;
   bool? _seenWelcome;
 
@@ -45,6 +48,16 @@ class AppSettings extends ChangeNotifier {
         ? await _prefs?.remove(_language)
         : await _prefs?.setString(_language, code);
     if (code == null) _lang = null;
+    notifyListeners();
+  }
+
+  /// The theme the customer chose; System follows the phone.
+  ThemeMode get themeMode =>
+      themeModeFromName(_themeName ?? _prefs?.getString(_theme));
+
+  Future<void> setThemeMode(ThemeMode mode) async {
+    _themeName = themeModeName(mode);
+    await _prefs?.setString(_theme, _themeName!);
     notifyListeners();
   }
 

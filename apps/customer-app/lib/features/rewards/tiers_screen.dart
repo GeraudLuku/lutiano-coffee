@@ -23,14 +23,17 @@ class TiersScreen extends StatelessWidget {
           const SizedBox(height: 10),
           for (final t in tiers)
             Padding(
-              padding: const EdgeInsets.only(bottom: 10),
+              padding: EdgeInsets.only(bottom: 10),
               child: AppCard(
-                color: t.current ? AppColors.goldSoft : Colors.white,
+                color: t.current
+                    ? context.tokens.accentSoft
+                    : context.tokens.surface,
                 child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(children: [
-                        Icon(Icons.workspace_premium, color: _color(t.color)),
+                        Icon(Icons.workspace_premium,
+                            color: _color(t.color) ?? context.tokens.warning),
                         const SizedBox(width: 8),
                         Expanded(
                             child: Text(t.name,
@@ -44,7 +47,7 @@ class TiersScreen extends StatelessWidget {
                           t.minSpendXaf == 0
                               ? l.startingTier
                               : l.tierNeeds(xaf(t.minSpendXaf)),
-                          style: const TextStyle(color: AppColors.muted)),
+                          style: TextStyle(color: context.tokens.muted)),
                       Text(l.tierEarns(t.multiplierPct),
                           style: const TextStyle(fontWeight: FontWeight.w700)),
                       if (t.benefits != null) Text(t.benefits!),
@@ -56,8 +59,8 @@ class TiersScreen extends StatelessWidget {
     );
   }
 
-  static Color _color(String hex) {
+  static Color? _color(String hex) {
     final v = int.tryParse(hex.replaceFirst('#', ''), radix: 16);
-    return v == null ? AppColors.amber : Color(0xFF000000 | v);
+    return v == null ? null : AppTokens.fromRgb(v);
   }
 }

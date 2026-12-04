@@ -1,6 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/theme.dart';
+
 /// A Cameroonian mobile number: the flag and +237 prefix, then 9 digits starting with 6.
 /// The hint and the error text come from the app, so each app's translations are used.
 class PhoneField extends StatelessWidget {
@@ -59,12 +61,12 @@ class _CameroonFlag extends StatelessWidget {
               children: [
                 Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: const [
-                      Expanded(child: ColoredBox(color: Color(0xFF007A5E))),
-                      Expanded(child: ColoredBox(color: Color(0xFFCE1126))),
-                      Expanded(child: ColoredBox(color: Color(0xFFFCD116))),
+                    children: [
+                      Expanded(child: ColoredBox(color: context.tokens.flagGreen)),
+                      Expanded(child: ColoredBox(color: context.tokens.flagRed)),
+                      Expanded(child: ColoredBox(color: context.tokens.flagYellow)),
                     ]),
-                const Icon(Icons.star, size: 9, color: Color(0xFFFCD116)),
+                Icon(Icons.star, size: 9, color: context.tokens.flagYellow),
               ]),
         ),
       );

@@ -18,7 +18,7 @@ class OrderPlacedScreen extends StatelessWidget {
       appBar: AppBar(automaticallyImplyLeading: false),
       body: ListView(padding: const EdgeInsets.all(20), children: [
         const SizedBox(height: 12),
-        const Icon(Icons.check_circle, color: AppColors.green, size: 84),
+        Icon(Icons.check_circle, color: context.tokens.success, size: 84),
         const SizedBox(height: 12),
         Text(l.orderSent,
             textAlign: TextAlign.center,
@@ -26,7 +26,7 @@ class OrderPlacedScreen extends StatelessWidget {
         const SizedBox(height: 6),
         Text(l.orderSentMessage,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: AppColors.muted)),
+            style: TextStyle(color: context.tokens.muted)),
         const SizedBox(height: 20),
         AppCard(
           child: Column(children: [
@@ -42,6 +42,7 @@ class OrderPlacedScreen extends StatelessWidget {
                 MaterialPageRoute(
                     builder: (_) => OrderDetailScreen(orderId: order.id))),
             child: Text(l.viewOrderDetails)),
+        const SizedBox(height: 12),
         OutlinedButton(
             onPressed: () {
               Navigator.of(context).popUntil((r) => r.isFirst);

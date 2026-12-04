@@ -30,7 +30,7 @@ class NotificationDetailsScreen extends StatelessWidget {
           return n;
         },
         builder: (context, n, _) {
-          final color = categoryColor(n.category);
+          final color = context.tokens.tone(categoryTone(n.category)).foreground;
           final link = notificationLink(context, n);
           return ListView(padding: const EdgeInsets.all(16), children: [
             Center(

@@ -69,7 +69,7 @@ class _CampaignCard extends StatelessWidget {
         onTap: onTap,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            const Icon(Icons.campaign_outlined, color: AppColors.amber),
+            Icon(Icons.campaign_outlined, color: context.tokens.warning),
             const SizedBox(width: 10),
             Expanded(
                 child: Text(c.name,
@@ -78,7 +78,7 @@ class _CampaignCard extends StatelessWidget {
           ]),
           const SizedBox(height: 4),
           Text(campaignPeriod(c),
-              style: const TextStyle(color: AppColors.muted, fontSize: 12.5)),
+              style: TextStyle(color: context.tokens.muted, fontSize: 12.5)),
           const Divider(height: 20),
           InfoRow(l.campaignReward, xaf(c.paidBonusXaf ?? c.bonusXaf),
               bold: true),

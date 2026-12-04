@@ -38,11 +38,10 @@ class SecurityScreen extends StatelessWidget {
         Navigator.of(context).push(MaterialPageRoute(builder: (_) => w));
     return Scaffold(
       appBar: AppBar(title: Text(l.security)),
-      body: ListView(padding: const EdgeInsets.all(16), children: [
+      body: ListView(padding: EdgeInsets.all(16), children: [
         InfoNote(l.securityIntro,
             icon: Icons.shield_outlined,
-            color: AppColors.green,
-            background: AppColors.greenSoft),
+            tone: StatusTone.success),
         const SizedBox(height: 12),
         AppCard(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),

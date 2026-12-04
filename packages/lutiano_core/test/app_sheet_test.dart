@@ -70,7 +70,7 @@ void main() {
     });
     final red = tester
         .widget<FilledButton>(find.widgetWithText(FilledButton, 'Delete'));
-    expect(red.style?.backgroundColor?.resolve({}), AppColors.red);
+    expect(red.style?.backgroundColor?.resolve({}), AppTokens.light.danger);
   });
 
   testWidgets('busy disables the primary button and shows a spinner',

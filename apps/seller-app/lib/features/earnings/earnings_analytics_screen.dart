@@ -63,15 +63,14 @@ class _EarningsAnalyticsScreenState extends State<EarningsAnalyticsScreen> {
                             icon: Icons.savings_outlined,
                             label: l.totalEarnings,
                             value: xaf(total),
-                            iconColor: AppColors.green,
-                            iconBg: AppColors.greenSoft)),
+                            tone: StatusTone.success)),
                     if (change != null)
                       Text(signedPercent(change),
                           style: TextStyle(
                               fontWeight: FontWeight.w800,
                               color: change >= 0
-                                  ? AppColors.green
-                                  : AppColors.red)),
+                                  ? context.tokens.success
+                                  : context.tokens.danger)),
                   ]),
                 ),
                 const SizedBox(height: 12),
@@ -79,9 +78,9 @@ class _EarningsAnalyticsScreenState extends State<EarningsAnalyticsScreen> {
                   child: MiniLineChart(
                     labels: [for (final m in months) monthShort(m.month)],
                     series: [
-                      LineSeries(l.legendEarnings, AppColors.gold,
+                      LineSeries(l.legendEarnings, context.tokens.accent,
                           [for (final m in months) m.total]),
-                      LineSeries(l.legendCommissions, AppColors.blue,
+                      LineSeries(l.legendCommissions, context.tokens.info,
                           [for (final m in months) m.commission]),
                     ],
                   ),
@@ -119,7 +118,7 @@ class _Insight extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 4),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Icon(Icons.lightbulb_outline, size: 18, color: AppColors.amber),
+          Icon(Icons.lightbulb_outline, size: 18, color: context.tokens.warning),
           const SizedBox(width: 8),
           Expanded(child: Text(text)),
         ]),

@@ -218,6 +218,18 @@ abstract class AppLocalizations {
   /// **'Point the camera at the customer\'s loyalty QR code.'**
   String get pointTheCameraAtThe;
 
+  /// No description provided for @scanPickupCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan the pickup code'**
+  String get scanPickupCode;
+
+  /// No description provided for @pointTheCameraAtPickup.
+  ///
+  /// In en, this message translates to:
+  /// **'Point the camera at the QR code on the customer\'s app.'**
+  String get pointTheCameraAtPickup;
+
   /// No description provided for @saleDetails.
   ///
   /// In en, this message translates to:
@@ -2192,12 +2204,6 @@ abstract class AppLocalizations {
   /// **'manager'**
   String get manager;
 
-  /// No description provided for @errNetwork.
-  ///
-  /// In en, this message translates to:
-  /// **'Cannot reach the LUTIANO server. Check your connection and try again.'**
-  String get errNetwork;
-
   /// No description provided for @errSessionExpired.
   ///
   /// In en, this message translates to:
@@ -4124,6 +4130,18 @@ abstract class AppLocalizations {
   /// **'Always on'**
   String get alwaysOn;
 
+  /// No description provided for @newOrdersAlwaysOn.
+  ///
+  /// In en, this message translates to:
+  /// **'New customer orders always reach you.'**
+  String get newOrdersAlwaysOn;
+
+  /// No description provided for @viewOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'View order'**
+  String get viewOrder;
+
   /// No description provided for @preferencesIntro.
   ///
   /// In en, this message translates to:
@@ -5047,6 +5065,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Order handed over and recorded as a sale.'**
   String get orderHandedOver;
+
+  /// No description provided for @pickupCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup code (from the customer\'s app)'**
+  String get pickupCodeLabel;
+
+  /// No description provided for @enterPickupCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the 4-digit pickup code the customer shows.'**
+  String get enterPickupCode;
+
+  /// No description provided for @overrideReasonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason, if the code cannot be entered'**
+  String get overrideReasonLabel;
+
+  /// No description provided for @overrideReasonHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only after too many wrong codes. Saved on the order.'**
+  String get overrideReasonHint;
 
   /// No description provided for @customerNote.
   ///

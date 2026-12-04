@@ -159,7 +159,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                       : l.notifFilterLabel(label, count)),
                   selected: _filter == value,
                   showCheckmark: false,
-                  selectedColor: AppColors.gold,
+                  selectedColor: context.tokens.accent,
                   onSelected: (_) => setState(() => _filter = value),
                 ),
               );

@@ -23,7 +23,7 @@ class BrandTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = light ? Colors.white : AppColors.navy;
+    final c = light ? context.tokens.surface : context.tokens.brand;
     return Column(children: [
       Text('LUTIANO',
           style: TextStyle(
@@ -32,7 +32,7 @@ class BrandTitle extends StatelessWidget {
               fontWeight: FontWeight.w800,
               letterSpacing: 3)),
       Text(subtitle,
-          style: TextStyle(color: light ? AppColors.white70 : AppColors.muted)),
+          style: TextStyle(color: light ? context.tokens.onBrandMuted : context.tokens.muted)),
     ]);
   }
 }

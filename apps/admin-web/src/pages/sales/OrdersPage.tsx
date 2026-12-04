@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Bell, Coffee, PackageCheck } from 'lucide-react';
+import { Bell, Check, Coffee, Copy, PackageCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ordersApi } from '../../api/services';
@@ -7,6 +7,7 @@ import { useAction } from '../../hooks/useAction';
 import { usePagedQuery } from '../../hooks/usePagedQuery';
 import { DataTable, ErrorNote, FilterBar, LabelPill, ListState, Modal, PageHeader, Pager, Panel, ReasonModal, StatRow, StatCard, TitleCell } from '../../components/ui';
 import { dateTime, xaf } from '../../utils/format';
+import { toast } from '../../utils/toast';
 import type { CustomerOrder, OrderStatus } from '../../types/models';
 
 /** Labels and colours for each order status, in the current language. */
@@ -78,6 +79,28 @@ export function OrdersPage() {
   );
 }
 
+/** The pickup code as a button: a click copies it to the clipboard, and the button shows the code is copied. */
+function PickupCode({ code }: { code: string }) {
+  const { t } = useTranslation();
+  const [copied, setCopied] = useState(false);
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopied(true);
+      toast(t('sales.orders.pickupCodeCopied'));
+      setTimeout(() => setCopied(false), 1600);
+    } catch {
+      toast(t('sales.orders.pickupCodeCopyFailed'), 'error');
+    }
+  }
+  return (
+    <button type="button" className="pickup-code" onClick={copy} aria-label={t('sales.orders.copyPickupCode')} title={t('sales.orders.copyPickupCode')}>
+      <span className="pickup-digits">{code}</span>
+      <span className="pickup-copy">{copied ? <Check size={15} /> : <Copy size={15} />}{copied ? t('sales.orders.copied') : t('sales.orders.copy')}</span>
+    </button>
+  );
+}
+
 function OrderModal({ id, onClose }: { id: string; onClose: () => void }) {
   const { t } = useTranslation();
   const STATUS = statusLabels(t);
@@ -92,6 +115,9 @@ function OrderModal({ id, onClose }: { id: string; onClose: () => void }) {
           <p><LabelPill map={STATUS} value={order.status} /> {order.customer_name} · {order.customer_phone} · {order.operation_name}</p>
           {order.note && <p><b>{t('sales.orders.note')}</b> {order.note}</p>}
           {order.reason && <p><b>{t('sales.orders.reason')}</b> {order.reason}</p>}
+          {order.pickup_code && <div className="pickup-row"><b>{t('sales.orders.pickupCode')}</b> <PickupCode code={order.pickup_code} /></div>}
+          {order.pickup_override_reason && <p><b>{t('sales.orders.overrideReason')}</b> {order.pickup_override_reason}</p>}
+          {order.accept_by && <p>{t('sales.orders.acceptBy', { time: dateTime(order.accept_by) })}</p>}
           <DataTable rows={order.lines ?? []} rowKey={l => String(l.line_no)} columns={[
             { header: t('sales.orders.item'), cell: l => <TitleCell title={`${l.quantity}× ${l.product_name}`} sub={l.addons.map(a => a.addon_name).join(', ')} /> },
             { header: t('sales.orders.amount'), cell: l => xaf((l.unit_price_xaf + l.addons_unit_xaf) * l.quantity) },

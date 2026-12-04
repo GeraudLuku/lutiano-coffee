@@ -41,11 +41,10 @@ class _NotificationPreferencesScreenState
         key: ValueKey('preferences-$_version'),
         load: app.notifications.preferences,
         builder: (context, prefs, _) =>
-            ListView(padding: const EdgeInsets.all(16), children: [
+            ListView(padding: EdgeInsets.all(16), children: [
           InfoNote(l.preferencesIntro,
               icon: Icons.tune,
-              color: AppColors.amber,
-              background: AppColors.amberSoft),
+              tone: StatusTone.warning),
           const SizedBox(height: 12),
           AppCard(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -54,11 +53,14 @@ class _NotificationPreferencesScreenState
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
                   secondary: Icon(categoryIcon(p.category),
-                      color: categoryColor(p.category)),
+                      color: context.tokens.tone(categoryTone(p.category)).foreground),
                   title: Text(categoryName(context, p.category)),
                   subtitle: Text(p.locked
                       ? l.alwaysOn
-                      : categoryHint(context, p.category)),
+                      : [
+                          categoryHint(context, p.category),
+                          if (p.alwaysOn) l.newOrdersAlwaysOn
+                        ].join(' ')),
                   value: p.inApp,
                   onChanged: p.locked ? null : (v) => _set(p.category, v),
                 ),

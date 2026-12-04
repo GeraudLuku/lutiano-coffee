@@ -129,11 +129,11 @@ class _PaymentScreenState extends State<PaymentScreen>
                 label: Text(groupDigits(amount)),
                 onPressed: () => setState(() => _received.text = '$amount')),
         ]),
-        const SizedBox(height: 14),
+        SizedBox(height: 14),
         AppCard(
           color: change != null && change >= 0
-              ? AppColors.greenSoft
-              : AppColors.redSoft,
+              ? context.tokens.successSoft
+              : context.tokens.dangerSoft,
           child: Row(children: [
             Expanded(
                 child: Text(context.l10n.changeToGive,

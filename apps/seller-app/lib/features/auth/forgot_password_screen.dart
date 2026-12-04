@@ -129,10 +129,10 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
                         }),
                 child: Text(context.l10n.useADifferentEmail)),
           ],
-          const SizedBox(height: 8),
+          SizedBox(height: 8),
           Center(
               child: Text(context.l10n.lutiano,
-                  style: TextStyle(color: AppColors.muted, letterSpacing: 2))),
+                  style: TextStyle(color: context.tokens.muted, letterSpacing: 2))),
         ]),
       );
 }

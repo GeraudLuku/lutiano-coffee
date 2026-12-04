@@ -22,9 +22,9 @@ StatusChip targetStateChip(BuildContext context, TargetState s) {
   return switch (s) {
     TargetState.current => StatusChip(l.targetStateActive),
     TargetState.upcoming => StatusChip(l.targetStateUpcoming,
-        color: AppColors.blue, background: AppColors.blueSoft),
+        tone: StatusTone.info),
     TargetState.ended => StatusChip(l.targetStateCompleted,
-        color: AppColors.muted, background: AppColors.background),
+        tone: StatusTone.neutral),
   };
 }
 
@@ -32,16 +32,15 @@ StatusChip bonusStateChip(BuildContext context, BonusState s) {
   final l = context.l10n;
   return switch (s) {
     BonusState.pending => StatusChip(l.bonusStatePending,
-        color: AppColors.amber, background: AppColors.amberSoft),
+        tone: StatusTone.warning),
     BonusState.included => StatusChip(l.bonusStateIncluded),
     BonusState.reversed => StatusChip(l.bonusStateReversed,
-        color: AppColors.red, background: AppColors.redSoft),
+        tone: StatusTone.danger),
     BonusState.inProgress => StatusChip(l.bonusStateInProgress,
-        color: AppColors.blue, background: AppColors.blueSoft),
+        tone: StatusTone.info),
     BonusState.notReached || BonusState.none => StatusChip(
         l.bonusStateNotReached,
-        color: AppColors.muted,
-        background: AppColors.background),
+        tone: StatusTone.neutral),
   };
 }
 
@@ -64,8 +63,8 @@ class TargetBar extends StatelessWidget {
           child: LinearProgressIndicator(
               value: (percent / 100).clamp(0, 1).toDouble(),
               minHeight: height,
-              color: percent >= 100 ? AppColors.green : AppColors.gold,
-              backgroundColor: AppColors.line),
+              color: percent >= 100 ? context.tokens.success : context.tokens.accent,
+              backgroundColor: context.tokens.line),
         ),
       );
 }
@@ -80,14 +79,14 @@ class TargetTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = target;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+      padding: EdgeInsets.only(bottom: 10),
       child: AppCard(
         color:
-            t.state == TargetState.current ? AppColors.goldSoft : Colors.white,
+            t.state == TargetState.current ? context.tokens.accentSoft : context.tokens.surface,
         onTap: onTap,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            const Icon(Icons.emoji_events_outlined, color: AppColors.amber),
+            Icon(Icons.emoji_events_outlined, color: context.tokens.warning),
             const SizedBox(width: 10),
             Expanded(
                 child: Text(t.name,
@@ -102,7 +101,7 @@ class TargetTile extends StatelessWidget {
                         fontWeight: FontWeight.w800, fontSize: 16))),
             Text(percentText(context, t.progressPct),
                 style: const TextStyle(fontWeight: FontWeight.w800)),
-            const Icon(Icons.chevron_right, color: AppColors.muted),
+            Icon(Icons.chevron_right, color: context.tokens.muted),
           ]),
           const SizedBox(height: 8),
           TargetBar(percent: t.progressPct),

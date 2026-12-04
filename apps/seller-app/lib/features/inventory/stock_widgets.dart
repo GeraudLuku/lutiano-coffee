@@ -27,8 +27,8 @@ class StockTile extends StatelessWidget {
                     Text(item.product.name,
                         style: const TextStyle(fontWeight: FontWeight.w800)),
                     Text(item.product.category,
-                        style: const TextStyle(
-                            color: AppColors.muted, fontSize: 12.5)),
+                        style: TextStyle(
+                            color: context.tokens.muted, fontSize: 12.5)),
                     const SizedBox(height: 2),
                     Text.rich(TextSpan(children: [
                       TextSpan(text: context.l10n.stock),
@@ -39,13 +39,13 @@ class StockTile extends StatelessWidget {
                         TextSpan(
                             text: context.l10n
                                 .minLevelSuffix(item.product.lowStockThreshold),
-                            style: const TextStyle(color: AppColors.muted)),
+                            style: TextStyle(color: context.tokens.muted)),
                     ])),
                   ]),
             ),
             stockChip(context, item.level),
             if (onTap != null)
-              const Icon(Icons.chevron_right, color: AppColors.muted),
+              Icon(Icons.chevron_right, color: context.tokens.muted),
           ]),
         ),
       );
@@ -59,7 +59,7 @@ class MovementTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final m = movement;
-    final color = m.isIn ? AppColors.green : AppColors.red;
+    final color = m.isIn ? context.tokens.success : context.tokens.danger;
     return ListTile(
       contentPadding: EdgeInsets.zero,
       onTap: m.saleId == null
@@ -67,7 +67,7 @@ class MovementTile extends StatelessWidget {
           : () => Navigator.of(context).push(MaterialPageRoute(
               builder: (_) => ConsumptionDetailScreen(movement: m))),
       leading: CircleAvatar(
-        backgroundColor: m.isIn ? AppColors.greenSoft : AppColors.redSoft,
+        backgroundColor: m.isIn ? context.tokens.successSoft : context.tokens.dangerSoft,
         child: Icon(m.isIn ? Icons.south : Icons.north, color: color),
       ),
       title: Text(

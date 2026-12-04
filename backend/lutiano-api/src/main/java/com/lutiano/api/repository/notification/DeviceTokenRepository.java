@@ -23,4 +23,7 @@ public class DeviceTokenRepository {
 
   /** Forgets a token Firebase no longer accepts. */
   public void forget(String token) { db.update("delete from device_token where token=?", token); }
+
+  /** Forgets every phone of this person, when their sessions are ended elsewhere (the phone they are still using registers again). */
+  public void forgetUser(String userId) { db.update("delete from device_token where user_id=?", userId); }
 }

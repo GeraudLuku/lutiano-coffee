@@ -8,7 +8,6 @@ import java.util.Base64;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import com.lutiano.api.utils.Phones;
-import com.lutiano.api.utils.Validate;
 import com.lutiano.api.service.notification.NotificationCatalog;
 import com.lutiano.api.service.otp.OtpService;
 import com.lutiano.api.repository.staff.StaffRepository;

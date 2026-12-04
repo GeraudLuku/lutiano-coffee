@@ -1,6 +1,7 @@
 package com.lutiano.api.utils;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -15,7 +16,11 @@ public final class SqlFilter {
   private final List<Object> args = new ArrayList<>();
   private boolean truncated;
 
-  public SqlFilter(String baseSelect) { this.sql = new StringBuilder(baseSelect).append(" where 1=1"); }
+  /** {@code baseArgs} are the values of any "?" in {@code baseSelect} (a select list or join), which come before the filters' own. */
+  public SqlFilter(String baseSelect, Object... baseArgs) {
+    this.sql = new StringBuilder(baseSelect).append(" where 1=1");
+    this.args.addAll(Arrays.asList(baseArgs));
+  }
 
   public SqlFilter and(String condition, Object value) {
     if (value != null && !(value instanceof String s && s.isBlank())) { sql.append(" and ").append(condition); args.add(value); }

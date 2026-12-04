@@ -44,25 +44,25 @@ class StockRequestsScreen extends StatelessWidget {
               load: () => app.requests.minePage(op.id, size: 1),
               builder: (context, page, _) {
                 final c = RequestCounts.fromJson(page.summary);
-                return ListView(padding: const EdgeInsets.all(16), children: [
+                return ListView(padding: EdgeInsets.all(16), children: [
                   AppCard(
-                    color: AppColors.navy,
+                    color: context.tokens.brand,
                     child: Row(children: [
-                      const Icon(Icons.inventory_2,
-                          color: AppColors.gold, size: 32),
+                      Icon(Icons.inventory_2,
+                          color: context.tokens.accent, size: 32),
                       const SizedBox(width: 12),
                       Expanded(
                           child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                             Text(context.l10n.stockRequests,
-                                style: const TextStyle(
-                                    color: Colors.white,
+                                style: TextStyle(
+                                    color: context.tokens.onBrand,
                                     fontWeight: FontWeight.w800,
                                     fontSize: 16)),
                             Text(context.l10n.stockRequestsSubtitle,
                                 style:
-                                    const TextStyle(color: AppColors.white70)),
+                                    TextStyle(color: context.tokens.onBrandMuted)),
                           ])),
                     ]),
                   ),
@@ -72,31 +72,30 @@ class StockRequestsScreen extends StatelessWidget {
                           icon: Icons.inventory_2_outlined,
                           label: context.l10n.totalRequests,
                           value: '${c.total}',
-                          iconColor: AppColors.blue,
-                          iconBg: AppColors.blueSoft)),
-                  const SizedBox(height: 10),
+                          tone: StatusTone.info)),
+                  SizedBox(height: 10),
                   Row(children: [
                     _Count(
                         icon: Icons.check_circle_outline,
-                        color: AppColors.green,
+                        color: context.tokens.success,
                         label: context.l10n.requestsApproved,
                         value: c.approved,
                         status: RequestStatus.approved),
                     _Count(
                         icon: Icons.hourglass_empty,
-                        color: AppColors.amber,
+                        color: context.tokens.warning,
                         label: context.l10n.requestsPending,
                         value: c.pending,
                         status: RequestStatus.pending),
                     _Count(
                         icon: Icons.cancel_outlined,
-                        color: AppColors.red,
+                        color: context.tokens.danger,
                         label: context.l10n.requestsRejected,
                         value: c.rejected,
                         status: RequestStatus.rejected),
                     _Count(
                         icon: Icons.local_shipping_outlined,
-                        color: AppColors.blue,
+                        color: context.tokens.info,
                         label: context.l10n.requestsInFulfillment,
                         value: c.inFulfillment,
                         status: RequestStatus.inFulfillment),
@@ -165,7 +164,7 @@ class _Count extends StatelessWidget {
               Text(label,
                   textAlign: TextAlign.center,
                   style:
-                      const TextStyle(color: AppColors.muted, fontSize: 11.5)),
+                      TextStyle(color: context.tokens.muted, fontSize: 11.5)),
             ]),
           ),
         ),

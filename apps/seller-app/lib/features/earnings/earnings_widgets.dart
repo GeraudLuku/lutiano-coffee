@@ -8,7 +8,7 @@ import '../../widgets/widgets.dart';
 StatusChip earningsStatusChip(BuildContext context, bool isFinal) => isFinal
     ? StatusChip(context.l10n.finalChip)
     : StatusChip(context.l10n.provisionalChip,
-        color: AppColors.amber, background: AppColors.amberSoft);
+        tone: StatusTone.warning);
 
 /// "+12% vs previous month" in green or red, or nothing when there is no month before to compare with.
 class ChangeLine extends StatelessWidget {
@@ -18,11 +18,11 @@ class ChangeLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = percent;
-    if (p == null) return const SizedBox.shrink();
+    if (p == null) return SizedBox.shrink();
     final up = p >= 0;
     return Row(mainAxisSize: MainAxisSize.min, children: [
       Icon(up ? Icons.arrow_upward : Icons.arrow_downward,
-          size: 16, color: up ? AppColors.green : AppColors.red),
+          size: 16, color: up ? context.tokens.success : context.tokens.danger),
       const SizedBox(width: 4),
       // long in French: it wraps instead of running off the card
       Flexible(
@@ -30,7 +30,7 @@ class ChangeLine extends StatelessWidget {
               style: TextStyle(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w700,
-                  color: up ? AppColors.green : AppColors.red))),
+                  color: up ? context.tokens.success : context.tokens.danger))),
     ]);
   }
 }

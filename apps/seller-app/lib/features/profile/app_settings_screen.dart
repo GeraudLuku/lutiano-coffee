@@ -84,6 +84,18 @@ class AppSettingsScreen extends StatelessWidget {
                 title: l.languageLabel,
                 subtitle: code == null ? l.followPhone : languageName(code),
                 onTap: () => _pickLanguage(context)),
+            ListenableBuilder(
+              listenable: app.settings,
+              builder: (context, _) => MenuTile(
+                  icon: Icons.dark_mode_outlined,
+                  title: context.coreL10n.themeTitle,
+                  subtitle: themeModeLabel(context, app.settings.themeMode),
+                  onTap: () async {
+                    final mode =
+                        await showThemeChoice(context, app.settings.themeMode);
+                    if (mode != null) await app.settings.setThemeMode(mode);
+                  }),
+            ),
           ]),
         ),
         SectionLabel(l.operational),
@@ -98,8 +110,8 @@ class AppSettingsScreen extends StatelessWidget {
                   onTap: () => _pickOperation(context)),
             SwitchListTile(
               contentPadding: const EdgeInsets.symmetric(horizontal: 6),
-              secondary: const Icon(Icons.receipt_long_outlined,
-                  color: AppColors.navy),
+              secondary: Icon(Icons.receipt_long_outlined,
+                  color: context.tokens.brand),
               title: Text(l.showReceiptAfterSale),
               subtitle: Text(l.receiptOptionsSub),
               value: app.settings.showReceipt,

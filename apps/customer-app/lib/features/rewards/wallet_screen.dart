@@ -31,7 +31,8 @@ class _WalletScreenState extends State<WalletScreen> {
         ], selected: _state, onSelected: (s) => setState(() => _state = s)),
         Expanded(
           child: PagedListView<WalletItem>(
-            key: ValueKey('wallet-$_state-${app.loyaltyVersion}'),
+            key: ValueKey('wallet-$_state'),
+            refreshKey: app.loyaltyVersion,
             fetch: (page, size) =>
                 app.loyalty.wallet(state: _state, page: page, size: size),
             empty: EmptyState(
@@ -44,7 +45,7 @@ class _WalletScreenState extends State<WalletScreen> {
                 onTap: () => Navigator.of(context).push(MaterialPageRoute(
                     builder: (_) => RewardQrScreen(itemId: w.id))),
                 child: Row(children: [
-                  const Icon(Icons.card_giftcard, color: AppColors.amber),
+                  Icon(Icons.card_giftcard, color: context.tokens.warning),
                   const SizedBox(width: 12),
                   Expanded(
                       child: Column(
@@ -59,18 +60,14 @@ class _WalletScreenState extends State<WalletScreen> {
                                 : (w.usedAt != null
                                     ? l.rewardUsedOn(dayMonthYear(w.usedAt!))
                                     : l.pointsValue(w.points)),
-                            style: const TextStyle(
-                                color: AppColors.muted, fontSize: 12.5)),
+                            style: TextStyle(
+                                color: context.tokens.muted, fontSize: 12.5)),
                       ])),
                   w.state == 'AVAILABLE'
                       ? StatusChip(l.stateAvailable)
                       : w.state == 'USED'
-                          ? StatusChip(l.stateUsed,
-                              color: AppColors.muted,
-                              background: AppColors.background)
-                          : StatusChip(l.stateExpired,
-                              color: AppColors.red,
-                              background: AppColors.redSoft),
+                          ? StatusChip(l.stateUsed, tone: StatusTone.neutral)
+                          : StatusChip(l.stateExpired, tone: StatusTone.danger),
                 ]),
               ),
             ),

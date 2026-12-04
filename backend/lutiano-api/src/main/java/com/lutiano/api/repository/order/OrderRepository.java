@@ -1,5 +1,6 @@
 package com.lutiano.api.repository.order;
 
+import java.util.HashMap;
 import java.util.ArrayList;
 import com.lutiano.api.models.response.PageResponse;
 import com.lutiano.api.models.request.PageRequest;
@@ -24,9 +25,9 @@ public class OrderRepository {
 
   public OrderRepository(JdbcTemplate db) { this.db = db; }
 
-  public void insert(String id, String reference, String customerId, String operationId, long total, String note, String key) {
-    db.update("insert into customer_order(id,reference,customer_id,operation_id,status,total_xaf,note,idempotency_key,placed_at) values(?,?,?,?,'PLACED',?,?,?,UTC_TIMESTAMP())",
-        id, reference, customerId, operationId, total, note, key);
+  public void insert(String id, String reference, String customerId, String operationId, long total, String note, String key, String pickupCode) {
+    db.update("insert into customer_order(id,reference,customer_id,operation_id,status,total_xaf,note,idempotency_key,pickup_code,placed_at) values(?,?,?,?,'PLACED',?,?,?,?,UTC_TIMESTAMP())",
+        id, reference, customerId, operationId, total, note, key, pickupCode);
   }
 
   public void insertLine(String orderId, int lineNo, String productId, String name, long unit, long addonsUnit, int quantity) {
@@ -48,9 +49,27 @@ public class OrderRepository {
     return lines;
   }
 
-  /** One customer's orders, newest first; group is PENDING, COMPLETED or CANCELLED (null for all). */
+  /** An order's short preview for the order lists: its lines as "2× Cappuccino", and the picture of its first product. */
+  public record Preview(List<String> items, String imageUrl) {}
+
+  /** Each order's preview (orders with no lines get no entry). */
+  public Map<String, Preview> previews(List<String> orderIds) {
+    Map<String, Preview> out = new HashMap<>();
+    if (orderIds.isEmpty()) return out;
+    String in = String.join(",", orderIds.stream().map(i -> "?").toList());
+    for (Map<String, Object> l : db.queryForList("select l.order_id, l.quantity, l.product_name, p.image_url from customer_order_line l left join product p on p.id=l.product_id where l.order_id in (" + in + ") order by l.order_id, l.line_no", orderIds.toArray()))
+      out.computeIfAbsent((String) l.get("order_id"), k -> new Preview(new ArrayList<>(), (String) l.get("image_url")))
+          .items().add(l.get("quantity") + "× " + l.get("product_name"));
+    return out;
+  }
+
+  /**
+   * One customer's orders: the ready ones first, then being prepared, then waiting for the seller, then the rest; newest first within
+   * each. group is PENDING, COMPLETED or CANCELLED (null for all).
+   */
   public PageResponse<Map<String, Object>> ofCustomer(String customerId, String group, PageRequest req) {
-    return filter(group).and("o.customer_id=?", customerId).page(db, "order by o.placed_at desc, o.id", req);
+    return filter(group).and("o.customer_id=?", customerId)
+        .page(db, "order by case o.status when 'READY' then 0 when 'ACCEPTED' then 1 when 'PLACED' then 2 else 3 end, o.placed_at desc, o.id", req);
   }
 
   /**
@@ -81,6 +100,17 @@ public class OrderRepository {
     args.addAll(from);
     return db.update("update customer_order set status=?, " + column + "=UTC_TIMESTAMP(), handled_by=coalesce(?,handled_by), reason=coalesce(?,reason) where id=? and status in (" + in + ")", args.toArray()) == 1;
   }
+
+  /** One more wrong pickup code on this order. */
+  public void countWrongPickupCode(String id) { db.update("update customer_order set pickup_attempts=pickup_attempts+1 where id=?", id); }
+
+  /** The pickup code and the wrong-code count, read under a row lock that lasts until the calling transaction ends. */
+  public Map<String, Object> pickupForUpdate(String id) {
+    return db.queryForMap("select pickup_code, pickup_attempts from customer_order where id=? for update", id);
+  }
+
+  /** The reason a staff member gave to hand the order over without its pickup code. */
+  public void setPickupOverride(String id, String reason) { db.update("update customer_order set pickup_override_reason=? where id=?", reason, id); }
 
   public void setSale(String id, String saleId, long total) { db.update("update customer_order set sale_id=?, total_xaf=? where id=?", saleId, total, id); }
 

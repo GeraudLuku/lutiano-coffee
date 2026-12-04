@@ -44,8 +44,8 @@ Future<void> scanReward(BuildContext context) async {
                               ? l.rewardAlreadyUsed
                               : l.rewardExpiredCode,
                           textAlign: TextAlign.center,
-                          style: const TextStyle(
-                              color: AppColors.red,
+                          style: TextStyle(
+                              color: context.tokens.danger,
                               fontWeight: FontWeight.w700))),
               ]),
             ));

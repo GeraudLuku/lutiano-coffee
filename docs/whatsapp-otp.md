@@ -15,8 +15,11 @@ The same three layers apply to every outside provider:
   the body and in the copy-code button. A new WhatsApp message gets a method here, not a new HTTP call.
 - **NotificationService.sendCode** decides the channel order: WhatsApp, then SMS if WhatsApp fails. Other messages
   (order updates, payout notices) use SMS only.
-- A successful WhatsApp response means Meta accepted the message. It does not mean the phone received it. Delivery
-  reports would need a webhook; that is not built yet.
+- A successful WhatsApp response means Meta accepted the message. It does not mean the phone received it. The
+  webhook (`/api/v1/webhooks/whatsapp`) receives delivery reports, but only for the shopping bot's replies
+  (`whatsapp_outbound_message`); one-time code sends are not tracked by them yet.
+- The shopping bot links a WhatsApp number to an account with a one-time code of its own purpose, `whatsapp-link`. It is
+  limited per hour like checkout codes. See [whatsapp-shopping.md](whatsapp-shopping.md).
 - Each delivery row records the channel that sent it (`notification_delivery.channel`).
 
 ## Configuration

@@ -22,4 +22,5 @@ public class AppPropertiesConfig {
   @Bean AppProperties.Rewards rewardsProperties(AppProperties p) { return p.rewards(); }
   @Bean AppProperties.Dashboard dashboardProperties(AppProperties p) { return p.dashboard(); }
   @Bean AppProperties.Inventory inventoryProperties(AppProperties p) { return p.inventory(); }
+  @Bean AppProperties.Legal legalProperties(AppProperties p) { return p.legal(); }
 }

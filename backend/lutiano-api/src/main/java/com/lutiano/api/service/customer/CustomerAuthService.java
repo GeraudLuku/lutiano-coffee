@@ -206,9 +206,18 @@ public class CustomerAuthService {
     Map<Object, Object> pending = pendingOrThrow(CHECKOUT_PENDING + phone);
     otp.verify(OtpService.CUSTOMER_CHECKOUT, phone, code);
     redis.delete(CHECKOUT_PENDING + phone);
-    String id = checkoutAccount(phone, (String) pending.get("name"), (String) pending.get("language"));
+    return session(accountForVerifiedPhone(phone, (String) pending.get("name"), (String) pending.get("language")), client);
+  }
+
+  /**
+   * The customer account for a phone number whose one-time code has just been verified: the existing account (if it is active),
+   * or a new one with the given first name. Terms acceptance is recorded. Call only after {@link OtpService#verify} succeeded.
+   */
+  @Transactional
+  public String accountForVerifiedPhone(String phone, String name, String language) {
+    String id = checkoutAccount(phone, name, language);
     customers.markCheckoutVerified(id, TERMS_VERSION);
-    return session(id, client);
+    return id;
   }
 
   /** The account for a verified number: the existing one (if it is active), or a new one. */
@@ -251,7 +260,8 @@ public class CustomerAuthService {
 
   private Map<String, Object> sent() { return Map.of("status", "sent", "resendAfterSeconds", otp.cooldownSeconds()); }
 
-  static Actor actor(String id, String phone, String name) { return new Actor(id, phone, name, Roles.CUSTOMER); }
+  /** The customer as the services see them (the same identity the customer app's token gives). */
+  public static Actor actor(String id, String phone, String name) { return new Actor(id, phone, name, Roles.CUSTOMER); }
 
   /** The form waiting for its code under this key (a sign-up or a checkout). Throws when it has expired or was never sent. */
   private Map<Object, Object> pendingOrThrow(String key) {

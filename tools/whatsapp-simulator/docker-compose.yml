@@ -1,0 +1,42 @@
+# Runs the simulator with PostgreSQL. Copy .env.example to .env and set the values
+# marked as required before starting: docker compose up --build
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: whatsapp_simulator
+      POSTGRES_USER: wasim
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wasim -d whatsapp_simulator"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  simulator:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "${SIMULATOR_PORT:-3000}:3000"
+    environment:
+      DATABASE_URL: postgresql://wasim:${POSTGRES_PASSWORD}@postgres:5432/whatsapp_simulator
+      # Required: 32-byte base64 key that encrypts project secrets at rest.
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:?set ENCRYPTION_KEY in .env (base64 of 32 random bytes)}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      SESSION_WINDOW_HOURS: ${SESSION_WINDOW_HOURS:-24}
+      WEBHOOK_MAX_RETRIES: ${WEBHOOK_MAX_RETRIES:-5}
+      # Off by default. Enable only for webhook receivers on private networks.
+      WEBHOOK_ALLOW_PRIVATE_DESTINATIONS: ${WEBHOOK_ALLOW_PRIVATE_DESTINATIONS:-false}
+      WEBHOOK_ALLOW_HTTP: ${WEBHOOK_ALLOW_HTTP:-false}
+    volumes:
+      - media:/data/media
+
+volumes:
+  pgdata:
+  media:

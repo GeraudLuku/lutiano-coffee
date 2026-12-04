@@ -1,0 +1,16 @@
+{
+  "messaging_product": "whatsapp",
+  "to": "15551234567",
+  "type": "interactive",
+  "interactive": {
+    "type": "button",
+    "body": { "text": "Would you like to confirm your order?" },
+    "footer": { "text": "Lutiano Coffee" },
+    "action": {
+      "buttons": [
+        { "type": "reply", "reply": { "id": "confirm", "title": "Confirm" } },
+        { "type": "reply", "reply": { "id": "cancel", "title": "Cancel" } }
+      ]
+    }
+  }
+}

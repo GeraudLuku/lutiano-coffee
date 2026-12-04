@@ -1,0 +1,24 @@
+{
+  "name": "whatsapp-developer-simulator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Self-hosted simulator of the WhatsApp Cloud API for developing and testing WhatsApp integrations.",
+  "type": "module",
+  "workspaces": [
+    "packages/contracts",
+    "backend",
+    "frontend"
+  ],
+  "engines": {
+    "node": ">=20.11"
+  },
+  "scripts": {
+    "build": "npm run build -w @wa-sim/contracts && npm run build -w @wa-sim/backend && npm run build -w @wa-sim/frontend",
+    "typecheck": "npm run typecheck -w @wa-sim/contracts && npm run typecheck -w @wa-sim/backend && npm run typecheck -w @wa-sim/frontend",
+    "test": "npm run test -w @wa-sim/contracts && npm run test -w @wa-sim/backend",
+    "dev:backend": "npm run dev -w @wa-sim/backend",
+    "dev:frontend": "npm run dev -w @wa-sim/frontend",
+    "db:generate": "npm run db:generate -w @wa-sim/backend",
+    "db:migrate": "npm run db:migrate -w @wa-sim/backend"
+  }
+}

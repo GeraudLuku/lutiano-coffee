@@ -1,6 +1,7 @@
 package com.lutiano.api.config;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import java.util.Map;
 import org.springframework.boot.context.properties.bind.DefaultValue;
 
 /**
@@ -10,7 +11,7 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
 @ConfigurationProperties(prefix = "lutiano")
 public record AppProperties(Jwt jwt, Cors cors, Storage storage, Social social, Sellers sellers, Refunds refunds, Sms sms, Otp otp, Mfa mfa,
                             Search search, Push push, @DefaultValue Orders orders, @DefaultValue Rewards rewards, @DefaultValue Dashboard dashboard,
-                            @DefaultValue Inventory inventory) {
+                            @DefaultValue Inventory inventory, WhatsApp whatsapp) {
 
   /** Signing key (32+ characters) and how long a sign-in lasts. */
   public record Jwt(String secret, int ttlHours) {}
@@ -34,7 +35,14 @@ public record AppProperties(Jwt jwt, Cors cors, Storage storage, Social social, 
   /** Hombee SMS: in "dev" mode (or without an API key) messages are logged instead of sent. */
   public record Sms(String mode, String baseUrl, @DefaultValue("") String apiKey, String senderId, int connectTimeoutMs, int readTimeoutMs) {}
 
-  /** One-time codes. {@code devCode} is accepted only while SMS is not live. */
+  /**
+   * WhatsApp Cloud API (Meta), used for one-time codes before SMS. In "dev" mode (or without a token) codes are logged,
+   * not sent. {@code otpTemplates} maps each app language to its approved authentication template name.
+   */
+  public record WhatsApp(String mode, @DefaultValue("") String phoneNumberId, @DefaultValue("") String accessToken,
+                         Map<String, String> otpTemplates, int connectTimeoutMs, int readTimeoutMs) {}
+
+  /** One-time codes. {@code devCode} is accepted only while no channel is live. */
   public record Otp(int length, int ttlSeconds, int maxAttempts, int resendCooldownSeconds, int maxPerHour, @DefaultValue("") String devCode) {}
 
   public record Mfa(boolean enabled) {}

@@ -13,7 +13,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
 import com.lutiano.api.config.AppProperties;
-import com.lutiano.api.definitions.enums.SmsStatus;
+import com.lutiano.api.definitions.enums.DeliveryStatus;
 
 /**
  * The only door to the Hombee SMS API. Business code never calls it directly (see NotificationService) and a failure
@@ -23,18 +23,14 @@ import com.lutiano.api.definitions.enums.SmsStatus;
  * automatic retries: a timeout may still mean Hombee accepted the message, and a retry would then send it twice.
  */
 @Component
-public class SmsUtil {
-    /** {@code detail} explains a failure (or a dev-mode log); it never contains the message text. */
-  public record Result(SmsStatus status, String detail) {}
-
-  private static final Logger log = LoggerFactory.getLogger(SmsUtil.class);
-  private static final int MAX_DETAIL = 400;
+public class SmsClient {
+  private static final Logger log = LoggerFactory.getLogger(SmsClient.class);
 
   private final boolean live;
   private final String senderId;
   private final RestClient client;
 
-  public SmsUtil(AppProperties.Sms config, AppProperties.Otp otp) {
+  public SmsClient(AppProperties.Sms config, AppProperties.Otp otp) {
     String mode = config.mode(), baseUrl = config.baseUrl(), apiKey = config.apiKey(), senderId = config.senderId(), devCode = otp.devCode();
     int connectTimeoutMs = config.connectTimeoutMs(), readTimeoutMs = config.readTimeoutMs();
     boolean liveMode = "live".equalsIgnoreCase(mode);
@@ -56,26 +52,24 @@ public class SmsUtil {
    * Sends one message. {@code sensitive} messages (one-time codes) are logged without their text in live mode; in dev
    * mode the text is logged on purpose, so a developer can read the code.
    */
-  public Result send(String phone, String message, boolean sensitive) {
+  public SendResult send(String phone, String message, boolean sensitive) {
     if (!live) {
       log.info("SMS (dev mode, not sent) to {}: {}", Phones.mask(phone), message);
-      return new Result(SmsStatus.LOGGED, "Dev mode: written to the log, not sent.");
+      return new SendResult(DeliveryStatus.LOGGED, "Dev mode: written to the log, not sent.");
     }
     try {
       Map<String, Object> body = Map.of("senderId", senderId, "messages", List.of(Map.of("to", phone.substring(1), "message", message)));
       log.info("Hombee send-bulk request: to={} text={}", Phones.mask(phone), sensitive ? "[hidden]" : message);
       JsonNode response = client.post().uri("/sms/send-bulk").body(body).retrieve().body(JsonNode.class);
       log.info("Hombee send-bulk response: {}", response);
-      return new Result(SmsStatus.SENT, null);
+      return new SendResult(DeliveryStatus.SENT, null);
     } catch (RestClientResponseException e) {
-      String detail = "HTTP " + e.getStatusCode().value() + ": " + truncate(e.getResponseBodyAsString());
+      String detail = "HTTP " + e.getStatusCode().value() + ": " + SendResult.clip(e.getResponseBodyAsString());
       log.error("Hombee send-bulk failed to {}: {}", Phones.mask(phone), detail);
-      return new Result(SmsStatus.FAILED, detail);
+      return new SendResult(DeliveryStatus.FAILED, detail);
     } catch (Exception e) {
       log.error("Hombee send-bulk failed to {}: {}", Phones.mask(phone), e.toString());
-      return new Result(SmsStatus.FAILED, truncate(e.getClass().getSimpleName() + ": " + e.getMessage()));
+      return new SendResult(DeliveryStatus.FAILED, SendResult.clip(e.getClass().getSimpleName() + ": " + e.getMessage()));
     }
   }
-
-  private static String truncate(String s) { return s == null ? "" : s.length() > MAX_DETAIL ? s.substring(0, MAX_DETAIL) : s; }
 }

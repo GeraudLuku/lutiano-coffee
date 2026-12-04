@@ -13,6 +13,7 @@ public class AppPropertiesConfig {
   @Bean AppProperties.Sellers sellersProperties(AppProperties p) { return p.sellers(); }
   @Bean AppProperties.Refunds refundsProperties(AppProperties p) { return p.refunds(); }
   @Bean AppProperties.Sms smsProperties(AppProperties p) { return p.sms(); }
+  @Bean AppProperties.WhatsApp whatsappProperties(AppProperties p) { return p.whatsapp(); }
   @Bean AppProperties.Otp otpProperties(AppProperties p) { return p.otp(); }
   @Bean AppProperties.Mfa mfaProperties(AppProperties p) { return p.mfa(); }
   @Bean AppProperties.Search searchProperties(AppProperties p) { return p.search(); }

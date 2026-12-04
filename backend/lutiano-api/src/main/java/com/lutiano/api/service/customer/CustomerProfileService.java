@@ -77,7 +77,7 @@ public class CustomerProfileService {
     String name = Validate.text(in.fullName(), "Full name", 150);
     String email = in.email() == null || in.email().isBlank() ? null : Validate.email(in.email());
     if (email != null && customers.emailTaken(email, me.id())) throw new ApiException(HttpStatus.CONFLICT, "This email is already used by another account.", "msg.this_email_is_already_used_by_another");
-    String language = Validate.language(in.language(), "fr");
+    String language = Validate.language(in.language(), Validate.requestLanguage());
     if (in.birthDate() != null && !in.birthDate().isBefore(LocalDate.now())) throw new ApiException(HttpStatus.BAD_REQUEST, "Enter a valid date of birth.", "msg.enter_a_valid_date_of_birth");
     customers.updateProfile(me.id(), name, email, language, in.birthDate() == null ? null : Date.valueOf(in.birthDate()), Boolean.TRUE.equals(in.marketingConsent()));
     audit.log(me, "PROFILE_UPDATED", "customer", me.id());

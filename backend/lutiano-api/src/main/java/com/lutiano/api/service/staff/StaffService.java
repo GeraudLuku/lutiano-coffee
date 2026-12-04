@@ -184,7 +184,7 @@ public class StaffService {
     audit.log(actor, "MFA_RESET", "staff_user", id);
   }
 
-  private static String language(String value) { return Validate.language(value, "fr"); }
+  private static String language(String value) { return Validate.language(value, Validate.requestLanguage()); }
 
   /** Signs the account out of every device; it must sign in again. */
   public void revokeSessions(Actor actor, String id) {

@@ -1,9 +1,11 @@
 package com.lutiano.api.utils;
 
 import com.lutiano.api.exception.ApiException;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.context.support.DefaultMessageSourceResolvable;
 import org.springframework.http.HttpStatus;
 
@@ -43,6 +45,14 @@ public final class Validate {
   /** An app language, "fr" or "en" (any case); blank gives {@code whenBlank}. */
   public static String language(String value, String whenBlank) {
     return value == null || value.isBlank() ? whenBlank : oneOf(value.trim().toLowerCase(), "Language", LANGUAGES);
+  }
+
+  /**
+   * The language of the device making the request, from its Accept-Language header: "fr" for French, otherwise "en"
+   * (the API answers in English when the header is missing or not French).
+   */
+  public static String requestLanguage() {
+    return Locale.FRENCH.getLanguage().equals(LocaleContextHolder.getLocale().getLanguage()) ? "fr" : "en";
   }
 
   public static String id(String value, String field) {

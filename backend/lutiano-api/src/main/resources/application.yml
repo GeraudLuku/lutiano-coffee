@@ -95,12 +95,23 @@ lutiano:
     sender-id: ${HOMBEE_SMS_SENDER_ID:LUTIANO}
     connect-timeout-ms: 5000
     read-timeout-ms: 10000
+  # WhatsApp Cloud API (Meta). Codes go by WhatsApp first and fall back to SMS if WhatsApp fails.
+  # Templates are approved in Meta Business Manager; the names must match exactly, one per app language.
+  whatsapp:
+    mode: ${LUTIANO_WHATSAPP_MODE:dev}
+    phone-number-id: ${WHATSAPP_PHONE_NUMBER_ID:}
+    access-token: ${WHATSAPP_ACCESS_TOKEN:}
+    otp-templates:
+      en: ${WHATSAPP_OTP_TEMPLATE_EN:lutiano_otp_en}
+      fr: ${WHATSAPP_OTP_TEMPLATE_FR:lutiano_otp_fr}
+    connect-timeout-ms: 5000
+    read-timeout-ms: 10000
   otp:
     length: 6
     ttl-seconds: 300
     max-attempts: 5
     resend-cooldown-seconds: 60
-    max-per-hour: 5
+    max-per-hour: ${LUTIANO_OTP_MAX_PER_HOUR:5}
     # Accepted as a valid code while SMS is in dev mode. The API refuses to start if this is set and SMS mode is live.
     dev-code: ${LUTIANO_OTP_DEV_CODE:123456}
   mfa:

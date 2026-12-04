@@ -1,0 +1,15 @@
+{
+  "messaging_product": "whatsapp",
+  "to": "15551234567",
+  "type": "interactive",
+  "interactive": {
+    "type": "button",
+    "body": { "text": "Choose" },
+    "action": { "buttons": [
+      { "type": "reply", "reply": { "id": "1", "title": "One" } },
+      { "type": "reply", "reply": { "id": "2", "title": "Two" } },
+      { "type": "reply", "reply": { "id": "3", "title": "Three" } },
+      { "type": "reply", "reply": { "id": "4", "title": "Four" } }
+    ] }
+  }
+}

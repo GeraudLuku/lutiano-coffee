@@ -1,0 +1,1 @@
+{ "messaging_product": "whatsapp", "recipient_type": "individual", "to": "15551234567", "type": "text", "text": { "preview_url": false, "body": "Hello from the simulator" } }

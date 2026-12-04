@@ -1,0 +1,10 @@
+{
+  "messaging_product": "whatsapp",
+  "to": "15551234567",
+  "type": "interactive",
+  "interactive": {
+    "type": "button",
+    "body": { "text": "Choose" },
+    "action": { "buttons": [{ "type": "reply", "reply": { "id": "a", "title": "This title is definitely longer than twenty" } }] }
+  }
+}

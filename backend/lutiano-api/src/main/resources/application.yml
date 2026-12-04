@@ -106,6 +106,14 @@ lutiano:
       fr: ${WHATSAPP_OTP_TEMPLATE_FR:lutiano_otp_fr}
     connect-timeout-ms: 5000
     read-timeout-ms: 10000
+    app-secret: ${WHATSAPP_APP_SECRET:}
+    verify-token: ${WHATSAPP_VERIFY_TOKEN:}
+    conversation-timeout-minutes: ${WHATSAPP_CONVERSATION_TIMEOUT_MINUTES:60}
+    link-ttl-days: ${WHATSAPP_LINK_TTL_DAYS:90}
+  # The terms and privacy pages: the same variables the customer app is built with (--dart-define), so both show the same links.
+  legal:
+    terms-url: ${LUTIANO_TERMS_URL:https://lutiano.com/terms}
+    privacy-url: ${LUTIANO_PRIVACY_URL:https://lutiano.com/privacy}
   otp:
     length: 6
     ttl-seconds: 300

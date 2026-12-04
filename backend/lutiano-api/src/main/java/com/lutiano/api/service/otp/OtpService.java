@@ -25,6 +25,8 @@ import com.lutiano.api.definitions.enums.DeliveryStatus;
 public class OtpService {
   /** The code that proves a phone number at checkout. Always limited per hour, even outside live mode. */
   public static final String CUSTOMER_CHECKOUT = "customer-checkout";
+  /** The code that links a WhatsApp number to a customer account (the shopping bot). Limited like checkout. */
+  public static final String WHATSAPP_LINK = "whatsapp-link";
   private static final SecureRandom RANDOM = new SecureRandom();
 
   private final StringRedisTemplate redis;
@@ -57,7 +59,8 @@ public class OtpService {
     // The hourly limit protects the message budget, so it applies only when messages really go out. Checkout codes are always
     // limited, so a dev or test server cannot be used to flood a number.
     int askedBefore = countOf(redis.opsForValue().get(hourKey));
-    if ((notifications.anyChannelLive() || CUSTOMER_CHECKOUT.equals(purpose)) && askedBefore >= maxPerHour) throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "Too many codes were requested. Try again in an hour.", "msg.too_many_codes_were_requested_try_again");
+    boolean alwaysLimited = CUSTOMER_CHECKOUT.equals(purpose) || WHATSAPP_LINK.equals(purpose);
+    if ((notifications.anyChannelLive() || alwaysLimited) && askedBefore >= maxPerHour) throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "Too many codes were requested. Try again in an hour.", "msg.too_many_codes_were_requested_try_again");
     String code = code();
     redis.opsForHash().putAll(key, Map.of("h", hash(purpose, subject, code), "a", "0"));
     redis.expire(key, ttl);

@@ -1,19 +1,31 @@
 package com.lutiano.api.proxy;
 
+import java.net.ConnectException;
 import java.net.http.HttpClient;
+import java.net.http.HttpConnectTimeoutException;
 import java.time.Duration;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.lutiano.api.config.AppProperties;
 import com.lutiano.api.definitions.enums.DeliveryStatus;
 import com.lutiano.api.utils.Phones;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.ByteArrayResource;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
+import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.util.MultiValueMap;
 import org.springframework.stereotype.Component;
+import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
 
@@ -102,6 +114,94 @@ public class WhatsAppClient {
     } catch (Exception e) {
       log.error("WhatsApp template {} failed for {}: {}", template, Phones.mask(phone), e.toString());
       return new SendResult(DeliveryStatus.FAILED, SendResult.clip(e.getClass().getSimpleName() + ": " + e.getMessage()));
+    }
+  }
+
+  /** What became of one message the outbox tried to send. {@code wamid} is Meta's id when the message was accepted. */
+  public record Outcome(Kind kind, String wamid, String errorCode, String detail) {
+    /**
+     * LOGGED: dev mode, nothing sent. ACCEPTED: Meta took it. RETRYABLE: certainly not sent, safe to try again.
+     * AMBIGUOUS: the request may have reached Meta (timeout after sending), retried as well, since a chat message has no
+     * business effect. PERMANENT: Meta refused it; retrying cannot help. AUTH: the token is wrong or expired.
+     */
+    public enum Kind { LOGGED, ACCEPTED, RETRYABLE, AMBIGUOUS, PERMANENT, AUTH }
+  }
+
+  /** Meta error codes that mean "try again later" (throttling, temporary failures). */
+  private static final Set<String> RETRYABLE_CODES = Set.of("4", "613", "80007", "130429", "131000", "131016");
+  private static final ObjectMapper MAPPER = new ObjectMapper();
+
+  /**
+   * Sends one message of any type (text, interactive, image). {@code content} is the part after the recipient: its
+   * {@code type} and its body. Unlike {@link #sendTemplate}, the answer is classified, so the outbox knows whether to retry.
+   */
+  public Outcome sendMessage(String phone, Map<String, Object> content) {
+    if (!live) {
+      log.info("WhatsApp {} message (dev mode, not sent) to {}", content.get("type"), Phones.mask(phone));
+      return new Outcome(Outcome.Kind.LOGGED, null, null, "Dev mode: written to the log, not sent.");
+    }
+    Map<String, Object> body = new LinkedHashMap<>();
+    body.put("messaging_product", "whatsapp");
+    body.put("recipient_type", "individual");
+    body.put("to", phone.substring(1));
+    body.putAll(content);
+    try {
+      JsonNode response = client.post().uri("/{version}/{id}/messages", API_VERSION, phoneNumberId).body(body).retrieve().body(JsonNode.class);
+      String wamid = response == null ? null : response.path("messages").path(0).path("id").asText(null);
+      if (wamid == null) return new Outcome(Outcome.Kind.AMBIGUOUS, null, null, "Meta answered without a message id.");
+      return new Outcome(Outcome.Kind.ACCEPTED, wamid, null, null);
+    } catch (RestClientResponseException e) {
+      return classify(e.getStatusCode().value(), e.getResponseBodyAsString());
+    } catch (ResourceAccessException e) {
+      // a connection that could not be opened means nothing was sent; any later failure may mean Meta already has it
+      boolean notSent = e.getCause() instanceof ConnectException || e.getCause() instanceof HttpConnectTimeoutException;
+      log.error("WhatsApp {} message to {} failed in transport: {}", content.get("type"), Phones.mask(phone), e.toString());
+      return new Outcome(notSent ? Outcome.Kind.RETRYABLE : Outcome.Kind.AMBIGUOUS, null, null, SendResult.clip(e.toString()));
+    } catch (RuntimeException e) {
+      log.error("WhatsApp {} message to {} failed: {}", content.get("type"), Phones.mask(phone), e.toString());
+      return new Outcome(Outcome.Kind.AMBIGUOUS, null, null, SendResult.clip(e.toString()));
+    }
+  }
+
+  /**
+   * Uploads an image once, so messages can refer to it by id (Meta keeps uploads for 30 days). Empty when nothing was uploaded:
+   * dev mode, or Meta refused it. The caller then sends the message without the picture.
+   */
+  public Optional<String> uploadImage(byte[] bytes, String contentType, String fileName) {
+    if (!live) return Optional.empty();
+    try {
+      ByteArrayResource file = new ByteArrayResource(bytes) {
+        @Override public String getFilename() { return fileName; }
+      };
+      HttpHeaders partHeaders = new HttpHeaders();
+      partHeaders.setContentType(MediaType.parseMediaType(contentType));
+      MultiValueMap<String, Object> form = new LinkedMultiValueMap<>();
+      form.add("messaging_product", "whatsapp");
+      form.add("file", new HttpEntity<>(file, partHeaders));
+      JsonNode response = client.post().uri("/{version}/{id}/media", API_VERSION, phoneNumberId)
+          .contentType(MediaType.MULTIPART_FORM_DATA).body(form).retrieve().body(JsonNode.class);
+      return Optional.ofNullable(response == null ? null : response.path("id").asText(null));
+    } catch (Exception e) {
+      log.error("WhatsApp image upload ({} bytes) failed: {}", bytes.length, SendResult.clip(e.toString()));
+      return Optional.empty();
+    }
+  }
+
+  /** Maps an HTTP error answer from Meta to what the outbox should do. Package-private for tests. */
+  static Outcome classify(int status, String body) {
+    String code = errorCode(body);
+    String detail = "HTTP " + status + (code == null ? "" : " code " + code) + ": " + SendResult.clip(body);
+    if (status == 401 || "190".equals(code)) return new Outcome(Outcome.Kind.AUTH, null, code, detail);
+    if (status == 429 || status >= 500 || (code != null && RETRYABLE_CODES.contains(code))) return new Outcome(Outcome.Kind.RETRYABLE, null, code, detail);
+    return new Outcome(Outcome.Kind.PERMANENT, null, code, detail);
+  }
+
+  private static String errorCode(String body) {
+    try {
+      JsonNode code = MAPPER.readTree(body).path("error").path("code");
+      return code.isMissingNode() || code.isNull() ? null : code.asText();
+    } catch (Exception e) {
+      return null;
     }
   }
 

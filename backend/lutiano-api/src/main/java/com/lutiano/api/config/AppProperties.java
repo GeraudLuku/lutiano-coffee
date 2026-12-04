@@ -11,7 +11,7 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
 @ConfigurationProperties(prefix = "lutiano")
 public record AppProperties(Jwt jwt, Cors cors, Storage storage, Social social, Sellers sellers, Refunds refunds, Sms sms, Otp otp, Mfa mfa,
                             Search search, Push push, @DefaultValue Orders orders, @DefaultValue Rewards rewards, @DefaultValue Dashboard dashboard,
-                            @DefaultValue Inventory inventory, WhatsApp whatsapp) {
+                            @DefaultValue Inventory inventory, @DefaultValue Legal legal, WhatsApp whatsapp) {
 
   /** Signing key (32+ characters) and how long a sign-in lasts. */
   public record Jwt(String secret, int ttlHours) {}
@@ -40,7 +40,9 @@ public record AppProperties(Jwt jwt, Cors cors, Storage storage, Social social, 
    * not sent. {@code otpTemplates} maps each app language to its approved authentication template name.
    */
   public record WhatsApp(String mode, @DefaultValue("") String phoneNumberId, @DefaultValue("") String accessToken,
-                         Map<String, String> otpTemplates, int connectTimeoutMs, int readTimeoutMs) {}
+                         Map<String, String> otpTemplates, int connectTimeoutMs, int readTimeoutMs,
+                         @DefaultValue("") String appSecret, @DefaultValue("") String verifyToken,
+                         @DefaultValue("60") int conversationTimeoutMinutes, @DefaultValue("90") int linkTtlDays) {}
 
   /** One-time codes. {@code devCode} is accepted only while no channel is live. */
   public record Otp(int length, int ttlSeconds, int maxAttempts, int resendCooldownSeconds, int maxPerHour, @DefaultValue("") String devCode) {}
@@ -60,4 +62,8 @@ public record AppProperties(Jwt jwt, Cors cors, Storage storage, Social social, 
   public record Dashboard(@DefaultValue("14") int inactivityDays) {}
 
   public record Inventory(@DefaultValue("true") boolean secondApprover) {}
+
+  /** The terms and privacy pages. The same two settings (and the same values) the customer app is built with. */
+  public record Legal(@DefaultValue("https://lutiano.com/terms") String termsUrl,
+                      @DefaultValue("https://lutiano.com/privacy") String privacyUrl) {}
 }

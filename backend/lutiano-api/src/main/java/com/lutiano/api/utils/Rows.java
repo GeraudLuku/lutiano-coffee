@@ -12,7 +12,7 @@ public final class Rows {
   public static long asLong(Object value) { return value == null ? 0 : ((Number) value).longValue(); }
   public static int asInt(Object value) { return value == null ? 0 : ((Number) value).intValue(); }
 
-  /** A BOOLEAN column (MariaDB may return Boolean or 0/1 for aggregates). */
+  /** A BOOLEAN column (MySQL may return Boolean or 0/1 for aggregates). */
   public static boolean truthy(Object value) { return Boolean.TRUE.equals(value) || (value instanceof Number n && n.intValue() == 1); }
 
 }

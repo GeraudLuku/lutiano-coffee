@@ -11,14 +11,15 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
-import org.testcontainers.containers.MariaDBContainer;
+import org.testcontainers.containers.MySQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 /** The seller's stock list is paged, filterable, and carries totals for the whole operation. */
 @Testcontainers
 class StockPageTest {
-  @Container static MariaDBContainer<?> maria = new MariaDBContainer<>("mariadb:11.4");
+  @Container static MySQLContainer<?> maria = new MySQLContainer<>("mysql:8.4")
+      .withCommand("--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci");
   static InventoryRepository inventory;
   static final String OP = "op-stock";
 

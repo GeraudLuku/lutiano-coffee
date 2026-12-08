@@ -8,7 +8,7 @@ import java.util.Map;
 /**
  * The one shape every searchable record is flattened into. Only allow-listed fields are ever copied in (see
  * docs/search/); phone numbers, emails, amounts and one-time codes never appear. {@code meta} keys must exist in
- * the strict mapping (resources/search/index-v1.json); {@code perm} narrows candidates, MariaDB re-verifies them.
+ * the strict mapping (resources/search/index-v1.json); {@code perm} narrows candidates, MySQL re-verifies them.
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record SearchDocument(

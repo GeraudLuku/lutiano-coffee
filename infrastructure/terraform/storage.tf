@@ -18,6 +18,13 @@ resource "random_password" "mysql_admin" {
   override_special = "!#%*+-=_"
 }
 
+resource "random_password" "app" {
+  for_each         = toset(["develop", "production"])
+  length           = 32
+  special          = true
+  override_special = "!#%*+-=_"
+}
+
 resource "oci_objectstorage_bucket" "files" {
   for_each = local.storage_buckets
 
@@ -46,5 +53,46 @@ resource "oci_mysql_mysql_db_system" "develop" {
 
   lifecycle {
     prevent_destroy = true
+  }
+}
+
+resource "mysql_database" "app" {
+  for_each              = toset(["develop", "production"])
+  name                  = "lutiano_${each.key}"
+  default_character_set = "utf8mb4"
+  default_collation     = "utf8mb4_unicode_ci"
+
+  depends_on = [oci_mysql_mysql_db_system.develop]
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
+resource "mysql_user" "app" {
+  for_each           = random_password.app
+  user               = "lutiano_${each.key}"
+  host               = "%"
+  plaintext_password = each.value.result
+}
+
+resource "mysql_grant" "app" {
+  for_each   = random_password.app
+  user       = mysql_user.app[each.key].user
+  host       = mysql_user.app[each.key].host
+  database   = mysql_database.app[each.key].name
+  privileges = ["ALL PRIVILEGES"]
+}
+
+resource "oci_vault_secret" "mysql_app" {
+  for_each       = random_password.app
+  compartment_id = var.compartment_ocid
+  vault_id       = oci_kms_vault.env[each.key].id
+  key_id         = oci_kms_key.env[each.key].id
+  secret_name    = "mysql-${each.key}-app-password"
+
+  secret_content {
+    content_type = "BASE64"
+    content      = base64encode(each.value.result)
   }
 }

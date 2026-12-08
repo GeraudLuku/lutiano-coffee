@@ -13,8 +13,9 @@ import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
-import org.testcontainers.containers.MariaDBContainer;
+import org.testcontainers.containers.MySQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import com.lutiano.api.repository.earnings.EarningsRepository;
@@ -22,7 +23,8 @@ import com.lutiano.api.repository.earnings.EarningsRepository;
 /** What a bonus is called at each stage, and which targets a seller can list for a month or a state. */
 @Testcontainers
 class MyTargetsTest {
-  @Container static MariaDBContainer<?> maria = new MariaDBContainer<>("mariadb:11.4");
+  @Container static MySQLContainer<?> maria = new MySQLContainer<>("mysql:8.4")
+      .withCommand("--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci");
   static EarningsRepository repo;
   static final LocalDate TODAY = LocalDate.of(2026, 11, 18);
 
@@ -43,8 +45,9 @@ class MyTargetsTest {
 
   @BeforeAll static void setUp() {
     Flyway.configure().dataSource(maria.getJdbcUrl(), maria.getUsername(), maria.getPassword()).load().migrate();
-    JdbcTemplate db = new JdbcTemplate(new DriverManagerDataSource(maria.getJdbcUrl(), maria.getUsername(), maria.getPassword()));
-    repo = new EarningsRepository(db, new References(db), new SearchOutbox(db));
+    DriverManagerDataSource ds = new DriverManagerDataSource(maria.getJdbcUrl(), maria.getUsername(), maria.getPassword());
+    JdbcTemplate db = new JdbcTemplate(ds);
+    repo = new EarningsRepository(db, new References(db, new DataSourceTransactionManager(ds)), new SearchOutbox(db));
     for (String u : List.of("me", "other")) db.update("insert into staff_user (id,email,password_hash,full_name,role,active) values (?,?,'x',?,'SELLER',true)", u, u + "@x.local", u);
     insert(db, "t-oct", "me", "October", "2026-10-01", "2026-10-31", "ACTIVE");
     insert(db, "t-nov", "me", "November", "2026-11-01", "2026-11-30", "ACTIVE");

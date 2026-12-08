@@ -1,5 +1,6 @@
 #!/bin/bash
-# Opens or closes SSH tunnels to the two private VMs through the Oracle Bastion.
+# Opens or closes tunnels to the two private VMs, the k3s API and the MySQL database
+# through the Oracle Bastion. The MySQL tunnel is on localhost:13306.
 #   ./bastion.sh up        create the sessions and open all tunnels
 #   ./bastion.sh down      close all tunnels
 #   ./bastion.sh status    show which tunnels are open
@@ -13,7 +14,7 @@ TF_DIR="$(dirname "$SCRIPT")/terraform"
 PROFILE="lutiano-terraform"
 SSH_KEY_PUB="$HOME/.ssh/id_ed25519.pub"
 VM_USER="ubuntu"
-VMS=("lutiano-1 10.0.1.10 2201 22" "lutiano-2 10.0.1.11 2202 22" "lutiano-k3s-api 10.0.1.10 6443 6443")
+VMS=("lutiano-1 10.0.1.10 2201 22" "lutiano-2 10.0.1.11 2202 22" "lutiano-k3s-api 10.0.1.10 6443 6443" "lutiano-mysql 10.0.1.167 13306 3306")
 REGION="$(sed -nE 's/^region *= *"(.*)"/\1/p' "$TF_DIR/terraform.tfvars")"
 BASTION_HOST="host.bastion.${REGION}.oci.oraclecloud.com"
 

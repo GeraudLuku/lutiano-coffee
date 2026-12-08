@@ -80,7 +80,7 @@ CREATE TABLE cash_outflow (
   INDEX idx_cash_outflow_status (status, requested_at),
   INDEX idx_cash_outflow_shift (shift_id)
 );
-CREATE SEQUENCE cash_outflow_seq START WITH 1 INCREMENT BY 1 NOCACHE;
+INSERT INTO reference_counter (name, value) VALUES ('cash_outflow_seq', 0);
 
 -- Cash handed to a named staff member (HANDOVER) or deposited at a bank (BANK_DEPOSIT). It leaves the drawer when recorded
 -- and stays OUTSTANDING until the recipient acknowledges what they received (ACKNOWLEDGED, or DISPUTED if it differs).
@@ -104,8 +104,5 @@ CREATE TABLE cash_remittance (
   INDEX idx_cash_remittance_shift (shift_id),
   INDEX idx_cash_remittance_recipient (recipient_id, status)
 );
-CREATE SEQUENCE cash_remittance_seq START WITH 1 INCREMENT BY 1 NOCACHE;
+INSERT INTO reference_counter (name, value) VALUES ('cash_remittance_seq', 0);
 
--- Reference numbers (SL-, RF-, CO-, RM-) must not jump: MariaDB caches 1000 sequence values per restart by default.
-ALTER SEQUENCE sale_reference_seq NOCACHE;
-ALTER SEQUENCE refund_reference_seq NOCACHE;

@@ -9,6 +9,8 @@ api:
   config:
     DB_URL: jdbc:mariadb://mariadb:3306/lutiano
     DB_USER: lutiano
+    # Develop keeps the demo accounts and products; production must not set this.
+    FLYWAY_LOCATIONS: classpath:db/migration,classpath:db/seed
     REDIS_HOST: redis
     REDIS_PORT: "6379"
     ELASTICSEARCH_URL: http://elasticsearch:9200

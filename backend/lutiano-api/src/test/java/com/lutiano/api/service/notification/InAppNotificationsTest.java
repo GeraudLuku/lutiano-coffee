@@ -15,7 +15,7 @@ import org.springframework.core.task.SyncTaskExecutor;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.web.server.ResponseStatusException;
-import org.testcontainers.containers.MariaDBContainer;
+import org.testcontainers.containers.MySQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import com.lutiano.api.repository.notification.AppNotificationRepository;
@@ -26,7 +26,8 @@ import com.lutiano.api.config.AppProperties;
 /** A seller's in-app notifications: what is recorded, what the preferences switch off, and read / clear / filter. */
 @Testcontainers
 class InAppNotificationsTest {
-  @Container static MariaDBContainer<?> maria = new MariaDBContainer<>("mariadb:11.4");
+  @Container static MySQLContainer<?> maria = new MySQLContainer<>("mysql:8.4")
+      .withCommand("--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci");
   static JdbcTemplate db;
   static AppNotificationRepository repo;
   static InAppNotifications service;

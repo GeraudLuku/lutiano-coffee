@@ -15,7 +15,7 @@ import org.springframework.stereotype.Component;
 import com.lutiano.api.config.AppProperties;
 
 /**
- * Rebuilds the whole index from MariaDB without stopping search or losing concurrent edits:
+ * Rebuilds the whole index from MySQL without stopping search or losing concurrent edits:
  * (1) note the outbox watermark W, (2) fill a new index from current data at revision W, (3) replay every outbox change
  * after W into it (newer revisions win, so order does not matter), (4) briefly hold the worker, replay once more, check the
  * counts, and switch the alias. The old index stays for rollback.

@@ -15,7 +15,7 @@ CREATE TABLE customer (
   tier_code VARCHAR(20) NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
-CREATE SEQUENCE customer_code_seq START WITH 1 INCREMENT BY 1 NOCACHE;
+INSERT INTO reference_counter (name, value) VALUES ('customer_code_seq', 0);
 
 ALTER TABLE sale ADD COLUMN customer_id CHAR(36) NULL, ADD INDEX idx_sale_customer (customer_id, created_at);
 
@@ -159,7 +159,7 @@ CREATE TABLE reward_redemption (
   INDEX idx_redemption_customer (customer_id, created_at),
   INDEX idx_redemption_created (created_at)
 );
-CREATE SEQUENCE redemption_seq START WITH 1 INCREMENT BY 1 NOCACHE;
+INSERT INTO reference_counter (name, value) VALUES ('redemption_seq', 0);
 
 -- Which batches each redemption spent, so a reversal can give the same points back.
 CREATE TABLE redemption_batch (
@@ -181,4 +181,4 @@ CREATE TABLE points_adjustment (
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   INDEX idx_points_adjustment_created (created_at)
 );
-CREATE SEQUENCE points_adjustment_seq START WITH 1 INCREMENT BY 1 NOCACHE;
+INSERT INTO reference_counter (name, value) VALUES ('points_adjustment_seq', 0);

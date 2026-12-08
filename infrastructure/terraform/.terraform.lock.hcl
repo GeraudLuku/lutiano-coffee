@@ -44,3 +44,24 @@ provider "registry.terraform.io/oracle/oci" {
     "zh:e608694f226bb18cd93128b8dac910127cdf457f7baf37e472d0d18b531e9f84",
   ]
 }
+
+provider "registry.terraform.io/petoju/mysql" {
+  version     = "3.0.105"
+  constraints = "~> 3.0"
+  hashes = [
+    "h1:6WCr6pPD44OgMYyy+PiYVPBj8n0CFk9g7LHzbLC5wnc=",
+    "zh:0bc5a671a441562f9c1a785655a2ea1d22688bbeb7bb83b183e074022c81c562",
+    "zh:21374ebd68764e77dc142fec987a2cf101e8682da947d299497513033e146cda",
+    "zh:233cc8c541518a1e0bb1babc43dd7d71190df3b81fd4bbf27975f53ab95f227d",
+    "zh:3c773f3f138261cf409690feaf1df375b96090c754149043dfc353a7673c624d",
+    "zh:79c55968032ec9a2e48a05c0797bb42232240ae8cfed682a4080c1cbda7c0587",
+    "zh:7bdff192afdb1f3d995b19f35879ccee5168e9f754349a74665e600a80aff1be",
+    "zh:8de17981fdfdb5bf1658f1061f281f67fdad10b81e205dc7c1caf25840efe291",
+    "zh:a5ef5541713da722b7951729fbf2fcae47cb837a49fa509668121d8eabd42780",
+    "zh:a75be54ed9f8c2edd021372810f7afc3f93aca072b8d73efcd166a9cebd2338e",
+    "zh:a8846ce687aa9d6d473222886287138ea1c4870fe2197526169da6d8d7c2d017",
+    "zh:ef63e60ca71858eb3ee49e1eb6b8bea3cc84744c2f2be120bfccf4c86d098266",
+    "zh:f294d48499270c97c341de5df0cca1d8a339cbd5e18b9c4eade630fe44537211",
+    "zh:fea5023fff6ab86fac2ccd8f02897c2b073da9165a49b1b22aff593831579bba",
+  ]
+}

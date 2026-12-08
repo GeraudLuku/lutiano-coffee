@@ -42,7 +42,8 @@ public record AppProperties(Jwt jwt, Cors cors, Storage storage, Social social, 
   public record WhatsApp(String mode, @DefaultValue("") String phoneNumberId, @DefaultValue("") String accessToken,
                          Map<String, String> otpTemplates, int connectTimeoutMs, int readTimeoutMs,
                          @DefaultValue("") String appSecret, @DefaultValue("") String verifyToken,
-                         @DefaultValue("60") int conversationTimeoutMinutes, @DefaultValue("90") int linkTtlDays) {}
+                         @DefaultValue("60") int conversationTimeoutMinutes, @DefaultValue("90") int linkTtlDays,
+                         @DefaultValue("https://graph.facebook.com") String baseUrl) {}
 
   /** One-time codes. {@code devCode} is accepted only while no channel is live. */
   public record Otp(int length, int ttlSeconds, int maxAttempts, int resendCooldownSeconds, int maxPerHour, @DefaultValue("") String devCode) {}

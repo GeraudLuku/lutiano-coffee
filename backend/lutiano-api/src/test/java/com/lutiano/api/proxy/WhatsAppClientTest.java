@@ -21,7 +21,7 @@ class WhatsAppClientTest {
   private static final Map<String, String> TEMPLATES = Map.of("en", "lutiano_otp_en", "fr", "lutiano_otp_fr");
 
   private static AppProperties.WhatsApp config(String mode, String token, String phoneNumberId) {
-    return new AppProperties.WhatsApp(mode, phoneNumberId, token, TEMPLATES, 1000, 2000, "", "", 60, 90);
+    return new AppProperties.WhatsApp(mode, phoneNumberId, token, TEMPLATES, 1000, 2000, "", "", 60, 90, "https://graph.facebook.com");
   }
 
   /** A client that talks to the local test server instead of Meta. */

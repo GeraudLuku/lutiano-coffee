@@ -43,8 +43,8 @@ import org.springframework.web.client.RestClientResponseException;
 @Component
 public class WhatsAppClient {
   private static final Logger log = LoggerFactory.getLogger(WhatsAppClient.class);
-  /** Meta's Graph API host and the version the calls use. Change the version here when Meta retires it. */
-  static final String BASE_URL = "https://graph.facebook.com", API_VERSION = "v21.0";
+  /** The Graph API version the calls use. Change it here when Meta retires it. The host is {@code lutiano.whatsapp.base-url}. */
+  static final String API_VERSION = "v21.0";
   /** App language → the Meta language code the approved template was saved under (WhatsApp needs en_US / fr_FR, not en / fr). */
   static final Map<String, String> LANGUAGE_CODES = Map.of("en", "en_US", "fr", "fr_FR");
 
@@ -64,10 +64,10 @@ public class WhatsAppClient {
 
   @Autowired
   public WhatsAppClient(AppProperties.WhatsApp config, AppProperties.Otp otp) {
-    this(config, otp, BASE_URL);
+    this(config, otp, config.baseUrl());
   }
 
-  /** The base URL is a parameter only so tests can point the client at a local server. */
+  /** The base URL is a parameter so tests can point the client at a local server; the app reads it from config. */
   WhatsAppClient(AppProperties.WhatsApp config, AppProperties.Otp otp, String baseUrl) {
     String mode = config.mode(), apiKey = config.accessToken(), devCode = otp.devCode();
     boolean liveMode = "live".equalsIgnoreCase(mode);

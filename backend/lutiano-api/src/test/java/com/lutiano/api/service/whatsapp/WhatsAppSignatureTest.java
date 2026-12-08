@@ -45,7 +45,7 @@ class WhatsAppSignatureTest {
   }
 
   private static WhatsAppSignature signer(String mode, String secret) {
-    return new WhatsAppSignature(new AppProperties.WhatsApp(mode, "", "", Map.of(), 5000, 10000, secret, "verify", 60, 90));
+    return new WhatsAppSignature(new AppProperties.WhatsApp(mode, "", "", Map.of(), 5000, 10000, secret, "verify", 60, 90, "https://graph.facebook.com"));
   }
 
   private static String hmac(String secret, byte[] body) throws Exception {

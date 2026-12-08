@@ -27,7 +27,7 @@ class WhatsAppProcessorTest {
     bot = mock(WhatsAppBot.class);
     outbox = mock(WhatsAppOutbox.class);
     WhatsAppTexts texts = mock(WhatsAppTexts.class);
-    AppProperties.WhatsApp config = new AppProperties.WhatsApp("dev", "", "", Map.of(), 5000, 10000, "", "", 60, 90);
+    AppProperties.WhatsApp config = new AppProperties.WhatsApp("dev", "", "", Map.of(), 5000, 10000, "", "", 60, 90, "https://graph.facebook.com");
     processor = new WhatsAppProcessor(conversations, inbound, bot, outbox, texts, new ObjectMapper(),
         mock(PlatformTransactionManager.class), config);
 

@@ -17,6 +17,7 @@ resource "oci_core_public_ip" "nlb" {
 
   lifecycle {
     prevent_destroy = false
+    ignore_changes  = [private_ip_id]
   }
 }
 

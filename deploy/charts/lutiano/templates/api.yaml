@@ -55,6 +55,21 @@ spec:
                 secretKeyRef:
                   name: lutiano-api
                   key: jwt-secret
+            - name: WHATSAPP_ACCESS_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: lutiano-whatsapp
+                  key: access-token
+            - name: WHATSAPP_APP_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: lutiano-whatsapp
+                  key: app-secret
+            - name: WHATSAPP_VERIFY_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: lutiano-whatsapp
+                  key: verify-token
           ports:
             - containerPort: 8080
           startupProbe:

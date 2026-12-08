@@ -17,3 +17,20 @@ output "storage_endpoint" {
 output "storage_buckets" {
   value = sort(keys(oci_objectstorage_bucket.files))
 }
+
+output "mysql_develop_endpoint" {
+  value = oci_mysql_mysql_db_system.develop.ip_address
+}
+
+output "mysql_develop_port" {
+  value = oci_mysql_mysql_db_system.develop.port
+}
+
+output "mysql_develop_admin_username" {
+  value = oci_mysql_mysql_db_system.develop.admin_username
+}
+
+output "mysql_develop_admin_password" {
+  value     = random_password.mysql_admin.result
+  sensitive = true
+}

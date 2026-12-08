@@ -12,11 +12,10 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
-import com.lutiano.api.service.whatsapp.WhatsAppProcessor;
 
 /**
- * The WhatsApp shopping bot end to end, against the real database: messages arrive through the webhook, the processor handles them,
- * and the replies are checked in the outbox. The seeded Bonapriso Cafe sells the seeded Espresso.
+ * The WhatsApp shopping bot end to end, against the real database: messages arrive through the webhook, which handles them and
+ * sends their replies before it answers. The replies are checked in the outbox. The seeded Bonapriso Cafe sells the seeded Espresso.
  */
 class WhatsAppShoppingTest extends ApiIntegrationTest {
   private static final String OPERATION = "10000000-0000-4000-8000-000000000001";
@@ -24,7 +23,6 @@ class WhatsAppShoppingTest extends ApiIntegrationTest {
   private static final AtomicInteger MESSAGES = new AtomicInteger();
 
   @Autowired private JdbcTemplate db;
-  @Autowired private WhatsAppProcessor processor;
   private List<Map<String, Object>> savedHours;
   private long repliesFrom;
 
@@ -87,6 +85,31 @@ class WhatsAppShoppingTest extends ApiIntegrationTest {
         + "where c.wa_id = ?", Integer.class, wa));
   }
 
+  @Test void aProductPageIsSentWithinTheWebhookRequest() throws Exception {
+    String wa = "237671000105";
+    say(wa, "hi");
+    tap(wa, "browse");
+    tap(wa, "op:" + OPERATION);
+    String category = db.queryForObject("select category from product where id = ?", String.class, ESPRESSO);
+    tap(wa, "cat:" + category);
+
+    assertTrue(replies(wa).contains("Espresso"), "the category page shows the product: " + replies(wa));
+    assertEquals(0, db.queryForObject("select count(*) from whatsapp_outbound_message where wa_id = ? and id > ? and status <> 'LOGGED'",
+        Integer.class, wa, repliesFrom), "every reply of the page was sent before the webhook answered");
+  }
+
+  @Test void aRedeliveredMessageIsNotAnsweredTwice() throws Exception {
+    String wa = "237671000106";
+    Map<String, Object> hi = Map.of("type", "text", "text", Map.of("body", "hi"));
+    String wamid = "wamid.SHOP-REDELIVERED-" + MESSAGES.incrementAndGet();
+    deliver(wa, wamid, hi);
+    int replied = repliesQueued(wa);
+
+    deliver(wa, wamid, hi);
+
+    assertEquals(replied, repliesQueued(wa), "the second delivery of the same message adds no reply");
+  }
+
   @Test void aButtonFromAnOldScreenIsAnsweredWithTheCurrentOne() throws Exception {
     String wa = "237671000103";
     say(wa, "hi");
@@ -119,17 +142,24 @@ class WhatsAppShoppingTest extends ApiIntegrationTest {
         "interactive", Map.of("type", "button_reply", "button_reply", Map.of("id", id, "title", id))));
   }
 
-  /** Delivers one message the way Meta does, then lets the processor handle it. */
+  /** Delivers one new message the way Meta does; the webhook handles it and sends its replies before it answers. */
   private void receive(String waId, Map<String, Object> content) throws Exception {
     repliesFrom = db.queryForObject("select coalesce(max(id), 0) from whatsapp_outbound_message", Long.class);
+    deliver(waId, "wamid.SHOP-" + MESSAGES.incrementAndGet(), content);
+  }
+
+  private void deliver(String waId, String wamid, Map<String, Object> content) throws Exception {
     Map<String, Object> message = new java.util.LinkedHashMap<>(content);
     message.put("from", waId);
-    message.put("id", "wamid.SHOP-" + MESSAGES.incrementAndGet());
+    message.put("id", wamid);
     message.put("timestamp", "1700000000");
     Map<String, Object> payload = Map.of("object", "whatsapp_business_account", "entry", List.of(Map.of("id", "1", "changes", List.of(
         Map.of("field", "messages", "value", Map.of("messaging_product", "whatsapp", "messages", List.of(message)))))));
     mvc.perform(withJson(post(API + "/webhooks/whatsapp"), payload)).andExpect(status().isOk());
-    processor.drain();
+  }
+
+  private int repliesQueued(String waId) {
+    return db.queryForObject("select count(*) from whatsapp_outbound_message where wa_id = ?", Integer.class, waId);
   }
 
   /** The text of every reply queued for the number since the last message it sent. */

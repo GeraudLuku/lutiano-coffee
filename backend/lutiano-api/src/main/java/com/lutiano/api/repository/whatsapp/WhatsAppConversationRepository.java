@@ -1,6 +1,5 @@
 package com.lutiano.api.repository.whatsapp;
 
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -34,10 +33,5 @@ public class WhatsAppConversationRepository {
   public void save(String waId, String state, String nav, String language, int timeoutMinutes) {
     db.update("update whatsapp_conversation set state=?, nav=?, language=?, version=version+1, last_message_at=UTC_TIMESTAMP(), "
             + "expires_at=DATE_ADD(UTC_TIMESTAMP(), INTERVAL ? MINUTE) where wa_id=?", state, nav, language, timeoutMinutes, waId);
-  }
-
-  /** Numbers that have a received message waiting, for the sweep. */
-  public List<String> waitingNumbers() {
-    return db.queryForList("select distinct wa_id from whatsapp_inbound_message where status='RECEIVED' and next_attempt_at<=UTC_TIMESTAMP()", String.class);
   }
 }

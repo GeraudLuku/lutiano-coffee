@@ -82,7 +82,12 @@ public class WhatsAppCartService {
   /** The cart priced now, with a reason on every line that cannot be ordered as it is. */
   public CartView view(String waId) {
     Map<String, Object> cart = cart(waId);
-    String cartId = (String) cart.get("id"), operationId = (String) cart.get("operation_id");
+    return priced(cart, (String) cart.get("operation_id"));
+  }
+
+  /** The cart priced with the stock of {@code operationId} (no stock check when it is null). Nothing is changed. */
+  private CartView priced(Map<String, Object> cart, String operationId) {
+    String cartId = (String) cart.get("id");
     List<Map<String, Object>> rows = carts.lines(cartId);
     Map<String, List<String>> addonIds = carts.addonsByLine(cartId);
     Map<String, Integer> totalByProduct = new LinkedHashMap<>();
@@ -186,7 +191,7 @@ public class WhatsAppCartService {
   /** The lines that could not be ordered at another sales point (the cart would have to change to move there). */
   public List<LineView> blockersAt(String waId, String operationId) {
     List<LineView> out = new ArrayList<>();
-    for (LineView l : viewFor(waId, operationId).lines()) {
+    for (LineView l : priced(cart(waId), operationId).lines()) {
       if (l.issue() != null) out.add(l);
     }
     return out;
@@ -228,25 +233,6 @@ public class WhatsAppCartService {
     carts.rememberOrder(view.cartId(), view.checkoutKey(), (String) result.order().get("id"));
     carts.setCheckoutKey(view.cartId(), newKey());
     return result;
-  }
-
-  /** The cart as it would be at another sales point, lines priced there. Nothing is changed. */
-  private CartView viewFor(String waId, String operationId) {
-    CartView here = view(waId);
-    List<LineView> lines = new ArrayList<>();
-    for (LineView l : here.lines()) {
-      Map<String, Object> sellable = products.findSellable(l.productId()).orElse(null);
-      String issue = null;
-      int available = Integer.MAX_VALUE;
-      if (sellable == null) issue = ISSUE_UNAVAILABLE;
-      else if (Boolean.TRUE.equals(sellable.get("track_stock"))) {
-        available = inventory.quantity(operationId, l.productId());
-        int total = here.lines().stream().filter(x -> x.productId().equals(l.productId())).mapToInt(LineView::quantity).sum();
-        if (total > available) issue = ISSUE_SHORT;
-      }
-      lines.add(new LineView(l.lineId(), l.productId(), l.name(), l.quantity(), l.unitNow(), l.seenUnit(), l.addonIds(), l.addonNames(), issue, available));
-    }
-    return new CartView(here.cartId(), operationId, here.checkoutKey(), here.lastCheckoutKey(), here.lastOrderId(), lines, here.total());
   }
 
   private int stockFor(String operationId, Map<String, Object> sellable) {

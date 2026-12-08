@@ -45,13 +45,15 @@ its changelog before the pinned version's removal date and change the constant a
 
 ```
 Meta POST /webhooks/whatsapp
-  -> WhatsAppWebhookController   verifies the signature on the raw bytes, stores each message once (by wamid)
-  -> whatsapp_inbound_message    status RECEIVED
-  -> WhatsAppScheduler (2 s)     WhatsAppProcessor, one message per transaction, per-number row lock
+  -> WhatsAppWebhookController   verifies the signature on the raw bytes
+  -> WhatsAppInbox               stores each new message once (by wamid); applies delivery statuses
+  -> WhatsAppProcessor           per message, in the same request: one transaction, per-number row lock
   -> WhatsAppBot + flows         ShopFlow, CartFlow, OrdersFlow; the state is in whatsapp_conversation
   -> whatsapp_outbound_message   replies are queued in the same transaction as the state change
-  -> WhatsAppScheduler (1 s)     WhatsAppOutbox sends them to Meta, one number at a time, in order
+  -> WhatsAppOutbox              sends that number's replies to Meta, in order, before the webhook answers
 ```
+
+There is no background job: nothing is handled later, so a message's replies are sent in the request that brought it.
 
 Status updates from Meta (sent, delivered, read, failed) are stored on the outbound row by message id. "Sent" means
 Meta accepted the message; "delivered" and "read" come from later updates.
@@ -61,10 +63,10 @@ Meta accepted the message; "delivered" and "read" come from later updates.
 | Table | Holds | Lifetime |
 |---|---|---|
 | `whatsapp_conversation` | Current screen (state), navigation details, language, expiry | Reset by the timeout |
-| `whatsapp_cart`, `whatsapp_cart_line`, `whatsapp_cart_line_addon` | The cart and its checkout key | Kept; purged after 30 days untouched |
+| `whatsapp_cart`, `whatsapp_cart_line`, `whatsapp_cart_line_addon` | The cart and its checkout key | Kept until checkout or an explicit removal |
 | `whatsapp_customer_link` | The verified link between a number and a customer account | Expires after the link TTL |
-| `whatsapp_inbound_message` | Received messages, status and attempts | Processed rows purged after 30 days |
-| `whatsapp_outbound_message` | Replies, send status, Meta message id, delivery status | Finished rows purged after 30 days |
+| `whatsapp_inbound_message` | Received messages and their status | Kept (no automatic purge yet) |
+| `whatsapp_outbound_message` | Replies, send status, Meta message id, delivery status | Kept (no automatic purge yet) |
 
 ## Rules that protect customers and orders
 
@@ -92,32 +94,33 @@ current" and the current screen. A line no longer in the cart, or a product not 
 same way. An order id that is not the customer's own gets a "not found" message, as the order service answers it.
 
 **Failures.** A business refusal (for example a closed sales point, a wrong code, a sold-out product) rolls back the whole
-message and is answered with its message; the state is unchanged. Any other failure is retried after 5, 10 and so on seconds,
-and after three attempts the customer gets an apology with a Menu button and the row is marked FAILED.
+message and is answered with its message; the state is unchanged. Any other failure marks the message FAILED (its `error`
+column names the exception class, never the message content) and the customer gets an apology with a Menu button. Nothing
+retries a handled message automatically.
 
-**Outbound retries.** A send is classified by Meta's answer:
+**Outbound sends.** A send is classified by Meta's answer. A temporary failure is tried once more straight away, and then the
+reply is recorded as failed:
 
 | Outcome | Examples | Action |
 |---|---|---|
 | Accepted | 200 with a message id | Marked SENT |
-| Retry | 429, 5xx, timeouts, Meta codes 130429, 131000, 131016 | Retried with a growing pause, up to five attempts, then FAILED |
+| Retry | Connection refused, 429, 5xx, Meta codes 130429, 131000, 131016 | One more try at once; if that fails too, FAILED |
+| Unknown | Timeout after the request was sent | Not retried (Meta may already have it); FAILED |
 | Refused | Other 4xx, 131047 (outside the 24-hour window) | FAILED with the Meta code; later replies to that number are SKIPPED; logged |
 | Token | 401 or code 190 | FAILED; logged as a token problem |
 
-A timeout after the request was sent is treated as a retry, so a customer may receive a duplicate chat message in rare
-cases. Orders are not duplicated by this, because placing an order is keyed (above).
+A reply is never sent twice by this. Orders are never duplicated either, because placing an order is keyed (above).
 
 **Logs** record ids, flow, outcome and timing. They never record the access token, one-time codes, message text or full
 phone numbers.
 
 ## Operations
 
-- **Housekeeping** runs at 03:45 (Africa/Douala): processed inbound rows, finished outbound rows and carts untouched for 30
-  days are deleted.
-- **Stuck messages**: a row still RECEIVED is picked up by the next sweep. A FAILED inbound row is the one to look at; its
-  `error` column names the exception class (not the message content).
-- **Outbox**: a PENDING row with a past `next_attempt_at` is retried by the sweep. A row left SENDING past its lease (a
-  crashed instance) is taken over by the next worker.
+- **Crashes**: if the API stops in the middle of a request, that message is left RECEIVED and its replies are not sent. Meta's
+  redelivery is ignored, because the message is already stored. The customer can send the message again. A row in the outbox
+  left SENDING by a crash is never sent; it is visible in the table and can be cleaned up by hand.
+- **Failed messages**: a FAILED inbound row is the one to look at; its `error` column names the exception class.
+- **Housekeeping**: nothing is purged automatically yet. Add a clean-up when the tables grow.
 
 ## Tests
 

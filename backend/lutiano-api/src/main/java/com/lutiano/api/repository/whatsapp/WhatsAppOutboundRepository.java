@@ -7,52 +7,36 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 /**
- * The outbox: every reply is written here in the same transaction as the change it answers, then sent by a worker. Also holds
- * each message's delivery status as Meta reports it (status webhooks), keyed by the Meta message id.
+ * The outbox: every reply is written here in the same transaction as the change it answers, then sent right after that
+ * transaction. Also holds each message's delivery status as Meta reports it (status webhooks), keyed by the Meta message id.
  */
 @Repository
 public class WhatsAppOutboundRepository {
-  /** How long a claimed row may stay "sending" before another worker takes it over (the worker crashed). */
-  static final int LEASE_SECONDS = 60;
   private final JdbcTemplate db;
 
   public WhatsAppOutboundRepository(JdbcTemplate db) { this.db = db; }
 
   public void insert(String waId, String conversationId, String messageType, String payload) {
-    db.update("insert into whatsapp_outbound_message(wa_id,conversation_id,message_type,payload,status,next_attempt_at) values(?,?,?,?,'PENDING',UTC_TIMESTAMP())",
+    db.update("insert into whatsapp_outbound_message(wa_id,conversation_id,message_type,payload,status) values(?,?,?,?,'PENDING')",
         waId, conversationId, messageType, payload);
   }
 
-  /**
-   * Rows ready to send, oldest first. A row waits while an older row of the same number is still unsent, so replies arrive in order.
-   */
-  public List<Long> claimable(int limit) {
-    return db.queryForList("select o.id from whatsapp_outbound_message o where ((o.status='PENDING' and o.next_attempt_at<=UTC_TIMESTAMP()) "
-        + "or (o.status='SENDING' and o.lease_until<UTC_TIMESTAMP())) and not exists (select 1 from whatsapp_outbound_message e "
-        + "where e.wa_id=o.wa_id and e.id<o.id and e.status in ('PENDING','SENDING')) order by o.id limit ?", Long.class, limit);
+  /** The replies of a number that are still waiting to be sent, oldest first. */
+  public List<Map<String, Object>> pending(String waId) {
+    return db.queryForList("select id, payload from whatsapp_outbound_message where wa_id=? and status='PENDING' order by id", waId);
   }
 
-  /** Takes a row for sending. Only one worker wins: the update succeeds for one caller. */
+  /** Takes a reply for sending. Only one caller wins, so a reply is never sent twice. */
   public boolean claim(long id) {
-    return db.update("update whatsapp_outbound_message set status='SENDING', attempts=attempts+1, lease_until=DATE_ADD(UTC_TIMESTAMP(), INTERVAL ? SECOND) "
-        + "where id=? and (status='PENDING' or (status='SENDING' and lease_until<UTC_TIMESTAMP()))", LEASE_SECONDS, id) == 1;
-  }
-
-  public Optional<Map<String, Object>> find(long id) {
-    return db.queryForList("select * from whatsapp_outbound_message where id=?", id).stream().findFirst();
+    return db.update("update whatsapp_outbound_message set status='SENDING' where id=? and status='PENDING'", id) == 1;
   }
 
   public void markSent(long id, String wamid, String status) {
-    db.update("update whatsapp_outbound_message set status=?, wamid=?, lease_until=NULL, error=NULL, error_code=NULL where id=?", status, wamid, id);
-  }
-
-  public void scheduleRetry(long id, int delaySeconds, String error) {
-    db.update("update whatsapp_outbound_message set status='PENDING', lease_until=NULL, error=?, next_attempt_at=DATE_ADD(UTC_TIMESTAMP(), INTERVAL ? SECOND) where id=?",
-        truncate(error), delaySeconds, id);
+    db.update("update whatsapp_outbound_message set status=?, wamid=?, error=NULL, error_code=NULL where id=?", status, wamid, id);
   }
 
   public void markFailed(long id, String errorCode, String error) {
-    db.update("update whatsapp_outbound_message set status='FAILED', lease_until=NULL, error_code=?, error=? where id=?", errorCode, truncate(error), id);
+    db.update("update whatsapp_outbound_message set status='FAILED', error_code=?, error=? where id=?", errorCode, truncate(error), id);
   }
 
   /** After a permanent refusal, the later replies to the same number are not sent (they would answer a conversation that broke). */
@@ -68,10 +52,6 @@ public class WhatsAppOutboundRepository {
 
   public void setDeliveryStatus(String wamid, String status, String errorCode, String error) {
     db.update("update whatsapp_outbound_message set delivery_status=?, error_code=?, error=? where wamid=?", status, errorCode, error, wamid);
-  }
-
-  public int purgeOlderThan(int days) {
-    return db.update("delete from whatsapp_outbound_message where status in ('SENT','FAILED','SKIPPED','LOGGED') and updated_at<DATE_SUB(UTC_TIMESTAMP(), INTERVAL ? DAY)", days);
   }
 
   private static String truncate(String s) { return s == null ? null : (s.length() > 500 ? s.substring(0, 500) : s); }

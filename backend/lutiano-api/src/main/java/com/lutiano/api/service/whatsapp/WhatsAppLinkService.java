@@ -11,6 +11,7 @@ import com.lutiano.api.service.customer.CustomerAuthCodes;
 import com.lutiano.api.service.customer.CustomerAuthService;
 import com.lutiano.api.service.otp.OtpService;
 import com.lutiano.api.utils.Phones;
+import com.lutiano.api.utils.Rows;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -44,7 +45,7 @@ public class WhatsAppLinkService {
   public Optional<Actor> linkedCustomer(String waId) {
     Optional<Map<String, Object>> link = links.find(waId);
     if (link.isEmpty()) return Optional.empty();
-    if (!truthy(link.get().get("valid"))) {
+    if (!Rows.truthy(link.get().get("valid"))) {
       links.revoke(waId);
       log.info("A WhatsApp link was revoked: it is expired, or its account changed.");
       return Optional.empty();
@@ -79,6 +80,4 @@ public class WhatsAppLinkService {
     log.info("A WhatsApp number was linked to a customer account.");
     return CustomerAuthService.actor(customerId, phone, name);
   }
-
-  private static boolean truthy(Object v) { return v instanceof Number n ? n.intValue() != 0 : Boolean.TRUE.equals(v); }
 }

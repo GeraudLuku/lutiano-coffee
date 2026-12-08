@@ -3,10 +3,8 @@ package com.lutiano.api.service.whatsapp.flows;
 import java.util.ArrayList;
 import java.util.List;
 import com.lutiano.api.exception.ApiException;
-import com.lutiano.api.security.Actor;
 import com.lutiano.api.service.catalogue.PublicCatalogueService;
 import com.lutiano.api.service.notification.NotificationService;
-import com.lutiano.api.service.order.OrderService;
 import com.lutiano.api.service.whatsapp.ConversationState;
 import com.lutiano.api.service.whatsapp.Session;
 import com.lutiano.api.service.whatsapp.Turn;
@@ -20,8 +18,8 @@ import com.lutiano.api.service.whatsapp.WhatsAppTexts;
 import org.springframework.stereotype.Component;
 
 /**
- * The cart: its summary, changing or removing lines, moving to another sales point (every line is checked there first), and
- * checkout. Checkout re-prices everything, and the order is placed only by the tap carrying the cart's current checkout key.
+ * The cart: its summary, changing or removing lines, and moving it to another sales point (every line is checked there
+ * first). Checkout is {@link CheckoutFlow}.
  */
 @Component
 public class CartFlow {
@@ -29,10 +27,9 @@ public class CartFlow {
   private final PublicCatalogueService catalogue;
   private final WhatsAppTexts texts;
   private final ShopFlow shop;
-  private final OrdersFlow orders;
 
-  public CartFlow(WhatsAppCartService cart, PublicCatalogueService catalogue, WhatsAppTexts texts, ShopFlow shop, OrdersFlow orders) {
-    this.cart = cart; this.catalogue = catalogue; this.texts = texts; this.shop = shop; this.orders = orders;
+  public CartFlow(WhatsAppCartService cart, PublicCatalogueService catalogue, WhatsAppTexts texts, ShopFlow shop) {
+    this.cart = cart; this.catalogue = catalogue; this.texts = texts; this.shop = shop;
   }
 
   /** The cart in short: each line with its subtotal and anything that stops it being ordered, then the total and the sales point. */
@@ -198,66 +195,6 @@ public class CartFlow {
     summary(t);
   }
 
-  // ----- checkout -----
-
-  /** The checkout review: every line priced now, anything that stops the order, and the one button that places it. */
-  public void checkout(Turn t) {
-    Session s = t.session();
-    CartView view = cart.view(s.waId());
-    if (view.isEmpty()) { summary(t); return; }
-    String problem = cart.locationProblem(view.operationId());
-    if (problem != null) {
-      t.send(WhatsAppReplies.buttons(texts.t(s.language(), "wa.checkout.location", placeName(view.operationId()),
-          texts.t(s.language(), "wa.location." + problem)), List.of(new Button("cart", texts.t(s.language(), "wa.button.back_to_cart")))));
-      s.go(ConversationState.CART);
-      return;
-    }
-    s.go(ConversationState.CHECKOUT);
-    String body = texts.t(s.language(), "wa.checkout.review", lines(s, view), NotificationService.xaf(view.total()), placeName(view.operationId()));
-    if (view.hasIssues()) {
-      t.send(WhatsAppReplies.buttons(body + "\n\n" + texts.t(s.language(), "wa.checkout.fix"), List.of(
-          new Button("cart", texts.t(s.language(), "wa.button.update_cart")))));
-    } else if (view.priceChanged()) {
-      t.send(WhatsAppReplies.buttons(body + "\n\n" + texts.t(s.language(), "wa.checkout.prices_changed", priceChanges(s, view)), List.of(
-          new Button("ckacc:" + view.checkoutKey(), texts.t(s.language(), "wa.button.accept_prices")),
-          new Button("cart", texts.t(s.language(), "wa.button.back_to_cart")))));
-    } else {
-      t.send(WhatsAppReplies.buttons(body, List.of(
-          new Button("ckpl:" + view.checkoutKey(), texts.t(s.language(), "wa.button.place_order")),
-          new Button("cart", texts.t(s.language(), "wa.button.back_to_cart")))));
-    }
-  }
-
-  /** The customer accepted the prices shown at the review. */
-  public void acceptPrices(Turn t, String key) {
-    Session s = t.session();
-    if (!key.equals(cart.view(s.waId()).checkoutKey())) { staleScreen(t); return; }
-    cart.acceptNewPrices(s.waId());
-    checkout(t);
-  }
-
-  /**
-   * Places the order. A tap with the key of the order just placed shows that order again (a double tap or a retry) instead of
-   * ordering twice. A tap for a cart that changed since the review shows the review again.
-   */
-  public void place(Turn t, Actor customer, String key) {
-    Session s = t.session();
-    CartView view = cart.view(s.waId());
-    if (view.isEmpty() && key.equals(view.lastCheckoutKey()) && view.lastOrderId() != null) {
-      orders.confirmation(t, customer, view.lastOrderId());
-      return;
-    }
-    if (!key.equals(view.checkoutKey()) || !ConversationState.CHECKOUT.equals(s.state())) { staleScreen(t); return; }
-    if (view.isEmpty() || view.hasIssues() || view.priceChanged() || cart.locationProblem(view.operationId()) != null) {
-      checkout(t);
-      return;
-    }
-    OrderService.OrderResult placed = cart.placeOrder(customer, view);
-    s.resetNav();
-    s.go(ConversationState.MENU);
-    orders.placedConfirmation(t, placed.order());
-  }
-
   // ----- screens -----
 
   /** Re-shows the screen of the current cart state, after a stale or failed step. */
@@ -267,7 +204,6 @@ public class CartFlow {
       case CART_LINE -> { if (s.str("line") != null) line(t, s.str("line")); else lineList(t); }
       case CART_QUANTITY, CART_QUANTITY_TEXT -> askQuantity(t);
       case SALES_POINT_CHANGE -> salesPointList(t);
-      case CHECKOUT -> checkout(t);
       default -> summary(t);
     }
   }
@@ -278,7 +214,7 @@ public class CartFlow {
     summary(t);
   }
 
-  // ----- helpers -----
+  // ----- helpers (shared with the checkout flow) -----
 
   private LineView findLine(Session s, String lineId) {
     for (LineView l : cart.view(s.waId()).lines()) if (l.lineId().equals(lineId)) return l;
@@ -286,7 +222,7 @@ public class CartFlow {
   }
 
   /** One block of text per cart line, with the reason a line cannot be ordered as it is. */
-  private String lines(Session s, CartView view) {
+  String lines(Session s, CartView view) {
     List<String> out = new ArrayList<>();
     for (LineView l : view.lines()) {
       String text = l.name() + " × " + l.quantity() + "  " + NotificationService.xaf(l.subtotal());
@@ -310,18 +246,8 @@ public class CartFlow {
     return String.join("\n", out);
   }
 
-  private String priceChanges(Session s, CartView view) {
-    List<String> out = new ArrayList<>();
-    for (LineView l : view.lines()) {
-      if (l.issue() == null && l.unitNow() != l.seenUnit()) {
-        out.add("• " + l.name() + ": " + NotificationService.xaf(l.seenUnit()) + " → " + NotificationService.xaf(l.unitNow()));
-      }
-    }
-    return String.join("\n", out);
-  }
-
   /** The name of a sales point, or an empty text when it is no longer in the catalogue (the cart still shows its lines). */
-  private String placeName(String operationId) {
+  String placeName(String operationId) {
     if (operationId == null) return "";
     try {
       return (String) catalogue.operation(operationId).get("name");

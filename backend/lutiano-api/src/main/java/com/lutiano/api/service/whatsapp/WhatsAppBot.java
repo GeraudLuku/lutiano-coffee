@@ -11,7 +11,9 @@ import com.lutiano.api.config.AppProperties;
 import com.lutiano.api.security.Actor;
 import com.lutiano.api.service.whatsapp.WhatsAppReplies.Button;
 import com.lutiano.api.service.whatsapp.WhatsAppReplies.Row;
+import com.lutiano.api.service.whatsapp.flows.AddToCartFlow;
 import com.lutiano.api.service.whatsapp.flows.CartFlow;
+import com.lutiano.api.service.whatsapp.flows.CheckoutFlow;
 import com.lutiano.api.service.whatsapp.flows.OrdersFlow;
 import com.lutiano.api.service.whatsapp.flows.ShopFlow;
 import com.lutiano.api.utils.Phones;
@@ -32,15 +34,17 @@ public class WhatsAppBot {
   private static final Set<String> ORDER_WORDS = Set.of("orders", "commandes", "track", "suivi");
 
   private final ShopFlow shop;
+  private final AddToCartFlow add;
   private final CartFlow cart;
+  private final CheckoutFlow checkout;
   private final OrdersFlow orders;
   private final WhatsAppLinkService link;
   private final WhatsAppTexts texts;
   private final AppProperties.Legal legal;
 
-  public WhatsAppBot(ShopFlow shop, CartFlow cart, OrdersFlow orders, WhatsAppLinkService link, WhatsAppTexts texts,
-                     AppProperties.Legal legal) {
-    this.shop = shop; this.cart = cart; this.orders = orders; this.link = link; this.texts = texts; this.legal = legal;
+  public WhatsAppBot(ShopFlow shop, AddToCartFlow add, CartFlow cart, CheckoutFlow checkout, OrdersFlow orders, WhatsAppLinkService link,
+                     WhatsAppTexts texts, AppProperties.Legal legal) {
+    this.shop = shop; this.add = add; this.cart = cart; this.checkout = checkout; this.orders = orders; this.link = link; this.texts = texts; this.legal = legal;
   }
 
   /** Handles one incoming message. Errors that the customer should see are thrown and shown by the processor. */
@@ -65,7 +69,7 @@ public class WhatsAppBot {
     if (ORDER_WORDS.contains(word)) { route(t, "orders"); return; }
     switch (s.state()) {
       case SEARCH -> shop.search(t, text);
-      case QUANTITY_TEXT -> shop.quantityTyped(t, text);
+      case QUANTITY_TEXT -> add.quantityTyped(t, text);
       case CART_QUANTITY_TEXT -> cart.quantityTyped(t, text);
       case LINK_NAME -> linkName(t, text);
       case LINK_CODE -> linkCode(t, text);
@@ -95,8 +99,10 @@ public class WhatsAppBot {
   public void showCurrent(Turn t) {
     Session s = t.session();
     switch (s.state()) {
-      case SALES_POINTS, CATEGORIES, PRODUCTS, SEARCH, SIZES, ADDONS, QUANTITY, QUANTITY_TEXT -> shop.showCurrent(t);
-      case CART, CART_LINE, CART_QUANTITY, CART_QUANTITY_TEXT, SALES_POINT_CHANGE, CHECKOUT -> cart.showCurrent(t);
+      case SALES_POINTS, CATEGORIES, PRODUCTS, SEARCH -> shop.showCurrent(t);
+      case SIZES, ADDONS, QUANTITY, QUANTITY_TEXT -> add.showCurrent(t);
+      case CART, CART_LINE, CART_QUANTITY, CART_QUANTITY_TEXT, SALES_POINT_CHANGE -> cart.showCurrent(t);
+      case CHECKOUT -> checkout.checkout(t);
       case ORDERS, ORDER_DETAIL, ORDER_CANCEL -> route(t, "orders");
       case LINK_NAME -> askName(t);
       case LINK_TERMS -> linkTerms(t);
@@ -121,12 +127,12 @@ public class WhatsAppBot {
       case "cl:up" -> { cart.askQuantity(t); return; }
       case "cl:rm" -> { cart.remove(t); return; }
       case "cq:more" -> { cart.askQuantityText(t); return; }
-      case "checkout" -> { linked(t, "checkout", a -> cart.checkout(t)); return; }
+      case "checkout" -> { linked(t, "checkout", a -> checkout.checkout(t)); return; }
       case "orders" -> { linked(t, "orders", a -> orders.list(t, a, 1)); return; }
       case "lk:accept" -> { linkAccept(t); return; }
-      case "ad:done" -> { shop.addonsDone(t, false); return; }
-      case "ad:none" -> { shop.addonsDone(t, true); return; }
-      case "q:more" -> { shop.askQuantityText(t); return; }
+      case "ad:done" -> { add.addonsDone(t, false); return; }
+      case "ad:none" -> { add.addonsDone(t, true); return; }
+      case "q:more" -> { add.askQuantityText(t); return; }
       default -> { }
     }
     int colon = id.indexOf(':');
@@ -138,17 +144,17 @@ public class WhatsAppBot {
       case "pg" -> page(t, parseInt(rest, 1));
       case "cat" -> shop.openCategory(t, rest);
       case "p" -> shop.details(t, rest);
-      case "a" -> shop.startAdd(t, rest);
-      case "sz" -> shop.chooseSize(t, rest);
-      case "ad" -> shop.toggleAddon(t, rest);
-      case "q" -> shop.quantity(t, parseInt(rest, -1));
-      case "use" -> shop.useQuantity(t, parseInt(rest, -1));
+      case "a" -> add.startAdd(t, rest);
+      case "sz" -> add.chooseSize(t, rest);
+      case "ad" -> add.toggleAddon(t, rest);
+      case "q" -> add.quantity(t, parseInt(rest, -1));
+      case "use" -> add.useQuantity(t, parseInt(rest, -1));
       case "cl" -> cart.line(t, rest);
       case "cq" -> cart.setQuantity(t, parseInt(rest, -1));
       case "csok" -> keyed(t, rest, (op, key) -> cart.applyMove(t, op, key, false));
       case "csmove" -> keyed(t, rest, (op, key) -> cart.applyMove(t, op, key, true));
-      case "ckacc" -> cart.acceptPrices(t, rest);
-      case "ckpl" -> linked(t, "checkout", a -> cart.place(t, a, rest));
+      case "ckacc" -> checkout.acceptPrices(t, rest);
+      case "ckpl" -> linked(t, "checkout", a -> checkout.place(t, a, rest));
       case "ord" -> linked(t, "orders", a -> orders.detail(t, a, rest));
       case "oc" -> linked(t, "orders", a -> orders.askCancel(t, a, rest));
       case "ocy" -> linked(t, "orders", a -> orders.cancel(t, a, rest));

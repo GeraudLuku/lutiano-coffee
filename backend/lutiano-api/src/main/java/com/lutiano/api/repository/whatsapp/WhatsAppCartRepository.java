@@ -1,5 +1,6 @@
 package com.lutiano.api.repository.whatsapp;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -46,7 +47,7 @@ public class WhatsAppCartRepository {
   public Map<String, List<String>> addonsByLine(String cartId) {
     Map<String, List<String>> out = new HashMap<>();
     for (Map<String, Object> r : db.queryForList("select a.line_id, a.addon_id from whatsapp_cart_line_addon a join whatsapp_cart_line l on l.id=a.line_id where l.cart_id=? order by a.addon_id", cartId)) {
-      out.computeIfAbsent((String) r.get("line_id"), k -> new java.util.ArrayList<>()).add((String) r.get("addon_id"));
+      out.computeIfAbsent((String) r.get("line_id"), k -> new ArrayList<>()).add((String) r.get("addon_id"));
     }
     return out;
   }
@@ -84,11 +85,6 @@ public class WhatsAppCartRepository {
   }
 
   /** Removes the cart of a number (used when the number is linked to a different customer). */
-  /** Deletes the carts nobody has touched for the given days (their lines go with them). Every change to a cart updates its row. */
-  public int purgeUntouchedOlderThan(int days) {
-    return db.update("delete from whatsapp_cart where updated_at<DATE_SUB(UTC_TIMESTAMP(), INTERVAL ? DAY)", days);
-  }
-
   public void deleteFor(String waId) {
     Optional<Map<String, Object>> cart = cartFor(waId);
     if (cart.isEmpty()) return;

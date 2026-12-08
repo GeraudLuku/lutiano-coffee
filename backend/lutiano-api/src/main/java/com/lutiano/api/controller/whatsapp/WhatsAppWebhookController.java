@@ -7,6 +7,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.lutiano.api.config.AppProperties;
 import com.lutiano.api.service.whatsapp.WhatsAppInbox;
+import com.lutiano.api.service.whatsapp.WhatsAppProcessor;
 import com.lutiano.api.service.whatsapp.WhatsAppSignature;
 import io.swagger.v3.oas.annotations.Hidden;
 import org.springframework.http.HttpStatus;
@@ -21,8 +22,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Meta's WhatsApp webhook. GET answers the subscription check; POST stores what Meta sends and answers at once. It is not an API for the apps, so it is left out of the published contract. A non-2xx
- * answer makes Meta deliver again, so a storage failure is returned as a server error rather than swallowed.
+ * Meta's WhatsApp webhook. GET answers the subscription check; POST stores each new message, handles it and sends its replies
+ * before answering. It is not an API for the apps, so it is left out of the published contract. A non-2xx answer makes Meta
+ * deliver again: a storage failure is therefore a server error, while a message that cannot be handled is answered or marked
+ * failed inside the processor, and the webhook still answers 200.
  */
 @Hidden
 @RestController
@@ -33,14 +36,16 @@ public class WhatsAppWebhookController {
   private final AppProperties.WhatsApp config;
   private final WhatsAppSignature signature;
   private final WhatsAppInbox inbox;
+  private final WhatsAppProcessor processor;
   private final ObjectMapper json;
 
-  public WhatsAppWebhookController(AppProperties.WhatsApp config, WhatsAppSignature signature, WhatsAppInbox inbox, ObjectMapper json) {
+  public WhatsAppWebhookController(AppProperties.WhatsApp config, WhatsAppSignature signature, WhatsAppInbox inbox,
+                                   WhatsAppProcessor processor, ObjectMapper json) {
     boolean live = "live".equalsIgnoreCase(config.mode());
     if (live && (config.verifyToken() == null || config.verifyToken().isBlank())) {
       throw new IllegalStateException("WHATSAPP_VERIFY_TOKEN must be set when lutiano.whatsapp.mode is live: Meta cannot subscribe the webhook without it.");
     }
-    this.config = config; this.signature = signature; this.inbox = inbox; this.json = json;
+    this.config = config; this.signature = signature; this.inbox = inbox; this.processor = processor; this.json = json;
   }
 
   /** Meta's subscription check: echoes the challenge when the verify token matches the configured one. */
@@ -68,7 +73,7 @@ public class WhatsAppWebhookController {
     } catch (IOException e) {
       return ResponseEntity.badRequest().build();
     }
-    inbox.receive(root);
+    for (WhatsAppInbox.Arrival arrival : inbox.receive(root)) processor.handle(arrival.waId(), arrival.id());
     return ResponseEntity.ok().build();
   }
 }

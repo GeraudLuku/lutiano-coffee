@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -15,9 +16,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Stores what Meta sends to the webhook and applies delivery statuses. It only records: no business work happens here, so
- * the webhook can answer Meta at once. Each message is stored once (its id is unique), so a redelivered webhook changes
- * nothing. Processing the stored messages is the job of the conversation processor.
+ * Stores what Meta sends to the webhook and applies delivery statuses. Each message is stored once (its id is unique), so a
+ * redelivered webhook changes nothing. Returns the messages that are new, so the caller can handle them.
  */
 @Service
 public class WhatsAppInbox {
@@ -25,41 +25,47 @@ public class WhatsAppInbox {
   /** Meta's status words, in the order they happen. A later status never moves backwards; FAILED is terminal. */
   private static final Map<String, Integer> RANK = Map.of("SENT", 1, "DELIVERED", 2, "READ", 3, "FAILED", 4);
 
+  /** A message stored by this webhook call: its row id and the number it came from. */
+  public record Arrival(long id, String waId) {}
+
   private final WhatsAppInboundRepository inbound;
   private final WhatsAppOutboundRepository outbound;
   private final ObjectMapper json;
 
   public WhatsAppInbox(WhatsAppInboundRepository inbound, WhatsAppOutboundRepository outbound, ObjectMapper json) {
-    this.inbound = inbound; this.outbound = outbound; this.json = json;
+    this.inbound = inbound;
+    this.outbound = outbound;
+    this.json = json;
   }
 
-  /** Stores the messages and applies the statuses in one webhook body. Returns how many messages were new. */
+  /** Stores the messages and applies the statuses in one webhook body. Returns the messages that were new. */
   @Transactional
-  public int receive(JsonNode root) {
-    int added = 0;
+  public List<Arrival> receive(JsonNode root) {
+    List<Arrival> arrived = new ArrayList<>();
     for (JsonNode change : changes(root)) {
       if (!"messages".equals(change.path("field").asText())) continue;
       JsonNode value = change.path("value");
-      for (JsonNode message : value.path("messages")) {
-        if (store(message)) added++;
-      }
+      for (JsonNode message : value.path("messages")) store(message).ifPresent(arrived::add);
       for (JsonNode status : value.path("statuses")) applyStatus(status);
     }
-    return added;
+    return arrived;
   }
 
-  private boolean store(JsonNode m) {
+  private Optional<Arrival> store(JsonNode m) {
     String wamid = m.path("id").asText("");
     String waId = m.path("from").asText("");
     if (wamid.isBlank() || waId.isBlank()) {
       log.warn("WhatsApp message without an id or sender was ignored.");
-      return false;
+      return Optional.empty();
     }
     ObjectNode payload = json.createObjectNode();
     String type = m.path("type").asText("");
     String kind;
     switch (type) {
-      case "text" -> { kind = "TEXT"; payload.put("text", m.path("text").path("body").asText("")); }
+      case "text" -> {
+        kind = "TEXT";
+        payload.put("text", m.path("text").path("body").asText(""));
+      }
       case "interactive" -> {
         JsonNode reply = m.path("interactive");
         String replyType = reply.path("type").asText("");
@@ -73,13 +79,16 @@ public class WhatsAppInbox {
         payload.put("id", m.path("button").path("payload").asText(""));
         payload.put("title", m.path("button").path("text").asText(""));
       }
-      default -> { kind = "OTHER"; payload.put("type", type); }
+      default -> {
+        kind = "OTHER";
+        payload.put("type", type);
+      }
     }
     String context = m.path("context").path("id").asText(null);
     if (context != null) payload.put("context", context);
-    boolean added = inbound.insertIfAbsent(wamid, waId, kind, payload.toString(), m.path("timestamp").asLong(0));
-    if (!added) log.info("WhatsApp message {} was already received; ignored.", wamid);
-    return added;
+    Optional<Long> id = inbound.insertIfAbsent(wamid, waId, kind, payload.toString(), m.path("timestamp").asLong(0));
+    if (id.isEmpty()) log.info("WhatsApp message {} was already received; ignored.", wamid);
+    return id.map(rowId -> new Arrival(rowId, waId));
   }
 
   private void applyStatus(JsonNode s) {

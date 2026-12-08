@@ -4,6 +4,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.BiConsumer;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -21,15 +22,14 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * Handles the waiting customer messages, one at a time per message, each in its own transaction. The conversation row is locked
- * first, so one number is never handled twice at once and the order of its messages is kept. A message that cannot be handled
- * is rolled back as a whole (nothing is half-applied and no reply is sent for it): a business refusal is answered with its
- * message; any other failure is retried a few times, then reported with an apology.
+ * Handles one stored customer message, during the webhook request that brought it. The message is handled in one transaction:
+ * the conversation row is locked first, so one number is never handled twice at once. A message that cannot be handled is
+ * rolled back as a whole (nothing is half-applied and no reply is queued for it): a business refusal is answered with its
+ * message; any other failure marks the message failed and the customer is told to try again. Then the replies are sent.
  */
 @Service
 public class WhatsAppProcessor {
   private static final Logger log = LoggerFactory.getLogger(WhatsAppProcessor.class);
-  static final int MAX_ATTEMPTS = 3, MAX_PER_SWEEP = 50;
   private static final TypeReference<Map<String, Object>> MAP = new TypeReference<>() {};
   private final WhatsAppConversationRepository conversations;
   private final WhatsAppInboundRepository inbound;
@@ -47,43 +47,23 @@ public class WhatsAppProcessor {
     this.json = json; this.tx = new TransactionTemplate(transactions); this.timeoutMinutes = config.conversationTimeoutMinutes();
   }
 
-  /** Works through every number that has a waiting message. Returns how many messages were handled. */
-  public int drain() {
-    int handled = 0;
-    for (String waId : conversations.waitingNumbers()) handled += drain(waId);
-    return handled;
-  }
-
-  int drain(String waId) {
-    int handled = 0;
-    while (handled < MAX_PER_SWEEP) {
-      Optional<Map<String, Object>> due = inbound.nextDue(waId);
-      if (due.isEmpty()) break;
-      process(waId, ((Number) due.get().get("id")).longValue());
-      handled++;
-    }
-    return handled;
-  }
-
-  private void process(String waId, long id) {
+  /** Handles the stored message and sends the replies queued for its number. Never throws for a bad message: it is answered or marked failed. */
+  public void handle(String waId, long id) {
     try {
-      tx.executeWithoutResult(status -> handle(waId, id));
+      inTransaction(waId, id, (conversation, row) -> turn(waId, id, conversation, row));
     } catch (ApiException refused) {
       answerRefusal(waId, id, refused);
     } catch (RuntimeException failure) {
-      retryOrFail(waId, id, failure);
+      fail(waId, id, failure);
     }
+    outbox.sendPending(waId);
   }
 
   /** The normal path: the bot's replies and the state change are saved, and the replies are queued, in one transaction. */
-  private void handle(String waId, long id) {
-    conversations.ensure(waId, "fr", timeoutMinutes);
-    Map<String, Object> conversation = conversations.lock(waId).orElseThrow();
-    Optional<Map<String, Object>> row = inbound.lockIfWaiting(id);
-    if (row.isEmpty()) return;   // another pass finished it
+  private void turn(String waId, long id, Map<String, Object> conversation, Map<String, Object> row) {
     Session session = sessionOf(conversation);
     Turn turn = new Turn(session);
-    bot.handle(turn, incomingOf(row.get()));
+    bot.handle(turn, incomingOf(row));
     conversations.save(waId, session.state().name(), writeNav(session.nav()), session.language(), timeoutMinutes);
     queue(waId, conversation.get("id"), turn);
     inbound.markProcessed(id);
@@ -95,10 +75,7 @@ public class WhatsAppProcessor {
    */
   private void answerRefusal(String waId, long id, ApiException refused) {
     try {
-      tx.executeWithoutResult(status -> {
-        conversations.ensure(waId, "fr", timeoutMinutes);
-        Map<String, Object> conversation = conversations.lock(waId).orElseThrow();
-        if (inbound.lockIfWaiting(id).isEmpty()) return;
+      inTransaction(waId, id, (conversation, row) -> {
         Session session = sessionOf(conversation);
         Turn turn = new Turn(session);
         String message = texts.error(session.language(), refused);
@@ -112,26 +89,17 @@ public class WhatsAppProcessor {
         inbound.markProcessed(id);
       });
     } catch (RuntimeException again) {
-      retryOrFail(waId, id, again);
+      fail(waId, id, again);
     }
   }
 
-  /** Any other failure: the message is retried after a short, growing pause; after the last attempt the customer is told so. */
-  private void retryOrFail(String waId, long id, RuntimeException failure) {
-    log.error("A WhatsApp message (row {}) could not be handled: {}.", id, failure.getClass().getSimpleName(), failure);
+  /** Any other failure: the message is marked failed and the customer gets an apology with a way back to the menu. */
+  private void fail(String waId, long id, RuntimeException failure) {
+    String error = failure.getClass().getSimpleName();
+    log.error("A WhatsApp message (row {}) could not be handled: {}.", id, error, failure);
     try {
-      tx.executeWithoutResult(status -> {
-        conversations.ensure(waId, "fr", timeoutMinutes);
-        Map<String, Object> conversation = conversations.lock(waId).orElseThrow();
-        Optional<Map<String, Object>> row = inbound.lockIfWaiting(id);
-        if (row.isEmpty()) return;
-        int attempts = Rows.asInt(row.get().get("attempts")) + 1;
-        String error = failure.getClass().getSimpleName();
-        if (attempts < MAX_ATTEMPTS) {
-          inbound.scheduleRetry(id, attempts, 5 * attempts, error);
-          return;
-        }
-        inbound.markFailed(id, attempts, error);
+      inTransaction(waId, id, (conversation, row) -> {
+        inbound.markFailed(id, error);
         String language = (String) conversation.get("language");
         outbox.enqueue(waId, (String) conversation.get("id"), WhatsAppReplies.buttons(texts.t(language, "wa.error.generic"),
             List.of(new Button("menu", texts.t(language, "wa.button.menu")))));
@@ -139,6 +107,20 @@ public class WhatsAppProcessor {
     } catch (RuntimeException stillFailing) {
       log.error("A WhatsApp message (row {}) could not be recorded as failed.", id, stillFailing);
     }
+  }
+
+  /**
+   * Runs the work in one transaction for a message that is still waiting. The conversation is locked before the message, the
+   * same order everywhere, so concurrent requests for one number queue up instead of deadlocking.
+   */
+  private void inTransaction(String waId, long id, BiConsumer<Map<String, Object>, Map<String, Object>> work) {
+    tx.executeWithoutResult(status -> {
+      conversations.ensure(waId, "fr", timeoutMinutes);
+      Map<String, Object> conversation = conversations.lock(waId).orElseThrow();
+      Optional<Map<String, Object>> row = inbound.lockIfWaiting(id);
+      if (row.isEmpty()) return;   // a concurrent request already handled it
+      work.accept(conversation, row.get());
+    });
   }
 
   // ----- conversation state -----

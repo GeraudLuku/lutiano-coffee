@@ -75,13 +75,10 @@ CREATE TABLE whatsapp_inbound_message (
   payload TEXT NOT NULL,
   meta_ts BIGINT NOT NULL,
   status VARCHAR(12) NOT NULL DEFAULT 'RECEIVED',
-  attempts INT NOT NULL DEFAULT 0,
-  next_attempt_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   error VARCHAR(500) NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   CONSTRAINT uq_whatsapp_inbound_wamid UNIQUE (wamid),
-  INDEX idx_whatsapp_inbound_due (status, next_attempt_at),
   INDEX idx_whatsapp_inbound_wa (wa_id, status)
 );
 
@@ -92,9 +89,6 @@ CREATE TABLE whatsapp_outbound_message (
   message_type VARCHAR(20) NOT NULL,
   payload TEXT NOT NULL,
   status VARCHAR(12) NOT NULL DEFAULT 'PENDING',
-  attempts INT NOT NULL DEFAULT 0,
-  next_attempt_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  lease_until TIMESTAMP NULL,
   wamid VARCHAR(128) NULL,
   delivery_status VARCHAR(12) NULL,
   error_code VARCHAR(20) NULL,
@@ -102,6 +96,5 @@ CREATE TABLE whatsapp_outbound_message (
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   CONSTRAINT uq_whatsapp_outbound_wamid UNIQUE (wamid),
-  INDEX idx_whatsapp_outbound_due (status, next_attempt_at),
   INDEX idx_whatsapp_outbound_wa (wa_id, status)
 );

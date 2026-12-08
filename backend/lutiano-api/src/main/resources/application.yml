@@ -14,10 +14,15 @@ spring:
       max-file-size: 5MB
       max-request-size: 6MB
   datasource:
-    url: ${DB_URL:jdbc:mariadb://localhost:3306/lutiano}
+    url: ${DB_URL:jdbc:mysql://localhost:3306/lutiano}
     username: ${DB_USER:lutiano}
     password: ${DB_PASSWORD:local-lutiano}
-  flyway.locations: classpath:db/migration
+    # Counter rows are taken in their own transaction (References), so each request can hold two connections briefly.
+    hikari:
+      maximum-pool-size: 20
+  # Production-safe default: schema only. Environments that want the demo accounts and products
+  # (develop, local) add classpath:db/seed, for example FLYWAY_LOCATIONS=classpath:db/migration,classpath:db/seed
+  flyway.locations: ${FLYWAY_LOCATIONS:classpath:db/migration}
   # One-time codes (2FA, payout numbers) and sign-in challenges live here, so they expire on their own.
   data.redis:
     host: ${REDIS_HOST:localhost}
@@ -46,7 +51,7 @@ management:
         # "Is the process alive?" Never fails because a dependency is down, or Kubernetes would restart a healthy pod.
         liveness:
           include: livenessState
-        # "Can it serve traffic?" Needs MariaDB and Redis. Elasticsearch is left out on purpose: search degrades without it.
+        # "Can it serve traffic?" Needs MySQL and Redis. Elasticsearch is left out on purpose: search degrades without it.
         readiness:
           include: readinessState,db,redis
   metrics:
@@ -117,7 +122,7 @@ lutiano:
   mfa:
     # Administrators confirm every sign-in with an SMS code.
     enabled: ${LUTIANO_MFA_ENABLED:true}
-  # Search (Elasticsearch). MariaDB stays the source of truth; see docs/search/.
+  # Search (Elasticsearch). MySQL stays the source of truth; see docs/search/.
   search:
     indexing-enabled: ${SEARCH_INDEXING_ENABLED:true}
     batch-size: ${SEARCH_BATCH_SIZE:200}

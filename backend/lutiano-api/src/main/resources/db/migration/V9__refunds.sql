@@ -36,7 +36,7 @@ CREATE TABLE refund (
   INDEX idx_refund_status (status, requested_at),
   INDEX idx_refund_requested (requested_at)
 );
-CREATE SEQUENCE refund_reference_seq START WITH 1 INCREMENT BY 1;
+INSERT INTO reference_counter (name, value) VALUES ('refund_reference_seq', 0);
 
 -- Append-only history of each refund.
 CREATE TABLE refund_event (

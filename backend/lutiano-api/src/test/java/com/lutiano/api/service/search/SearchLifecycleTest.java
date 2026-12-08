@@ -13,7 +13,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
-import org.testcontainers.containers.MariaDBContainer;
+import org.testcontainers.containers.MySQLContainer;
 import org.testcontainers.elasticsearch.ElasticsearchContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -24,10 +24,11 @@ import com.lutiano.api.config.AppProperties;
 import com.lutiano.api.repository.search.SearchOutbox;
 import com.lutiano.api.definitions.enums.SearchType;
 
-/** The index lifecycle against real MariaDB and Elasticsearch (same version as docker-compose): create, change, deactivate, delete, outage, reindex. */
+/** The index lifecycle against real MySQL and Elasticsearch (same version as docker-compose): create, change, deactivate, delete, outage, reindex. */
 @Testcontainers
 class SearchLifecycleTest {
-  @Container static MariaDBContainer<?> maria = new MariaDBContainer<>("mariadb:11.4");
+  @Container static MySQLContainer<?> maria = new MySQLContainer<>("mysql:8.4")
+      .withCommand("--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci");
   @Container static ElasticsearchContainer elastic = new ElasticsearchContainer("docker.elastic.co/elasticsearch/elasticsearch:8.15.5")
       .withEnv("xpack.security.enabled", "false").withEnv("ES_JAVA_OPTS", "-Xms512m -Xmx512m");
 
@@ -53,7 +54,8 @@ class SearchLifecycleTest {
   }
 
   @BeforeAll static void setUp() throws Exception {
-    Flyway.configure().dataSource(maria.getJdbcUrl(), maria.getUsername(), maria.getPassword()).load().migrate();
+    Flyway.configure().dataSource(maria.getJdbcUrl(), maria.getUsername(), maria.getPassword())
+        .locations("classpath:db/migration", "classpath:db/seed").load().migrate();
     db = new JdbcTemplate(new DriverManagerDataSource(maria.getJdbcUrl(), maria.getUsername(), maria.getPassword()));
     es = client(elastic.getHost(), elastic.getMappedPort(9200));
     index = new SearchIndex(es);

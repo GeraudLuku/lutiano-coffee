@@ -22,7 +22,7 @@ import com.lutiano.api.repository.search.SearchOutbox;
 import com.lutiano.api.config.AppProperties;
 
 /**
- * Copies outbox changes into Elasticsearch in small bulk batches. Each document is rebuilt from current MariaDB state
+ * Copies outbox changes into Elasticsearch in small bulk batches. Each document is rebuilt from current MySQL state
  * and written with the outbox id as its external version ({@code external_gte}), so a stale or repeated change can never
  * overwrite newer data. Transient failures back off and retry; permanent ones (a rejected document) are marked FAILED.
  */

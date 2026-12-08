@@ -12,20 +12,21 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.testcontainers.containers.GenericContainer;
-import org.testcontainers.containers.MariaDBContainer;
+import org.testcontainers.containers.MySQLContainer;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import java.util.Map;
 
 /**
- * Boots the whole API (real security filters, real Flyway migrations, real MariaDB and Redis in containers, Elasticsearch off)
+ * Boots the whole API (real security filters, real Flyway migrations, real MySQL and Redis in containers, Elasticsearch off)
  * and talks to it through MockMvc, so tests see exactly what an HTTP client sees: status, headers and the JSON envelope.
  * The containers are shared by every subclass for the whole test run.
  */
-@SpringBootTest
+@SpringBootTest(properties = "spring.flyway.locations=classpath:db/migration,classpath:db/seed")
 @AutoConfigureMockMvc
 public abstract class ApiIntegrationTest {
-  static final MariaDBContainer<?> MARIA = new MariaDBContainer<>("mariadb:11.4");
+  static final MySQLContainer<?> MARIA = new MySQLContainer<>("mysql:8.4")
+      .withCommand("--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci");
   static final GenericContainer<?> REDIS = new GenericContainer<>("redis:7.4-alpine").withExposedPorts(6379);
 
   static {

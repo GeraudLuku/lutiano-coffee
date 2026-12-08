@@ -1,7 +1,7 @@
 -- Orders placed by customers in the Customer app. A seller at the sales point accepts, prepares and hands the order over; collecting it
 -- records a normal cash sale (sale_id), so stock, commission and loyalty points follow the existing sale flow.
 -- status: PLACED, ACCEPTED, READY, COLLECTED, REJECTED, CANCELLED (by the customer), EXPIRED (not handled in time).
-CREATE SEQUENCE order_reference_seq START WITH 1 INCREMENT BY 1 NOCACHE;
+INSERT INTO reference_counter (name, value) VALUES ('order_reference_seq', 0);
 
 CREATE TABLE customer_order (
   id CHAR(36) PRIMARY KEY,

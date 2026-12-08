@@ -25,4 +25,4 @@ CREATE TABLE support_request (
   INDEX idx_support_user (user_id, created_at),
   INDEX idx_support_status (status, created_at)
 );
-CREATE SEQUENCE support_request_seq START WITH 1 INCREMENT BY 1 NOCACHE;
+INSERT INTO reference_counter (name, value) VALUES ('support_request_seq', 0);

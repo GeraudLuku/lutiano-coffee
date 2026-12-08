@@ -68,7 +68,7 @@ CREATE TABLE payout (
   INDEX idx_payout_status (status, requested_at),
   INDEX idx_payout_requested (requested_at)
 );
-CREATE SEQUENCE payout_reference_seq START WITH 1 INCREMENT BY 1 NOCACHE;
+INSERT INTO reference_counter (name, value) VALUES ('payout_reference_seq', 0);
 
 -- Append-only history of each payout.
 CREATE TABLE payout_event (

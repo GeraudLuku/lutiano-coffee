@@ -27,7 +27,7 @@ import com.lutiano.api.config.AppProperties;
 
 /**
  * Text search across the indexed types. Elasticsearch only proposes candidates (most relevant first, at most
- * {@code verification-cap}); every candidate is then re-checked against MariaDB by its type's policy, and results, counts
+ * {@code verification-cap}); every candidate is then re-checked against MySQL by its type's policy, and results, counts
  * and highlights come only from what passed. Counts are exact below the cap and reported as capped above it.
  */
 @Service
@@ -86,7 +86,7 @@ public class SearchService {
 
   /**
    * For a list page's text box: the ids of {@code type} that match, most relevant first, up to the candidate cap. These are not
-   * individually verified: the list applies its own permission scoping in MariaDB. Null when the text is blank.
+   * individually verified: the list applies its own permission scoping in MySQL. Null when the text is blank.
    */
   public Candidates candidates(SearchPrincipal who, String type, String q) {
     String text = clean(q);

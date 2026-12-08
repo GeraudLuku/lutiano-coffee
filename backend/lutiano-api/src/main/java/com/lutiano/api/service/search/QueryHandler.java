@@ -28,6 +28,6 @@ public class QueryHandler implements SearchHandler {
     return db.queryForList("select id from " + table + " where id > ? order by id limit ?", String.class, afterId == null ? "" : afterId, limit);
   }
 
-  /** A MariaDB UTC timestamp as an ISO local date-time string, which the strict date mapping accepts. */
+  /** A MySQL UTC timestamp as an ISO local date-time string, which the strict date mapping accepts. */
   public static String iso(Object ts) { return ts instanceof Timestamp t ? t.toLocalDateTime().toString() : null; }
 }

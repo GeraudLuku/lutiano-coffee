@@ -22,6 +22,6 @@ CREATE TABLE stock_request (
   INDEX idx_stock_request_requester (requested_by, operation_id, created_at),
   INDEX idx_stock_request_status (status, created_at)
 );
-CREATE SEQUENCE stock_request_seq START WITH 1 INCREMENT BY 1 NOCACHE;
+INSERT INTO reference_counter (name, value) VALUES ('stock_request_seq', 0);
 
 ALTER TABLE stock_allocation ADD COLUMN request_id CHAR(36) NULL, ADD INDEX idx_allocation_request (request_id);

@@ -3,7 +3,9 @@ package com.lutiano.api.utils;
 import com.lutiano.api.exception.ApiException;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.regex.Pattern;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.context.support.DefaultMessageSourceResolvable;
@@ -114,6 +116,17 @@ public final class Validate {
     String word = String.valueOf(status).toLowerCase().replace('_', ' ');
     throw new ApiException(HttpStatus.CONFLICT, "This " + what + " is " + word + " and cannot be " + verb + ".",
         "validation.status", what, word, verb);
+  }
+
+  /**
+   * The record a state change works on, locked for the change: 404 when it does not exist, then the workflow guard. {@code what}
+   * is the lower-case noun ("payout", "stock count") that names the record in the messages.
+   */
+  public static Map<String, Object> locked(Function<String, Optional<Map<String, Object>>> lock, String what, String id, String verb, String... allowed) {
+    String label = Character.toUpperCase(what.charAt(0)) + what.substring(1);
+    Map<String, Object> row = lock.apply(id(id, label)).orElseThrow(() ->
+        new ApiException(HttpStatus.NOT_FOUND, label + " not found.", "msg." + what.replace(' ', '_') + "_not_found"));
+    return status(row, what, verb, allowed);
   }
 
   private static ApiException required(String field) {

@@ -214,7 +214,7 @@ public class StockRequestService {
   }
 
   private Map<String, Object> lockInStatus(String id, String expected, String verb) {
-    return Validate.status(requests.lock(Validate.id(id, "Request")).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Request not found.", "msg.request_not_found")), "request", verb, expected);
+    return Validate.locked(requests::lock, "request", id, verb, expected);
   }
 
   private void notifyRequester(String event, Map<String, Object> request, Map<String, String> params) {

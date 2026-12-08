@@ -268,7 +268,7 @@ public class PayoutService {
   }
 
   private Map<String, Object> lockIn(String id, String verb, String... allowed) {
-    return Validate.status(payouts.lock(Validate.id(id, "Payout")).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Payout not found.", "msg.payout_not_found")), "payout", verb, allowed);
+    return Validate.locked(payouts::lock, "payout", id, verb, allowed);
   }
 
   /** Tells the seller about their payout (amount, method and reference as saved on it). */

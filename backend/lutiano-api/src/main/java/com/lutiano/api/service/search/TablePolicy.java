@@ -2,10 +2,10 @@ package com.lutiano.api.service.search;
 
 import co.elastic.clients.elasticsearch._types.FieldValue;
 import co.elastic.clients.elasticsearch._types.query_dsl.Query;
+import com.lutiano.api.repository.search.SearchRepository;
 import java.util.Collection;
 import java.util.List;
 import java.util.Set;
-import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
  * Policy for a type backed by one table with an {@code active} flag (products, categories, add-ons, sales locations):
@@ -13,13 +13,13 @@ import org.springframework.jdbc.core.JdbcTemplate;
  * sees only the locations assigned to them.
  */
 public class TablePolicy implements SearchPolicy {
-  private final JdbcTemplate db;
-  private final String type, table;
+  private final SearchRepository repo;
+  private final String type;
   private final boolean assignedOnly;
 
   /** @param assignedOnly sellers see only rows whose id is in their {@code seller_operation} assignments */
-  public TablePolicy(JdbcTemplate db, String type, String table, boolean assignedOnly) {
-    this.db = db; this.type = type; this.table = table; this.assignedOnly = assignedOnly;
+  public TablePolicy(SearchRepository repo, String type, boolean assignedOnly) {
+    this.repo = repo; this.type = type; this.assignedOnly = assignedOnly;
   }
 
   @Override public String type() { return type; }
@@ -40,13 +40,8 @@ public class TablePolicy implements SearchPolicy {
   }
 
   @Override public Set<String> authorize(SearchPrincipal who, Collection<String> ids) {
-    if (ids.isEmpty()) return Set.of();
-    if (who.isAdmin() || who.isInventoryManager()) return SearchPolicy.idsWhere(db, table, "1=1", ids);
-    if (who.isSeller()) {
-      return assignedOnly
-          ? SearchPolicy.idsWhere(db, table, "active = true and id in (select operation_id from seller_operation where seller_id = ?)", ids, who.id())
-          : SearchPolicy.idsWhere(db, table, "active = true", ids);
-    }
-    return who.isCustomer() ? SearchPolicy.idsWhere(db, table, "active = true", ids) : Set.of();
+    if (who.isAdmin() || who.isInventoryManager()) return repo.allOf(type, ids);
+    if (who.isSeller()) return assignedOnly ? repo.activeAssigned(type, ids, who.id()) : repo.active(type, ids);
+    return who.isCustomer() ? repo.active(type, ids) : Set.of();
   }
 }

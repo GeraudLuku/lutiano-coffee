@@ -7,8 +7,9 @@ import org.springframework.stereotype.Component;
 import com.lutiano.api.definitions.enums.SearchType;
 
 /**
- * Write side of the outbox. Services call {@link #changed} inside the same transaction as their MariaDB write, so a
+ * The outbox table. Services call {@link #changed} inside the same transaction as their MariaDB write, so a
  * rolled-back change leaves nothing behind and a committed one is never lost, whether or not Elasticsearch is up.
+ * The indexer and the reindexer read and settle rows through the methods below.
  */
 @Component
 public class SearchOutbox {
@@ -25,6 +26,43 @@ public class SearchOutbox {
   }
 
   public void changedAll(SearchType type, List<String> ids) { ids.forEach(i -> changed(type, i)); }
+
+  /** Pending changes whose time has come, oldest first, at most {@code limit}. */
+  public List<Map<String, Object>> due(int limit) {
+    return db.queryForList("select id, type, source_id from search_outbox where status='PENDING' and next_attempt_at <= now() order by id limit ?", limit);
+  }
+
+  /** Every change after revision {@code id}, oldest first: a reindex replays these to catch up. */
+  public List<Map<String, Object>> after(long id, int limit) {
+    return db.queryForList("select id, type, source_id from search_outbox where id > ? order by id limit ?", id, limit);
+  }
+
+  /** The highest revision so far (0 when the outbox is empty). */
+  public long latestId() {
+    Long w = db.queryForObject("select coalesce(max(id),0) from search_outbox", Long.class);
+    return w == null ? 0 : w;
+  }
+
+  /** How many times a change has been attempted. */
+  public int attempts(long id) {
+    Integer a = db.queryForObject("select attempts from search_outbox where id=?", Integer.class, id);
+    return a == null ? 0 : a;
+  }
+
+  /** Marks a change DONE or FAILED. */
+  public void settle(long id, String status, String error) {
+    db.update("update search_outbox set status=?, error=? where id=?", status, error, id);
+  }
+
+  /** Records a failed attempt and schedules the next one {@code delaySeconds} later. */
+  public void retryIn(long id, int attempts, String error, int delaySeconds) {
+    db.update("update search_outbox set attempts=?, error=?, next_attempt_at=now() + interval ? second where id=?", attempts, error, delaySeconds, id);
+  }
+
+  /** Stops retrying a change; it stays FAILED until an administrator re-queues it. */
+  public void fail(long id, int attempts, String error) {
+    db.update("update search_outbox set status='FAILED', attempts=?, error=? where id=?", attempts, error, id);
+  }
 
   /** Counts for the admin status screen. */
   public Map<String, Object> status() {

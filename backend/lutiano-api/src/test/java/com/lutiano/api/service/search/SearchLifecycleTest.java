@@ -22,6 +22,7 @@ import com.lutiano.api.models.request.PageRequest;
 import com.lutiano.api.config.SearchHandlers;
 import com.lutiano.api.config.AppProperties;
 import com.lutiano.api.repository.search.SearchOutbox;
+import com.lutiano.api.repository.search.SearchRepository;
 import com.lutiano.api.definitions.enums.SearchType;
 
 /** The index lifecycle against real MariaDB and Elasticsearch (same version as docker-compose): create, change, deactivate, delete, outage, reindex. */
@@ -45,11 +46,12 @@ class SearchLifecycleTest {
     return new ElasticsearchClient(new RestClientTransport(RestClient.builder(new HttpHost(host, port, "http")).build(), new JacksonJsonpMapper()));
   }
 
-  static SearchIndexer indexer(ElasticsearchClient c) { return new SearchIndexer(db, c, outbox, handlers(), SEARCH); }
+  static SearchIndexer indexer(ElasticsearchClient c) { return new SearchIndexer(c, outbox, handlers(), SEARCH); }
 
   static List<SearchHandler> handlers() {
     SearchHandlers h = new SearchHandlers();
-    return List.of(h.productHandler(db), h.categoryHandler(db), h.addonHandler(db), h.operationHandler(db), h.deliveryHandler(db));
+    SearchRepository repo = new SearchRepository(db);
+    return List.of(h.productHandler(repo), h.categoryHandler(repo), h.addonHandler(repo), h.operationHandler(repo), h.deliveryHandler(repo));
   }
 
   @BeforeAll static void setUp() throws Exception {
@@ -119,7 +121,7 @@ class SearchLifecycleTest {
     String id = "b0000000-0000-4000-8000-000000000004";
     db.update("insert into operation (id,name,code,active,qr_token) values (?,?,?,true,uuid())", id, "Reindexed", "R-1");   // never queued
     String before = index.current();
-    new SearchReindexer(db, es, index, indexer, SEARCH).run();
+    new SearchReindexer(outbox, es, index, indexer, SEARCH).run();
     assertNotEquals(before, index.current());
     assertEquals("ACTIVE", status(id));
   }
@@ -132,7 +134,8 @@ class SearchLifecycleTest {
     outbox.changed(SearchType.OPERATION, mine); outbox.changed(SearchType.OPERATION, other);
     indexer.runBatch();
     es.indices().refresh(r -> r.index(SearchIndex.ALIAS));
-    SearchService svc = new SearchService(es, new SearchPolicies(db), new ContactLookup(db, null), SEARCH);
+    SearchRepository repo = new SearchRepository(db);
+    SearchService svc = new SearchService(es, new SearchPolicies(repo), new ContactLookup(repo, null), SEARCH);
     SearchPrincipal admin = SearchPrincipal.staff(new com.lutiano.api.security.Actor("a", "a@x", "a", "ADMIN"), List.of());
     SearchPrincipal seller = SearchPrincipal.staff(new com.lutiano.api.security.Actor("sx", "s@x", "s", "SELLER"), List.of(mine));
     var req = com.lutiano.api.models.request.PageRequest.of(1, 50);
@@ -166,7 +169,7 @@ class SearchLifecycleTest {
     indexer.runBatch();
     for (int i = 0; i < 30; i++) db.update("insert into operation (id,name,code,active,qr_token) values (?,?,?,true,uuid())",
         "b1000000-0000-4000-8000-0000000000" + String.format("%02d", i), "Filler " + i, "F-" + i);   // make the backfill take a moment
-    Thread reindex = new Thread(() -> { try { new SearchReindexer(db, es, index, indexer, new AppProperties.Search(true, 5, 3, 5000, 500, 100)).run(); } catch (Exception e) { throw new RuntimeException(e); } });
+    Thread reindex = new Thread(() -> { try { new SearchReindexer(outbox, es, index, indexer, new AppProperties.Search(true, 5, 3, 5000, 500, 100)).run(); } catch (Exception e) { throw new RuntimeException(e); } });
     reindex.start();
     String last = null;
     for (int i = 1; i <= 15; i++) {

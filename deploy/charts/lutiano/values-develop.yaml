@@ -5,10 +5,10 @@ cert-manager:
   clusterResourceNamespace: lutiano-develop
 
 api:
-  tag: sha-6b0606b
+  tag: sha-449be5d
   config:
-    DB_URL: jdbc:mariadb://mariadb:3306/lutiano
-    DB_USER: lutiano
+    DB_URL: jdbc:mysql://10.0.1.167:3306/lutiano_develop?sslMode=REQUIRED
+    DB_USER: lutiano_develop
     # Develop keeps the demo accounts and products; production must not set this.
     FLYWAY_LOCATIONS: classpath:db/migration,classpath:db/seed
     REDIS_HOST: redis

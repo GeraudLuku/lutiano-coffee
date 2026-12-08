@@ -34,3 +34,11 @@ output "mysql_develop_admin_password" {
   value     = random_password.mysql_admin.result
   sensitive = true
 }
+
+# Passwords per environment; sensitive, so apply won't print them
+output "mysql_app_passwords" {
+  value = {
+    for env, pw in random_password.app : env => pw.result
+  }
+  sensitive = true
+}

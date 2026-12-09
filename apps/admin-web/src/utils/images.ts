@@ -16,6 +16,11 @@ export async function uploadPicked(file: File | null, upload: (file: File) => Pr
  * are accepted, so a value from a file input or the API can never be used as a non-image source.
  */
 export function safeImageSrc(url: string | null | undefined): string | undefined {
-  if (!url) return undefined;
-  return /^(blob:|data:image\/|\/(?!\/)|https?:\/\/)/i.test(url) ? url : undefined;
+  if (!url || !/^(blob:|data:image\/|\/(?!\/)|https?:\/\/)/i.test(url)) return undefined;
+  try {
+    // Serialise the URL rather than passing the raw input through to the DOM.
+    return new URL(url, window.location.href).href;
+  } catch {
+    return undefined;
+  }
 }

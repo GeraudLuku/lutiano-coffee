@@ -1,3 +1,8 @@
+ingress:
+  hosts:
+    admin: test-admin.lutiano.com
+    api: test-api.lutiano.com
+
 cert-manager:
   crds:
     enabled: true

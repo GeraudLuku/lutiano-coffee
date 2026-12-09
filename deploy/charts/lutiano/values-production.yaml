@@ -32,7 +32,7 @@ api:
     HOMBEE_SMS_SENDER_ID: LUTIANO
     # Set to the WhatsApp Cloud API phone number ID. Empty keeps WhatsApp in log-only mode.
     LUTIANO_WHATSAPP_MODE: live
-    WHATSAPP_PHONE_NUMBER_ID: ""
+    WHATSAPP_PHONE_NUMBER_ID: "1304575242732499"
     WHATSAPP_OTP_TEMPLATE_EN: lutiano_otp_en
     WHATSAPP_OTP_TEMPLATE_FR: lutiano_otp_fr
     LUTIANO_MFA_ENABLED: "true"

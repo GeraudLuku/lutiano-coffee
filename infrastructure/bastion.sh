@@ -5,6 +5,7 @@
 #   ./bastion.sh down      close all tunnels
 #   ./bastion.sh status    show which tunnels are open
 #   ./bastion.sh ssh 1     log in to lutiano-1 (use 2 for lutiano-2)
+#   ./bastion.sh argo      open Argo CD at https://localhost:18080 (needs the k3s API tunnel; Ctrl-C to stop)
 # Needs a network that allows outgoing SSH (mobile data). Sessions last 3 hours.
 set -euo pipefail
 
@@ -95,10 +96,22 @@ login() {
   exec ssh -p "$port" "$VM_USER@127.0.0.1"
 }
 
+# Argo CD is only reachable inside the cluster, so it is forwarded through the k3s API tunnel.
+# The admin password is in the argocd-initial-admin-secret secret, unless it was changed.
+argo() {
+  local kubeconfig="$HOME/.kube/lutiano.yaml" port=18080
+  listening 6443 || { echo "No k3s API tunnel on port 6443. Run: $SCRIPT up"; exit 1; }
+  [ -f "$kubeconfig" ] || { echo "Missing $kubeconfig"; exit 1; }
+  if listening "$port"; then echo "Port $port is already in use. Stop the other process first."; exit 1; fi
+  echo "Argo CD: https://localhost:$port (user admin). Ctrl-C stops the forward."
+  exec kubectl --kubeconfig "$kubeconfig" -n argocd port-forward svc/argocd-server "$port:443"
+}
+
 case "${1:-}" in
   up) up ;;
   down) down ;;
   status) status ;;
   ssh) login "${2:-}" ;;
-  *) sed -n '2,7p' "$SCRIPT"; exit 1 ;;
+  argo) argo ;;
+  *) sed -n '2,8p' "$SCRIPT"; exit 1 ;;
 esac

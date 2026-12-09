@@ -39,11 +39,11 @@ resource "oci_objectstorage_bucket" "files" {
   }
 }
 
-# Develop MySQL database on the Always Free tier (one per tenancy, 50 GB, 1-day backups).
-resource "oci_mysql_mysql_db_system" "develop" {
+# MySQL database on the Always Free tier (one per tenancy, 50 GB, 1-day backups).
+resource "oci_mysql_mysql_db_system" "shared" {
   compartment_id      = var.compartment_ocid
-  display_name        = "lutiano-develop-mysql"
-  description         = "Develop database. Migration from MariaDB is pending."
+  display_name        = "lutiano-shared-mysql"
+  description         = "Shared MySQL server for develop and production. Databases lutiano_develop and lutiano_production."
   availability_domain = data.oci_identity_availability_domains.ads.availability_domains[var.availability_domain_index].name
   subnet_id           = oci_core_subnet.private.id
   shape_name          = "MySQL.Free"
@@ -62,7 +62,7 @@ resource "mysql_database" "app" {
   default_character_set = "utf8mb4"
   default_collation     = "utf8mb4_unicode_ci"
 
-  depends_on = [oci_mysql_mysql_db_system.develop]
+  depends_on = [oci_mysql_mysql_db_system.shared]
 
   lifecycle {
     prevent_destroy = true

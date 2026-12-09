@@ -6,11 +6,11 @@ spec:
   ingressClassName: traefik
   tls:
     - hosts:
-        - test-admin.lutiano.com
-        - test-api.lutiano.com
-      secretName: lutiano-wildcard-tls
+        - {{ required "ingress.hosts.admin is required" .Values.ingress.hosts.admin }}
+        - {{ required "ingress.hosts.api is required" .Values.ingress.hosts.api }}
+      secretName: {{ .Values.certManager.certSecretName | default "lutiano-wildcard-tls" }}
   rules:
-    - host: test-admin.lutiano.com
+    - host: {{ required "ingress.hosts.admin is required" .Values.ingress.hosts.admin }}
       http:
         paths:
           - path: /
@@ -20,7 +20,7 @@ spec:
                 name: admin
                 port:
                   number: 8081
-    - host: test-api.lutiano.com
+    - host: {{ required "ingress.hosts.api is required" .Values.ingress.hosts.api }}
       http:
         paths:
           - path: /

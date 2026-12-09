@@ -1,5 +1,6 @@
 package com.lutiano.api.service.catalogue;
 
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.http.HttpStatus;
 import com.lutiano.api.exception.ApiException;
 import com.lutiano.api.utils.Candidates;
@@ -32,9 +33,11 @@ public class PublicCatalogueService {
 
   public PublicCatalogueService(PublicCatalogueRepository repo, OperationRepository operations, SearchService search) { this.repo = repo; this.operations = operations; this.search = search; }
 
+  @Cacheable(cacheNames = "catalogue", key = "'categories:' + #req")
   public PageResponse<Map<String, Object>> categories(PageRequest req) { return repo.categories(req); }
 
   /** The menu, optionally one category and/or a text the search service understands (typos, accents, French and English). */
+  @Cacheable(cacheNames = "catalogue", key = "'products:' + #category + ':' + #q + ':' + #req")
   public PageResponse<Map<String, Object>> products(String category, String q, PageRequest req) {
     Candidates text = search.candidates(SearchPrincipal.publicCatalogue(), "PRODUCT", q);
     PageResponse<Map<String, Object>> page = repo.products(category == null || category.isBlank() ? null : category, text, req);
@@ -42,6 +45,7 @@ public class PublicCatalogueService {
     return page;
   }
 
+  @Cacheable(cacheNames = "catalogue", key = "'product:' + #id")
   public Map<String, Object> product(String id) {
     Map<String, Object> p = repo.product(Validate.id(id, "Product")).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Product not found.", "msg.product_not_found"));
     attach(List.of(p));
@@ -107,6 +111,7 @@ public class PublicCatalogueService {
   }
 
   /** The menu as sold at one location: each product says whether it can be had there now. */
+  @Cacheable(cacheNames = "catalogue", key = "'menu:' + #operationId + ':' + #category + ':' + #q + ':' + #req")
   public PageResponse<Map<String, Object>> menuAt(String operationId, String category, String q, PageRequest req) {
     repo.operation(Validate.id(operationId, "Sales location")).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Sales location not found.", "msg.sales_location_not_found"));
     PageResponse<Map<String, Object>> page = products(category, q, req);

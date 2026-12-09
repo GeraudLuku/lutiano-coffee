@@ -36,10 +36,12 @@ public class SearchIndexer {
   private final Map<String, SearchHandler> handlers;
   private final boolean enabled;
   private final int batchSize, maxAttempts;
+  private final String alias;
 
   public SearchIndexer(JdbcTemplate db, ElasticsearchClient es, SearchOutbox outbox, List<SearchHandler> handlers,
                        AppProperties.Search search) {
     this.db = db; this.es = es; this.outbox = outbox; this.enabled = search.indexingEnabled(); this.batchSize = search.batchSize(); this.maxAttempts = search.retryMaxAttempts();
+    this.alias = search.alias();
     this.handlers = handlers.stream().collect(Collectors.toUnmodifiableMap(SearchHandler::type, Function.identity()));
   }
 
@@ -71,7 +73,7 @@ public class SearchIndexer {
       if (h == null) { settle(rev, "FAILED", "No handler for type " + type); continue; }
       Optional<SearchDocument> doc;
       try { doc = h.load(id); } catch (Exception e) { retry(rev, e.getMessage()); continue; }
-      add(bulk, SearchIndex.ALIAS, type + ":" + id, doc, rev);
+      add(bulk, alias, type + ":" + id, doc, rev);
       sent.add(r);
     }
     if (sent.isEmpty()) return rows.size();

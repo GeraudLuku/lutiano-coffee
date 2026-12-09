@@ -1,5 +1,7 @@
 package com.lutiano.api.service.loyalty;
 
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.http.HttpStatus;
 import com.lutiano.api.exception.ApiException;
 import java.util.List;
@@ -43,9 +45,11 @@ public class LoyaltyConfigService {
 
   // ----- settings -----
 
+  @Cacheable(cacheNames = "loyalty-config", key = "'settings'")
   public Map<String, Object> settings() { return repo.settings(); }
 
   @Transactional
+  @CacheEvict(cacheNames = "loyalty-config", allEntries = true)
   public Map<String, Object> updateSettings(Actor actor, LoyaltySettingsRequest in) {
     int basePoints = Validate.range(in.basePoints(), "Base points", 0, 100000);
     long baseAmount = Validate.range(in.baseAmountXaf(), "Spend per base points", 1, 10_000_000);
@@ -61,9 +65,11 @@ public class LoyaltyConfigService {
 
   // ----- rules -----
 
+  @Cacheable(cacheNames = "loyalty-config", key = "'rules'")
   public List<Map<String, Object>> rules() { return repo.rules(); }
 
   @Transactional
+  @CacheEvict(cacheNames = "loyalty-config", allEntries = true)
   public Map<String, Object> saveRule(Actor actor, String id, EarningRuleRequest in) {
     boolean insert = id == null;
     if (!insert) repo.rule(Validate.id(id, "Rule")).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Earning rule not found.", "msg.earning_rule_not_found"));
@@ -95,6 +101,7 @@ public class LoyaltyConfigService {
   }
 
   @Transactional
+  @CacheEvict(cacheNames = "loyalty-config", allEntries = true)
   public void deleteRule(Actor actor, String id) {
     Map<String, Object> r = repo.rule(Validate.id(id, "Rule")).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Earning rule not found.", "msg.earning_rule_not_found"));
     repo.deleteRule(id);
@@ -103,9 +110,11 @@ public class LoyaltyConfigService {
 
   // ----- tiers -----
 
+  @Cacheable(cacheNames = "loyalty-config", key = "'tiers'")
   public List<Map<String, Object>> tiers() { return repo.tiers(); }
 
   @Transactional
+  @CacheEvict(cacheNames = "loyalty-config", allEntries = true)
   public List<Map<String, Object>> updateTier(Actor actor, String code, TierRequest in) {
     Map<String, Object> tier = repo.tiers().stream().filter(t -> t.get("code").equals(code)).findFirst().orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Tier not found.", "msg.tier_not_found"));
     long minSpend = Validate.range(in.minAnnualSpendXaf(), "Qualifying annual spend", 0, 1_000_000_000L);
@@ -119,9 +128,11 @@ public class LoyaltyConfigService {
 
   // ----- rewards -----
 
+  @Cacheable(cacheNames = "loyalty-config", key = "'rewards'")
   public List<Map<String, Object>> rewards() { return repo.rewards(); }
 
   @Transactional
+  @CacheEvict(cacheNames = "loyalty-config", allEntries = true)
   public Map<String, Object> saveReward(Actor actor, String id, RewardRequest in) {
     boolean insert = id == null;
     if (!insert) repo.reward(Validate.id(id, "Reward")).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Reward not found.", "msg.reward_not_found"));

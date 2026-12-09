@@ -1,5 +1,6 @@
 package com.lutiano.api.service.product;
 
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.http.HttpStatus;
 import com.lutiano.api.exception.ApiException;
 import java.util.List;
@@ -42,6 +43,7 @@ public class CategoryService {
         .orElseThrow(() -> new ApiException(HttpStatus.BAD_REQUEST, "Choose an active category, or create \"" + n + "\" in Product Categories first.", "msg.choose_an_active_category_or_create_in", String.valueOf(n)));
   }
 
+  @CacheEvict(cacheNames = "catalogue", allEntries = true)
   public Map<String, Object> create(Actor actor, CategoryRequest in) {
     String id = UUID.randomUUID().toString();
     catalog.insertCategory(id, Validate.text(in.name(), "Name", 60), Validate.optional(in.description(), "Description", 255),
@@ -50,6 +52,7 @@ public class CategoryService {
     return get(id);
   }
 
+  @CacheEvict(cacheNames = "catalogue", allEntries = true)
   public String uploadImage(Actor actor, String id, MultipartFile file) throws Exception {
     get(id);
     String url = images.save(ImageStorage.CATEGORIES, id, file);
@@ -58,6 +61,7 @@ public class CategoryService {
     return url;
   }
 
+  @CacheEvict(cacheNames = "catalogue", allEntries = true)
   public Map<String, Object> update(Actor actor, String id, CategoryRequest in) {
     String before = (String) get(id).get("name");
     String name = Validate.text(in.name(), "Name", 60);

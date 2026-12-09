@@ -1,5 +1,6 @@
 package com.lutiano.api.service.product;
 
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.http.HttpStatus;
 import com.lutiano.api.exception.ApiException;
 import java.util.ArrayList;
@@ -98,6 +99,7 @@ public class AddonService {
     return catalog.addonGroup(id).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Add-on group not found.", "msg.add_on_group_not_found"));
   }
 
+  @CacheEvict(cacheNames = "catalogue", allEntries = true)
   public Map<String, Object> createGroup(Actor actor, AddonGroupRequest in) {
     String id = UUID.randomUUID().toString();
     GroupRules r = groupRules(in);
@@ -108,6 +110,7 @@ public class AddonService {
     return group(id);
   }
 
+  @CacheEvict(cacheNames = "catalogue", allEntries = true)
   public Map<String, Object> updateGroup(Actor actor, String id, AddonGroupRequest in) {
     group(id);
     GroupRules r = groupRules(in);
@@ -144,6 +147,7 @@ public class AddonService {
 
   // ----- add-ons -----
 
+  @CacheEvict(cacheNames = "catalogue", allEntries = true)
   public Map<String, Object> create(Actor actor, AddonRequest in) {
     String id = UUID.randomUUID().toString();
     String groupId = requireGroup(in.groupId());
@@ -157,6 +161,7 @@ public class AddonService {
    * Updates an add-on. When it moves to another group, {@code linkGroupToCurrentProducts} also offers the new group on the
    * products that offered the old one; otherwise those products stop offering it.
    */
+  @CacheEvict(cacheNames = "catalogue", allEntries = true)
   public Map<String, Object> update(Actor actor, String id, AddonRequest in) {
     Map<String, Object> before = get(id);
     String groupId = requireGroup(in.groupId());
@@ -172,6 +177,7 @@ public class AddonService {
     return get(id);
   }
 
+  @CacheEvict(cacheNames = "catalogue", allEntries = true)
   public String uploadImage(Actor actor, String id, MultipartFile file) throws Exception {
     get(id);
     String url = images.save(ImageStorage.ADDONS, id, file);

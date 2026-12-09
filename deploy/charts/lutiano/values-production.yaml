@@ -26,6 +26,8 @@ api:
     S3_DOCUMENTS_BUCKET: lutiano-production-seller-documents
     LUTIANO_CORS_ORIGINS: https://admin.lutiano.com
     LUTIANO_SMS_MODE: live
+    # Must stay empty in live mode. Leaving it unset falls back to the app default 123456, which stops the API from starting.
+    LUTIANO_OTP_DEV_CODE: ""
     HOMBEE_SMS_BASE_URL: https://api.hombee.com
     HOMBEE_SMS_SENDER_ID: LUTIANO
     # Set to the WhatsApp Cloud API phone number ID. Empty keeps WhatsApp in log-only mode.
@@ -45,6 +47,8 @@ admin:
 
 certManager:
   enabled: true
+  installController: false
+  createIssuer: false
   email: lukugeraud97@gmail.com
   issuer: letsencrypt-prod
   hostnames:

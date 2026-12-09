@@ -29,3 +29,7 @@ admin:
     API_BASE_URL: /api/v1
 certManager:
   enabled: false
+  # Install cert-manager and create the shared ClusterIssuer. Only one environment does this,
+  # because the CRDs and the ClusterIssuer are cluster-wide.
+  installController: false
+  createIssuer: false

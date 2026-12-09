@@ -130,3 +130,8 @@ lutiano:
     candidate-cap: 5000
     verification-cap: 500
     max-query-length: 100
+    # Names the alias "<index-prefix>-search". Environments sharing one Elasticsearch set their own prefix.
+    index-prefix: ${ELASTICSEARCH_INDEX_PREFIX:lutiano}
+  # Redis key prefix: every key the app writes starts with "<key-prefix>:", so environments sharing one Redis stay apart.
+  redis:
+    key-prefix: ${REDIS_APP_PREFIX:lutiano}

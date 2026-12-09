@@ -1,5 +1,6 @@
 package com.lutiano.api.service.dashboard;
 
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.http.HttpStatus;
 import com.lutiano.api.exception.ApiException;
 import java.sql.Timestamp;
@@ -31,6 +32,7 @@ public class DashboardService {
    * Totals for a Douala date range (inclusive), compared with the equally long period just before.
    * Either pass from/to, or `days` for the last N days ending today. Finance figures (members, points, commission, payouts) are included for administrators only.
    */
+  @Cacheable(cacheNames = "dashboard")
   public Map<String, Object> summary(Integer requestedDays, LocalDate fromDay, LocalDate toDay, boolean admin) {
     LocalDate today = Periods.today();
     LocalDate first, last;

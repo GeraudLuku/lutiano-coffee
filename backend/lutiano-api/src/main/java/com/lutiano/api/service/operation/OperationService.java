@@ -1,5 +1,6 @@
 package com.lutiano.api.service.operation;
 
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.http.HttpStatus;
 import com.lutiano.api.exception.ApiException;
 import java.time.LocalTime;
@@ -87,6 +88,7 @@ public class OperationService {
     return op;
   }
 
+  @CacheEvict(cacheNames = "catalogue", allEntries = true)
   public Map<String, Object> create(Actor actor, OperationRequest in) {
     Clean c = clean(in);
     String id = UUID.randomUUID().toString();
@@ -111,6 +113,7 @@ public class OperationService {
     throw new ApiException(HttpStatus.CONFLICT, "Could not generate a unique location code. Try again.", "msg.could_not_generate_a_unique_location_code");
   }
 
+  @CacheEvict(cacheNames = "catalogue", allEntries = true)
   public Map<String, Object> update(Actor actor, String id, OperationRequest in) {
     Clean c = clean(in);
     if (operations.update(id, c.name, c.type, c.address, c.description, c.city, c.region, c.latitude, c.longitude, c.category) != 1) throw new ApiException(HttpStatus.NOT_FOUND, "Sales location not found.", "msg.sales_location_not_found");
@@ -139,6 +142,7 @@ public class OperationService {
     return operations.hours(id);
   }
 
+  @CacheEvict(cacheNames = "catalogue", allEntries = true)
   public void setActive(Actor actor, String id, boolean active) {
     if (operations.setActive(id, active) != 1) throw new ApiException(HttpStatus.NOT_FOUND, "Sales location not found.", "msg.sales_location_not_found");
     audit.log(actor, active ? "OPERATION_ACTIVATED" : "OPERATION_DEACTIVATED", "operation", id);
@@ -182,6 +186,7 @@ public class OperationService {
     return methods;
   }
 
+  @CacheEvict(cacheNames = "catalogue", allEntries = true)
   public String uploadImage(Actor actor, String id, MultipartFile file) throws Exception {
     get(id);
     String url = images.save(ImageStorage.OPERATIONS, id, file);

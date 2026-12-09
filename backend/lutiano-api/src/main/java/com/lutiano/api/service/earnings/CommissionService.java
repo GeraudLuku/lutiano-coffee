@@ -1,5 +1,7 @@
 package com.lutiano.api.service.earnings;
 
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.http.HttpStatus;
 import com.lutiano.api.exception.ApiException;
 import com.lutiano.api.repository.staff.StaffRepository;
@@ -52,6 +54,7 @@ public class CommissionService {
 
   // ----- rules -----
 
+  @Cacheable(cacheNames = "commission-rules")
   public List<Map<String, Object>> rules(String sellerRole) { return commissions.currentRules(sellerRole == null || sellerRole.isBlank() ? null : sellerRole); }
 
   public PageResponse<Map<String, Object>> history(String productId, String sellerRole, PageRequest req) {
@@ -60,6 +63,7 @@ public class CommissionService {
 
   /** Sets the rule of a product and role; the previous rule, if any, is kept in history. */
   @Transactional
+  @CacheEvict(cacheNames = "commission-rules", allEntries = true)
   public Map<String, Object> saveRule(Actor actor, CommissionRuleRequest in) {
     String productId = Validate.id(in.productId(), "Product");
     Map<String, Object> product = products.findById(productId).orElseThrow(() -> new ApiException(HttpStatus.BAD_REQUEST, "Product not found.", "msg.product_not_found"));
@@ -76,6 +80,7 @@ public class CommissionService {
 
   /** Stops paying commission on a product for a role from now on. */
   @Transactional
+  @CacheEvict(cacheNames = "commission-rules", allEntries = true)
   public void endRule(Actor actor, String id) {
     Map<String, Object> r = commissions.rule(Validate.id(id, "Rule")).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Commission rule not found.", "msg.commission_rule_not_found"));
     if (r.get("superseded_at") != null) throw new ApiException(HttpStatus.CONFLICT, "This rule has already ended.", "msg.this_rule_has_already_ended");

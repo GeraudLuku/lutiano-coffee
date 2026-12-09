@@ -48,13 +48,15 @@ public class PublicCatalogueService {
     return p;
   }
 
-  /** A group of sizes lists its sizes; every product lists the add-ons it takes. */
+  /** A group of sizes lists its sizes; every product lists the add-on groups it takes, and their add-ons as a flat list too. */
   private void attach(List<Map<String, Object>> products) {
     Map<String, List<Map<String, Object>>> sizes = repo.variants(products.stream().filter(p -> "PARENT".equals(p.get("kind"))).map(p -> (String) p.get("id")).toList());
-    Map<String, List<Map<String, Object>>> addons = repo.addons(products.stream().map(p -> (String) p.get("id")).toList());
+    Map<String, PublicCatalogueRepository.AddonOffer> offers = repo.addonGroups(products.stream().map(p -> (String) p.get("id")).toList());
     for (Map<String, Object> p : products) {
+      PublicCatalogueRepository.AddonOffer offer = offers.getOrDefault((String) p.get("id"), new PublicCatalogueRepository.AddonOffer(List.of(), List.of()));
       p.put("variants", sizes.getOrDefault((String) p.get("id"), List.of()));
-      p.put("addons", addons.getOrDefault((String) p.get("id"), List.of()));
+      p.put("addons", offer.flat());
+      p.put("addon_groups", offer.groups());
     }
   }
 

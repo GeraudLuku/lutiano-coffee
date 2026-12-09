@@ -150,11 +150,11 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/GenericApiResponseMapStringObject"
-  /products/{id}/addons:
+  /products/{id}/addon-groups:
     put:
       tags:
       - product-controller
-      operationId: setAddons
+      operationId: setAddonGroups
       parameters:
       - name: id
         in: path
@@ -165,7 +165,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/AddonSelectionRequest"
+              $ref: "#/components/schemas/AddonGroupSelectionRequest"
         required: true
       responses:
         "200":
@@ -738,6 +738,30 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/AddonRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/GenericApiResponseMapStringObject"
+  /addon-groups/{id}:
+    put:
+      tags:
+      - catalog-settings-controller
+      operationId: updateAddonGroup
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AddonGroupRequest"
         required: true
       responses:
         "200":
@@ -4766,6 +4790,41 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/GenericApiResponseMapStringObject"
+  /addon-groups:
+    get:
+      tags:
+      - catalog-settings-controller
+      operationId: addonGroups
+      parameters:
+      - name: paging
+        in: query
+        required: true
+        schema:
+          $ref: "#/components/schemas/PageRequest"
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/GenericApiResponsePageResponseMap"
+    post:
+      tags:
+      - catalog-settings-controller
+      operationId: createAddonGroup
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AddonGroupRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/GenericApiResponseMapStringObject"
   /targets/{id}:
     get:
       tags:
@@ -8094,10 +8153,10 @@ components:
           type: boolean
         active:
           type: boolean
-    AddonSelectionRequest:
+    AddonGroupSelectionRequest:
       type: object
       properties:
-        addonIds:
+        groupIds:
           type: array
           items:
             type: string
@@ -8370,6 +8429,32 @@ components:
         priceXaf:
           type: integer
           format: int64
+        sortOrder:
+          type: integer
+          format: int32
+        active:
+          type: boolean
+        description:
+          type: string
+        groupId:
+          type: string
+        linkGroupToCurrentProducts:
+          type: boolean
+    AddonGroupRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        minSelect:
+          type: integer
+          format: int32
+        maxSelect:
+          type: integer
+          format: int32
+        defaultAddonId:
+          type: string
         sortOrder:
           type: integer
           format: int32
@@ -19135,6 +19220,45 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/AddonResponse"
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        total:
+          type: integer
+          format: int64
+        pages:
+          type: integer
+          format: int32
+        summary:
+          type: object
+          additionalProperties:
+            type: object
+        truncated:
+          type: boolean
+    GenericApiResponsePageResponseMap:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          $ref: "#/components/schemas/PageResponseMap"
+        error:
+          $ref: "#/components/schemas/ErrorBody"
+        timestamp:
+          type: string
+          format: date-time
+    PageResponseMap:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            additionalProperties:
+              type: object
         page:
           type: integer
           format: int32

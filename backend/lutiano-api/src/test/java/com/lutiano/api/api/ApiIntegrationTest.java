@@ -25,20 +25,20 @@ import java.util.Map;
 @SpringBootTest(properties = "spring.flyway.locations=classpath:db/migration,classpath:db/seed")
 @AutoConfigureMockMvc
 public abstract class ApiIntegrationTest {
-  static final MySQLContainer<?> MARIA = new MySQLContainer<>("mysql:8.4")
+  static final MySQLContainer<?> MYSQL = new MySQLContainer<>("mysql:8.4")
       .withCommand("--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci");
   static final GenericContainer<?> REDIS = new GenericContainer<>("redis:7.4-alpine").withExposedPorts(6379);
 
   static {
-    MARIA.start();
+    MYSQL.start();
     REDIS.start();
   }
 
   @DynamicPropertySource
   static void properties(DynamicPropertyRegistry r) {
-    r.add("spring.datasource.url", MARIA::getJdbcUrl);
-    r.add("spring.datasource.username", MARIA::getUsername);
-    r.add("spring.datasource.password", MARIA::getPassword);
+    r.add("spring.datasource.url", MYSQL::getJdbcUrl);
+    r.add("spring.datasource.username", MYSQL::getUsername);
+    r.add("spring.datasource.password", MYSQL::getPassword);
     r.add("spring.data.redis.host", REDIS::getHost);
     r.add("spring.data.redis.port", () -> REDIS.getMappedPort(6379));
     r.add("lutiano.search.indexing-enabled", () -> "false");   // search is covered by SearchLifecycleTest

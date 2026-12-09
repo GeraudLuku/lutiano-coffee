@@ -194,7 +194,7 @@ public class SaleService {
       if (agreed == null) {
         p = products.findSellable(line.productId())
             .orElseThrow(() -> new ApiException(HttpStatus.CONFLICT, "A product in this sale is no longer available. Refresh the catalogue.", "msg.a_product_in_this_sale_is_no"));
-        priced = addons.priceFor(line.productId(), (String) p.get("parent_id"), line.addonIds());
+        priced = addons.priceFor(line.productId(), (String) p.get("parent_id"), line.addonIds(), AddonService.Policy.IN_PERSON_SALE);
         unit = Rows.asLong(p.get("price_xaf"));
       } else {
         AgreedLine a = agreed.get(lineKey(line.productId(), line.addonIds()));

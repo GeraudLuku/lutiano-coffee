@@ -27,15 +27,55 @@ class Addon {
       {required this.id,
       required this.name,
       required this.priceXaf,
-      this.imageUrl});
+      this.imageUrl,
+      this.description});
   factory Addon.fromJson(Map<String, dynamic> j) => Addon(
       id: asString(j['id']),
       name: asString(j['name']),
       priceXaf: asInt(j['price_xaf']),
-      imageUrl: asStringOrNull(j['image_url']));
+      imageUrl: asStringOrNull(j['image_url']),
+      description: asStringOrNull(j['description']));
   final String id, name;
   final int priceXaf;
   final String? imageUrl;
+  final String? description;
+}
+
+/// A set of add-ons a drink offers as a whole, with the rule for how many the customer chooses.
+/// [maxSelect] null means no limit; [defaultAddonId] is pre-selected for the customer (the API sends only free defaults).
+class AddonGroup {
+  const AddonGroup({
+    required this.id,
+    required this.name,
+    this.description,
+    this.minSelect = 0,
+    this.maxSelect,
+    this.defaultAddonId,
+    this.addons = const [],
+  });
+
+  factory AddonGroup.fromJson(Map<String, dynamic> j) => AddonGroup(
+        id: asString(j['id']),
+        name: asString(j['name']),
+        description: asStringOrNull(j['description']),
+        minSelect: asInt(j['min_select']),
+        maxSelect: j['max_select'] == null ? null : asInt(j['max_select']),
+        defaultAddonId: asStringOrNull(j['default_addon_id']),
+        addons: asList(j['addons']).map(Addon.fromJson).toList(),
+      );
+
+  final String id, name;
+  final String? description;
+  final int minSelect;
+  final int? maxSelect;
+  final String? defaultAddonId;
+  final List<Addon> addons;
+
+  /// The customer must choose at least one before the drink can be added.
+  bool get required => minSelect >= 1;
+
+  /// The customer chooses one add-on at a time: choosing another replaces it.
+  bool get single => maxSelect == 1;
 }
 
 /// A product on the menu. A product with [sizes] is sold by size (its price is the lowest one).
@@ -49,6 +89,7 @@ class MenuItem {
     this.imageUrl,
     this.sizes = const [],
     this.addons = const [],
+    this.addonGroups = const [],
     this.available = true,
   });
 
@@ -61,6 +102,8 @@ class MenuItem {
         imageUrl: asStringOrNull(j['image_url']),
         sizes: asList(j['variants']).map(ProductSize.fromJson).toList(),
         addons: asList(j['addons']).map(Addon.fromJson).toList(),
+        addonGroups:
+            asList(j['addon_groups']).map(AddonGroup.fromJson).toList(),
         available: j['available'] == null ? true : asBool(j['available']),
       );
 
@@ -68,7 +111,10 @@ class MenuItem {
   final int priceXaf;
   final String? description, imageUrl;
   final List<ProductSize> sizes;
+
+  /// Every add-on the drink offers, flat (groups below say how they are chosen).
   final List<Addon> addons;
+  final List<AddonGroup> addonGroups;
 
   /// At the sales point being browsed: whether it can be had there now.
   final bool available;
@@ -121,9 +167,8 @@ class SalesPoint {
         paymentMethods: ((j['payment_methods'] as List?) ?? const [])
             .map((e) => '$e')
             .toList(),
-        category: asString(j['category']).isEmpty
-            ? 'OTHER'
-            : asString(j['category']),
+        category:
+            asString(j['category']).isEmpty ? 'OTHER' : asString(j['category']),
         latitude: (j['latitude'] as num?)?.toDouble(),
         longitude: (j['longitude'] as num?)?.toDouble(),
         distanceM: j['distance_m'] == null ? null : asInt(j['distance_m']),
@@ -147,7 +192,8 @@ class SalesPoint {
 
   /// The first opening after [nowDouala], a wall-clock time in Douala (1 hour ahead of UTC), within the next week; null when no
   /// hours are set. [daysAhead] is 0 when it is later the same day.
-  ({int weekday, String opens, int daysAhead})? nextOpening(DateTime nowDouala) {
+  ({int weekday, String opens, int daysAhead})? nextOpening(
+      DateTime nowDouala) {
     if (hours.isEmpty) return null;
     final nowMinutes = nowDouala.hour * 60 + nowDouala.minute;
     for (var ahead = 0; ahead < 7; ahead++) {

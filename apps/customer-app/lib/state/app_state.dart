@@ -59,9 +59,6 @@ class AppState extends ChangeNotifier {
   /// Changes when an order changes (a push arrived, or the customer acted), so order lists reload.
   int ordersVersion = 0;
 
-  /// A tab a notification asks the app to open (see MainShell); taken once.
-  int? _pendingTab;
-
   /// Changes when points or the wallet change (a redemption, an order that earned points), so the Rewards screens reload.
   int loyaltyVersion = 0;
 
@@ -73,17 +70,6 @@ class AppState extends ChangeNotifier {
   void ordersChanged() {
     ordersVersion++;
     notifyListeners();
-  }
-
-  void openTab(int tab) {
-    _pendingTab = tab;
-    notifyListeners();
-  }
-
-  int? takePendingTab() {
-    final t = _pendingTab;
-    _pendingTab = null;
-    return t;
   }
 
   /// True once this phone is registered for push notifications.
@@ -185,10 +171,26 @@ class AppState extends ChangeNotifier {
 
   void _loadAccountData() {
     refreshUnread();
-    account.favouriteIds().then((ids) {
+    _mergeGuestFavourites().then((_) => account.favouriteIds()).then((ids) {
       _favourites = ids;
       notifyListeners();
     }).catchError((_) {});
+  }
+
+  /// Hearts given before signing in are added to the account, then forgotten on the phone. One that fails stays for next time.
+  Future<void> _mergeGuestFavourites() async {
+    final guest = settings.guestFavourites;
+    if (guest.isEmpty) return;
+    final left = {...guest};
+    for (final id in guest) {
+      try {
+        await account.addFavourite(id);
+        left.remove(id);
+      } catch (_) {
+        // kept on the phone and tried again at the next sign-in
+      }
+    }
+    await settings.setGuestFavourites(left);
   }
 
   void replaceToken(String token) {
@@ -227,13 +229,24 @@ class AppState extends ChangeNotifier {
     }
   }
 
-  bool isFavourite(String productId) => _favourites.contains(productId);
+  bool isFavourite(String productId) => signedIn
+      ? _favourites.contains(productId)
+      : settings.guestFavourites.contains(productId);
 
   /// Changes whenever a heart is added or removed, so the favourites list reloads.
   int get favouriteCount => _favourites.length;
 
   /// Hearts or un-hearts a product; the heart changes at once and goes back if the server refuses.
+  /// A guest's hearts are kept on the phone until they sign in.
   Future<void> toggleFavourite(String productId) async {
+    if (!signedIn) {
+      final guest = settings.guestFavourites;
+      guest.contains(productId)
+          ? guest.remove(productId)
+          : guest.add(productId);
+      await settings.setGuestFavourites(guest);
+      return;
+    }
     final was = isFavourite(productId);
     was ? _favourites.remove(productId) : _favourites.add(productId);
     notifyListeners();

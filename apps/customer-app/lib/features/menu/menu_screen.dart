@@ -2,12 +2,10 @@ import 'package:lutiano_core/lutiano_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n.dart';
-import '../../data/models.dart';
 import '../../state/app_scope.dart';
 import '../cart/cart_screen.dart';
 import '../scan/sales_point_banner.dart';
-import 'menu_widgets.dart';
-import 'product_screen.dart';
+import 'menu_item_list.dart';
 
 /// The menu: search and categories over a lazily loaded list. With a sales point chosen it is the menu of that point (with what is
 /// available there now); otherwise the whole menu. [standalone] adds its own back arrow (when opened from Home).
@@ -37,7 +35,6 @@ class _MenuScreenState extends State<MenuScreen> {
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
     final l = context.l10n;
-    final point = app.salesPoint;
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: widget.standalone,
@@ -66,21 +63,10 @@ class _MenuScreenState extends State<MenuScreen> {
           onCategory: (c) => setState(() => _category = c),
         ),
         Expanded(
-          child: PagedListView<MenuItem>(
-            key: ValueKey('menu-${point?.id}-$_category-$_query'),
-            fetch: (page, size) => point == null
-                ? app.catalogue.products(
-                    category: _category, q: _query, page: page, size: size)
-                : app.catalogue.productsAt(point.id,
-                    category: _category, q: _query, page: page, size: size),
-            empty: EmptyState(
-                icon: Icons.local_cafe_outlined,
-                title: l.noProductsFound,
-                message: l.tryAnotherSearch),
-            itemBuilder: (context, item, _, __) => MenuRow(
-                item: item,
-                onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                    builder: (_) => ProductScreen(item: item)))),
+          child: MenuItemList(
+            query: _query,
+            category: _category,
+            emptyIcon: Icons.local_cafe_outlined,
           ),
         ),
       ]),

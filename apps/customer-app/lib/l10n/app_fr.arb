@@ -2,10 +2,6 @@
   "appTitle": "LUTIANO",
   "coffee": "Coffee",
   "tagline": "Un café d'exception, plus près de vous.",
-  "welcomeHeadline": "De bons produits, plus près de vous",
-  "welcomeSubtitle": "Du café d'exception dans nos points de vente, chez nos baristas mobiles et sur vos marchés préférés.",
-  "getStarted": "Commencer",
-  "alreadyHaveAccount": "Vous avez déjà un compte ?",
   "logIn": "Se connecter",
   "signUp": "S'inscrire",
   "noAccount": "Pas encore de compte ?",
@@ -16,10 +12,8 @@
   "enterValidPhone": "Entrez un numéro mobile camerounais (6XX XXX XXX).",
   "password": "Mot de passe",
   "enterYourPassword": "Entrez votre mot de passe.",
-  "passwordOptional": "Mot de passe (facultatif, 10 caractères min.)",
   "passwordTooShort": "Utilisez au moins 10 caractères.",
   "passwordsDoNotMatch": "Les mots de passe ne correspondent pas.",
-  "confirmPassword": "Confirmer le mot de passe",
   "showPassword": "Afficher le mot de passe",
   "hidePassword": "Masquer le mot de passe",
   "signingIn": "Connexion…",
@@ -29,7 +23,6 @@
   "continueWithGoogle": "Continuer avec Google",
   "continueWithApple": "Continuer avec Apple",
   "createYourAccount": "Créez votre compte",
-  "joinLutiano": "Rejoignez LUTIANO : de bons produits et des récompenses.",
   "fullName": "Nom complet",
   "firstName": "Prénom",
   "checkoutSignInTitle": "Confirmez votre numéro",
@@ -91,6 +84,11 @@
   "removeFromFavourites": "Retirer des favoris",
   "size": "Taille",
   "addOnsOptional": "Suppléments (facultatif)",
+  "addOnDetails": "Détails du supplément",
+  "goesWith": "Disponible avec",
+  "noDrinksForAddOn": "Aucune boisson ne propose ce supplément pour le moment.",
+  "addAddOn": "Ajouter à la boisson",
+  "removeAddOn": "Retirer de la boisson",
   "addToCartPrice": "Ajouter au panier ({price})",
   "addedToCartMessage": "{name} a été ajouté à votre panier.",
   "continueShopping": "Continuer mes achats",
@@ -407,12 +405,97 @@
   "signInToPlaceOrder": "Connectez-vous pour commander",
   "signInToSaveFavourites": "Connectez-vous pour enregistrer vos favoris",
   "welcomeGuest": "Bienvenue chez LUTIANO",
-  "browseMenuFirst": "Voir la carte d'abord",
   "pageUnavailable": "La page n'a pas pu être ouverte. Réessayez plus tard.",
   "earnLoyaltyPoints": "Gagner des points fidélité",
   "loyaltyCardHint": "Appuyez pour afficher votre QR code",
   "chooseSizeToAdd": "Choisissez une taille",
   "checkoutPickupAt": "À retirer à",
   "checkoutChooseSalesPoint": "Choisissez où retirer votre commande",
-  "aboutPointsEarned": "Environ {points} pts avec cette commande"
+  "aboutPointsEarned": "Environ {points} pts avec cette commande",
+  "onboardingSkip": "Passer",
+  "onboardingNext": "Suivant",
+  "onboardingBack": "Retour",
+  "startShopping": "Commencer mes achats",
+  "onboarding1Title": "Votre café préféré, tout près",
+  "onboarding1Body": "Découvrez les boissons et douceurs des points de vente LUTIANO autour de vous.",
+  "onboarding2Title": "Commandez en quelques gestes",
+  "onboarding2Body": "Choisissez, commandez et récupérez au comptoir. Pas besoin de compte pour commencer.",
+  "onboarding3Title": "Récompensé à chaque achat",
+  "onboarding3Body": "Gagnez des points à chaque commande et échangez-les contre des douceurs.",
+  "onboardingPage": "Page {current} sur {total}",
+  "viewIntroduction": "Revoir la présentation",
+  "codeSignInHint": "Nous vous envoyons un code à 6 chiffres par SMS. Pas besoin de mot de passe.",
+  "usePasswordInstead": "Utiliser mon mot de passe",
+  "useCodeInstead": "Recevoir plutôt un code par SMS",
+  "signUpHint": "Seulement votre nom et votre numéro. Vous pourrez ajouter un e-mail et un mot de passe plus tard.",
+  "guestOrdersTitle": "Suivez vos commandes",
+  "guestOrdersBody": "Connectez-vous pour suivre chaque commande en direct, la récupérer avec votre code de retrait et recommander en un geste.",
+  "guestRewardsTitle": "Gagnez des points à chaque commande",
+  "guestRewardsBody": "Connectez-vous pour cumuler des points, monter de niveau et les échanger contre des douceurs.",
+  "guestProfileTitle": "Votre compte LUTIANO",
+  "guestProfileBody": "Connectez-vous avec votre numéro de téléphone pour garder vos favoris, commandes et récompenses.",
+  "yourPoints": "Vos points",
+  "pointsCardHint": "Continuez à commander pour gagner plus de récompenses.",
+  "orderInProgress": "Votre commande en cours",
+  "searchProducts": "Rechercher boissons et douceurs…",
+  "recentSearches": "Recherches récentes",
+  "profileComplete": "Votre profil est complet à {percent} %",
+  "profileCompleteHint": "Ajoutez les informations manquantes pour profiter pleinement de votre compte.",
+  "stepPhone": "Numéro de téléphone",
+  "stepName": "Nom",
+  "stepEmail": "E-mail",
+  "stepPhoto": "Photo",
+  "stepBirthDate": "Date de naissance",
+  "changePhoto": "Changer la photo",
+  "photoUpdated": "Photo mise à jour.",
+  "fileTooBig": "Cette image est trop lourde (10 Mo au maximum).",
+  "birthDateOptional": "Date de naissance (facultatif)",
+  "addonRequiredTag": "Obligatoire",
+  "addonOptionalTag": "Facultatif",
+  "addonChooseExactly": "Choisir {count}",
+  "@addonChooseExactly": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "addonAtLeast": "Au moins {count}",
+  "@addonAtLeast": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "addonUpTo": "Jusqu’à {count}",
+  "@addonUpTo": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "addonRange": "Choisir de {min} à {max}",
+  "@addonRange": {
+    "placeholders": {
+      "min": {"type": "int"},
+      "max": {"type": "int"}
+    }
+  },
+  "addonNoLimit": "Sans limite",
+  "addonChooseInGroup": "Choisissez une option dans {group}",
+  "@addonChooseInGroup": {
+    "placeholders": {
+      "group": {"type": "String"}
+    }
+  },
+  "addonGroupFull": "Choisissez jusqu’à {max} dans {group}",
+  "@addonGroupFull": {
+    "placeholders": {
+      "max": {"type": "int"},
+      "group": {"type": "String"}
+    }
+  },
+  "addonsSummary": "{names} (+{price})",
+  "@addonsSummary": {
+    "placeholders": {
+      "names": {"type": "String"},
+      "price": {"type": "String"}
+    }
+  }
 }

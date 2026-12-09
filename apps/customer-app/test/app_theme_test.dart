@@ -13,7 +13,8 @@ Brightness _shownBrightness(WidgetTester tester) =>
 void main() {
   testWidgets('choosing Dark in Appearance switches the whole app to dark',
       (tester) async {
-    SharedPreferences.setMockInitialValues({});
+    // past the introduction, which stays light on purpose (its pictures are drawn on cream)
+    SharedPreferences.setMockInitialValues({'welcomed': true});
     final prefs = await SharedPreferences.getInstance();
     final state =
         AppState(api: FakeApi({}).client(), settings: AppSettings(prefs));

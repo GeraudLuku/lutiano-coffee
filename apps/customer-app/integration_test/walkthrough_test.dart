@@ -20,8 +20,14 @@ void main() {
     Future<void> settle() => tester.pumpAndSettle(const Duration(seconds: 1),
         EnginePhase.sendSemanticsUpdate, const Duration(seconds: 30));
 
-    expect(find.text('Get Started'), findsOneWidget);
-    await tester.tap(find.text('Get Started'));
+    // a new phone shows the introduction first; one that saw it opens on Home
+    if (find.text('Skip').evaluate().isNotEmpty) {
+      await tester.tap(find.text('Skip'));
+      await settle();
+    }
+    await tester.tap(find.text('Profile'));
+    await settle();
+    await tester.tap(find.text('Create Account'));
     await settle();
 
     final phone =

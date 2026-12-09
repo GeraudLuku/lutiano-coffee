@@ -1,6 +1,7 @@
 /// Code shared by the LUTIANO Seller and Customer apps.
 library;
 
+export 'src/core/analytics.dart';
 export 'src/core/api_client.dart';
 export 'src/core/crash_reporting.dart';
 export 'src/core/foreground_alerts.dart';

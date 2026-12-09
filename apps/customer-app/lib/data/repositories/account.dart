@@ -26,6 +26,12 @@ class AccountRepository {
         'marketingConsent': marketingConsent,
       })));
 
+  /// Uploads a new profile photo.
+  Future<void> uploadPhoto(
+          List<int> bytes, String fileName, String contentType) =>
+      _api.upload('/customer/me/photo',
+          bytes: bytes, fileName: fileName, contentType: contentType);
+
   Future<void> startPhoneChange(String phone) =>
       _api.post('/customer/me/phone', body: {'phone': phone});
 

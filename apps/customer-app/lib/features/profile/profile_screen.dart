@@ -9,6 +9,7 @@ import '../support/help_support_screen.dart';
 import 'about_screen.dart';
 import 'edit_profile_screen.dart';
 import 'language_screen.dart';
+import 'profile_widgets.dart';
 import 'security_screen.dart';
 
 /// My profile: who I am, and the way into the account screens.
@@ -27,15 +28,7 @@ class ProfileScreen extends StatelessWidget {
       body: ListView(padding: const EdgeInsets.all(16), children: [
         Center(
           child: Column(children: [
-            CircleAvatar(
-                radius: 40,
-                backgroundColor: context.tokens.accent,
-                child: Text(
-                    me.firstName.isEmpty ? '?' : me.firstName[0].toUpperCase(),
-                    style: TextStyle(
-                        fontSize: 32,
-                        fontWeight: FontWeight.w800,
-                        color: context.tokens.brand))),
+            CustomerAvatar(customer: me, size: 80),
             const SizedBox(height: 10),
             Text(me.fullName,
                 style:
@@ -43,12 +36,14 @@ class ProfileScreen extends StatelessWidget {
             Text(me.phone, style: TextStyle(color: context.tokens.muted)),
             if (me.tier != null) ...[
               SizedBox(height: 6),
-              StatusChip(_tier(me.tier!),
-                  tone: StatusTone.warning)
+              StatusChip(_tier(me.tier!), tone: StatusTone.warning)
             ],
           ]),
         ),
         const SizedBox(height: 16),
+        ProfileCompletionCard(
+            customer: me, onTap: () => push(const EditProfileScreen())),
+        const SizedBox(height: 12),
         AppCard(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
           child: Column(children: [

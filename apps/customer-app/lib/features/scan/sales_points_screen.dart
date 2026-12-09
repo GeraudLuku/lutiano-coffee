@@ -72,8 +72,9 @@ class _SalesPointsScreenState extends State<SalesPointsScreen> {
   Future<void> _locate({bool ask = false}) async {
     final access =
         ask ? await DeviceLocation.request() : await DeviceLocation.access();
-    final me =
-        access == LocationAccess.granted ? await DeviceLocation.current() : null;
+    final me = access == LocationAccess.granted
+        ? await DeviceLocation.current()
+        : null;
     if (!mounted) return;
     _change(() {
       _access = access;
@@ -134,14 +135,15 @@ class _SalesPointsScreenState extends State<SalesPointsScreen> {
   }
 
   Future<void> _openFilters() async {
-    final result = await showAppSheet<
-        ({String? category, bool openOnly, bool nearest})>(context,
-        builder: (_) => _FilterSheet(
-              category: _category,
-              openOnly: _openOnly,
-              nearest: _nearest,
-              canSortByDistance: _granted,
-            ));
+    final result =
+        await showAppSheet<({String? category, bool openOnly, bool nearest})>(
+            context,
+            builder: (_) => _FilterSheet(
+                  category: _category,
+                  openOnly: _openOnly,
+                  nearest: _nearest,
+                  canSortByDistance: _granted,
+                ));
     if (result == null || !mounted) return;
     _change(() {
       _category = result.category;
@@ -195,8 +197,8 @@ class _SalesPointsScreenState extends State<SalesPointsScreen> {
                     l.cafe,
                     Icons.local_cafe_outlined,
                     _category == 'CAFE',
-                    () => _change(() =>
-                        _category = _category == 'CAFE' ? null : 'CAFE')),
+                    () => _change(
+                        () => _category = _category == 'CAFE' ? null : 'CAFE')),
                 _chip(
                     context,
                     l.restaurant,
@@ -219,8 +221,9 @@ class _SalesPointsScreenState extends State<SalesPointsScreen> {
     );
   }
 
-  Widget _chip(BuildContext context, String label, IconData icon,
-          bool selected, VoidCallback onTap, {Color? iconColor}) =>
+  Widget _chip(BuildContext context, String label, IconData icon, bool selected,
+          VoidCallback onTap,
+          {Color? iconColor}) =>
       Padding(
         padding: const EdgeInsets.only(right: 8),
         child: ChoiceChip(
@@ -263,8 +266,7 @@ class _SalesPointsScreenState extends State<SalesPointsScreen> {
           builder: (context, scroll) => Material(
             color: context.tokens.surface,
             elevation: 10,
-            borderRadius:
-                const BorderRadius.vertical(top: Radius.circular(24)),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
             clipBehavior: Clip.antiAlias,
             child: CustomScrollView(controller: scroll, slivers: [
               SliverToBoxAdapter(
@@ -305,7 +307,8 @@ class _SalesPointsScreenState extends State<SalesPointsScreen> {
                       label: Text(l.showOnMap),
                       style: TextButton.styleFrom(
                         foregroundColor: context.tokens.brand,
-                        backgroundColor: context.tokens.accent.withValues(alpha: 0.35),
+                        backgroundColor:
+                            context.tokens.accent.withValues(alpha: 0.35),
                         shape: const StadiumBorder(),
                       ),
                     ),
@@ -314,8 +317,7 @@ class _SalesPointsScreenState extends State<SalesPointsScreen> {
               ),
               if (locationMissing)
                 SliverToBoxAdapter(child: _locationNote(context)),
-              if (_offline)
-                SliverToBoxAdapter(child: _offlineNote(context)),
+              if (_offline) SliverToBoxAdapter(child: _offlineNote(context)),
               if (points.isEmpty && !_offline)
                 SliverFillRemaining(
                   hasScrollBody: false,
@@ -375,8 +377,8 @@ class _SalesPointsScreenState extends State<SalesPointsScreen> {
                 Text(l.locationNeededTitle,
                     style: const TextStyle(fontWeight: FontWeight.w800)),
                 Text(l.locationNeededBody,
-                    style: TextStyle(
-                        color: context.tokens.muted, fontSize: 12.5)),
+                    style:
+                        TextStyle(color: context.tokens.muted, fontSize: 12.5)),
               ])),
           TextButton(
             onPressed: () =>
@@ -403,11 +405,10 @@ class _SalesPointsScreenState extends State<SalesPointsScreen> {
                 Text(l.noInternetTitle,
                     style: const TextStyle(fontWeight: FontWeight.w800)),
                 Text(l.noInternetBody,
-                    style: TextStyle(
-                        color: context.tokens.muted, fontSize: 12.5)),
+                    style:
+                        TextStyle(color: context.tokens.muted, fontSize: 12.5)),
               ])),
-          TextButton(
-              onPressed: () => _change(() {}), child: Text(l.tryAgain)),
+          TextButton(onPressed: () => _change(() {}), child: Text(l.tryAgain)),
         ]),
       ),
     );
@@ -439,12 +440,6 @@ class _FilterSheetState extends State<_FilterSheet> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final types = [
-      (null, l.allTypes),
-      ('CAFE', l.cafe),
-      ('RESTAURANT', l.restaurant),
-      ('OTHER', l.otherType),
-    ];
     return AppSheet(
       title: l.filters,
       icon: Icons.tune,
@@ -454,53 +449,53 @@ class _FilterSheetState extends State<_FilterSheet> {
         openOnly: openOnly,
         nearest: nearest,
       )),
-      child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Wrap(spacing: 8, runSpacing: 8, children: [
-              for (final (value, label) in types)
-                ChoiceChip(
-                  label: Text(label),
-                  selected: category == value,
-                  showCheckmark: false,
-                  selectedColor: context.tokens.accent,
-                  onSelected: (_) => setState(() => category = value),
-                ),
-            ]),
-            const SizedBox(height: 8),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(l.openNow),
-              value: openOnly,
-              onChanged: (v) => setState(() => openOnly = v),
-            ),
-            Wrap(spacing: 8, children: [
-              ChoiceChip(
-                label: Text(l.sortNearest),
-                selected: nearest,
-                showCheckmark: false,
-                selectedColor: context.tokens.accent,
-                onSelected: widget.canSortByDistance
-                    ? (_) => setState(() => nearest = true)
-                    : null,
-              ),
-              ChoiceChip(
-                label: Text(l.sortName),
-                selected: !nearest,
-                showCheckmark: false,
-                selectedColor: context.tokens.accent,
-                onSelected: (_) => setState(() => nearest = false),
-              ),
-            ]),
-            TextButton(
-              onPressed: () => setState(() {
-                category = null;
-                openOnly = false;
-                nearest = widget.canSortByDistance;
-              }),
-              child: Text(l.reset),
-            ),
-          ]),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        FilterChips<String>(
+          options: [
+            ('CAFE', l.cafe),
+            ('RESTAURANT', l.restaurant),
+            ('OTHER', l.otherType),
+          ],
+          selected: category,
+          allLabel: l.allTypes,
+          wrap: true,
+          padding: EdgeInsets.zero,
+          onSelected: (value) => setState(() => category = value),
+        ),
+        const SizedBox(height: 8),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: Text(l.openNow),
+          value: openOnly,
+          onChanged: (v) => setState(() => openOnly = v),
+        ),
+        Wrap(spacing: 8, children: [
+          ChoiceChip(
+            label: Text(l.sortNearest),
+            selected: nearest,
+            showCheckmark: false,
+            selectedColor: context.tokens.accent,
+            onSelected: widget.canSortByDistance
+                ? (_) => setState(() => nearest = true)
+                : null,
+          ),
+          ChoiceChip(
+            label: Text(l.sortName),
+            selected: !nearest,
+            showCheckmark: false,
+            selectedColor: context.tokens.accent,
+            onSelected: (_) => setState(() => nearest = false),
+          ),
+        ]),
+        TextButton(
+          onPressed: () => setState(() {
+            category = null;
+            openOnly = false;
+            nearest = widget.canSortByDistance;
+          }),
+          child: Text(l.reset),
+        ),
+      ]),
     );
   }
 }

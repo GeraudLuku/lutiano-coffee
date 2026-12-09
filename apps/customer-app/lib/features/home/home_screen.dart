@@ -13,13 +13,18 @@ import '../menu/menu_screen.dart';
 import '../notifications/notifications_screen.dart';
 import '../menu/menu_widgets.dart';
 import '../menu/product_screen.dart';
+import '../menu/search_screen.dart';
+import '../orders/order_detail_screen.dart';
+import '../orders/order_widgets.dart';
+import '../profile/profile_widgets.dart';
 import '../scan/sales_point_banner.dart';
 import '../scan/sales_points_screen.dart';
 import '../scan/scan_flow.dart';
 import '../shell/main_shell.dart';
 import 'order_again.dart';
 
-/// Home: a greeting, scan to order, the sales points visited lately, categories and popular products.
+/// Home: a greeting, search, the order in progress and the points (signed in), scan to order, categories, order again, popular
+/// products and the sales points visited lately.
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
@@ -36,18 +41,25 @@ class HomeScreen extends StatelessWidget {
               List<MenuCategory> categories,
               List<MenuItem> popular,
               List<Order> lastOrders,
+              LoyaltyOverview? points,
               Map<String, bool> open
             })>(
           key: ValueKey('home-${me?.id ?? 'guest'}'),
-          refreshKey: app.ordersVersion,
+          refreshKey: Object.hash(app.ordersVersion, app.loyaltyVersion),
           load: () async {
             final results = await Future.wait([
               app.catalogue.categories(),
               app.catalogue.products(size: 6),
               me == null
-                  ? Future.value(
-                      const Paged<Order>(items: [], page: 1, pages: 0, total: 0))
+                  ? Future.value(const Paged<Order>(
+                      items: [], page: 1, pages: 0, total: 0))
                   : app.orders.page(size: 3),
+              me == null
+                  ? Future<LoyaltyOverview?>.value(null)
+                  // the points card is a bonus: Home still opens if it cannot load
+                  : app.loyalty
+                      .overview()
+                      .then<LoyaltyOverview?>((o) => o, onError: (_) => null),
             ]);
             final open = <String, bool>{};
             for (final p in recent) {
@@ -62,23 +74,14 @@ class HomeScreen extends StatelessWidget {
               categories: results[0] as List<MenuCategory>,
               popular: (results[1] as Paged<MenuItem>).items,
               lastOrders: (results[2] as Paged<Order>).items,
+              points: results[3] as LoyaltyOverview?,
               open: open,
             );
           },
           builder: (context, data, _) =>
               ListView(padding: EdgeInsets.all(16), children: [
             Row(children: [
-              CircleAvatar(
-                  radius: 22,
-                  backgroundColor: context.tokens.accent,
-                  child: Text(
-                      me == null || me.firstName.isEmpty
-                          ? '?'
-                          : me.firstName[0].toUpperCase(),
-                      style: TextStyle(
-                          color: context.tokens.brand,
-                          fontWeight: FontWeight.w800,
-                          fontSize: 18))),
+              CustomerAvatar(customer: me),
               const SizedBox(width: 12),
               Expanded(
                   child: Column(
@@ -110,6 +113,19 @@ class HomeScreen extends StatelessWidget {
                       child: const Icon(Icons.shopping_bag_outlined))),
             ]),
             const SizedBox(height: 16),
+            _SearchBar(
+                onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const SearchScreen()))),
+            const SizedBox(height: 12),
+            if (data.lastOrders.any((o) => o.status.isOpen)) ...[
+              _ActiveOrderCard(
+                  order: data.lastOrders.firstWhere((o) => o.status.isOpen)),
+              const SizedBox(height: 12),
+            ],
+            if (data.points != null) ...[
+              _PointsCard(points: data.points!.balance),
+              const SizedBox(height: 12),
+            ],
             const SalesPointBanner(),
             SizedBox(height: 12),
             AppCard(
@@ -168,7 +184,8 @@ class HomeScreen extends StatelessWidget {
             if (data.lastOrders.isNotEmpty) ...[
               SectionLabel(l.orderAgain,
                   trailing: TextButton(
-                      onPressed: () => MainShell.goTo(context, MainShell.orders),
+                      onPressed: () =>
+                          MainShell.goTo(context, MainShell.orders),
                       child: Text(l.seeAll))),
               SizedBox(
                 height: MediaQuery.textScalerOf(context).scale(250),
@@ -229,4 +246,91 @@ class HomeScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Looks like a search field; opens the search screen.
+class _SearchBar extends StatelessWidget {
+  const _SearchBar({required this.onTap});
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        child: Material(
+          color: context.tokens.surfaceMuted,
+          borderRadius: BorderRadius.circular(14),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(14),
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+              child: Row(children: [
+                Icon(Icons.search, color: context.tokens.muted),
+                const SizedBox(width: 10),
+                Expanded(
+                    child: Text(context.l10n.searchProducts,
+                        style: TextStyle(color: context.tokens.muted))),
+              ]),
+            ),
+          ),
+        ),
+      );
+}
+
+/// The signed-in customer's points, a tap away from the Rewards tab.
+class _PointsCard extends StatelessWidget {
+  const _PointsCard({required this.points});
+  final int points;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return AppCard(
+      color: context.tokens.accentSoft,
+      onTap: () => MainShell.goTo(context, MainShell.rewards),
+      child: Row(children: [
+        Icon(Icons.stars_rounded, size: 36, color: context.tokens.ink),
+        const SizedBox(width: 12),
+        Expanded(
+            child:
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(l.yourPoints, style: TextStyle(color: context.tokens.muted)),
+          Text(l.pointsValue(points),
+              style:
+                  const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+          Text(l.pointsCardHint,
+              style: TextStyle(color: context.tokens.muted, fontSize: 12.5)),
+        ])),
+        Icon(Icons.chevron_right, color: context.tokens.ink),
+      ]),
+    );
+  }
+}
+
+/// The order being prepared right now: where it is, its progress and what happens next.
+class _ActiveOrderCard extends StatelessWidget {
+  const _ActiveOrderCard({required this.order});
+  final Order order;
+
+  @override
+  Widget build(BuildContext context) => AppCard(
+        onTap: () => Navigator.of(context).push(MaterialPageRoute(
+            builder: (_) => OrderDetailScreen(orderId: order.id))),
+        child:
+            Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(children: [
+            Expanded(
+                child: Text(context.l10n.orderInProgress,
+                    style: const TextStyle(fontWeight: FontWeight.w800))),
+            orderStatusChip(context, order.status),
+          ]),
+          Text('${order.operationName} · ${order.reference}',
+              style: TextStyle(color: context.tokens.muted, fontSize: 12.5)),
+          const SizedBox(height: 12),
+          OrderProgress(status: order.status),
+          const SizedBox(height: 8),
+          Text(orderStepMessage(context, order.status),
+              style: TextStyle(color: context.tokens.muted)),
+        ]),
+      );
 }

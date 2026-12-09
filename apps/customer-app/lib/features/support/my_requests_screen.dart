@@ -10,10 +10,8 @@ StatusChip requestStatusChip(BuildContext context, String status) {
   final l = context.l10n;
   return switch (status) {
     'RESOLVED' => StatusChip(l.reqResolved),
-    'IN_PROGRESS' => StatusChip(l.reqInProgress,
-        tone: StatusTone.info),
-    _ => StatusChip(l.reqOpen,
-        tone: StatusTone.warning),
+    'IN_PROGRESS' => StatusChip(l.reqInProgress, tone: StatusTone.info),
+    _ => StatusChip(l.reqOpen, tone: StatusTone.warning),
   };
 }
 

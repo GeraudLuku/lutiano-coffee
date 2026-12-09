@@ -100,12 +100,15 @@ class CustomerOrderPriceTest extends ApiIntegrationTest {
     openShift(seller);
 
     JsonNode product = body(mvc.perform(get(API + "/products/" + ESPRESSO).header("Authorization", "Bearer " + admin)).andReturn()).path("data");
-    List<String> originalAddons = new ArrayList<>();
-    product.path("addon_ids").forEach(a -> originalAddons.add(a.asText()));
-    String addon = body(mvc.perform(withJson(post(API + "/addons").header("Authorization", "Bearer " + admin),
-            Map.of("name", "Test syrup " + UUID.randomUUID(), "priceXaf", 300, "sortOrder", 99, "active", true)))
+    List<String> originalGroups = new ArrayList<>();
+    product.path("addon_group_ids").forEach(g -> originalGroups.add(g.asText()));
+    String group = body(mvc.perform(withJson(post(API + "/addon-groups").header("Authorization", "Bearer " + admin),
+            Map.of("name", "Test group " + UUID.randomUUID(), "minSelect", 0, "sortOrder", 99, "active", true)))
         .andExpect(status().isCreated()).andReturn()).path("data").path("id").asText();
-    mvc.perform(withJson(put(API + "/products/" + ESPRESSO + "/addons").header("Authorization", "Bearer " + admin), Map.of("addonIds", List.of(addon))))
+    String addon = body(mvc.perform(withJson(post(API + "/addons").header("Authorization", "Bearer " + admin),
+            Map.of("name", "Test syrup " + UUID.randomUUID().toString().substring(0, 8), "priceXaf", 300, "sortOrder", 99, "active", true, "groupId", group)))
+        .andExpect(status().isCreated()).andReturn()).path("data").path("id").asText();
+    mvc.perform(withJson(put(API + "/products/" + ESPRESSO + "/addon-groups").header("Authorization", "Bearer " + admin), Map.of("groupIds", List.of(group))))
         .andExpect(status().isOk());
     try {
       JsonNode placed = body(mvc.perform(withJson(post(API + "/customer/orders")
@@ -118,7 +121,7 @@ class CustomerOrderPriceTest extends ApiIntegrationTest {
       mvc.perform(post(API + "/seller/orders/" + orderId + "/accept").header("Authorization", "Bearer " + seller)).andExpect(status().isOk());
       mvc.perform(post(API + "/seller/orders/" + orderId + "/ready").header("Authorization", "Bearer " + seller)).andExpect(status().isOk());
       mvc.perform(withJson(put(API + "/addons/" + addon).header("Authorization", "Bearer " + admin),
-              Map.of("name", "Test syrup", "priceXaf", 500, "sortOrder", 99, "active", true))).andExpect(status().isOk());
+              Map.of("name", "Test syrup", "priceXaf", 500, "sortOrder", 99, "active", true, "groupId", group))).andExpect(status().isOk());
       try {
         mvc.perform(withJson(post(API + "/seller/orders/" + orderId + "/collect").header("Authorization", "Bearer " + seller),
                 Map.of("cashReceivedXaf", 10_000, "pickupCode", placed.path("pickup_code").asText())))
@@ -130,10 +133,10 @@ class CustomerOrderPriceTest extends ApiIntegrationTest {
         assertEquals(300, sale.path("lines").get(0).path("addons").get(0).path("unit_price_xaf").asLong(), "the sale line keeps the placed add-on price");
       } finally {
         mvc.perform(withJson(put(API + "/addons/" + addon).header("Authorization", "Bearer " + admin),
-                Map.of("name", "Test syrup", "priceXaf", 300, "sortOrder", 99, "active", false))).andExpect(status().isOk());
+                Map.of("name", "Test syrup", "priceXaf", 300, "sortOrder", 99, "active", false, "groupId", group))).andExpect(status().isOk());
       }
     } finally {
-      mvc.perform(withJson(put(API + "/products/" + ESPRESSO + "/addons").header("Authorization", "Bearer " + admin), Map.of("addonIds", originalAddons)))
+      mvc.perform(withJson(put(API + "/products/" + ESPRESSO + "/addon-groups").header("Authorization", "Bearer " + admin), Map.of("groupIds", originalGroups)))
           .andExpect(status().isOk());
     }
   }

@@ -32,10 +32,12 @@ void main() {
 
     await tester.tap(find.text('Orders'));
     await tester.pumpAndSettle();
-    expect(find.text('Sign in to continue'), findsOneWidget);
+    expect(find.text('Follow your orders'), findsOneWidget);
+    expect(find.text('Create Account'), findsOneWidget);
   });
 
-  testWidgets('checkout asks a guest for a name and number before the order is placed',
+  testWidgets(
+      'checkout asks a guest for a name and number before the order is placed',
       (tester) async {
     tester.view.physicalSize = const Size(800, 1800);
     tester.view.devicePixelRatio = 1;

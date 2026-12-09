@@ -36,7 +36,7 @@ export function ProductDetailPage() {
   const tabs: [Tab, string][] = [
     ['overview', t('products.detail.tabOverview')],
     ...(parent ? [['variants', t('products.detail.tabVariants', { count: p.variants.length })] as [Tab, string]] : []),
-    ...(!variant ? [['addons', t('products.detail.tabAddons', { count: p.addon_ids.length })] as [Tab, string]] : []),
+    ...(!variant ? [['addons', t('products.detail.tabAddons', { count: p.addons.length })] as [Tab, string]] : []),
     ['stock', t('products.detail.tabInventory')], ['rewards', t('products.detail.tabRewards')], ['performance', t('products.detail.tabPerformance')],
     ['prices', t('products.detail.tabPrices')], ['activity', t('products.detail.tabActivity')],
   ];

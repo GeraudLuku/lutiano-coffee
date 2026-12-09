@@ -95,7 +95,7 @@ export interface ProductDetail extends Product {
   stock: { operation_id: string; operation_name: string; code: string; product_id: string; product_name: string; variant_name: string | null; quantity: number }[];
   variants: Product[];
   addons: Addon[];
-  addon_ids: string[];
+  addon_group_ids: string[];
 }
 export interface ProductInput {
   name: string; category: string; sku: string; description: string; unit: string; priceXaf?: number; lowStockThreshold: number;
@@ -106,8 +106,11 @@ export interface VariantInput {
 }
 export interface Category { id: string; name: string; description: string | null; image_url: string | null; sort_order: number; active: boolean; created_at: string; product_count: number }
 export interface CategoryInput { name: string; description: string; sortOrder: number; active: boolean }
-export interface Addon { id: string; name: string; image_url: string | null; products?: { id: string; name: string }[]; price_xaf: number; active: boolean; sort_order: number; created_at: string; product_count?: number }
-export interface AddonInput { name: string; priceXaf: number; sortOrder: number; active: boolean }
+export interface Addon { id: string; name: string; description: string | null; image_url: string | null; group_id: string; group_name?: string; products?: { id: string; name: string }[]; price_xaf: number; active: boolean; sort_order: number; created_at: string; product_count?: number }
+/** A set of add-ons that products offer as a whole, with the rule for how many a customer chooses (max null means no limit). */
+export interface AddonGroup { id: string; name: string; description: string | null; min_select: number; max_select: number | null; default_addon_id: string | null; sort_order: number; active: boolean; product_count: number; addons: Addon[]; products: { id: string; name: string }[] }
+export interface AddonInput { name: string; priceXaf: number; sortOrder: number; active: boolean; description: string; groupId: string; /** When the group changes: also offer the new group on the products that offered the old one. */ linkGroupToCurrentProducts?: boolean }
+export interface AddonGroupInput { name: string; description: string; minSelect: number; maxSelect: number | null; defaultAddonId: string | null; sortOrder: number; active: boolean }
 
 export interface CentralStock {
   product_id: string; name: string; sku: string; category: string; image_url: string | null; active: boolean;

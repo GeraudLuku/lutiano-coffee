@@ -18,7 +18,9 @@ class AppSettings extends ChangeNotifier {
       _theme = 'themeMode',
       _recent = 'recentSalesPoints',
       _welcomed = 'welcomed',
-      _cart = 'cart';
+      _cart = 'cart',
+      _guestFavourites = 'guestFavourites',
+      _searches = 'recentSearches';
 
   /// The cart as last saved on this phone (JSON), or null.
   String? get savedCart => _prefs?.getString(_cart);
@@ -30,6 +32,44 @@ class AppSettings extends ChangeNotifier {
     } else {
       await _prefs?.setString(_cart, json);
     }
+  }
+
+  /// Products a guest hearted on this phone; they go to the account at sign-in.
+  Set<String> get guestFavourites => (_prefs?.getStringList(_guestFavourites) ??
+          _guestFavs ??
+          const <String>[])
+      .toSet();
+  List<String>? _guestFavs;
+
+  Future<void> setGuestFavourites(Set<String> ids) async {
+    _guestFavs = ids.toList();
+    ids.isEmpty
+        ? await _prefs?.remove(_guestFavourites)
+        : await _prefs?.setStringList(_guestFavourites, ids.toList());
+    notifyListeners();
+  }
+
+  /// The last searches, newest first (at most 6).
+  List<String> get recentSearches =>
+      _prefs?.getStringList(_searches) ?? _searchList ?? const [];
+  List<String>? _searchList;
+
+  Future<void> rememberSearch(String query) async {
+    final q = query.trim();
+    if (q.isEmpty) return;
+    final list = [
+      q,
+      ...recentSearches.where((s) => s.toLowerCase() != q.toLowerCase())
+    ].take(6).toList();
+    _searchList = list;
+    await _prefs?.setStringList(_searches, list);
+    notifyListeners();
+  }
+
+  Future<void> clearSearches() async {
+    _searchList = const [];
+    await _prefs?.remove(_searches);
+    notifyListeners();
   }
 
   static Future<AppSettings> load() async =>

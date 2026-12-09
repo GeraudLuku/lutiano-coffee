@@ -6,6 +6,8 @@ import java.sql.Timestamp;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 import com.lutiano.api.repository.search.SearchOutbox;
@@ -31,10 +33,12 @@ public class OperationRepository {
   }
 
   /** Opening hours, one row per weekday (1 = Monday to 7 = Sunday). */
+  @Cacheable(cacheNames = "operation-hours")
   public List<Map<String, Object>> hours(String operationId) {
     return db.queryForList("select weekday,opens,closes from operation_hours where operation_id=? order by weekday", operationId);
   }
 
+  @CacheEvict(cacheNames = "operation-hours", key = "#operationId")
   public void replaceHours(String operationId, List<Object[]> rows) {
     db.update("delete from operation_hours where operation_id=?", operationId);
     for (Object[] r : rows) db.update("insert into operation_hours(operation_id,weekday,opens,closes) values(?,?,?,?)", operationId, r[0], Time.valueOf((LocalTime) r[1]), Time.valueOf((LocalTime) r[2]));

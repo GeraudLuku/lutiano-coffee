@@ -30,10 +30,12 @@ class WhatsAppShoppingTest extends ApiIntegrationTest {
   @BeforeEach void openAllDay() {
     savedHours = db.queryForList("SELECT weekday, opens, closes FROM operation_hours WHERE operation_id = ?", OPERATION);
     db.update("DELETE FROM operation_hours WHERE operation_id = ?", OPERATION);
+    evictOperationHours();
   }
 
   @AfterEach void restoreHours() {
     db.update("DELETE FROM operation_hours WHERE operation_id = ?", OPERATION);
+    evictOperationHours();
     for (Map<String, Object> h : savedHours) {
       db.update("INSERT INTO operation_hours (operation_id, weekday, opens, closes) VALUES (?, ?, ?, ?)",
           OPERATION, h.get("weekday"), h.get("opens"), h.get("closes"));

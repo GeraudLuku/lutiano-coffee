@@ -11,7 +11,7 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
 @ConfigurationProperties(prefix = "lutiano")
 public record AppProperties(Jwt jwt, Cors cors, Storage storage, Social social, Sellers sellers, Refunds refunds, Sms sms, Otp otp, Mfa mfa,
                             Search search, Push push, @DefaultValue Orders orders, @DefaultValue Rewards rewards, @DefaultValue Dashboard dashboard,
-                            @DefaultValue Inventory inventory, @DefaultValue Legal legal, WhatsApp whatsapp) {
+                            @DefaultValue Inventory inventory, @DefaultValue Legal legal, WhatsApp whatsapp, @DefaultValue Redis redis) {
 
   /** Signing key (32+ characters) and how long a sign-in lasts. */
   public record Jwt(String secret, int ttlHours) {}
@@ -50,8 +50,18 @@ public record AppProperties(Jwt jwt, Cors cors, Storage storage, Social social, 
 
   public record Mfa(boolean enabled) {}
 
-  /** Elasticsearch search: indexing switch, batch and retry sizes, and the caps on candidates, verified results and query length. */
-  public record Search(boolean indexingEnabled, int batchSize, int retryMaxAttempts, int candidateCap, int verificationCap, int maxQueryLength) {}
+  /**
+   * Elasticsearch search: indexing switch, batch and retry sizes, and the caps on candidates, verified results and query
+   * length. {@code indexPrefix} names the alias ({@code <prefix>-search}), so environments sharing one cluster keep apart.
+   */
+  public record Search(boolean indexingEnabled, int batchSize, int retryMaxAttempts, int candidateCap, int verificationCap, int maxQueryLength,
+                       @DefaultValue("lutiano") String indexPrefix) {
+    /** The alias every read and write goes through, for example {@code lutiano-search}. */
+    public String alias() { return indexPrefix + "-search"; }
+  }
+
+  /** Redis: {@code keyPrefix} is put in front of every key the app writes, so environments sharing one Redis never collide. */
+  public record Redis(@DefaultValue("lutiano") String keyPrefix) {}
 
   /** Firebase service-account file for push notifications; without the file, push is off. */
   public record Push(@DefaultValue("") String credentials) {}

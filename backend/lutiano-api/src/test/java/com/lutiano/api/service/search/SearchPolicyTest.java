@@ -10,7 +10,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
-import org.testcontainers.containers.MariaDBContainer;
+import org.testcontainers.containers.MySQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import com.lutiano.api.repository.search.SearchRepository;
@@ -18,10 +18,11 @@ import com.lutiano.api.utils.Candidates;
 import com.lutiano.api.models.request.PageRequest;
 import com.lutiano.api.utils.SqlFilter;
 
-/** Security gate: what each caller may see, checked against a real MariaDB with the real migrations. */
+/** Security gate: what each caller may see, checked against a real MySQL with the real migrations. */
 @Testcontainers
 class SearchPolicyTest {
-  @Container static MariaDBContainer<?> maria = new MariaDBContainer<>("mariadb:11.4");
+  @Container static MySQLContainer<?> maria = new MySQLContainer<>("mysql:8.4")
+      .withCommand("--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci");
   static JdbcTemplate db;
   static SearchPolicies policies;
   static final String LOC_A = "a0000000-0000-4000-8000-000000000001", LOC_B = "a0000000-0000-4000-8000-000000000002",

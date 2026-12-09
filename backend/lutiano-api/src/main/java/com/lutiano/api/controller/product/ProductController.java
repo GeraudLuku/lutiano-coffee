@@ -15,7 +15,7 @@ import com.lutiano.api.service.product.CategoryService;
 import com.lutiano.api.service.product.ProductImportService;
 import com.lutiano.api.service.product.ProductInsights;
 import com.lutiano.api.service.product.ProductService;
-import com.lutiano.api.models.request.product.AddonSelectionRequest;
+import com.lutiano.api.models.request.product.AddonGroupSelectionRequest;
 import com.lutiano.api.models.request.product.ProductRequest;
 import com.lutiano.api.models.request.product.VariantRequest;
 import org.springframework.http.ResponseEntity;
@@ -87,9 +87,9 @@ public class ProductController {
     return Responses.ok(service.updateVariant(current.require(a, ADMIN), id, variantId, body));
   }
 
-  @PutMapping("/{id}/addons")
-  public ResponseEntity<GenericApiResponse<Map<String, Object>>> setAddons(@PathVariable String id, @RequestBody AddonSelectionRequest body, Authentication a) {
-    return Responses.ok(service.setAddons(current.require(a, ADMIN), id, body.addonIds()));
+  @PutMapping("/{id}/addon-groups")
+  public ResponseEntity<GenericApiResponse<Map<String, Object>>> setAddonGroups(@PathVariable String id, @RequestBody AddonGroupSelectionRequest body, Authentication a) {
+    return Responses.ok(service.setAddonGroups(current.require(a, ADMIN), id, body.groupIds()));
   }
 
   @PostMapping("/{id}/deactivate")

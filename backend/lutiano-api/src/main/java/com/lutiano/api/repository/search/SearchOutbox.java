@@ -7,7 +7,7 @@ import org.springframework.stereotype.Component;
 import com.lutiano.api.definitions.enums.SearchType;
 
 /**
- * The outbox table. Services call {@link #changed} inside the same transaction as their MariaDB write, so a
+ * The outbox table. Services call {@link #changed} inside the same transaction as their MySQL write, so a
  * rolled-back change leaves nothing behind and a committed one is never lost, whether or not Elasticsearch is up.
  * The indexer and the reindexer read and settle rows through the methods below.
  */

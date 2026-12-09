@@ -6,7 +6,7 @@ import java.util.Set;
 
 /**
  * What one type of document a caller may see. {@link #filter} only narrows Elasticsearch candidates (it can lag behind
- * a permission change); {@link #authorize} is the authority: it re-checks the candidates in MariaDB, so a revoked
+ * a permission change); {@link #authorize} is the authority: it re-checks the candidates in MySQL, so a revoked
  * assignment or a deactivated record disappears immediately, before the outbox has caught up.
  */
 public interface SearchPolicy {

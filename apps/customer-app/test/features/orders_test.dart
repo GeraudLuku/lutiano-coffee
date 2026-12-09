@@ -133,10 +133,11 @@ void main() {
       },
     });
     final state = AppState(api: api.client());
-    await tester.pumpWidget(testApp(
-        home: const OrderDetailScreen(orderId: 'o1'), state: state));
+    await tester.pumpWidget(
+        testApp(home: const OrderDetailScreen(orderId: 'o1'), state: state));
     await tester.pumpAndSettle();
-    expect(find.text('4821'), findsNothing, reason: 'the seller has not accepted yet');
+    expect(find.text('4821'), findsNothing,
+        reason: 'the seller has not accepted yet');
     expect(find.textContaining('must accept within'), findsOneWidget);
 
     // the push that says the order was accepted reloads the screen in place

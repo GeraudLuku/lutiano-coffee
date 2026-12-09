@@ -3,10 +3,10 @@ import 'package:lutiano_core/lutiano_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'core/l10n.dart';
-import 'features/auth/welcome_screen.dart';
 import 'features/notifications/notification_target.dart';
 import 'features/notifications/notifications_screen.dart';
 import 'features/orders/order_detail_screen.dart';
+import 'features/onboarding/onboarding_screen.dart';
 import 'features/shell/main_shell.dart';
 import 'state/app_scope.dart';
 import 'state/app_state.dart';
@@ -42,7 +42,9 @@ class _CustomerAppState extends State<CustomerApp> with WidgetsBindingObserver {
     state.loyaltyChanged();
     final context = _navigator.currentContext;
     final navigator = _navigator.currentState;
-    if (m.relatedType != 'customer_order' || context == null || navigator == null) {
+    if (m.relatedType != 'customer_order' ||
+        context == null ||
+        navigator == null) {
       return;
     }
     alertOrder(
@@ -53,9 +55,8 @@ class _CustomerAppState extends State<CustomerApp> with WidgetsBindingObserver {
         onView: _openOrder);
   }
 
-  void _openOrder(String orderId) =>
-      _navigator.currentState?.push(MaterialPageRoute(
-          builder: (_) => OrderDetailScreen(orderId: orderId)));
+  void _openOrder(String orderId) => _navigator.currentState?.push(
+      MaterialPageRoute(builder: (_) => OrderDetailScreen(orderId: orderId)));
 
   /// A tapped push notification opens what it is about (an order, a reward, a reply), or the inbox.
   Future<void> _openNotification(String id) async {
@@ -130,7 +131,8 @@ class _CustomerAppState extends State<CustomerApp> with WidgetsBindingObserver {
             debugShowCheckedModeBanner: false,
             scrollBehavior: const AppScrollBehavior(),
             builder: (context, child) => UpdateGate(
-                child: MediaUrls(toUrl: widget.state.api.mediaUrl, child: child!)),
+                child:
+                    MediaUrls(toUrl: widget.state.api.mediaUrl, child: child!)),
             localizationsDelegates: const [
               AppLocalizations.delegate,
               CoreLocalizations.delegate,
@@ -162,6 +164,6 @@ class _Root extends StatelessWidget {
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
     if (app.signedIn || app.settings.seenWelcome) return const MainShell();
-    return const WelcomeScreen();
+    return const OnboardingScreen();
   }
 }

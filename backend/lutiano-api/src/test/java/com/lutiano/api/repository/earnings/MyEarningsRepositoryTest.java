@@ -13,14 +13,15 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
-import org.testcontainers.containers.MariaDBContainer;
+import org.testcontainers.containers.MySQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 /** A seller's earnings reads cover their own sales only, split commission by source, and group payouts by what the seller cares about. */
 @Testcontainers
 class MyEarningsRepositoryTest {
-  @Container static MariaDBContainer<?> maria = new MariaDBContainer<>("mariadb:11.4");
+  @Container static MySQLContainer<?> maria = new MySQLContainer<>("mysql:8.4")
+      .withCommand("--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci");
   static MyEarningsRepository repo;
   static JdbcTemplate db;
   static final LocalDate DAY = LocalDate.of(2026, 3, 10);

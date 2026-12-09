@@ -1,5 +1,6 @@
 package com.lutiano.api.service.product;
 
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.http.HttpStatus;
 import com.lutiano.api.exception.ApiException;
 import java.util.LinkedHashMap;
@@ -100,12 +101,13 @@ public class ProductService {
     p.put("stock", products.stockByOperation(id));
     p.put("variants", PARENT.equals(p.get("kind")) ? products.findVariants(id) : List.of());
     String addonOwner = VARIANT.equals(p.get("kind")) ? (String) p.get("parent_id") : id;
-    p.put("addon_ids", products.addonIds(addonOwner));
+    p.put("addon_group_ids", products.addonGroupIds(addonOwner));
     p.put("addons", addons.forProduct(addonOwner));
     return p;
   }
 
   @Transactional
+  @CacheEvict(cacheNames = "catalogue", allEntries = true)
   public Map<String, Object> create(Actor actor, ProductRequest in) {
     Clean c = clean(in);
     String id = UUID.randomUUID().toString();
@@ -117,6 +119,7 @@ public class ProductService {
   }
 
   @Transactional
+  @CacheEvict(cacheNames = "catalogue", allEntries = true)
   public Map<String, Object> update(Actor actor, String id, ProductRequest in) {
     Map<String, Object> before = get(id);
     if (VARIANT.equals(before.get("kind"))) throw new ApiException(HttpStatus.BAD_REQUEST, "Edit variants from their parent product.", "msg.edit_variants_from_their_parent_product");
@@ -140,6 +143,7 @@ public class ProductService {
   }
 
   @Transactional
+  @CacheEvict(cacheNames = "catalogue", allEntries = true)
   public Map<String, Object> addVariant(Actor actor, String parentId, VariantRequest in) {
     Map<String, Object> parent = requireParent(parentId);
     CleanVariant v = cleanVariant(in);
@@ -153,6 +157,7 @@ public class ProductService {
   }
 
   @Transactional
+  @CacheEvict(cacheNames = "catalogue", allEntries = true)
   public Map<String, Object> updateVariant(Actor actor, String parentId, String variantId, VariantRequest in) {
     Map<String, Object> parent = requireParent(parentId);
     Map<String, Object> before = get(variantId);
@@ -167,24 +172,27 @@ public class ProductService {
     return get(variantId);
   }
 
+  @CacheEvict(cacheNames = "catalogue", allEntries = true)
   public void setActive(Actor actor, String id, boolean active) {
     if (products.setActive(id, active) != 1) throw new ApiException(HttpStatus.NOT_FOUND, "Product not found.", "msg.product_not_found");
     stockAlerts.recheck(id);
     audit.log(actor, active ? "PRODUCT_ACTIVATED" : "PRODUCT_DEACTIVATED", "product", id);
   }
 
-  /** Which add-ons can be ordered with this product (set on simple products and on parents for all variants). */
+  /** Which add-on groups a product offers (set on simple products and on parents for all variants). */
   @Transactional
-  public Map<String, Object> setAddons(Actor actor, String id, List<String> addonIds) {
+  @CacheEvict(cacheNames = "catalogue", allEntries = true)
+  public Map<String, Object> setAddonGroups(Actor actor, String id, List<String> groupIds) {
     Map<String, Object> p = get(id);
     if (VARIANT.equals(p.get("kind"))) throw new ApiException(HttpStatus.BAD_REQUEST, "Set add-ons on the parent product; its variants share them.", "msg.set_add_ons_on_the_parent_product");
-    Set<String> ids = new LinkedHashSet<>(addonIds == null ? List.of() : addonIds);
-    for (String a : ids) addons.get(Validate.id(a, "Add-on"));
-    products.replaceAddons(id, ids);
-    audit.log(actor, "PRODUCT_ADDONS_UPDATED", "product", id, ids.size() + " add-ons allowed");
+    Set<String> ids = new LinkedHashSet<>(groupIds == null ? List.of() : groupIds);
+    for (String g : ids) addons.group(Validate.id(g, "Add-on group"));
+    products.replaceAddonGroups(id, ids);
+    audit.log(actor, "PRODUCT_ADDON_GROUPS_UPDATED", "product", id, ids.size() + " add-on groups offered");
     return detail(id);
   }
 
+  @CacheEvict(cacheNames = "catalogue", allEntries = true)
   public String uploadImage(Actor actor, String id, MultipartFile file) throws Exception {
     get(id);
     String url = images.save(ImageStorage.PRODUCTS, id, file);

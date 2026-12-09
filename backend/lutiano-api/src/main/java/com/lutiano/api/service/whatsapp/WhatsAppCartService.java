@@ -108,7 +108,7 @@ public class WhatsAppCartService {
         issue = ISSUE_UNAVAILABLE;
       } else {
         try {
-          List<PricedAddon> priced = addons.priceFor(productId, (String) sellable.get().get("parent_id"), ids);
+          List<PricedAddon> priced = addons.priceFor(productId, (String) sellable.get().get("parent_id"), ids, AddonService.Policy.CUSTOMER_ORDER);
           unitNow = Rows.asLong(sellable.get().get("price_xaf")) + priced.stream().mapToLong(PricedAddon::priceXaf).sum();
           priced.forEach(a -> addonNames.add(a.name()));
         } catch (ApiException e) {
@@ -142,7 +142,7 @@ public class WhatsAppCartService {
     if (operationId == null) throw new ApiException(HttpStatus.CONFLICT, "Choose a sales point first.", "msg.choose_a_sales_point_first");
     Map<String, Object> sellable = products.findSellable(productId).orElseThrow(() ->
         new ApiException(HttpStatus.CONFLICT, "This product is no longer available.", "msg.this_product_is_no_longer_available"));
-    List<PricedAddon> priced = addons.priceFor(productId, (String) sellable.get("parent_id"), addonIds);
+    List<PricedAddon> priced = addons.priceFor(productId, (String) sellable.get("parent_id"), addonIds, AddonService.Policy.CUSTOMER_ORDER);
     List<String> sorted = new ArrayList<>(new TreeSet<>(addonIds));
     String lineKey = productId + "|" + String.join(",", sorted);
     int inCart = carts.lines(cartId).stream().filter(r -> productId.equals(r.get("product_id"))).mapToInt(r -> Rows.asInt(r.get("quantity"))).sum();

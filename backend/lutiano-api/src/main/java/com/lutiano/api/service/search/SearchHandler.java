@@ -3,7 +3,7 @@ package com.lutiano.api.service.search;
 import java.util.List;
 import java.util.Optional;
 
-/** Turns one kind of MariaDB record into its search document. Always reads current state, never the event's contents. */
+/** Turns one kind of MySQL record into its search document. Always reads current state, never the event's contents. */
 public interface SearchHandler {
   String type();
 

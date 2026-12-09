@@ -57,6 +57,7 @@ class SalesPointMap extends StatelessWidget {
       coveredFraction: coveredFraction,
       snap: snap,
       locateTooltip: l.myLocation,
+      userAgent: 'com.lutiano.lutiano_customer',
       onSelect: (pin) => onSelect(pin.data),
       pinBuilder: (context, pin, state) => _Pin(pin: pin, state: state),
       calloutBuilder: (context, pin) =>
@@ -99,8 +100,12 @@ class _Pin extends StatelessWidget {
           boxShadow: [
             // the selection glows in the accent colour, as in the design
             if (selected)
-              BoxShadow(color: t.accent.withValues(alpha: 0.45), blurRadius: 18, spreadRadius: 6),
-            const BoxShadow(color: Color(0x33000000), blurRadius: 6, offset: Offset(0, 2)),
+              BoxShadow(
+                  color: t.accent.withValues(alpha: 0.45),
+                  blurRadius: 18,
+                  spreadRadius: 6),
+            const BoxShadow(
+                color: Color(0x33000000), blurRadius: 6, offset: Offset(0, 2)),
           ],
         ),
         child: Icon(Icons.local_cafe, size: selected ? 22 : 18, color: icon),
@@ -143,7 +148,9 @@ class _Callout extends StatelessWidget {
                 Text.rich(
                   TextSpan(children: [
                     if (distance != null)
-                      TextSpan(text: '$distance · ', style: TextStyle(color: t.muted)),
+                      TextSpan(
+                          text: '$distance · ',
+                          style: TextStyle(color: t.muted)),
                     TextSpan(
                         text: status,
                         style: TextStyle(

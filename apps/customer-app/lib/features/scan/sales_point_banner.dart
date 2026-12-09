@@ -14,15 +14,18 @@ class SalesPointBanner extends StatelessWidget {
     final l = context.l10n;
     final point = AppScope.of(context).salesPoint;
     return AppCard(
-      color: point == null ? context.tokens.accentSoft : context.tokens.successSoft,
-      semanticLabel: point == null
-          ? l.chooseSalesPointHint
-          : l.orderingFrom(point.name),
+      color: point == null
+          ? context.tokens.accentSoft
+          : context.tokens.successSoft,
+      semanticLabel:
+          point == null ? l.chooseSalesPointHint : l.orderingFrom(point.name),
       onTap: () => Navigator.of(context)
           .push(MaterialPageRoute(builder: (_) => SalesPointsScreen())),
       child: Row(children: [
         Icon(point == null ? Icons.storefront_outlined : Icons.check_circle,
-            color: point == null ? context.tokens.warning : context.tokens.success),
+            color: point == null
+                ? context.tokens.warning
+                : context.tokens.success),
         const SizedBox(width: 10),
         Expanded(
             child: Text(

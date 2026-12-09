@@ -26,6 +26,10 @@ void main() {
     await tester.pumpWidget(testApp(home: const LoginScreen(), state: state));
     await tester.pumpAndSettle();
 
+    // the code is the default way in; the password is one tap away
+    expect(find.text('Send me a code'), findsOneWidget);
+    await tester.tap(find.text('Use my password instead'));
+    await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextFormField).at(0), '677 11 22 33');
     await tester.enterText(find.byType(TextFormField).at(1), 'Customer1234!');
     await tester.tap(find.text('Log In'));
@@ -47,8 +51,7 @@ void main() {
         testApp(home: const LoginScreen(), state: AppState(api: api.client())));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextFormField).at(0), '12345');
-    await tester.enterText(find.byType(TextFormField).at(1), 'x');
-    await tester.tap(find.text('Log In'));
+    await tester.tap(find.text('Send me a code'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Cameroonian mobile number'), findsOneWidget);
     expect(api.calls.where((c) => c.startsWith('POST')), isEmpty);

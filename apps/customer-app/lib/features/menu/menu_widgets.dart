@@ -90,7 +90,7 @@ class MenuRow extends StatelessWidget {
               tooltip: fav ? l.removeFromFavourites : l.addToFavourites,
               icon: Icon(fav ? Icons.favorite : Icons.favorite_border,
                   color: fav ? context.tokens.danger : context.tokens.muted),
-              onPressed: () => toggleFavouriteOrSignIn(context, app, item.id),
+              onPressed: () => toggleHeart(context, app, item.id),
             ),
           ]),
         ),

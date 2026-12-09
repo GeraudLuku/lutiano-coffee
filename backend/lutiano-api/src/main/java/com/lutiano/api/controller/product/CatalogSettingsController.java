@@ -10,6 +10,7 @@ import org.springframework.web.multipart.MultipartFile;
 import com.lutiano.api.service.product.AddonService;
 import com.lutiano.api.service.product.CategoryService;
 import com.lutiano.api.models.request.product.AddonRequest;
+import com.lutiano.api.models.request.product.AddonGroupRequest;
 import com.lutiano.api.models.request.product.CategoryRequest;
 import org.springframework.http.ResponseEntity;
 import com.lutiano.api.models.response.product.AddonResponse;
@@ -57,6 +58,23 @@ public class CatalogSettingsController {
   }
 
   /** Staff get every add-on; sellers get active add-ons with the product ids each applies to. */
+  /** Add-on groups with their rules, add-ons and products (staff only). */
+  @GetMapping("/addon-groups")
+  public ResponseEntity<GenericApiResponse<PageResponse<Map>>> addonGroups(PageRequest paging, Authentication a) {
+    current.require(a, ADMIN);
+    return Responses.page(addons.groups(paging), Map.class);
+  }
+
+  @PostMapping("/addon-groups")
+  public ResponseEntity<GenericApiResponse<Map<String, Object>>> createAddonGroup(@RequestBody AddonGroupRequest body, Authentication a) {
+    return Responses.created(addons.createGroup(current.require(a, ADMIN), body));
+  }
+
+  @PutMapping("/addon-groups/{id}")
+  public ResponseEntity<GenericApiResponse<Map<String, Object>>> updateAddonGroup(@PathVariable String id, @RequestBody AddonGroupRequest body, Authentication a) {
+    return Responses.ok(addons.updateGroup(current.require(a, ADMIN), id, body));
+  }
+
   @GetMapping("/addons")
   public ResponseEntity<GenericApiResponse<PageResponse<AddonResponse>>> addons(PageRequest paging, Authentication a) {
     return Responses.page(current.get(a).isSeller() ? addons.forSellers(paging) : addons.list(paging), AddonResponse.class);

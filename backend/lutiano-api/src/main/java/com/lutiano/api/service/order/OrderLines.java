@@ -59,7 +59,7 @@ public class OrderLines {
     long total = 0;
     for (Merged m : merged) {
       Map<String, Object> p = products.findSellable(m.productId()).orElseThrow(() -> new ApiException(HttpStatus.CONFLICT, "A product in your order is no longer available.", "msg.a_product_in_your_order_is_no"));
-      List<PricedAddon> a = addons.priceFor(m.productId(), (String) p.get("parent_id"), m.addonIds());
+      List<PricedAddon> a = addons.priceFor(m.productId(), (String) p.get("parent_id"), m.addonIds(), AddonService.Policy.CUSTOMER_ORDER);
       long unit = Rows.asLong(p.get("price_xaf")), addonUnit = a.stream().mapToLong(PricedAddon::priceXaf).sum();
       total = Math.addExact(total, Math.multiplyExact(Math.addExact(unit, addonUnit), m.quantity()));
       priced.add(new Line(m.productId(), (String) p.get("name"), unit, a, m.quantity()));
@@ -88,7 +88,7 @@ public class OrderLines {
       List<PricedAddon> current = List.of();
       if (ok) {
         try {
-          current = addons.priceFor((String) l.get("product_id"), (String) p.get().get("parent_id"), addonIds);
+          current = addons.priceFor((String) l.get("product_id"), (String) p.get().get("parent_id"), addonIds, AddonService.Policy.CUSTOMER_ORDER);
           unit = Rows.asLong(p.get().get("price_xaf")) + current.stream().mapToLong(PricedAddon::priceXaf).sum();
         } catch (RuntimeException e) { log.warn("Could not price line {} of an order: {}", l.get("product_id"), e.toString()); ok = false; }
       }
@@ -111,7 +111,7 @@ public class OrderLines {
       List<String> addonIds = addonRows.stream().map(a -> (String) a.get("addon_id")).toList();
       lines.add(new LineItemRequest(productId, Rows.asInt(l.get("quantity")), addonIds));
       List<PricedAddon> pricedAddons = addonRows.stream()
-          .map(a -> new PricedAddon((String) a.get("addon_id"), (String) a.get("addon_name"), Rows.asLong(a.get("unit_price_xaf")))).toList();
+          .map(a -> new PricedAddon((String) a.get("addon_id"), (String) a.get("addon_name"), Rows.asLong(a.get("unit_price_xaf")), null)).toList();
       agreed.putIfAbsent(SaleService.lineKey(productId, addonIds), new SaleService.AgreedLine(productId, addonIds, Rows.asLong(l.get("unit_price_xaf")), pricedAddons));
     }
     return new SaleLines(lines, agreed);

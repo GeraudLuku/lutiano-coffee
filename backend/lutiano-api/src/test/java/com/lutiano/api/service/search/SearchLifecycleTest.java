@@ -13,7 +13,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
-import org.testcontainers.containers.MariaDBContainer;
+import org.testcontainers.containers.MySQLContainer;
 import org.testcontainers.elasticsearch.ElasticsearchContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -25,15 +25,18 @@ import com.lutiano.api.repository.search.SearchOutbox;
 import com.lutiano.api.repository.search.SearchRepository;
 import com.lutiano.api.definitions.enums.SearchType;
 
-/** The index lifecycle against real MariaDB and Elasticsearch (same version as docker-compose): create, change, deactivate, delete, outage, reindex. */
+/** The index lifecycle against real MySQL and Elasticsearch (same version as docker-compose): create, change, deactivate, delete, outage, reindex. */
 @Testcontainers
 class SearchLifecycleTest {
-  @Container static MariaDBContainer<?> maria = new MariaDBContainer<>("mariadb:11.4");
+  /** The alias the default {@code lutiano.search.index-prefix} produces. */
+  private static final String ALIAS = "lutiano-search";
+  @Container static MySQLContainer<?> maria = new MySQLContainer<>("mysql:8.4")
+      .withCommand("--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci");
   @Container static ElasticsearchContainer elastic = new ElasticsearchContainer("docker.elastic.co/elasticsearch/elasticsearch:8.15.5")
       .withEnv("xpack.security.enabled", "false").withEnv("ES_JAVA_OPTS", "-Xms512m -Xmx512m");
 
   /** indexing on, batches of 50, 3 attempts, 5,000 candidates, 500 verified results, 100-character queries */
-  static final AppProperties.Search SEARCH = new AppProperties.Search(true, 50, 3, 5000, 500, 100);
+  static final AppProperties.Search SEARCH = new AppProperties.Search(true, 50, 3, 5000, 500, 100, "lutiano");
 
   static JdbcTemplate db;
   static ElasticsearchClient es;
@@ -55,22 +58,23 @@ class SearchLifecycleTest {
   }
 
   @BeforeAll static void setUp() throws Exception {
-    Flyway.configure().dataSource(maria.getJdbcUrl(), maria.getUsername(), maria.getPassword()).load().migrate();
+    Flyway.configure().dataSource(maria.getJdbcUrl(), maria.getUsername(), maria.getPassword())
+        .locations("classpath:db/migration", "classpath:db/seed").load().migrate();
     db = new JdbcTemplate(new DriverManagerDataSource(maria.getJdbcUrl(), maria.getUsername(), maria.getPassword()));
     es = client(elastic.getHost(), elastic.getMappedPort(9200));
-    index = new SearchIndex(es);
+    index = new SearchIndex(es, SEARCH);
     index.ensureAlias();
     outbox = new SearchOutbox(db);
     indexer = indexer(es);
   }
 
   long count(String type) throws Exception {
-    es.indices().refresh(r -> r.index(SearchIndex.ALIAS));
-    return es.count(c -> c.index(SearchIndex.ALIAS).query(q -> q.term(t -> t.field("type").value(type)))).count();
+    es.indices().refresh(r -> r.index(ALIAS));
+    return es.count(c -> c.index(ALIAS).query(q -> q.term(t -> t.field("type").value(type)))).count();
   }
 
   String status(String id) throws Exception {
-    var r = es.get(g -> g.index(SearchIndex.ALIAS).id("OPERATION:" + id), SearchDocument.class);
+    var r = es.get(g -> g.index(ALIAS).id("OPERATION:" + id), SearchDocument.class);
     return r.found() ? r.source().perm().status() : null;
   }
 
@@ -102,7 +106,7 @@ class SearchLifecycleTest {
     db.update("update operation set name='Changed' where id=?", id);
     db.update("insert into search_outbox (id,type,source_id) values (800000,'OPERATION',?)", id);
     indexer.runBatch();
-    var doc = es.get(g -> g.index(SearchIndex.ALIAS).id("OPERATION:" + id), SearchDocument.class).source();
+    var doc = es.get(g -> g.index(ALIAS).id("OPERATION:" + id), SearchDocument.class).source();
     assertEquals("Newer", doc.title());
   }
 
@@ -133,7 +137,7 @@ class SearchLifecycleTest {
     db.update("insert into seller_operation values ('sx', ?)", mine);
     outbox.changed(SearchType.OPERATION, mine); outbox.changed(SearchType.OPERATION, other);
     indexer.runBatch();
-    es.indices().refresh(r -> r.index(SearchIndex.ALIAS));
+    es.indices().refresh(r -> r.index(ALIAS));
     SearchRepository repo = new SearchRepository(db);
     SearchService svc = new SearchService(es, new SearchPolicies(repo), new ContactLookup(repo, null), SEARCH);
     SearchPrincipal admin = SearchPrincipal.staff(new com.lutiano.api.security.Actor("a", "a@x", "a", "ADMIN"), List.of());
@@ -156,8 +160,8 @@ class SearchLifecycleTest {
     db.update("insert into notification_delivery (id,event_key,recipient_name,language,body,status) values ('d1','OTP_SIGN_IN','Ann','fr','votre code','LOGGED'),('d2','PAYOUT_PAID','Ann','fr','Votre paiement est effectué','LOGGED')");
     outbox.changed(SearchType.DELIVERY, "d1"); outbox.changed(SearchType.DELIVERY, "d2");
     indexer.runBatch();
-    assertNull(es.get(g -> g.index(SearchIndex.ALIAS).id("DELIVERY:d1"), SearchDocument.class).source());
-    assertNotNull(es.get(g -> g.index(SearchIndex.ALIAS).id("DELIVERY:d2"), SearchDocument.class).source());
+    assertNull(es.get(g -> g.index(ALIAS).id("DELIVERY:d1"), SearchDocument.class).source());
+    assertNotNull(es.get(g -> g.index(ALIAS).id("DELIVERY:d2"), SearchDocument.class).source());
     assertEquals(0, db.queryForObject("select count(*) from search_outbox where status='FAILED'", Integer.class));
   }
 
@@ -169,7 +173,7 @@ class SearchLifecycleTest {
     indexer.runBatch();
     for (int i = 0; i < 30; i++) db.update("insert into operation (id,name,code,active,qr_token) values (?,?,?,true,uuid())",
         "b1000000-0000-4000-8000-0000000000" + String.format("%02d", i), "Filler " + i, "F-" + i);   // make the backfill take a moment
-    Thread reindex = new Thread(() -> { try { new SearchReindexer(outbox, es, index, indexer, new AppProperties.Search(true, 5, 3, 5000, 500, 100)).run(); } catch (Exception e) { throw new RuntimeException(e); } });
+    Thread reindex = new Thread(() -> { try { new SearchReindexer(outbox, es, index, indexer, new AppProperties.Search(true, 5, 3, 5000, 500, 100, "lutiano")).run(); } catch (Exception e) { throw new RuntimeException(e); } });
     reindex.start();
     String last = null;
     for (int i = 1; i <= 15; i++) {
@@ -180,7 +184,7 @@ class SearchLifecycleTest {
     }
     reindex.join(60_000);
     indexer.runBatch();   // anything queued after the switch goes to the live alias
-    es.indices().refresh(r -> r.index(SearchIndex.ALIAS));
-    assertEquals(last, es.get(g -> g.index(SearchIndex.ALIAS).id("OPERATION:" + id), SearchDocument.class).source().title());
+    es.indices().refresh(r -> r.index(ALIAS));
+    assertEquals(last, es.get(g -> g.index(ALIAS).id("OPERATION:" + id), SearchDocument.class).source().title());
   }
 }

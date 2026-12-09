@@ -90,7 +90,7 @@ CREATE TABLE earning_adjustment (
   INDEX idx_earning_adjustment_seller (seller_id, created_at),
   INDEX idx_earning_adjustment_created (created_at)
 );
-CREATE SEQUENCE earning_adjustment_seq START WITH 1 INCREMENT BY 1 NOCACHE;
+INSERT INTO reference_counter (name, value) VALUES ('earning_adjustment_seq', 0);
 
 -- A seller's frozen statement for a finalised period. payable_xaf = max(total, 0); a negative total is carried into
 -- the next period as a RECOVERY adjustment.

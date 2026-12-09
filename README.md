@@ -49,7 +49,7 @@ lutiano-coffee/
 │   ├── api-contracts/      openapi.yaml
 │   └── lutiano_core/       Dart code shared by both Flutter apps
 ├── infrastructure/
-│   ├── docker-compose.yml  Local MariaDB, Redis, storage, Elasticsearch, Kibana
+│   ├── docker-compose.yml  Local MySQL, Redis, storage, Elasticsearch, Kibana
 │   ├── dev/                Test-data seeding and API contract checks
 │   ├── terraform/          Oracle Cloud network, servers, load balancer, bastion
 │   ├── ansible/            Server setup and the k3s cluster

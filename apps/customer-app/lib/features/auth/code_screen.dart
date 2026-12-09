@@ -15,12 +15,16 @@ class CodeScreen extends StatefulWidget {
       required this.phoneHint,
       required this.onVerify,
       this.onResend,
+      this.onVerified,
       this.verifyLabel});
 
   /// Where the code went (masked or the full number), shown in the text.
   final String phoneHint;
   final Future<AuthStep> Function(String code) onVerify;
   final Future<void> Function()? onResend;
+
+  /// Called once the code is accepted (for example to record a new registration).
+  final VoidCallback? onVerified;
   final String? verifyLabel;
 
   @override
@@ -59,7 +63,10 @@ class _CodeScreenState extends State<CodeScreen> with SubmitState<CodeScreen> {
     AuthStep? step;
     final ok =
         await submit(() async => step = await widget.onVerify(_code.text));
-    if (ok && step != null && mounted) await continueAuth(context, step!);
+    if (!ok || step == null || !mounted) return;
+    Analytics.log('phone_verified');
+    widget.onVerified?.call();
+    await continueAuth(context, step!);
   }
 
   Future<void> _resend() async {

@@ -5,6 +5,9 @@ import java.time.LocalTime;
 import java.time.ZonedDateTime;
 import java.util.Objects;
 import java.util.ArrayList;
+import java.util.Set;
+import java.util.stream.Collectors;
+import com.lutiano.api.repository.product.CatalogRepository;
 import com.lutiano.api.utils.Candidates;
 import com.lutiano.api.models.response.PageResponse;
 import com.lutiano.api.models.request.PageRequest;
@@ -79,14 +82,50 @@ public class PublicCatalogueRepository {
     return out;
   }
 
-  /** The active add-ons offered with each given product, by product id. */
-  public Map<String, List<Map<String, Object>>> addons(List<String> productIds) {
-    Map<String, List<Map<String, Object>>> out = new HashMap<>();
+  /**
+   * What one product offers: its active add-on groups (with their rules and active add-ons), and those add-ons once more as a
+   * flat list in their own order, which app versions from before groups read.
+   */
+  public record AddonOffer(List<Map<String, Object>> groups, List<Map<String, Object>> flat) {}
+
+  /**
+   * The active add-on groups linked to each given product, by product id. A group with no active add-ons is left out. One query
+   * fetches the add-ons in their own order; each product's groups and flat list are cut from it.
+   */
+  public Map<String, AddonOffer> addonGroups(List<String> productIds) {
+    Map<String, AddonOffer> out = new HashMap<>();
     if (productIds.isEmpty()) return out;
     String in = String.join(",", productIds.stream().map(i -> "?").toList());
-    for (Map<String, Object> a : db.queryForList("select pa.product_id,a.id,a.name,a.price_xaf,a.image_url from product_addon pa join addon a on a.id=pa.addon_id where a.active=true and pa.product_id in (" + in + ") order by a.sort_order, a.name, a.id", productIds.toArray()))
-      out.computeIfAbsent((String) a.get("product_id"), k -> new ArrayList<>()).add(a);
+    List<Map<String, Object>> links = db.queryForList("select pg.product_id, g.id, g.name, g.description, g.min_select, g.max_select, " + CatalogRepository.FREE_DEFAULT +
+        " from product_addon_group pg join addon_group g on g.id=pg.group_id" +
+        " where g.active=true and pg.product_id in (" + in + ") and exists (select 1 from addon a where a.group_id=g.id and a.active=true)" +
+        " order by g.sort_order, g.name, g.id", productIds.toArray());
+    if (links.isEmpty()) return out;
+    List<Object> groupIds = links.stream().map(l -> l.get("id")).distinct().toList();
+    String groups = String.join(",", groupIds.stream().map(g -> "?").toList());
+    List<Map<String, Object>> addons = db.queryForList("select group_id, id, name, description, image_url, price_xaf from addon where active=true and group_id in (" + groups + ")" +
+        " order by sort_order, name, id", groupIds.toArray());
+    Map<Object, List<Map<String, Object>>> addonsByGroup = new HashMap<>();
+    for (Map<String, Object> a : addons) addonsByGroup.computeIfAbsent(a.get("group_id"), k -> new ArrayList<>()).add(withoutGroup(a));
+    Map<String, List<Map<String, Object>>> groupsByProduct = new HashMap<>();
+    for (Map<String, Object> l : links) {
+      Map<String, Object> group = new HashMap<>(l);
+      String productId = (String) group.remove("product_id");
+      group.put("addons", addonsByGroup.getOrDefault(l.get("id"), List.of()));
+      groupsByProduct.computeIfAbsent(productId, k -> new ArrayList<>()).add(group);
+    }
+    for (Map.Entry<String, List<Map<String, Object>>> e : groupsByProduct.entrySet()) {
+      Set<Object> mine = e.getValue().stream().map(g -> g.get("id")).collect(Collectors.toSet());
+      List<Map<String, Object>> flat = addons.stream().filter(a -> mine.contains(a.get("group_id"))).map(PublicCatalogueRepository::withoutGroup).toList();
+      out.put(e.getKey(), new AddonOffer(e.getValue(), flat));
+    }
     return out;
+  }
+
+  private static Map<String, Object> withoutGroup(Map<String, Object> addon) {
+    Map<String, Object> copy = new HashMap<>(addon);
+    copy.remove("group_id");
+    return copy;
   }
 
   // ----- sales locations -----
@@ -122,7 +161,7 @@ public class PublicCatalogueRepository {
     args.addAll(productIds);
     for (Map<String, Object> r : db.queryForList("select p.id, exists (select 1 from product s left join inventory_balance b on b.product_id=s.id and b.operation_id=?" +
         " where s.active=true and (s.id=p.id or s.parent_id=p.id) and s.kind<>'PARENT' and (s.track_stock=false or coalesce(b.quantity,0)>0)) available from product p where p.id in (" + in + ")", args.toArray()))
-      out.put((String) r.get("id"), Boolean.TRUE.equals(r.get("available")) || Integer.valueOf(1).equals(r.get("available")));
+      out.put((String) r.get("id"), Boolean.TRUE.equals(r.get("available")) || r.get("available") instanceof Number n && n.intValue() == 1);
     return out;
   }
 }

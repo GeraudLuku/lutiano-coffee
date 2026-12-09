@@ -92,12 +92,15 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             itemBuilder: (context, n, _, __) => Padding(
               padding: EdgeInsets.only(bottom: 10),
               child: AppCard(
-                color: n.isRead ? context.tokens.surface : context.tokens.accentSoft,
+                color: n.isRead
+                    ? context.tokens.surface
+                    : context.tokens.accentSoft,
                 onTap: () => _open(n),
                 child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(categoryIcon(n.category), color: context.tokens.warning),
+                      Icon(categoryIcon(n.category),
+                          color: context.tokens.warning),
                       const SizedBox(width: 12),
                       Expanded(
                           child: Column(
@@ -120,7 +123,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                         Padding(
                             padding: EdgeInsets.only(left: 8, top: 4),
                             child: CircleAvatar(
-                                radius: 5, backgroundColor: context.tokens.danger)),
+                                radius: 5,
+                                backgroundColor: context.tokens.danger)),
                     ]),
               ),
             ),

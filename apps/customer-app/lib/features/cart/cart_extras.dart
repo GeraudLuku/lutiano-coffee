@@ -19,8 +19,10 @@ class PointsHint extends StatefulWidget {
 class _PointsHintState extends State<PointsHint> {
   late Future<int> _points = _estimate();
 
-  Future<int> _estimate() =>
-      AppScope.read(context).loyalty.estimate(widget.amountXaf).catchError((_) => 0);
+  Future<int> _estimate() => AppScope.read(context)
+      .loyalty
+      .estimate(widget.amountXaf)
+      .catchError((_) => 0);
 
   @override
   void didUpdateWidget(PointsHint old) {
@@ -37,7 +39,7 @@ class _PointsHintState extends State<PointsHint> {
           : const SizedBox.shrink());
 }
 
-/// The products that sell best at the sales point being ordered from, a row to add from.
+/// The products that sell best at the sales point being ordered from, a row to add from; nothing (not even the heading) when there are none.
 class PopularHere extends StatefulWidget {
   const PopularHere({super.key, required this.salesPointId});
   final String salesPointId;
@@ -65,23 +67,29 @@ class _PopularHereState extends State<PopularHere> {
       builder: (context, s) {
         final items = s.data ?? const <MenuItem>[];
         if (items.isEmpty) return const SizedBox.shrink();
-        return SizedBox(
-          height: 190,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            itemCount: items.length,
-            separatorBuilder: (_, __) => const SizedBox(width: 12),
-            itemBuilder: (context, i) {
-              final item = items[i];
-              return SizedBox(
-                  width: 150,
-                  child: MenuCard(
-                      item: item,
-                      onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute(
-                              builder: (_) => ProductScreen(item: item)))));
-            },
-          ),
-        );
+        return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SectionLabel(context.l10n.popularHere),
+              SizedBox(
+                height: 190,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: items.length,
+                  separatorBuilder: (_, __) => const SizedBox(width: 12),
+                  itemBuilder: (context, i) {
+                    final item = items[i];
+                    return SizedBox(
+                        width: 150,
+                        child: MenuCard(
+                            item: item,
+                            onTap: () => Navigator.of(context).push(
+                                MaterialPageRoute(
+                                    builder: (_) =>
+                                        ProductScreen(item: item)))));
+                  },
+                ),
+              ),
+            ]);
       });
 }

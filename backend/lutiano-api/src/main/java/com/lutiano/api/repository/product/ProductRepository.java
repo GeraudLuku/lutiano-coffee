@@ -155,14 +155,19 @@ public class ProductRepository {
         .and("? in (p.id,p.parent_id)", id).page(db, "order by h.changed_at desc, h.id desc", req);
   }
 
-  // ----- allowed add-ons (on SIMPLE or PARENT products) -----
+  // ----- allowed add-on groups (on SIMPLE or PARENT products) -----
 
-  public List<String> addonIds(String productId) {
-    return db.queryForList("select addon_id from product_addon where product_id=?", String.class, productId);
+  public List<String> addonGroupIds(String productId) {
+    return db.queryForList("select group_id from product_addon_group where product_id=?", String.class, productId);
   }
 
-  public void replaceAddons(String productId, Collection<String> addonIds) {
-    db.update("delete from product_addon where product_id=?", productId);
-    for (String a : addonIds) db.update("insert into product_addon(product_id,addon_id) values(?,?)", productId, a);
+  public void replaceAddonGroups(String productId, Collection<String> groupIds) {
+    db.update("delete from product_addon_group where product_id=?", productId);
+    for (String g : groupIds) db.update("insert into product_addon_group(product_id,group_id) values(?,?)", productId, g);
+  }
+
+  /** Offers one more group on a product (no-op when it already offers it). */
+  public void linkProductToGroup(String productId, String groupId) {
+    db.update("insert ignore into product_addon_group(product_id,group_id) values(?,?)", productId, groupId);
   }
 }

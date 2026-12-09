@@ -27,6 +27,6 @@ public class QueryHandler implements SearchHandler {
     return repo.idsAfter(type, afterId, limit);
   }
 
-  /** A MariaDB UTC timestamp as an ISO local date-time string, which the strict date mapping accepts. */
+  /** A MySQL UTC timestamp as an ISO local date-time string, which the strict date mapping accepts. */
   public static String iso(Object ts) { return ts instanceof Timestamp t ? t.toLocalDateTime().toString() : null; }
 }

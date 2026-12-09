@@ -95,10 +95,9 @@ class MagneticMap<T> extends StatefulWidget {
     this.me,
     this.snap = const MagneticSnapConfig(),
     this.locateTooltip = 'My location',
-    this.attribution = 'OpenStreetMap contributors · CARTO',
+    this.attribution = '© OpenStreetMap contributors',
     this.userAgent = 'flutter_map',
-    this.lightTiles = 'https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',
-    this.darkTiles = 'https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}.png',
+    this.tiles = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
   });
 
   final List<MapPin<T>> pins;
@@ -128,11 +127,11 @@ class MagneticMap<T> extends StatefulWidget {
   /// The map's credit, shown on the map as the licence requires.
   final String attribution;
 
-  /// Sent with each tile request, as the tile provider asks.
+  /// Sent with each tile request; OpenStreetMap refuses apps that do not identify themselves, so pass the app's id.
   final String userAgent;
 
-  /// The tiles for a light theme and for a dark theme; the map follows the app's brightness.
-  final String lightTiles, darkTiles;
+  /// The tile address; in a dark theme the same tiles are drawn darkened, as OpenStreetMap has no dark style.
+  final String tiles;
 
   @override
   State<MagneticMap<T>> createState() => _MagneticMapState<T>();
@@ -357,8 +356,9 @@ class _MagneticMapState<T> extends State<MagneticMap<T>> with TickerProviderStat
           ),
           children: [
             TileLayer(
-              urlTemplate: dark ? widget.darkTiles : widget.lightTiles,
+              urlTemplate: widget.tiles,
               userAgentPackageName: widget.userAgent,
+              tileBuilder: dark ? darkModeTileBuilder : null,
             ),
             ValueListenableBuilder<String?>(
               valueListenable: _candidate,

@@ -32,8 +32,8 @@ void main() {
     });
 
     test('no hours set means no next opening', () {
-      const always = SalesPoint(
-          id: 'op2', name: 'Akwa', type: 'MOBILE', openNow: true);
+      const always =
+          SalesPoint(id: 'op2', name: 'Akwa', type: 'MOBILE', openNow: true);
       expect(always.nextOpening(DateTime.utc(2026, 12, 7, 21, 0)), isNull);
     });
   });

@@ -1,3 +1,8 @@
+ingress:
+  hosts:
+    admin: admin.lutiano.com
+    api: api.lutiano.com
+
 api:
   image: geraudluku/lutiano-api
   tag: ""

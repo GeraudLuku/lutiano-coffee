@@ -3,6 +3,7 @@ package com.lutiano.api.api;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.CacheManager;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
@@ -12,35 +13,43 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.testcontainers.containers.GenericContainer;
-import org.testcontainers.containers.MariaDBContainer;
+import org.testcontainers.containers.MySQLContainer;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import java.util.Map;
 
 /**
- * Boots the whole API (real security filters, real Flyway migrations, real MariaDB and Redis in containers, Elasticsearch off)
+ * Boots the whole API (real security filters, real Flyway migrations, real MySQL and Redis in containers, Elasticsearch off)
  * and talks to it through MockMvc, so tests see exactly what an HTTP client sees: status, headers and the JSON envelope.
  * The containers are shared by every subclass for the whole test run.
  */
-@SpringBootTest
+@SpringBootTest(properties = "spring.flyway.locations=classpath:db/migration,classpath:db/seed")
 @AutoConfigureMockMvc
 public abstract class ApiIntegrationTest {
-  static final MariaDBContainer<?> MARIA = new MariaDBContainer<>("mariadb:11.4");
+  static final MySQLContainer<?> MYSQL = new MySQLContainer<>("mysql:8.4")
+      .withCommand("--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci");
   static final GenericContainer<?> REDIS = new GenericContainer<>("redis:7.4-alpine").withExposedPorts(6379);
 
   static {
-    MARIA.start();
+    MYSQL.start();
     REDIS.start();
   }
 
   @DynamicPropertySource
   static void properties(DynamicPropertyRegistry r) {
-    r.add("spring.datasource.url", MARIA::getJdbcUrl);
-    r.add("spring.datasource.username", MARIA::getUsername);
-    r.add("spring.datasource.password", MARIA::getPassword);
+    r.add("spring.datasource.url", MYSQL::getJdbcUrl);
+    r.add("spring.datasource.username", MYSQL::getUsername);
+    r.add("spring.datasource.password", MYSQL::getPassword);
     r.add("spring.data.redis.host", REDIS::getHost);
     r.add("spring.data.redis.port", () -> REDIS.getMappedPort(6379));
     r.add("lutiano.search.indexing-enabled", () -> "false");   // search is covered by SearchLifecycleTest
+  }
+
+  @Autowired protected CacheManager cacheManager;
+
+  /** Tests that write operation_hours with plain SQL must call this: only OperationRepository.replaceHours evicts the cache. */
+  protected void evictOperationHours() {
+    cacheManager.getCache("operation-hours").clear();
   }
 
   /** MockMvc has no servlet context path, so paths here are the ones after /api/v1. */

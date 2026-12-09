@@ -44,7 +44,12 @@ UPDATE sale SET reference = CONCAT('SL-', DATE_FORMAT(created_at, '%Y%m%d'), '-L
  WHERE reference IS NULL;
 ALTER TABLE sale MODIFY reference VARCHAR(30) NOT NULL;
 ALTER TABLE sale ADD UNIQUE KEY uq_sale_reference (reference);
-CREATE SEQUENCE sale_reference_seq START WITH 1 INCREMENT BY 1;
+-- Human-readable references (sale, refund, order, ...) come from these counters. They replace database sequences, which MySQL lacks.
+CREATE TABLE reference_counter (
+  name  VARCHAR(64) NOT NULL PRIMARY KEY,
+  value BIGINT NOT NULL
+);
+INSERT INTO reference_counter (name, value) VALUES ('sale_reference_seq', 0);
 
 CREATE INDEX idx_sale_created ON sale (created_at);
 CREATE INDEX idx_sale_seller ON sale (seller_id, created_at);

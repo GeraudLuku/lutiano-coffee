@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -27,7 +28,7 @@ import com.lutiano.api.config.AppProperties;
 
 /**
  * Text search across the indexed types. Elasticsearch only proposes candidates (most relevant first, at most
- * {@code verification-cap}); every candidate is then re-checked against MariaDB by its type's policy, and results, counts
+ * {@code verification-cap}); every candidate is then re-checked against MySQL by its type's policy, and results, counts
  * and highlights come only from what passed. Counts are exact below the cap and reported as capped above it.
  */
 @Service
@@ -37,10 +38,12 @@ public class SearchService {
   private final SearchPolicies policies;
   private final ContactLookup contacts;
   private final int cap, maxQuery, candidateCap;
+  private final String alias;
 
   public SearchService(ElasticsearchClient es, SearchPolicies policies, ContactLookup contacts,
                        AppProperties.Search search) {
     this.es = es; this.policies = policies; this.contacts = contacts; this.cap = search.verificationCap(); this.maxQuery = search.maxQueryLength(); this.candidateCap = search.candidateCap();
+    this.alias = search.alias();
   }
 
   /** A trimmed query, or null when blank. Over-long queries are rejected. */
@@ -74,6 +77,7 @@ public class SearchService {
   }
 
   /** A few best verified matches per type, for the header dropdown. */
+  @Cacheable(cacheNames = "search-suggest")
   public List<Map<String, Object>> suggest(SearchPrincipal who, String q, int perType) {
     String text = clean(q);
     if (text == null) return List.of();
@@ -86,7 +90,7 @@ public class SearchService {
 
   /**
    * For a list page's text box: the ids of {@code type} that match, most relevant first, up to the candidate cap. These are not
-   * individually verified: the list applies its own permission scoping in MariaDB. Null when the text is blank.
+   * individually verified: the list applies its own permission scoping in MySQL. Null when the text is blank.
    */
   public Candidates candidates(SearchPrincipal who, String type, String q) {
     String text = clean(q);
@@ -94,7 +98,7 @@ public class SearchService {
     Query query = Query.of(x -> x.bool(b -> b.must(textQuery(text, false)).filter(policies.filter(type, who))
         .filter(f -> f.term(t -> t.field("type").value(type)))));
     try {
-      var res = es.search(s -> s.index(SearchIndex.ALIAS).query(query).size(candidateCap).source(src -> src.fetch(false)).trackTotalHits(t -> t.enabled(false)), SearchDocument.class);
+      var res = es.search(s -> s.index(alias).query(query).size(candidateCap).source(src -> src.fetch(false)).trackTotalHits(t -> t.enabled(false)), SearchDocument.class);
       String prefix = type + ":";
       Set<String> ids = new LinkedHashSet<>();
       for (Hit<SearchDocument> h : res.hits().hits()) ids.add(h.id().startsWith(prefix) ? h.id().substring(prefix.length()) : h.id());
@@ -120,7 +124,7 @@ public class SearchService {
             .filter(a -> a.term(m -> m.field("type").value(ty))).filter(policies.filter(ty, who))))); return t.minimumShouldMatch("1"); }))));
     SearchResponse<SearchDocument> res;
     try {
-      res = es.search(s -> s.index(SearchIndex.ALIAS).query(query).size(size).trackTotalHits(t -> t.enabled(false))
+      res = es.search(s -> s.index(alias).query(query).size(size).trackTotalHits(t -> t.enabled(false))
           .source(src -> src.filter(f -> f.includes("type", "sourceId", "title", "subtitle", "reference")))
           .highlight(h -> h.preTags("<mark>").postTags("</mark>").encoder(HighlighterEncoder.Html).fields("title", f -> f.numberOfFragments(0)).fields("title.autocomplete", f -> f.numberOfFragments(0))), SearchDocument.class);
     } catch (Exception e) {

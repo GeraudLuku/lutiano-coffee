@@ -53,7 +53,7 @@ public class SearchPolicies {
     return p == null ? Query.of(q -> q.matchNone(m -> m)) : p.filter(who);
   }
 
-  /** The ids of {@code type} the caller may see right now (authoritative, from MariaDB). */
+  /** The ids of {@code type} the caller may see right now (authoritative, from MySQL). */
   public Set<String> authorize(String type, SearchPrincipal who, Collection<String> ids) {
     SearchPolicy p = byType.get(type);
     return p == null ? new HashSet<>() : p.authorize(who, ids);

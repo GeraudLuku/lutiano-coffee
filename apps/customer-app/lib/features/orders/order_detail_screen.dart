@@ -46,8 +46,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen>
               o.reason!.isNotEmpty &&
               (o.status == OrderStatus.rejected)) ...[
             SizedBox(height: 10),
-            InfoNote(o.reason!,
-                tone: StatusTone.danger),
+            InfoNote(o.reason!, tone: StatusTone.danger),
           ],
           if (o.status == OrderStatus.placed && o.acceptBy != null) ...[
             const SizedBox(height: 10),
@@ -112,7 +111,8 @@ class _OrderDetailScreenState extends State<OrderDetailScreen>
               onPressed: busy ? null : () => _buyAgain(o)),
           if (o.status == OrderStatus.placed)
             TextButton(
-                style: TextButton.styleFrom(foregroundColor: context.tokens.danger),
+                style: TextButton.styleFrom(
+                    foregroundColor: context.tokens.danger),
                 onPressed: busy ? null : () => _cancel(o),
                 child: Text(l.cancelOrder)),
         ]),

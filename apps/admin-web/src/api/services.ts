@@ -4,7 +4,7 @@ import { fetchAll } from './pages';
 import type {
   OpeningHours, CustomerOrder, Announcement, AnnouncementInput, SupportRequest, Campaign, CampaignInput, CampaignStanding,
   StockRequest,
-  Addon, AddonInput, AssignmentChange, CommissionBasis, CommissionLine, CommissionRule, EarningAdjustment, EarningAdjustmentType, EarningPeriod,
+  Addon, AddonGroup, AddonGroupInput, AddonInput, AssignmentChange, CommissionBasis, CommissionLine, CommissionRule, EarningAdjustment, EarningAdjustmentType, EarningPeriod,
   EarningPeriodDetail, EarningsOverview, SellerRole, SellerStatement, SellerTarget, TargetInput, CashLedgerEntry, PriceChange, Customer, Page, PageParams, PointBatch, CustomerDetail, EarningRule, LoyaltyLedgerEntry, LoyaltyOverview, LoyaltySettings, LoyaltyTier, PointsAdjustment,
   Redemption, Reward, RewardInput, RuleInput, CashOutflow, CashRemittance, CashShiftDetail, CashSummary, Payment, PaymentMethod, Reconciliation, Refund, RefundDetail, RefundableSale, RefundInput, RefundPayInput, SellerDocument, SellerSummary, Adjustment, AdjustmentInput, Allocation, Category, CategoryInput, VariantInput, Approvals, AuditEvent, Movement, ReceiptInput, ReorderAlert, Stocktake, StocktakeDetail, CashShift, CentralStock, DashboardData, Discrepancy, LocationStock, Operation, OperationDetail,
   OperationInput, Product, Region, ProductDetail, ProductInput, SaleDetail, SaleSummary, Session, SessionUser,
@@ -102,8 +102,8 @@ export const productsApi = {
   importCsv: (file: File) => http.upload<{ created: number }>('/products/import', file),
   addVariant: (parentId: string, body: VariantInput) => http.post<Product>(`/products/${parentId}/variants`, body),
   updateVariant: (parentId: string, variantId: string, body: VariantInput) => http.put<Product>(`/products/${parentId}/variants/${variantId}`, body),
-  /** Add-ons allowed with a simple product, or with every variant of a parent. */
-  setAddons: (id: string, addonIds: string[]) => http.put<ProductDetail>(`/products/${id}/addons`, { addonIds }),
+  /** Add-on groups offered with a simple product, or with every variant of a parent. */
+  setAddonGroups: (id: string, groupIds: string[]) => http.put<ProductDetail>(`/products/${id}/addon-groups`, { groupIds }),
 };
 
 export const categoriesApi = {
@@ -122,6 +122,14 @@ export const addonsApi = {
   create: (body: AddonInput) => http.post<Addon>('/addons', body),
   update: (id: string, body: AddonInput) => http.put<Addon>(`/addons/${id}`, body),
   uploadImage: (id: string, file: File) => http.upload<{ imageUrl: string }>(`/addons/${id}/image`, file),
+};
+
+export const addonGroupsApi = {
+  list: (f: PageParams = {}) => http.get<Page<AddonGroup>>(`/addon-groups${qs({ ...f })}`),
+  /** Every group (for pickers); fetched page by page. */
+  all: () => fetchAll((page, size) => http.get<Page<AddonGroup>>(`/addon-groups${qs({ page, size })}`)),
+  create: (body: AddonGroupInput) => http.post<AddonGroup>('/addon-groups', body),
+  update: (id: string, body: AddonGroupInput) => http.put<AddonGroup>(`/addon-groups/${id}`, body),
 };
 
 export const inventoryApi = {

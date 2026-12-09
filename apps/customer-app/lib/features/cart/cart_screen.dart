@@ -81,12 +81,9 @@ class CartScreen extends StatelessWidget {
                 const Divider(height: 28),
                 InfoRow(l.total, xaf(cart.totalXaf), bold: true),
                 const SizedBox(height: 12),
-                if (app.customer != null)
-                  PointsHint(amountXaf: cart.totalXaf),
-                if (app.salesPoint != null) ...[
-                  SectionLabel(l.popularHere),
+                if (app.customer != null) PointsHint(amountXaf: cart.totalXaf),
+                if (app.salesPoint != null)
                   PopularHere(salesPointId: app.salesPoint!.id),
-                ],
               ]),
         bottomNavigationBar: cart.isEmpty
             ? null

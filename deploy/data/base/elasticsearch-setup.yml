@@ -23,7 +23,7 @@ spec:
               done
               A="-u elastic:$ELASTIC_PASSWORD -H Content-Type:application/json"
               curl -sf $A -X PUT "$E/_security/role/lutiano_search" \
-                -d '{"cluster":["monitor"],"indices":[{"names":["lutiano-search*"],"privileges":["all"]}]}' > /dev/null
+                -d '{"cluster":["monitor"],"indices":[{"names":["lutiano-search*","develop-search*","production-search*"],"privileges":["all"]}]}' > /dev/null
               curl -sf $A -X PUT "$E/_security/user/lutiano_app" \
                 -d "{\"password\":\"$ES_APP_PASSWORD\",\"roles\":[\"lutiano_search\"]}" > /dev/null
               echo "Elasticsearch accounts ready"

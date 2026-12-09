@@ -40,6 +40,8 @@ admin:
 
 certManager:
   enabled: true
+  installController: true
+  createIssuer: true
   email: lukugeraud97@gmail.com
   issuer: letsencrypt-prod
   hostnames:

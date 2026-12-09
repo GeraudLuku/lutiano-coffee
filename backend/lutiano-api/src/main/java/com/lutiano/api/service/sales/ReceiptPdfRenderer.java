@@ -43,7 +43,7 @@ public class ReceiptPdfRenderer {
     Document doc = new Document(new Rectangle(226, 600), 14, 14, 18, 18);
     PdfWriter.getInstance(doc, out);
     doc.open();
-    doc.add(centered("LUTIANO COFFEE", TITLE));
+    doc.add(centered("LUTIANO", TITLE));
     doc.add(centered("Sales receipt", SMALL));
     doc.add(blank());
     doc.add(new Paragraph("Reference: " + sale.get("reference"), BODY));

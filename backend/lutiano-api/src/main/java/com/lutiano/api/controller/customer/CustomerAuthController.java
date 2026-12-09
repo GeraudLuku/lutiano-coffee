@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.*;
 import com.lutiano.api.service.customer.ClientAddress;
 import com.lutiano.api.service.customer.CustomerAuthService;
 import com.lutiano.api.service.customer.CustomerSocialService;
+import com.lutiano.api.models.request.customer.CheckoutRequest;
 import com.lutiano.api.models.request.customer.CustomerLoginRequest;
 import com.lutiano.api.models.request.customer.CustomerResetPasswordRequest;
 import com.lutiano.api.models.request.customer.PhoneCodeRequest;
@@ -59,6 +60,20 @@ public class CustomerAuthController {
     return Responses.ok(service.verifyCode(body.phone(), body.code(), client(req)));
   }
 
+  /** Sends the checkout code; answers the same for every number, registered or not. */
+  @PostMapping("/checkout/request")
+  public ResponseEntity<GenericApiResponse<Map<String, Object>>> checkoutRequest(@RequestBody CheckoutRequest body, HttpServletRequest req) {
+    limit(req);
+    return Responses.accepted(service.checkoutRequest(body));
+  }
+
+  /** The code at checkout: signs the customer in, creating the account for a new number. */
+  @PostMapping("/checkout/verify")
+  public ResponseEntity<GenericApiResponse<Map<String, Object>>> checkoutVerify(@RequestBody PhoneCodeRequest body, HttpServletRequest req) {
+    limit(req);
+    return Responses.ok(service.verifyCheckout(body.phone(), body.code(), client(req)));
+  }
+
   @PostMapping("/login")
   public ResponseEntity<GenericApiResponse<Map<String, Object>>> login(@RequestBody CustomerLoginRequest body, HttpServletRequest req) {
     limit(req);
@@ -108,7 +123,7 @@ public class CustomerAuthController {
     return Responses.ok(social.verify(body.ticket(), body.code(), client(req)));
   }
 
-  private void limit(HttpServletRequest req) { limiter.check("customer-auth", ClientAddress.of(req), PER_MINUTE); }
+  private void limit(HttpServletRequest req) { limiter.check("customer-auth", ClientAddress.of(req), PER_MINUTE, SearchRateLimiter.TOO_MANY_ATTEMPTS_KEY, SearchRateLimiter.TOO_MANY_ATTEMPTS); }
 
   private static String client(HttpServletRequest req) { return AuthController.describeClient(req.getHeader("User-Agent"), "Customer app"); }
 }

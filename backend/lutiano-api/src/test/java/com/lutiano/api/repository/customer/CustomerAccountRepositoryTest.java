@@ -20,14 +20,15 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.security.authentication.TestingAuthenticationToken;
 import org.springframework.web.server.ResponseStatusException;
-import org.testcontainers.containers.MariaDBContainer;
+import org.testcontainers.containers.MySQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 /** A customer record is claimed by its owner, deleted accounts keep their history but not their identity, and a session ends when it should. */
 @Testcontainers
 class CustomerAccountRepositoryTest {
-  @Container static MariaDBContainer<?> maria = new MariaDBContainer<>("mariadb:11.4");
+  @Container static MySQLContainer<?> maria = new MySQLContainer<>("mysql:8.4")
+      .withCommand("--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci");
   static JdbcTemplate db;
   static CustomerAccountRepository repo;
   static CurrentCustomer current;
@@ -105,5 +106,28 @@ class CustomerAccountRepositoryTest {
     db.update("update customer set status='ACTIVE' where id='sess-1'");
     repo.revokeSessions("sess-1", Timestamp.from(Instant.now().plusSeconds(60)));
     assertEquals(401, assertThrows(ResponseStatusException.class, () -> current.get(token)).getStatusCode().value(), "a token without an issue time or from before the revoke");
+  }
+
+  @Test void aCheckoutNeverChangesAnExistingProfile() {
+    create("ck-known", "+237655000061");
+    var before = repo.byPhone("+237655000061").orElseThrow();
+    repo.markCheckoutVerified("ck-known", "1");
+    repo.markCheckoutVerified("ck-known", "2");
+    var after = repo.byPhone("+237655000061").orElseThrow();
+    for (String field : new String[] {"full_name", "email", "password_hash", "language", "registered_at"}) {
+      assertEquals(before.get(field), after.get(field), field + " is the customer's own and stays");
+    }
+    assertEquals("1", db.queryForObject("select terms_version from customer where id='ck-known'", String.class),
+        "the first acceptance is kept, not replaced by a later version");
+  }
+
+  @Test void aCheckoutLeavesAnAdministratorRecordUnregistered() {
+    db.update("insert into customer(id,code,full_name,phone,phone_verified,status,loyalty_token,tier_code) values('ck-staff','CU-CS','Staff Name','+237655000071',false,'ACTIVE','tok-ck-staff','SILVER')");
+    repo.markCheckoutVerified("ck-staff", "1");
+    var c = repo.byPhone("+237655000071").orElseThrow();
+    assertEquals(1, db.queryForObject("select phone_verified from customer where id='ck-staff'", Integer.class));
+    assertNull(c.get("registered_at"), "the sign-up in the app can still claim this record");
+    assertEquals("Staff Name", c.get("full_name"));
+    assertEquals("SILVER", c.get("tier_code"));
   }
 }

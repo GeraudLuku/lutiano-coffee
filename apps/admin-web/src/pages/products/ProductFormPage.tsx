@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { ImagePlus, Info, Layers, Plus, Settings2, Trash2, Wallet } from 'lucide-react';
 import { mediaUrl } from '../../api/client';
 import { categoriesApi, productsApi } from '../../api/services';
@@ -9,6 +10,7 @@ import { useObjectUrl } from '../../hooks/useObjectUrl';
 import { ErrorNote, Field, FormGrid, Loading, Note, PageHeader, Panel, Switch, toast } from '../../components/ui';
 import { errorMessage } from '../../utils/errors';
 import { CategoryField } from './CategoryField';
+import { safeImageSrc } from '../../utils/images';
 
 interface FormState {
   name: string; category: string; sku: string; description: string; unit: string; priceXaf: string; lowStockThreshold: string;
@@ -25,11 +27,12 @@ interface VariantDraft { name: string; sku: string; unit: string; price: string;
 
 /** Add / Edit Product (design: Product Catalog board, panel 2). Variants are managed on the product page. */
 export function ProductFormPage() {
+  const { t } = useTranslation();
   const { id } = useParams();
   const nav = useNavigate();
   const editing = !!id;
   const existing = useLoad(() => (id ? productsApi.get(id) : Promise.resolve(null)), [id]);
-  const categories = useLoad(() => categoriesApi.list(), []);
+  const categories = useLoad(() => categoriesApi.all(), []);
   const [f, setF] = useState<FormState>(EMPTY);
   const [file, setFile] = useState<File | null>(null);
   const [drafts, setDrafts] = useState<VariantDraft[]>([]);
@@ -53,10 +56,10 @@ export function ProductFormPage() {
   async function submit(e: FormEvent) {
     e.preventDefault();
     const price = Number(f.priceXaf), threshold = Number(f.lowStockThreshold);
-    if (!f.requireVariants && (!Number.isInteger(price) || price < 0 || f.priceXaf === '')) { setError('Price must be a whole number of FCFA, zero or more.'); return; }
+    if (!f.requireVariants && (!Number.isInteger(price) || price < 0 || f.priceXaf === '')) { setError(t('products.form.priceError')); return; }
     for (const d of drafts) {
       const price = Number(d.price);
-      if (!d.name.trim() || !d.sku.trim() || d.price === '' || !Number.isInteger(price) || price < 0) { setError('Each variant needs a name, a SKU and a whole price in FCFA.'); return; }
+      if (!d.name.trim() || !d.sku.trim() || d.price === '' || !Number.isInteger(price) || price < 0) { setError(t('products.form.variantError')); return; }
     }
     const saved = await run(async () => {
       const body = {
@@ -68,20 +71,20 @@ export function ProductFormPage() {
       if (!editing && f.requireVariants) {
         for (const d of drafts) {
           try { await productsApi.addVariant(product.id, { variantName: d.name, sku: d.sku, unit: d.unit || f.unit, priceXaf: Number(d.price), lowStockThreshold: Number(d.threshold) || threshold, trackStock: f.trackStock, active: true }); }
-          catch (x) { toast(`Product saved, but variant "${d.name}" failed: ${errorMessage(x)}. Add it on the product page.`, 'error'); }
+          catch (x) { toast(t('products.form.variantFailed', { name: d.name, error: errorMessage(x) }), 'error'); }
         }
       }
       if (file) {
         try { await productsApi.uploadImage(product.id, file); }
-        catch (x) { toast(`Product saved, but the image upload failed: ${errorMessage(x)}`, 'error'); }
+        catch (x) { toast(t('products.form.imageFailed', { error: errorMessage(x) }), 'error'); }
       }
       return product;
-    }, editing ? 'Product updated.' : f.requireVariants ? 'Product created. Now add its variants.' : 'Product created.');
+    }, editing ? t('products.form.updated') : f.requireVariants ? t('products.form.createdVariants') : t('products.form.created'));
     if (saved) nav(`/products/${saved.id}${!editing && f.requireVariants ? '?tab=variants' : ''}`);
   }
 
   function pickFile(picked: File | null) {
-    if (picked && picked.size > MAX_IMAGE_BYTES) { toast('Images must be 5 MB or smaller.', 'error'); return; }
+    if (picked && picked.size > MAX_IMAGE_BYTES) { toast(t('products.form.imageTooBig'), 'error'); return; }
     setFile(picked);
   }
 
@@ -90,85 +93,85 @@ export function ProductFormPage() {
   const wasParent = existing.data?.kind === 'PARENT';
   return (
     <form onSubmit={submit}>
-      <PageHeader title={editing ? 'Edit Product' : 'Add New Product'}
-        subtitle={editing ? 'Price changes apply to new sales only; completed sales keep their original price.' : 'Create a product and, if it comes in sizes or packs, its variants.'}
-        crumbs={[['Products', '/products'], [editing ? 'Edit Product' : 'Add Product']]}
-        actions={<><button type="button" className="btn" onClick={() => nav(-1)}>Cancel</button><button className="btn gold" disabled={busy}>{busy ? 'Saving…' : 'Save Product'}</button></>} />
+      <PageHeader title={editing ? t('products.form.editTitle') : t('products.form.addTitle')}
+        subtitle={editing ? t('products.form.editSubtitle') : t('products.form.addSubtitle')}
+        crumbs={[[t('products.list.crumbProducts'), '/products'], [editing ? t('products.form.editTitle') : t('products.list.addProduct')]]}
+        actions={<><button type="button" className="btn" onClick={() => nav(-1)}>{t('products.form.cancel')}</button><button className="btn gold" disabled={busy}>{busy ? t('products.form.saving') : t('products.form.save')}</button></>} />
       <ErrorNote error={error || existing.error} />
       <div className="grid-form wide-left">
         <div className="stack">
-          <Panel title="Product Information" icon={<Info size={19} />}>
+          <Panel title={t('products.form.productInfo')} icon={<Info size={19} />}>
             <FormGrid>
-              <Field label="Product Name" required><input className="input" value={f.name} onChange={e => set('name', e.target.value)} required maxLength={150} /></Field>
+              <Field label={t('products.form.productName')} required><input className="input" value={f.name} onChange={e => set('name', e.target.value)} required maxLength={150} /></Field>
               <CategoryField value={f.category} categories={categories.data ?? []} onChange={setCategory} onCreated={categories.reload} />
-              <Field label={f.requireVariants ? 'Base SKU' : 'SKU'} required><input className="input" value={f.sku} onChange={e => set('sku', e.target.value.toUpperCase())} required maxLength={80} /></Field>
-              <Field label="Unit" hint="How it is sold, e.g. cup, 250 g pack, bottle."><input className="input" value={f.unit} onChange={e => set('unit', e.target.value)} maxLength={30} /></Field>
+              <Field label={f.requireVariants ? t('products.form.baseSku') : t('products.form.sku')} required>
+                <input className="input" value={f.sku} onChange={e => set('sku', e.target.value.toUpperCase())} required maxLength={80} />
+              </Field>
+              <Field label={t('products.form.unit')} hint={t('products.form.unitHint')}><input className="input" value={f.unit} onChange={e => set('unit', e.target.value)} maxLength={30} /></Field>
             </FormGrid>
-            <Field label="Description"><textarea className="input" rows={3} value={f.description} onChange={e => set('description', e.target.value)} maxLength={500} /></Field>
+            <Field label={t('products.form.description')}><textarea className="input" rows={3} value={f.description} onChange={e => set('description', e.target.value)} maxLength={500} /></Field>
           </Panel>
-          <Panel title="Product Settings" icon={<Settings2 size={19} />}>
+          <Panel title={t('products.form.productSettings')} icon={<Settings2 size={19} />}>
             <FormGrid>
-              <Field label="Require variant" group hint="Sold only as variants (sizes, packs). The product itself has no price or stock.">
-                <Switch checked={f.requireVariants} onChange={v => set('requireVariants', v)} label={f.requireVariants ? 'Variants required' : 'Sold as one item'} />
+              <Field label={t('products.form.requireVariant')} group hint={t('products.form.requireHint')}>
+                <Switch checked={f.requireVariants} onChange={v => set('requireVariants', v)} label={f.requireVariants ? t('products.form.variantsRequired') : t('products.form.soldOne')} />
               </Field>
-              <Field label="Track stock" group hint={f.requireVariants ? 'Default for new variants.' : 'Off for made-to-order items: sold without stock checks.'}>
-                <Switch checked={f.trackStock} onChange={v => set('trackStock', v)} label={f.trackStock ? 'Tracked' : 'Not tracked'} />
+              <Field label={t('products.form.trackStock')} group hint={f.requireVariants ? t('products.form.trackDefault') : t('products.form.trackOff')}>
+                <Switch checked={f.trackStock} onChange={v => set('trackStock', v)} label={f.trackStock ? t('products.form.tracked') : t('products.form.notTracked')} />
               </Field>
-              <Field label="Loyalty points" group hint="Whether purchases can earn points (when loyalty launches).">
-                <Switch checked={f.loyaltyEligible} onChange={v => set('loyaltyEligible', v)} label={f.loyaltyEligible ? 'Eligible' : 'Not eligible'} />
+              <Field label={t('products.form.loyaltyPoints')} group hint={t('products.form.loyaltyHint')}>
+                <Switch checked={f.loyaltyEligible} onChange={v => set('loyaltyEligible', v)} label={f.loyaltyEligible ? t('products.form.eligible') : t('products.form.notEligible')} />
               </Field>
-              <Field label="Promotions" group hint="Whether promotions may include this product.">
-                <Switch checked={f.promotionEligible} onChange={v => set('promotionEligible', v)} label={f.promotionEligible ? 'Eligible' : 'Not eligible'} />
+              <Field label={t('products.form.promotions')} group hint={t('products.form.promoHint')}>
+                <Switch checked={f.promotionEligible} onChange={v => set('promotionEligible', v)} label={f.promotionEligible ? t('products.form.eligible') : t('products.form.notEligible')} />
               </Field>
-              <Field label="Status" group><Switch checked={f.active} onChange={v => set('active', v)} label={f.active ? 'Active' : 'Inactive'} /></Field>
+              <Field label={t('products.form.status')} group><Switch checked={f.active} onChange={v => set('active', v)} label={f.active ? t('products.form.active') : t('products.form.inactive')} /></Field>
             </FormGrid>
             {editing && f.requireVariants !== wasParent && (
-              <Note tone="warn">{f.requireVariants
-                ? 'A product can only switch to variants if it has never been sold and holds no stock.'
-                : 'Deactivate or remove its variants first; then it can be sold as one item.'}</Note>
+              <Note tone="warn">{f.requireVariants ? t('products.form.switchHint') : t('products.form.switchBack')}</Note>
             )}
           </Panel>
-          <Panel title={f.requireVariants ? 'Stock Defaults' : 'Pricing & Stock'} icon={<Wallet size={19} />}>
+          <Panel title={f.requireVariants ? t('products.form.stockDefaults') : t('products.form.pricingStock')} icon={<Wallet size={19} />}>
             <FormGrid>
               {!f.requireVariants && (
-                <Field label="Price (XAF)" required hint="Sellers cannot change prices.">
+                <Field label={t('products.form.priceXaf')} required hint={t('products.form.sellersNoChange')}>
                   <input className="input" type="number" min={0} step={1} value={f.priceXaf} onChange={e => set('priceXaf', e.target.value)} required />
                 </Field>
               )}
-              <Field label="Low Stock Threshold" required hint={f.requireVariants ? 'Default for new variants.' : 'Alert when stock is at or below this.'}>
+              <Field label={t('products.form.lowThreshold')} required hint={f.requireVariants ? t('products.form.trackDefault') : t('products.form.lowThresholdHint')}>
                 <input className="input" type="number" min={0} step={1} value={f.lowStockThreshold} onChange={e => set('lowStockThreshold', e.target.value)} required />
               </Field>
             </FormGrid>
-            {f.requireVariants && <p className="muted small">Each variant has its own price, SKU and stock.</p>}
+            {f.requireVariants && <p className="muted small">{t('products.form.eachVariant')}</p>}
           </Panel>
           {f.requireVariants && (
-            <Panel title="Product Variants" icon={<Layers size={19} />}
-              action={!editing && <button type="button" className="btn gold sm" onClick={() => setDrafts(prev => [...prev, { name: '', sku: `${f.sku}-`, unit: f.unit, price: '', threshold: f.lowStockThreshold }])}><Plus size={15} />Add Variant</button>}>
-              {editing ? <p className="muted">Add, edit or deactivate variants on the product page, under Variants (each shows its price, stock, loyalty points and commission).</p>
-                : drafts.length === 0 ? <p className="muted">Add the sizes or packs this product is sold in (e.g. Small 250 ml, Large 500 ml). You can also add them later.</p> : (
+            <Panel title={t('products.form.productVariants')} icon={<Layers size={19} />}
+              action={!editing && <button type="button" className="btn gold sm" onClick={() => setDrafts(prev => [...prev, { name: '', sku: `${f.sku}-`, unit: f.unit, price: '', threshold: f.lowStockThreshold }])}><Plus size={15} />{t('products.form.addVariant')}</button>}>
+              {editing ? <p className="muted">{t('products.form.variantsEditNote')}</p>
+                : drafts.length === 0 ? <p className="muted">{t('products.form.noVariantsDraft')}</p> : (
                   <div className="draft-variants">
-                    <div className="draft-head"><span>Variant name</span><span>SKU</span><span>Price (XAF)</span><span>Low stock</span><span /></div>
+                    <div className="draft-head"><span>{t('products.form.variantName')}</span><span>{t('products.form.skuCol')}</span><span>{t('products.form.priceCol')}</span><span>{t('products.form.lowStockCol')}</span><span /></div>
                     {drafts.map((d, i) => (
                       <div className="draft-row" key={i}>
-                        <input className="input" aria-label="Variant name" value={d.name} onChange={e => setDraft(i, { name: e.target.value })} maxLength={80} placeholder="Small (250 ml)" />
-                        <input className="input" aria-label="Variant SKU" value={d.sku} onChange={e => setDraft(i, { sku: e.target.value.toUpperCase() })} maxLength={80} />
-                        <input className="input" aria-label="Price" type="number" min={0} step={1} value={d.price} onChange={e => setDraft(i, { price: e.target.value })} />
-                        <input className="input" aria-label="Low stock threshold" type="number" min={0} step={1} value={d.threshold} onChange={e => setDraft(i, { threshold: e.target.value })} />
-                        <button type="button" className="btn sm" aria-label="Remove variant" onClick={() => setDrafts(prev => prev.filter((_, n) => n !== i))}><Trash2 size={14} /></button>
+                        <input className="input" aria-label={t('products.form.ariaVariantName')} value={d.name} onChange={e => setDraft(i, { name: e.target.value })} maxLength={80} placeholder={t('products.form.placeholderVariant')} />
+                        <input className="input" aria-label={t('products.form.ariaVariantSku')} value={d.sku} onChange={e => setDraft(i, { sku: e.target.value.toUpperCase() })} maxLength={80} />
+                        <input className="input" aria-label={t('products.form.ariaPrice')} type="number" min={0} step={1} value={d.price} onChange={e => setDraft(i, { price: e.target.value })} />
+                        <input className="input" aria-label={t('products.form.ariaLowStock')} type="number" min={0} step={1} value={d.threshold} onChange={e => setDraft(i, { threshold: e.target.value })} />
+                        <button type="button" className="btn sm" aria-label={t('products.form.removeVariant')} onClick={() => setDrafts(prev => prev.filter((_, n) => n !== i))}><Trash2 size={14} /></button>
                       </div>
                     ))}
                   </div>
                 )}
-              <p className="muted small">Loyalty points and commission follow the loyalty and commission rules; see them on the product page, under Loyalty & Commission.</p>
+              <p className="muted small">{t('products.form.loyaltyCommissionNote')}</p>
             </Panel>
           )}
         </div>
-        <Panel title="Product Image" icon={<ImagePlus size={19} />}>
+        <Panel title={t('products.form.productImage')} icon={<ImagePlus size={19} />}>
           <label className="image-drop">
-            {preview ? <img src={preview} alt="" /> : <><ImagePlus size={36} /><span>Choose an image</span></>}
+            {safeImageSrc(preview) ? <img src={safeImageSrc(preview)} alt="" /> : <><ImagePlus size={36} /><span>{t('products.form.chooseImage')}</span></>}
             <input type="file" accept="image/jpeg,image/png,image/webp" onChange={e => pickFile(e.target.files?.[0] ?? null)} />
           </label>
-          <small className="muted">Recommended: 800 × 800 px (JPG, PNG or WebP, up to 5 MB).{f.requireVariants && ' Variants use this image.'}</small>
+          <small className="muted">{t('products.form.imageRecommend')}{f.requireVariants && t('products.form.usesImage')}</small>
         </Panel>
       </div>
     </form>

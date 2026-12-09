@@ -6,14 +6,15 @@ export interface Segment { label: string; value: number; color: string; to?: str
 /** Inside the ring (radius 70, stroke 28) about 100 units of width are free; the centre value shrinks to fit them. */
 const HOLE_WIDTH = 100, MAX_FONT = 26, MIN_FONT = 11, CHAR_WIDTH = 0.62;
 
-export function Donut({ segments, centre, label }: { segments: Segment[]; centre: string; label: string }) {
+/** `large` gives the ring more room (a full-width panel); the default fits a half-width card. */
+export function Donut({ segments, centre, label, large }: { segments: Segment[]; centre: string; label: string; large?: boolean }) {
   const total = segments.reduce((s, x) => s + x.value, 0);
   const r = 70, c = 2 * Math.PI * r;
   const fontSize = Math.max(MIN_FONT, Math.min(MAX_FONT, HOLE_WIDTH / (Math.max(1, centre.length) * CHAR_WIDTH)));
   let offset = 0;
   return (
     <div className="donut-wrap">
-    <div className="donut">
+    <div className={large ? 'donut donut-lg' : 'donut'}>
       <svg viewBox="0 0 200 200" role="img" aria-label={`${label} by channel`}>
         <circle cx="100" cy="100" r={r} className="donut-track" />
         {total > 0 && segments.filter(s => s.value > 0).map(s => {

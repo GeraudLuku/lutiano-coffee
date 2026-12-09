@@ -1,18 +1,21 @@
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Activity, AlertTriangle } from 'lucide-react';
 import { num } from '../../utils/format';
 import type { Attention } from '../../types/models';
 
 /** Operational exceptions (replaces the design's "System Health" card, which has no data source yet). */
 export function AttentionList({ attention, openShifts, inactiveSellers }: { attention: Attention; openShifts: number; inactiveSellers: number }) {
+  const { t } = useTranslation();
+  const a = 'dashboard.attention';
   const rows: [string, number, string, boolean][] = [
-    ['Waiting for approval or dispatch', attention.pendingApprovals, '/inventory?tab=approvals', true],
-    ['Transfers in transit', attention.inTransit, '/inventory?tab=transfers', false],
-    ['Receipt discrepancies', attention.discrepancies, '/inventory?tab=discrepancies', true],
-    ['Cash shift variances', attention.cashVariances, '/sales/shifts', true],
-    ['Low stock at locations', attention.lowStockOperations, '/inventory?tab=locations', true],
-    ['Inactive sellers to review', inactiveSellers, '#inactive-sellers', true],
-    ['Open cash shifts', openShifts, '/sales/shifts', false],
+    [t(`${a}.waitingApproval`), attention.pendingApprovals, '/inventory?tab=approvals', true],
+    [t(`${a}.inTransit`), attention.inTransit, '/inventory?tab=transfers', false],
+    [t(`${a}.discrepancies`), attention.discrepancies, '/inventory?tab=discrepancies', true],
+    [t(`${a}.cashVariances`), attention.cashVariances, '/sales/shifts', true],
+    [t(`${a}.lowStock`), attention.lowStockOperations, '/inventory?tab=locations', true],
+    [t(`${a}.inactive`), inactiveSellers, '#inactive-sellers', true],
+    [t(`${a}.openShifts`), openShifts, '/sales/shifts', false],
   ];
   return (
     <ul className="attention">

@@ -27,8 +27,8 @@ class RequestDetailsScreen extends StatelessWidget {
             ListView(padding: const EdgeInsets.all(16), children: [
           AppCard(
             child: Row(children: [
-              const Icon(Icons.inventory_2_outlined,
-                  color: AppColors.gold, size: 30),
+              Icon(Icons.inventory_2_outlined,
+                  color: context.tokens.accent, size: 30),
               const SizedBox(width: 12),
               Expanded(
                   child: Column(
@@ -38,8 +38,8 @@ class RequestDetailsScreen extends StatelessWidget {
                         style: const TextStyle(
                             fontWeight: FontWeight.w800, fontSize: 16)),
                     Text(context.l10n.requestedOnWhen(dateTime(r.createdAt)),
-                        style: const TextStyle(
-                            color: AppColors.muted, fontSize: 12.5)),
+                        style: TextStyle(
+                            color: context.tokens.muted, fontSize: 12.5)),
                   ])),
               requestStatusChip(context, r.status),
             ]),
@@ -125,8 +125,8 @@ class _ItemRow extends StatelessWidget {
                   Text(
                       context.l10n.receivedOfSent(
                           item.receivedQuantity!, item.quantity),
-                      style: const TextStyle(
-                          color: AppColors.muted, fontSize: 12.5)),
+                      style: TextStyle(
+                          color: context.tokens.muted, fontSize: 12.5)),
               ])),
           Text('${item.quantity}',
               style: const TextStyle(fontWeight: FontWeight.w800)),
@@ -149,8 +149,7 @@ class _StatusPanel extends StatelessWidget {
           InfoNote(
               '${l.approvedOnWhen(dateTime(r.approvedAt ?? r.createdAt))}\n${l.stockBeingPrepared}',
               icon: Icons.check_circle_outline,
-              color: AppColors.green,
-              background: AppColors.greenSoft),
+              tone: StatusTone.success),
           const SizedBox(height: 12),
           _Progress(request: r),
         ]),
@@ -162,8 +161,7 @@ class _StatusPanel extends StatelessWidget {
       RequestStatus.completed => Column(children: [
           InfoNote(l.completedOnWhen(dateTime(r.completedAt ?? r.createdAt)),
               icon: Icons.check_circle_outline,
-              color: AppColors.green,
-              background: AppColors.greenSoft),
+              tone: StatusTone.success),
           const SizedBox(height: 12),
           _Progress(request: r),
         ]),
@@ -175,8 +173,7 @@ class _StatusPanel extends StatelessWidget {
             if (r.decisionNote != null) l.requestReasonValue(r.decisionNote!),
           ].join('\n'),
           icon: Icons.cancel_outlined,
-          color: AppColors.red,
-          background: AppColors.redSoft),
+          tone: StatusTone.danger),
     };
   }
 }
@@ -209,14 +206,14 @@ class _Progress extends StatelessWidget {
                       ? Icons.check_circle
                       : Icons.radio_button_unchecked,
                   color:
-                      steps[i].$2 != null ? AppColors.green : AppColors.line),
+                      steps[i].$2 != null ? context.tokens.success : context.tokens.line),
               const SizedBox(height: 4),
               Text(steps[i].$1,
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                       fontWeight: FontWeight.w700, fontSize: 12.5)),
               Text(steps[i].$2 == null ? '—' : dayMonth(steps[i].$2!),
-                  style: const TextStyle(color: AppColors.muted, fontSize: 12)),
+                  style: TextStyle(color: context.tokens.muted, fontSize: 12)),
             ])),
           ],
         ]),

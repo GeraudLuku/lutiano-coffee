@@ -24,11 +24,10 @@ class NotificationCategoriesScreen extends StatelessWidget {
         load: () => app.notifications.page(size: 1),
         builder: (context, page, _) {
           final counts = NotificationCounts.fromJson(page.summary);
-          return ListView(padding: const EdgeInsets.all(16), children: [
+          return ListView(padding: EdgeInsets.all(16), children: [
             InfoNote(l.notificationsSubtitle,
                 icon: Icons.filter_list,
-                color: AppColors.amber,
-                background: AppColors.amberSoft),
+                tone: StatusTone.warning),
             const SizedBox(height: 12),
             AppCard(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -36,12 +35,12 @@ class NotificationCategoriesScreen extends StatelessWidget {
                 for (final c in NotificationCategory.values)
                   ListTile(
                     contentPadding: EdgeInsets.zero,
-                    leading: Icon(categoryIcon(c), color: categoryColor(c)),
+                    leading: Icon(categoryIcon(c), color: context.tokens.tone(categoryTone(c)).foreground),
                     title: Text(categoryName(context, c)),
                     trailing: Row(mainAxisSize: MainAxisSize.min, children: [
                       if (counts.unreadIn(c) > 0)
                         StatusChip(l.newCount(counts.unreadIn(c))),
-                      const Icon(Icons.chevron_right, color: AppColors.muted),
+                      Icon(Icons.chevron_right, color: context.tokens.muted),
                     ]),
                     onTap: () => Navigator.of(context).push(MaterialPageRoute(
                         builder: (_) => NotificationsScreen(category: c))),

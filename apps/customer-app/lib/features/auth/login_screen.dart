@@ -11,7 +11,7 @@ import 'forgot_password_screen.dart';
 import 'signup_screen.dart';
 import 'social_sign_in.dart';
 
-/// Log in with phone and password, with a code instead, or with Google / Apple.
+/// Sign in with a code sent by SMS (the default), with phone and password, or with Google / Apple.
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -25,6 +25,9 @@ class _LoginScreenState extends State<LoginScreen>
   final _phone = TextEditingController();
   final _password = TextEditingController();
   ({bool google, bool apple}) _providers = (google: false, apple: false);
+
+  /// The code is the way in; customers who set a password can still use it.
+  bool _withPassword = false;
 
   @override
   void initState() {
@@ -44,6 +47,7 @@ class _LoginScreenState extends State<LoginScreen>
   Future<void> _login() async {
     if (!_form.currentState!.validate()) return;
     final app = AppScope.read(context);
+    Analytics.log('authentication_started', {'method': 'password'});
     AuthStep? step;
     final ok = await submit(() async =>
         step = await app.auth.login(phoneValue(_phone), _password.text));
@@ -57,6 +61,7 @@ class _LoginScreenState extends State<LoginScreen>
     }
     final app = AppScope.read(context);
     final phone = phoneValue(_phone);
+    Analytics.log('authentication_started', {'method': 'code'});
     final ok = await submit(() => app.auth.requestCode(phone));
     if (!ok || !mounted) return;
     await Navigator.of(context).push(MaterialPageRoute(
@@ -92,32 +97,52 @@ class _LoginScreenState extends State<LoginScreen>
           Text(l.logInToYourAccount,
               style:
                   const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
-          Text(l.accessYourOrders,
-              style: const TextStyle(color: AppColors.muted)),
+          Text(_withPassword ? l.accessYourOrders : l.codeSignInHint,
+              style: TextStyle(color: context.tokens.muted)),
           const SizedBox(height: 18),
           if (expired && error == null) ...[
             InfoNote(l.sessionEnded),
             const SizedBox(height: 12)
           ],
-          PhoneField(controller: _phone),
-          const SizedBox(height: 12),
-          PasswordField(
-              controller: _password,
-              onSubmitted: _login,
-              textInputAction: TextInputAction.done),
+          PhoneField(
+              controller: _phone,
+              hint: context.l10n.phoneNumber,
+              invalidMessage: context.l10n.enterValidPhone,
+              textInputAction:
+                  _withPassword ? TextInputAction.next : TextInputAction.done),
+          if (_withPassword) ...[
+            const SizedBox(height: 12),
+            PasswordField(
+                controller: _password,
+                onSubmitted: _login,
+                textInputAction: TextInputAction.done),
+          ],
           const SizedBox(height: 16),
           if (error != null) ErrorBanner(error!),
-          FilledButton(
-              onPressed: busy ? null : _login,
-              child: Text(busy ? l.signingIn : l.logIn)),
+          if (_withPassword)
+            FilledButton(
+                onPressed: busy ? null : _login,
+                child: Text(busy ? l.signingIn : l.logIn))
+          else
+            FilledButton(
+                onPressed: busy ? null : _sendCode,
+                child: Text(busy ? l.pleaseWait : l.sendMeACode)),
           Wrap(alignment: WrapAlignment.center, children: [
             TextButton(
-                onPressed: busy ? null : _sendCode, child: Text(l.sendMeACode)),
-            TextButton(
-                onPressed: () => Navigator.of(context).push(MaterialPageRoute(
-                    builder: (_) =>
-                        ForgotPasswordScreen(initialPhone: _phone.text))),
-                child: Text(l.forgotPassword)),
+                onPressed: busy
+                    ? null
+                    : () => setState(() {
+                          _withPassword = !_withPassword;
+                          error = null;
+                        }),
+                child: Text(
+                    _withPassword ? l.useCodeInstead : l.usePasswordInstead)),
+            if (_withPassword)
+              TextButton(
+                  onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+                      builder: (_) =>
+                          ForgotPasswordScreen(initialPhone: _phone.text))),
+                  child: Text(l.forgotPassword)),
           ]),
           if (_providers.google ||
               (_providers.apple && SocialSignIn.appleSupported)) ...[

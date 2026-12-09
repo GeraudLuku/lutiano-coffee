@@ -18,7 +18,7 @@ class LegalScreen extends StatelessWidget {
       body: ListView(padding: const EdgeInsets.all(16), children: [
         AppCard(
           child: Text(context.l10n.legalDraftNotice,
-              style: const TextStyle(color: AppColors.muted, fontSize: 12.5)),
+              style: TextStyle(color: context.tokens.muted, fontSize: 12.5)),
         ),
         const SizedBox(height: 12),
         for (final block in blocks) _Block(block),

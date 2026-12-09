@@ -1,5 +1,5 @@
 name: lutiano_customer
-description: "LUTIANO Coffee customer app (menu, scan to order, rewards)"
+description: "LUTIANO customer app (menu, scan to order, rewards)"
 publish_to: none
 version: 0.1.0+1
 
@@ -24,7 +24,10 @@ dependencies:
   image_picker: ^1.2.4
   google_sign_in: ^7.0.0
   sign_in_with_apple: ^7.0.1
-
+  webview_flutter: ^4.14.1
+  flutter_map: ^8.4.0
+  latlong2: ^0.10.1
+  geolocator: ^14.0.1
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -35,3 +38,6 @@ dev_dependencies:
 flutter:
   generate: true
   uses-material-design: true
+  assets:
+    - shorebird.yaml
+    - assets/onboarding/

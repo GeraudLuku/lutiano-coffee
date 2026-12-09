@@ -4,8 +4,8 @@ import 'package:lutiano_core/lutiano_core.dart';
 import '../../data/models.dart';
 import '../../state/app_scope.dart';
 import '../../widgets/widgets.dart';
-import 'cash_dialogs.dart';
-import 'shift_dialogs.dart';
+import 'cash_sheets.dart';
+import 'shift_sheets.dart';
 import 'shift_detail_screen.dart';
 import 'shift_lists.dart';
 import '../../core/l10n.dart';
@@ -54,22 +54,22 @@ class _CashShiftScreenState extends State<CashShiftScreen> {
             return ListView(padding: const EdgeInsets.all(16), children: [
               for (final s in recounts)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
+                  padding: EdgeInsets.only(bottom: 12),
                   child: AppCard(
-                    color: AppColors.amberSoft,
-                    onTap: () => _after(showRecountDialog(context, s),
+                    color: context.tokens.warningSoft,
+                    onTap: () => _after(showRecountSheet(context, s),
                         context.l10n.recountSubmitted),
                     child: Row(children: [
-                      const Icon(Icons.calculate_outlined,
-                          color: AppColors.amber),
+                      Icon(Icons.calculate_outlined,
+                          color: context.tokens.warning),
                       const SizedBox(width: 12),
                       Expanded(
                           child: Text(
                               context.l10n.recountAsked(dayMonth(s.openedAt)),
-                              style: const TextStyle(
+                              style: TextStyle(
                                   fontWeight: FontWeight.w700,
-                                  color: AppColors.amber))),
-                      const Icon(Icons.chevron_right, color: AppColors.amber),
+                                  color: context.tokens.warning))),
+                      Icon(Icons.chevron_right, color: context.tokens.warning),
                     ]),
                   ),
                 ),
@@ -84,8 +84,7 @@ class _CashShiftScreenState extends State<CashShiftScreen> {
                       context.l10n
                           .shiftOpenedEarlier(dayMonth(current.openedAt)),
                       icon: Icons.schedule,
-                      color: AppColors.amber,
-                      background: AppColors.amberSoft),
+                      tone: StatusTone.warning),
                 ),
               if (current == null)
                 EmptyState(
@@ -93,7 +92,7 @@ class _CashShiftScreenState extends State<CashShiftScreen> {
                   title: context.l10n.noOpenCashShift,
                   message: context.l10n.openAShiftWithYour,
                   action: FilledButton(
-                      onPressed: () => _after(showOpenShiftDialog(context),
+                      onPressed: () => _after(showOpenShiftSheet(context),
                           context.l10n.shiftOpened),
                       child: Text(context.l10n.openShift)),
                 )
@@ -155,18 +154,18 @@ class _CashShiftScreenState extends State<CashShiftScreen> {
         Wrap(spacing: 8, runSpacing: 8, children: [
           OutlinedButton.icon(
               onPressed: () => _after(
-                  showOutflowDialog(context), context.l10n.outflowRequested),
+                  showOutflowSheet(context), context.l10n.outflowRequested),
               icon: const Icon(Icons.outbox_outlined),
               label: Text(context.l10n.requestOutflow)),
           OutlinedButton.icon(
               onPressed: () => _after(
-                  showRemittanceDialog(context, s.expectedCash),
+                  showRemittanceSheet(context, s.expectedCash),
                   context.l10n.remittanceRecorded),
               icon: const Icon(Icons.payments_outlined),
               label: Text(context.l10n.recordRemittance)),
           FilledButton.icon(
               onPressed: () async {
-                await showCloseShiftDialog(context);
+                await showCloseShiftSheet(context);
                 if (mounted) setState(() => _version++);
               },
               icon: const Icon(Icons.lock_outline),
@@ -233,23 +232,23 @@ class _Attention extends StatelessWidget {
       if (o.disputedRemittances > 0)
         line(
             Icons.report_problem_outlined,
-            AppColors.red,
-            AppColors.redSoft,
+            context.tokens.danger,
+            context.tokens.dangerSoft,
             l.remittancesDisputed(o.disputedRemittances),
-            const RemittancesScreen(initialStatus: 'DISPUTED')),
+            RemittancesScreen(initialStatus: 'DISPUTED')),
       if (o.outstandingRemittances > 0)
         line(
             Icons.hourglass_empty,
-            AppColors.amber,
-            AppColors.amberSoft,
+            context.tokens.warning,
+            context.tokens.warningSoft,
             l.remittancesAwaiting(
                 o.outstandingRemittances, xaf(o.outstandingRemittancesXaf)),
-            const RemittancesScreen(initialStatus: 'OUTSTANDING')),
+            RemittancesScreen(initialStatus: 'OUTSTANDING')),
       if (o.pendingOutflows > 0)
         line(
             Icons.outbox_outlined,
-            AppColors.amber,
-            AppColors.amberSoft,
+            context.tokens.warning,
+            context.tokens.warningSoft,
             l.outflowsAwaiting(o.pendingOutflows),
             const OutflowRequestsScreen()),
     ]);
@@ -260,17 +259,17 @@ class _Attention extends StatelessWidget {
 StatusChip cashStatusChip(BuildContext context, String status) =>
     switch (status) {
       'REQUESTED' => StatusChip(context.l10n.awaitingApproval,
-          color: AppColors.amber, background: AppColors.amberSoft),
+          tone: StatusTone.warning),
       'APPROVED' => StatusChip(context.l10n.approved),
       'REJECTED' => StatusChip(context.l10n.rejected,
-          color: AppColors.red, background: AppColors.redSoft),
+          tone: StatusTone.danger),
       'CANCELLED' => StatusChip(context.l10n.cancelled,
-          color: AppColors.muted, background: AppColors.background),
+          tone: StatusTone.neutral),
       'OUTSTANDING' => StatusChip(context.l10n.awaitingConfirmation,
-          color: AppColors.amber, background: AppColors.amberSoft),
+          tone: StatusTone.warning),
       'ACKNOWLEDGED' => StatusChip(context.l10n.confirmed),
       'DISPUTED' => StatusChip(context.l10n.disputed,
-          color: AppColors.red, background: AppColors.redSoft),
+          tone: StatusTone.danger),
       _ => StatusChip(status),
     };
 
@@ -348,12 +347,12 @@ class CashRecordRow extends StatelessWidget {
                     Text(title,
                         style: const TextStyle(fontWeight: FontWeight.w800)),
                     Text(subtitle,
-                        style: const TextStyle(
-                            color: AppColors.muted, fontSize: 12.5)),
+                        style: TextStyle(
+                            color: context.tokens.muted, fontSize: 12.5)),
                     if (detail != null)
                       Text(detail!,
-                          style: const TextStyle(
-                              color: AppColors.red,
+                          style: TextStyle(
+                              color: context.tokens.danger,
                               fontSize: 12.5,
                               fontWeight: FontWeight.w700)),
                     const SizedBox(height: 6),
@@ -362,7 +361,7 @@ class CashRecordRow extends StatelessWidget {
             ),
             if (trailing != null) trailing!,
             if (onTap != null)
-              const Icon(Icons.chevron_right, color: AppColors.muted),
+              Icon(Icons.chevron_right, color: context.tokens.muted),
           ]),
         ),
       );
@@ -394,9 +393,9 @@ class ShiftHistoryTile extends StatelessWidget {
 StatusChip shiftReviewChip(BuildContext context, String? reviewStatus) =>
     switch (reviewStatus) {
       'PENDING_REVIEW' => StatusChip(context.l10n.managerReview,
-          color: AppColors.amber, background: AppColors.amberSoft),
+          tone: StatusTone.warning),
       'RECOUNT_REQUESTED' => StatusChip(context.l10n.recountRequested,
-          color: AppColors.blue, background: AppColors.blueSoft),
+          tone: StatusTone.info),
       'RESOLVED' => StatusChip(context.l10n.reviewed),
       _ => StatusChip(context.l10n.balanced),
     };

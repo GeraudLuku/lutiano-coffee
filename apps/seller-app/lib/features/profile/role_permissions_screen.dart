@@ -27,21 +27,21 @@ class RolePermissionsScreen extends StatelessWidget {
     final op = AppScope.of(context).operation;
     return Scaffold(
       appBar: AppBar(title: Text(context.l10n.myRolePermissions)),
-      body: ListView(padding: const EdgeInsets.all(16), children: [
+      body: ListView(padding: EdgeInsets.all(16), children: [
         AppCard(
-          color: AppColors.purpleSoft,
+          color: context.tokens.highlightSoft,
           child: Row(children: [
-            const Icon(Icons.badge_outlined, color: AppColors.purple, size: 30),
+            Icon(Icons.badge_outlined, color: context.tokens.highlight, size: 30),
             const SizedBox(width: 12),
             Expanded(
                 child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                   Text(op?.type.sellerRole(context.l10n) ?? context.l10n.seller,
-                      style: const TextStyle(
+                      style: TextStyle(
                           fontWeight: FontWeight.w800, fontSize: 16)),
                   Text(context.l10n.operationsRole,
-                      style: TextStyle(color: AppColors.muted)),
+                      style: TextStyle(color: context.tokens.muted)),
                 ])),
             activeChip(context),
           ]),
@@ -79,15 +79,15 @@ class _PermissionRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
+        padding: EdgeInsets.symmetric(vertical: 6),
         child: Row(children: [
           Icon(allowed ? Icons.check_circle : Icons.cancel_outlined,
-              color: allowed ? AppColors.green : AppColors.muted, size: 20),
-          const SizedBox(width: 10),
+              color: allowed ? context.tokens.success : context.tokens.muted, size: 20),
+          SizedBox(width: 10),
           Expanded(
               child: Text(label,
                   style: TextStyle(
-                      color: allowed ? AppColors.ink : AppColors.muted))),
+                      color: allowed ? context.tokens.ink : context.tokens.muted))),
         ]),
       );
 }

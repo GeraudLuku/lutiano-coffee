@@ -20,6 +20,8 @@
   "scanCustomerQr": "Scan Customer QR",
   "theCameraIsNotAvailable": "The camera is not available. Allow camera access for this app in Settings, then try again.",
   "pointTheCameraAtThe": "Point the camera at the customer's loyalty QR code.",
+  "scanPickupCode": "Scan the pickup code",
+  "pointTheCameraAtPickup": "Point the camera at the QR code on the customer's app.",
   "saleDetails": "Sale Details",
   "dateTime": "Date & Time",
   "salesOperation": "Sales operation",
@@ -219,7 +221,7 @@
   "explainTheDifferenceBeforeClosing": "Explain the difference before closing.",
   "closeCashShift": "Close cash shift",
   "countedCash": "Counted cash",
-  "coffeeBusinessOs": "Coffee Business OS",
+  "coffeeBusinessOs": "Business OS",
   "retry": "Retry",
   "addToCart": "Add to cart",
   "inStock": "In stock",
@@ -246,7 +248,6 @@
   "close": "Close",
   "receiptConfirmedDifference": "Receipt confirmed. The difference has been reported.",
   "confirm": "Confirm",
-  "openingShift": "Opening…",
   "closing": "Closing…",
   "enterYourCurrentPassword": "Enter your current password",
   "useAtLeast10": "Use at least 10 characters",
@@ -274,7 +275,6 @@
   "confirmPayment": "Confirm Payment",
   "checking": "Checking…",
   "request": "Request",
-  "recording": "Recording…",
   "record": "Record",
   "submitRecount": "Submit recount",
   "recountSubmitted": "Recount submitted.",
@@ -629,7 +629,6 @@
     }
   },
   "manager": "manager",
-  "errNetwork": "Cannot reach the LUTIANO server. Check your connection and try again.",
   "errSessionExpired": "Your session has expired. Sign in again.",
   "errForbidden": "You do not have permission to do this.",
   "errGeneric": "Something went wrong ({status}). Try again.",
@@ -1289,6 +1288,8 @@
   "catOperationsSub": "Handover, reconciliation, shifts",
   "catSystemSub": "App updates, important notices",
   "alwaysOn": "Always on",
+  "newOrdersAlwaysOn": "New customer orders always reach you.",
+  "viewOrder": "View order",
   "preferencesIntro": "Choose which notifications you want to receive in the app.",
   "pushNotAvailable": "Notifications on your phone (push) are not available yet.",
   "allTime": "All time",
@@ -1526,6 +1527,10 @@
   "cashReceivedLabel": "Cash received",
   "confirmHandOver": "Confirm Hand Over",
   "orderHandedOver": "Order handed over and recorded as a sale.",
+  "pickupCodeLabel": "Pickup code (from the customer's app)",
+  "enterPickupCode": "Enter the 4-digit pickup code the customer shows.",
+  "overrideReasonLabel": "Reason, if the code cannot be entered",
+  "overrideReasonHint": "Only after too many wrong codes. Saved on the order.",
   "customerNote": "Customer note",
   "orderItems": "Items",
   "orderProgress": "Progress",
@@ -1558,5 +1563,8 @@
         "type": "int"
       }
     }
-  }
+  },
+  "enterDeclineReason": "Enter the reason. The customer sees it.",
+  "enterCashReceived": "Enter the cash received.",
+  "enterValidPhone": "Enter a Cameroonian mobile number (6XX XXX XXX)."
 }

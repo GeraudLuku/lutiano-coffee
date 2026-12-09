@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n.dart';
 import '../../state/app_scope.dart';
+import '../auth/guest.dart';
 import '../home/home_screen.dart';
 import '../menu/menu_screen.dart';
 import '../orders/orders_screen.dart';
@@ -32,19 +33,28 @@ class _MainShellState extends State<MainShell> {
     final l = context.l10n;
     final app = AppScope.of(context);
     final cart = app.cart.count;
-    final pending = app.takePendingTab();
-    if (pending != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _go(pending);
-      });
-    }
     return Scaffold(
       body: IndexedStack(index: _tab, children: [
         const HomeScreen(),
         const MenuScreen(),
-        const OrdersScreen(),
-        const RewardsScreen(),
-        const ProfileScreen(),
+        app.signedIn
+            ? const OrdersScreen()
+            : SignInPrompt(
+                icon: Icons.receipt_long_outlined,
+                title: l.guestOrdersTitle,
+                message: l.guestOrdersBody),
+        app.signedIn
+            ? const RewardsScreen()
+            : SignInPrompt(
+                icon: Icons.stars_outlined,
+                title: l.guestRewardsTitle,
+                message: l.guestRewardsBody),
+        app.signedIn
+            ? const ProfileScreen()
+            : SignInPrompt(
+                icon: Icons.person_outline,
+                title: l.guestProfileTitle,
+                message: l.guestProfileBody),
       ]),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _tab,

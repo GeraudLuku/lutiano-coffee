@@ -24,35 +24,36 @@ class RewardsScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l.rewards)),
       body: AsyncView<LoyaltyOverview>(
-        key: ValueKey('loyalty-${app.ordersVersion}-${app.loyaltyVersion}'),
+        key: const ValueKey('loyalty'),
+        refreshKey: (app.ordersVersion, app.loyaltyVersion),
         load: app.loyalty.overview,
         builder: (context, o, _) =>
-            ListView(padding: const EdgeInsets.all(16), children: [
+            ListView(padding: EdgeInsets.all(16), children: [
           AppCard(
-            color: AppColors.navy,
+            color: context.tokens.brand,
             child:
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(l.yourPointsBalance,
-                  style: const TextStyle(color: AppColors.white70)),
+                  style: TextStyle(color: context.tokens.onBrandMuted)),
               const SizedBox(height: 4),
               Row(children: [
-                const Icon(Icons.star, color: AppColors.gold, size: 30),
+                Icon(Icons.star, color: context.tokens.accent, size: 30),
                 const SizedBox(width: 8),
                 Text(l.pointsValue(o.balance),
-                    style: const TextStyle(
-                        color: Colors.white,
+                    style: TextStyle(
+                        color: context.tokens.onBrand,
                         fontSize: 34,
                         fontWeight: FontWeight.w800)),
               ]),
               if (o.balance == 0) ...[
                 const SizedBox(height: 6),
                 Text(l.noPointsYetMessage,
-                    style: const TextStyle(color: AppColors.white70))
+                    style: TextStyle(color: context.tokens.onBrandMuted))
               ],
               if (o.expiringPoints > 0) ...[
                 const SizedBox(height: 6),
                 Text(l.pointsExpiringSoon(o.expiringPoints, o.expiryNoticeDays),
-                    style: const TextStyle(color: AppColors.gold))
+                    style: TextStyle(color: context.tokens.accent))
               ],
             ]),
           ),
@@ -62,13 +63,13 @@ class RewardsScreen extends StatelessWidget {
             child:
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
-                const Icon(Icons.workspace_premium, color: AppColors.amber),
+                Icon(Icons.workspace_premium, color: context.tokens.warning),
                 const SizedBox(width: 8),
                 Expanded(
                     child: Text(l.membershipTier(o.tier?.name ?? '—'),
                         style: const TextStyle(
                             fontWeight: FontWeight.w800, fontSize: 16))),
-                const Icon(Icons.chevron_right, color: AppColors.muted),
+                Icon(Icons.chevron_right, color: context.tokens.muted),
               ]),
               if (o.nextTier != null) ...[
                 const SizedBox(height: 10),
@@ -77,19 +78,19 @@ class RewardsScreen extends StatelessWidget {
                     child: LinearProgressIndicator(
                         value: o.progress,
                         minHeight: 10,
-                        color: AppColors.gold,
-                        backgroundColor: AppColors.line)),
+                        color: context.tokens.accent,
+                        backgroundColor: context.tokens.line)),
                 const SizedBox(height: 6),
                 Text(
                     l.spendToReachTier(
                         xaf(o.remainingToNextXaf), o.nextTier!.name),
-                    style: const TextStyle(
-                        color: AppColors.muted, fontSize: 12.5)),
+                    style:
+                        TextStyle(color: context.tokens.muted, fontSize: 12.5)),
               ] else
                 Padding(
                     padding: const EdgeInsets.only(top: 6),
                     child: Text(l.topTierReached,
-                        style: const TextStyle(color: AppColors.muted))),
+                        style: TextStyle(color: context.tokens.muted))),
             ]),
           ),
           const SizedBox(height: 12),

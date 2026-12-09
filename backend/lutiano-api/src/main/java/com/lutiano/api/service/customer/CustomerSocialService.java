@@ -1,5 +1,7 @@
 package com.lutiano.api.service.customer;
 
+import org.springframework.http.HttpStatus;
+import com.lutiano.api.exception.ApiException;
 import com.lutiano.api.security.Roles;
 import com.lutiano.api.service.otp.OtpService;
 import com.lutiano.api.service.audit.AuditService;
@@ -53,7 +55,7 @@ public class CustomerSocialService {
     String customerId = customers.customerOfIdentity(id.provider(), id.subject()).orElse(null);
     Map<String, Object> c = customerId == null ? null : customers.byId(customerId).orElse(null);
     if (c != null) {
-      if (!"ACTIVE".equals(c.get("status"))) throw Validate.conflict("This account is suspended. Contact the LUTIANO team.");
+      if (!"ACTIVE".equals(c.get("status"))) throw new ApiException(HttpStatus.CONFLICT, "This account is suspended. Contact the LUTIANO team.", "msg.this_account_is_suspended_contact_the_lutiano");
       return auth.afterPassword(c, client);
     }
     String ticket = CustomerAuthService.randomToken();
@@ -76,12 +78,12 @@ public class CustomerSocialService {
   public Map<String, Object> phoneStep(SocialPhoneRequest in) {
     Map<Object, Object> t = ticket(in.ticket());
     String phone = Phones.require(in.phone(), "Phone");
-    if (!Boolean.TRUE.equals(in.acceptTerms())) throw Validate.bad("Accept the Terms of Service and the Privacy Policy to create an account.");
+    if (!Boolean.TRUE.equals(in.acceptTerms())) throw new ApiException(HttpStatus.BAD_REQUEST, "Accept the Terms of Service and the Privacy Policy to create an account.", "msg.accept_the_terms_of_service_and_the");
     String name = in.fullName() != null && !in.fullName().isBlank() ? Validate.text(in.fullName(), "Full name", 150) : (String) t.get("name");
-    if (name == null || name.isBlank()) throw Validate.bad("Enter your full name.");
+    if (name == null || name.isBlank()) throw new ApiException(HttpStatus.BAD_REQUEST, "Enter your full name.", "msg.enter_your_full_name");
     Map<String, Object> existing = customers.byPhone(phone).orElse(null);
-    if (existing != null && !"ACTIVE".equals(existing.get("status"))) throw Validate.conflict("This account is suspended. Contact the LUTIANO team.");
-    String language = Validate.language(in.language(), "fr");
+    if (existing != null && !"ACTIVE".equals(existing.get("status"))) throw new ApiException(HttpStatus.CONFLICT, "This account is suspended. Contact the LUTIANO team.", "msg.this_account_is_suspended_contact_the_lutiano");
+    String language = Validate.language(in.language(), Validate.requestLanguage());
     String key = "csocial:" + in.ticket();
     redis.opsForHash().putAll(key, Map.of("phone", phone, "fullName", name, "language", language));
     redis.expire(key, TICKET_TTL);
@@ -94,7 +96,7 @@ public class CustomerSocialService {
   public Map<String, Object> verify(String ticket, String code, String client) {
     Map<Object, Object> t = ticket(ticket);
     String phone = (String) t.get("phone");
-    if (phone == null) throw Validate.bad("Enter your phone number first.");
+    if (phone == null) throw new ApiException(HttpStatus.BAD_REQUEST, "Enter your phone number first.", "msg.enter_your_phone_number_first");
     otp.verify(PURPOSE, ticket, code);
     String provider = (String) t.get("provider"), subject = (String) t.get("subject"), name = (String) t.get("fullName"), language = (String) t.get("language");
     String email = CustomerAuthService.emptyToNull((String) t.get("email"));
@@ -120,7 +122,7 @@ public class CustomerSocialService {
   public Map<String, Object> link(Actor me, String provider, String idToken, String nonce) {
     SocialVerifier.Identity id = verifier.verify(provider, idToken, nonce);
     String owner = customers.customerOfIdentity(id.provider(), id.subject()).orElse(null);
-    if (owner != null && !owner.equals(me.id())) throw Validate.conflict("This account is already linked to another customer.");
+    if (owner != null && !owner.equals(me.id())) throw new ApiException(HttpStatus.CONFLICT, "This account is already linked to another customer.", "msg.this_account_is_already_linked_to_another");
     if (owner == null) customers.addIdentity(id.provider(), id.subject(), me.id(), id.email());
     audit.log(me, "SOCIAL_LINKED", "customer", me.id(), id.provider().toLowerCase());
     return Map.of("linked_accounts", customers.identities(me.id()));
@@ -136,7 +138,7 @@ public class CustomerSocialService {
 
   private Map<Object, Object> ticket(String ticket) {
     Map<Object, Object> t = ticket == null || ticket.isBlank() ? Map.of() : redis.opsForHash().entries("csocial:" + ticket);
-    if (t.isEmpty()) throw Validate.unauthorized("This sign-in expired. Start again.");
+    if (t.isEmpty()) throw new ApiException(HttpStatus.UNAUTHORIZED, "This sign-in expired. Start again.", "msg.this_sign_in_expired_start_again");
     return t;
   }
 }

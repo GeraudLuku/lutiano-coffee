@@ -8,7 +8,7 @@ import '../inventory/incoming_stock_screen.dart';
 import '../orders/customer_orders_screen.dart';
 import '../orders/scan_reward.dart';
 import '../operation/my_operation_screen.dart';
-import '../shift/shift_dialogs.dart';
+import '../shift/shift_sheets.dart';
 import '../operation/operation_qr_screen.dart';
 import '../sale/product_selection_screen.dart';
 import '../shell/main_shell.dart';
@@ -64,7 +64,7 @@ class HomeScreen extends StatelessWidget {
                           Icons.receipt_outlined,
                           context.l10n.customerOrders,
                           () => _push(context, const CustomerOrdersScreen()),
-                          badge: data.orders),
+                          badge: app.openOrders),
                       QuickAction(Icons.card_giftcard, context.l10n.scanReward,
                           () => scanReward(context)),
                       QuickAction(
@@ -106,11 +106,8 @@ Future<void> startNewSale(BuildContext context) async {
 
 /// What Home needs besides the seller's figures: how many deliveries wait, and a fresh look at the cash shift.
 class _HomeData {
-  _HomeData(this.incoming, this.orders);
+  _HomeData(this.incoming);
   final int incoming;
-
-  /// Customer orders waiting for the seller.
-  final int orders;
 
   static Future<_HomeData> load(BuildContext context, Operation op) async {
     final app = AppScope.read(context);
@@ -118,10 +115,8 @@ class _HomeData {
     final results = await Future.wait([
       app.inventory.incomingPage(op.id, size: 1),
       app.refreshShift(),
-      app.orders.counts().catchError((_) => const OrderCounts(0, 0, 0))
     ]);
-    return _HomeData((results[0] as Paged<IncomingAllocation>).total,
-        (results[2] as OrderCounts).open);
+    return _HomeData((results[0] as Paged<IncomingAllocation>).total);
   }
 }
 
@@ -189,21 +184,12 @@ class _NoOperation extends StatelessWidget {
 
 /// Shown when starting a sale without an open shift. Returns true once a shift is open.
 Future<bool> showOpenShiftPrompt(BuildContext context) async {
-  final go = await showDialog<bool>(
-    context: context,
-    builder: (ctx) => AlertDialog(
-      title: Text(context.l10n.openYourCashShift),
-      content: Text(context.l10n.cashSalesAreRecordedAgainst),
-      actions: [
-        TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(context.l10n.notNow)),
-        TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(context.l10n.openShift)),
-      ],
-    ),
-  );
-  if (go != true || !context.mounted) return false;
-  return showOpenShiftDialog(context);
+  final go = await showConfirmSheet(context,
+      icon: Icons.lock_open_outlined,
+      title: context.l10n.openYourCashShift,
+      body: context.l10n.cashSalesAreRecordedAgainst,
+      confirmLabel: context.l10n.openShift,
+      cancelLabel: context.l10n.notNow);
+  if (!go || !context.mounted) return false;
+  return showOpenShiftSheet(context);
 }

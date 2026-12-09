@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { ClipboardCheck, ClipboardList, PackagePlus, Scale, Store, Truck, Warehouse } from 'lucide-react';
 import { inventoryApi, operationsApi, productsApi } from '../../api/services';
 import { useLoad } from '../../hooks/useLoad';
@@ -22,7 +23,8 @@ import { AdjustmentModal } from './modals/AdjustmentModal';
 import { StartStocktakeModal } from './modals/StartStocktakeModal';
 import { ConfirmReceiptModal } from './modals/ConfirmReceiptModal';
 
-type Tab = 'approvals' | 'central' | 'locations' | 'requests' | 'transfers' | 'adjustments' | 'stocktakes' | 'reorder' | 'movements' | 'receipts' | 'discrepancies';
+const TABS = ['approvals', 'central', 'locations', 'requests', 'transfers', 'adjustments', 'stocktakes', 'reorder', 'movements', 'receipts', 'discrepancies'] as const;
+type Tab = (typeof TABS)[number];
 type ModalState = null
   | { kind: 'receipt'; productId?: string }
   | { kind: 'transfer'; prefill?: TransferPrefill }
@@ -38,6 +40,7 @@ const ACTIONS: Record<string, ModalState> = {
 
 /** A06 Inventory: central and location stock, approvals, transfers, adjustments, counts, reorder alerts and the ledger. */
 export function InventoryPage() {
+  const { t } = useTranslation();
   const [params, setParams] = useSearchParams();
   const [modal, setModal] = useState<ModalState>(null);
   const [version, setVersion] = useState(0);
@@ -51,7 +54,9 @@ export function InventoryPage() {
   const refresh = () => setVersion(v => v + 1);
   const actions = useInventoryActions(data?.approvals.secondApproverRequired ?? true, refresh);
   const pending = approvalCount(data?.approvals);
-  const tab = (params.get('tab') as Tab) || (pending > 0 ? 'approvals' : 'central');
+  // An unknown ?tab= (old link, typo) falls back like no tab at all instead of showing an empty page.
+  const requested = params.get('tab') as Tab | null;
+  const tab: Tab = requested && TABS.includes(requested) ? requested : pending > 0 ? 'approvals' : 'central';
 
   // Deep links from the dashboard: /inventory?action=receipt|transfer|adjustment|count
   useEffect(() => {
@@ -69,27 +74,28 @@ export function InventoryPage() {
 
   return (
     <>
-      <PageHeader title="Inventory" subtitle="Central and location stock, approvals, transfers, adjustments, stock counts and the stock ledger." crumbs={[['Inventory']]}
+      <PageHeader title={t('inventory.page.title')} subtitle={t('inventory.page.subtitle')} crumbs={[[t('inventory.page.title')]]}
         actions={<>
-          <button className="btn" onClick={() => setModal({ kind: 'receipt' })}><PackagePlus size={17} />Record Receipt</button>
-          <button className="btn" onClick={() => setModal({ kind: 'adjustment' })}><Scale size={17} />Adjust Stock</button>
-          <button className="btn" onClick={() => setModal({ kind: 'stocktake' })}><ClipboardList size={17} />Start Stock Count</button>
-          <button className="btn gold" onClick={() => setModal({ kind: 'transfer' })}><Truck size={17} />Request Transfer</button>
+          <button className="btn" onClick={() => setModal({ kind: 'receipt' })}><PackagePlus size={17} />{t('inventory.page.receipt')}</button>
+          <button className="btn" onClick={() => setModal({ kind: 'adjustment' })}><Scale size={17} />{t('inventory.page.adjust')}</button>
+          <button className="btn" onClick={() => setModal({ kind: 'stocktake' })}><ClipboardList size={17} />{t('inventory.page.count')}</button>
+          <button className="btn gold" onClick={() => setModal({ kind: 'transfer' })}><Truck size={17} />{t('inventory.page.transfer')}</button>
         </>} />
       <ErrorNote error={error} retry={reload} />
       <ErrorNote error={actions.prompt ? undefined : actions.error} />
       {loading && !data ? <Loading /> : data && (
         <>
           <KpiRow>
-            <Kpi tone="navy" icon={<Warehouse />} value={num(sum(data.central))} label="Units in Central Stock" />
-            <Kpi tone="green" icon={<Store />} value={num(sum(data.locations))} label="Units at Sales Locations" />
-            <Kpi tone="gold" icon={<ClipboardCheck />} value={num(pending)} label="Waiting for Approval or Dispatch" />
-            <Kpi tone="purple" icon={<Truck />} value={num(data.approvals.transfersToDispatch.length + data.approvals.requestsToDispatch.length)} label="Approved, Not Yet Dispatched" />
+            <Kpi tone="navy" icon={<Warehouse />} value={num(sum(data.central))} label={t('inventory.page.kpiCentral')} />
+            <Kpi tone="green" icon={<Store />} value={num(sum(data.locations))} label={t('inventory.page.kpiLocations')} />
+            <Kpi tone="gold" icon={<ClipboardCheck />} value={num(pending)} label={t('inventory.page.kpiWaiting')} />
+            <Kpi tone="purple" icon={<Truck />} value={num(data.approvals.transfersToDispatch.length + data.approvals.requestsToDispatch.length)} label={t('inventory.page.kpiDispatch')} />
           </KpiRow>
-          <Tabs value={tab} onChange={t => setParams({ tab: t })} tabs={[
-            ['approvals', `Approvals${pending ? ` (${pending})` : ''}`], ['central', 'Central Stock'], ['locations', 'Location Stock'],
-            ['requests', 'Stock Requests'], ['transfers', 'Transfers'], ['adjustments', 'Adjustments'], ['stocktakes', 'Stock Counts'], ['reorder', 'Reorder Alerts'],
-            ['movements', 'Movements'], ['receipts', 'Receipts'], ['discrepancies', 'Discrepancies'],
+          <Tabs value={tab} onChange={v => setParams({ tab: v })} tabs={[
+            ['approvals', `${t('inventory.page.tabApprovals')}${pending ? ` (${pending})` : ''}`], ['central', t('inventory.page.tabCentral')],
+            ['locations', t('inventory.page.tabLocations')], ['requests', t('inventory.page.tabRequests')], ['transfers', t('inventory.page.tabTransfers')],
+            ['adjustments', t('inventory.page.tabAdjustments')], ['stocktakes', t('inventory.page.tabStocktakes')], ['reorder', t('inventory.page.tabReorder')],
+            ['movements', t('inventory.page.tabMovements')], ['receipts', t('inventory.page.tabReceipts')], ['discrepancies', t('inventory.page.tabDiscrepancies')],
           ]} />
           {tab === 'approvals' && <ApprovalsTab data={data.approvals} actions={actions} />}
           {tab === 'central' && <CentralTab rows={data.central} />}

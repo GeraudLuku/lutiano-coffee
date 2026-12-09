@@ -60,7 +60,7 @@ class _TargetTrendScreenState extends State<TargetTrendScreen> {
                       height: 110,
                       labels: [for (final m in months) monthShort(m.month)],
                       series: [
-                        LineSeries(l.achievementLegend, AppColors.gold, [
+                        LineSeries(l.achievementLegend, context.tokens.accent, [
                           for (final m in months)
                             (m.avgProgressPct ?? 0).round()
                         ]),
@@ -77,8 +77,7 @@ class _TargetTrendScreenState extends State<TargetTrendScreen> {
                             label: l.avgAchievement,
                             value:
                                 avg == null ? '—' : percentText(context, avg),
-                            iconColor: AppColors.amber,
-                            iconBg: AppColors.amberSoft)),
+                            tone: StatusTone.warning)),
                   ),
                   if (change != null) ...[
                     const SizedBox(width: 10),
@@ -90,11 +89,9 @@ class _TargetTrendScreenState extends State<TargetTrendScreen> {
                                   : Icons.arrow_downward,
                               label: l.vsPreviousRange,
                               value: signedPercent(change),
-                              iconColor:
-                                  change >= 0 ? AppColors.green : AppColors.red,
-                              iconBg: change >= 0
-                                  ? AppColors.greenSoft
-                                  : AppColors.redSoft)),
+                              tone: change >= 0
+                                  ? StatusTone.success
+                                  : StatusTone.danger)),
                     ),
                   ],
                 ]),

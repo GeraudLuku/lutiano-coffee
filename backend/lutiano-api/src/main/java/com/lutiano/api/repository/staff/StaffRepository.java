@@ -16,7 +16,7 @@ import com.lutiano.api.definitions.enums.SearchType;
 
 @Repository
 public class StaffRepository {
-  static final String COLUMNS = "id,email,full_name,phone,role,seller_role,address,area,image_url,language,approval_alerts,mfa_enrolled_at,active,created_at,last_login_at,deactivated_at,deactivation_reason," +
+  static final String COLUMNS = "id,email,full_name,phone,role,seller_role,address,area,image_url,language,ui_language,approval_alerts,mfa_enrolled_at,active,created_at,last_login_at,deactivated_at,deactivation_reason," +
       "(select full_name from staff_user d where d.id=staff_user.deactivated_by) deactivated_by_name";
   private final JdbcTemplate db;
   private final SearchOutbox search;
@@ -78,6 +78,7 @@ public class StaffRepository {
   public int revokeSessions(String id) { return db.update("update staff_user set tokens_valid_after=UTC_TIMESTAMP() where id=?", id); }
 
   public int setPasswordHash(String id, String hash) { return db.update("update staff_user set password_hash=? where id=?", hash, id); }
+  public void setUiLanguage(String id, String language) { db.update("update staff_user set ui_language=? where id=?", language, id); }
   public void touchLastLogin(String id) { db.update("update staff_user set last_login_at=UTC_TIMESTAMP() where id=?", id); }
 
   public boolean hasOpenShift(String sellerId) {

@@ -1,6 +1,6 @@
-# LUTIANO Coffee
+# LUTIANO Business OS
 
-Cash-sales platform for LUTIANO Coffee: an **Admin Web Portal**, a **Seller app** shared by the three seller roles, a **Customer app**, and a **Spring Boot API** behind them all. The same repository also holds the infrastructure code (Terraform, Ansible) that runs it on Oracle Cloud, and the CI pipelines.
+Business OS platform for the LUTIANO group, starting with cash sales for coffee: an **Admin Web Portal**, a **Seller app** shared by the three seller roles, a **Customer app**, and a **Spring Boot API** behind them all. The same repository also holds the infrastructure code (Terraform, Ansible) that runs it on Oracle Cloud, and the CI pipelines.
 
 ## Table of contents
 
@@ -49,7 +49,7 @@ lutiano-coffee/
 │   ├── api-contracts/      openapi.yaml
 │   └── lutiano_core/       Dart code shared by both Flutter apps
 ├── infrastructure/
-│   ├── docker-compose.yml  Local MariaDB, Redis, storage, Elasticsearch, Kibana
+│   ├── docker-compose.yml  Local MySQL, Redis, storage, Elasticsearch, Kibana
 │   ├── dev/                Test-data seeding and API contract checks
 │   ├── terraform/          Oracle Cloud network, servers, load balancer, bastion
 │   ├── ansible/            Server setup and the k3s cluster
@@ -111,7 +111,7 @@ flutter run --dart-define=LUTIANO_API=http://10.0.2.2:8080/api/v1
 
 `10.0.2.2` is how an Android emulator reaches your computer. On the iOS simulator use `http://localhost:8080/api/v1`. For a plain-HTTP dev API on Android, allow cleartext traffic in the debug manifest. Release builds need the `INTERNET` permission in `android/app/src/main/AndroidManifest.xml`. Release steps are in [`docs/release-checklist.md`](docs/release-checklist.md), and the build plan in [`docs/seller-app-plan.md`](docs/seller-app-plan.md).
 
-Structure: `core/` (config, API client, theme, formatting) · `data/` (models, repositories) · `state/` (session and cart controllers) · `widgets/` (shared UI) · `features/<screen group>/`.
+What the seller app does, how to test it and how its code is laid out is in its [README](apps/seller-app/README.md).
 
 ### Customer app — [`apps/customer-app`](apps/customer-app)
 
@@ -120,9 +120,9 @@ cd apps/customer-app && flutter pub get
 flutter run --dart-define=LUTIANO_API=http://10.0.2.2:8080/api/v1
 ```
 
-Same address rule as the seller app. Screens live in `lib/features/` (sign-in, home, menu, cart, favourites, orders, notifications). What still needs decisions or accounts (payments, store listings, legal text) is in [`docs/customer-app-requirements.md`](docs/customer-app-requirements.md).
+Same address rule as the seller app. What the customer app does, how to test it and how its code is laid out is in its [README](apps/customer-app/README.md). What still needs decisions or accounts (payments, store listings, legal text) is in [`docs/customer-app-requirements.md`](docs/customer-app-requirements.md).
 
-Both Flutter apps share [`packages/lutiano_core`](packages/lutiano_core).
+Both Flutter apps share [`packages/lutiano_core`](packages/lutiano_core), which has its own [README](packages/lutiano_core/README.md).
 
 ### Test data
 

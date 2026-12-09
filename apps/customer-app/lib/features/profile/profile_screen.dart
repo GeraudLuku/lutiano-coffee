@@ -9,7 +9,7 @@ import '../support/help_support_screen.dart';
 import 'about_screen.dart';
 import 'edit_profile_screen.dart';
 import 'language_screen.dart';
-import 'legal_screen.dart';
+import 'profile_widgets.dart';
 import 'security_screen.dart';
 
 /// My profile: who I am, and the way into the account screens.
@@ -28,28 +28,22 @@ class ProfileScreen extends StatelessWidget {
       body: ListView(padding: const EdgeInsets.all(16), children: [
         Center(
           child: Column(children: [
-            CircleAvatar(
-                radius: 40,
-                backgroundColor: AppColors.gold,
-                child: Text(
-                    me.firstName.isEmpty ? '?' : me.firstName[0].toUpperCase(),
-                    style: const TextStyle(
-                        fontSize: 32,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.navy))),
+            CustomerAvatar(customer: me, size: 80),
             const SizedBox(height: 10),
             Text(me.fullName,
                 style:
                     const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
-            Text(me.phone, style: const TextStyle(color: AppColors.muted)),
+            Text(me.phone, style: TextStyle(color: context.tokens.muted)),
             if (me.tier != null) ...[
-              const SizedBox(height: 6),
-              StatusChip(_tier(me.tier!),
-                  color: AppColors.amber, background: AppColors.amberSoft)
+              SizedBox(height: 6),
+              StatusChip(_tier(me.tier!), tone: StatusTone.warning)
             ],
           ]),
         ),
         const SizedBox(height: 16),
+        ProfileCompletionCard(
+            customer: me, onTap: () => push(const EditProfileScreen())),
+        const SizedBox(height: 12),
         AppCard(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
           child: Column(children: [
@@ -73,6 +67,18 @@ class ProfileScreen extends StatelessWidget {
                 icon: Icons.language,
                 title: l.language,
                 onTap: () => push(const LanguageScreen())),
+            ListenableBuilder(
+              listenable: app.settings,
+              builder: (context, _) => MenuTile(
+                  icon: Icons.dark_mode_outlined,
+                  title: context.coreL10n.themeTitle,
+                  subtitle: themeModeLabel(context, app.settings.themeMode),
+                  onTap: () async {
+                    final mode =
+                        await showThemeChoice(context, app.settings.themeMode);
+                    if (mode != null) await app.settings.setThemeMode(mode);
+                  }),
+            ),
           ]),
         ),
         const SizedBox(height: 12),
@@ -87,44 +93,24 @@ class ProfileScreen extends StatelessWidget {
                 icon: Icons.info_outline,
                 title: l.aboutLutiano,
                 onTap: () => push(const AboutScreen())),
-            MenuTile(
-                icon: Icons.description_outlined,
-                title: l.termsOfUse,
-                onTap: () =>
-                    push(LegalScreen(title: l.termsOfUse, body: l.termsBody))),
-            MenuTile(
-                icon: Icons.privacy_tip_outlined,
-                title: l.privacyPolicy,
-                onTap: () => push(
-                    LegalScreen(title: l.privacyPolicy, body: l.privacyBody))),
           ]),
         ),
-        const SizedBox(height: 16),
+        SizedBox(height: 16),
         OutlinedButton.icon(
           style: OutlinedButton.styleFrom(
-              foregroundColor: AppColors.red,
-              side: const BorderSide(color: AppColors.red)),
+              foregroundColor: context.tokens.danger,
+              side: BorderSide(color: context.tokens.danger)),
           icon: const Icon(Icons.logout),
           label: Text(l.logOut),
           onPressed: () async {
-            final ok = await showDialog<bool>(
-              context: context,
-              builder: (ctx) => AlertDialog(
-                title: Text(l.logOutQuestion),
-                content: Text(l.logOutConfirm),
-                actions: [
-                  TextButton(
-                      onPressed: () => Navigator.of(ctx).pop(false),
-                      child: Text(l.cancel)),
-                  FilledButton(
-                      style: FilledButton.styleFrom(
-                          backgroundColor: AppColors.red),
-                      onPressed: () => Navigator.of(ctx).pop(true),
-                      child: Text(l.logOut)),
-                ],
-              ),
-            );
-            if (ok == true) app.signOut();
+            final ok = await showConfirmSheet(context,
+                icon: Icons.logout,
+                title: l.logOutQuestion,
+                body: l.logOutConfirm,
+                confirmLabel: l.logOut,
+                cancelLabel: l.cancel,
+                destructive: true);
+            if (ok) app.signOut();
           },
         ),
       ]),

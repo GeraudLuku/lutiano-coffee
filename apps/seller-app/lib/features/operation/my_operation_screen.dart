@@ -42,8 +42,7 @@ class MyOperationScreen extends StatelessWidget {
                               icon: Icons.date_range_outlined,
                               label: context.l10n.last7Days,
                               value: xaf(d.stats.weekXaf),
-                              iconColor: AppColors.blue,
-                              iconBg: AppColors.blueSoft)),
+                              tone: StatusTone.info)),
                     ]),
                     const SizedBox(height: 12),
                     Row(children: [
@@ -52,15 +51,13 @@ class MyOperationScreen extends StatelessWidget {
                               icon: Icons.calendar_month_outlined,
                               label: context.l10n.thisMonth,
                               value: xaf(d.stats.monthXaf),
-                              iconColor: AppColors.purple,
-                              iconBg: AppColors.purpleSoft)),
+                              tone: StatusTone.highlight)),
                       Expanded(
                           child: MetricTile(
                               icon: Icons.receipt_long_outlined,
                               label: context.l10n.transactions,
                               value: '${d.stats.transactions}',
-                              iconColor: AppColors.amber,
-                              iconBg: AppColors.amberSoft)),
+                              tone: StatusTone.warning)),
                     ]),
                   ]),
                 ),
@@ -102,8 +99,8 @@ class MyOperationScreen extends StatelessWidget {
                           Padding(
                               padding: const EdgeInsets.symmetric(vertical: 4),
                               child: Row(children: [
-                                const Icon(Icons.person_outline,
-                                    color: AppColors.muted, size: 20),
+                                Icon(Icons.person_outline,
+                                    color: context.tokens.muted, size: 20),
                                 const SizedBox(width: 10),
                                 Text(name),
                               ])),
@@ -126,10 +123,10 @@ class OperationHeaderCard extends StatelessWidget {
             width: 64,
             height: 64,
             decoration: BoxDecoration(
-                color: AppColors.goldSoft,
+                color: context.tokens.accentSoft,
                 borderRadius: BorderRadius.circular(12)),
             child:
-                const Icon(Icons.storefront, color: AppColors.navy, size: 32),
+                Icon(Icons.storefront, color: context.tokens.brand, size: 32),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -143,21 +140,21 @@ class OperationHeaderCard extends StatelessWidget {
                 operation.active
                     ? activeChip(context)
                     : StatusChip(context.l10n.inactive,
-                        color: AppColors.red, background: AppColors.redSoft),
+                        tone: StatusTone.danger),
                 StatusChip(operation.type.label(context.l10n),
-                    color: AppColors.purple, background: AppColors.purpleSoft),
+                    tone: StatusTone.highlight),
               ]),
               const SizedBox(height: 6),
               Text(operation.code,
-                  style: const TextStyle(color: AppColors.muted)),
+                  style: TextStyle(color: context.tokens.muted)),
               if (operation.location.isNotEmpty)
                 Row(children: [
-                  const Icon(Icons.place_outlined,
-                      size: 16, color: AppColors.muted),
+                  Icon(Icons.place_outlined,
+                      size: 16, color: context.tokens.muted),
                   const SizedBox(width: 4),
                   Expanded(
                       child: Text(operation.location,
-                          style: const TextStyle(color: AppColors.muted))),
+                          style: TextStyle(color: context.tokens.muted))),
                 ]),
             ]),
           ),

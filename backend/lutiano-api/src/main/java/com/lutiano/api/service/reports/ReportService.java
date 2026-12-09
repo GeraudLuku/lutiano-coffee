@@ -1,5 +1,7 @@
 package com.lutiano.api.service.reports;
 
+import org.springframework.http.HttpStatus;
+import com.lutiano.api.exception.ApiException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -7,7 +9,6 @@ import java.util.List;
 import java.util.Map;
 import com.lutiano.api.utils.Periods;
 import com.lutiano.api.utils.Rows;
-import com.lutiano.api.utils.Validate;
 import org.springframework.stereotype.Service;
 import java.sql.Timestamp;
 import com.lutiano.api.repository.reports.ReportRepository;
@@ -30,8 +31,8 @@ public class ReportService {
 
   private static Period period(LocalDate from, LocalDate to) {
     LocalDate last = to != null ? to : Periods.today(), first = from != null ? from : last.minusDays(29);
-    if (first.isAfter(last)) throw Validate.bad("The start date must be on or before the end date.");
-    if (first.plusDays(MAX_DAYS).isBefore(last)) throw Validate.bad("Choose a range of one year or less.");
+    if (first.isAfter(last)) throw new ApiException(HttpStatus.BAD_REQUEST, "The start date must be on or before the end date.", "msg.the_start_date_must_be_on_or");
+    if (first.plusDays(MAX_DAYS).isBefore(last)) throw new ApiException(HttpStatus.BAD_REQUEST, "Choose a range of one year or less.", "msg.choose_a_range_of_one_year_or");
     return new Period(first, last);
   }
 
@@ -55,7 +56,7 @@ public class ReportService {
   public Map<String, Object> sales(String groupBy, LocalDate from, LocalDate to, String operationId, String channel, String sellerId) {
     Period p = period(from, to);
     String group = groupBy == null || groupBy.isBlank() ? "operation" : groupBy;
-    if (!"product".equals(group) && !ReportRepository.knownGroup(group)) throw Validate.bad("Group by operation, product, seller, channel or day.");
+    if (!"product".equals(group) && !ReportRepository.knownGroup(group)) throw new ApiException(HttpStatus.BAD_REQUEST, "Group by operation, product, seller, channel or day.", "msg.group_by_operation_product_seller_channel_or");
     List<Map<String, Object>> rows = "product".equals(group) ? repo.byProduct(p.from(), p.to(), operationId, channel, sellerId) : repo.grouped(group, p.from(), p.to(), operationId, channel, sellerId);
     Map<String, Object> totals = repo.totals(p.from(), p.to(), operationId, channel, sellerId), previous = repo.totals(p.prevFrom(), p.from(), operationId, channel, sellerId);
     long revenue = Rows.asLong(totals.get("revenue_xaf"));
@@ -71,12 +72,12 @@ public class ReportService {
 
   /** Chosen metrics grouped by a dimension; the metrics and group are checked against fixed lists. */
   public Map<String, Object> builder(List<String> metrics, String groupBy, LocalDate from, LocalDate to) {
-    if (metrics == null || metrics.isEmpty()) throw Validate.bad("Choose at least one metric.");
-    if (metrics.size() > MAX_METRICS) throw Validate.bad("Choose at most " + MAX_METRICS + " metrics.");
+    if (metrics == null || metrics.isEmpty()) throw new ApiException(HttpStatus.BAD_REQUEST, "Choose at least one metric.", "msg.choose_at_least_one_metric");
+    if (metrics.size() > MAX_METRICS) throw new ApiException(HttpStatus.BAD_REQUEST, "Choose at most " + MAX_METRICS + " metrics.", "msg.choose_at_most_metrics", String.valueOf(MAX_METRICS));
     List<String> chosen = metrics.stream().distinct().toList();
-    for (String m : chosen) if (!ReportRepository.knownMetric(m)) throw Validate.bad("Unknown metric " + m + ".");
+    for (String m : chosen) if (!ReportRepository.knownMetric(m)) throw new ApiException(HttpStatus.BAD_REQUEST, "Unknown metric " + m + ".", "msg.unknown_metric", String.valueOf(m));
     String group = groupBy == null || groupBy.isBlank() ? "week" : groupBy;
-    if (!ReportRepository.knownGroup(group)) throw Validate.bad("Group by day, week, month, operation, seller or channel.");
+    if (!ReportRepository.knownGroup(group)) throw new ApiException(HttpStatus.BAD_REQUEST, "Group by day, week, month, operation, seller or channel.", "msg.group_by_day_week_month_operation_seller");
     Period p = period(from, to);
     List<Map<String, Object>> rows = repo.builder(chosen, group, p.from(), p.to());
     Map<String, Object> total = new LinkedHashMap<>();

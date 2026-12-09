@@ -50,7 +50,7 @@ class _BonusHistoryScreenState extends State<BonusHistoryScreen> {
                 onTap: () => Navigator.of(context).push(MaterialPageRoute(
                     builder: (_) => BonusDetailsScreen(targetId: t.id))),
                 child: Row(children: [
-                  const Icon(Icons.card_giftcard, color: AppColors.amber),
+                  Icon(Icons.card_giftcard, color: context.tokens.warning),
                   const SizedBox(width: 12),
                   Expanded(
                       child: Column(
@@ -60,15 +60,15 @@ class _BonusHistoryScreenState extends State<BonusHistoryScreen> {
                             style:
                                 const TextStyle(fontWeight: FontWeight.w800)),
                         Text(monthLabel(t.bonusMonth),
-                            style: const TextStyle(
-                                color: AppColors.muted, fontSize: 12.5)),
+                            style: TextStyle(
+                                color: context.tokens.muted, fontSize: 12.5)),
                       ])),
                   Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
                     Text(xaf(t.bonusPaidXaf ?? t.bonusEarned),
                         style: const TextStyle(fontWeight: FontWeight.w800)),
                     bonusStateChip(context, t.bonusState),
                   ]),
-                  const Icon(Icons.chevron_right, color: AppColors.muted),
+                  Icon(Icons.chevron_right, color: context.tokens.muted),
                 ]),
               ),
             ),

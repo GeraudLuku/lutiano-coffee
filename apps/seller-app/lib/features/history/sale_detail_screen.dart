@@ -62,8 +62,8 @@ class SaleDetailScreen extends StatelessWidget {
                                 style: const TextStyle(
                                     fontWeight: FontWeight.w700)),
                             Text('${l.quantity} × ${xaf(l.unitPriceXaf)}',
-                                style: const TextStyle(
-                                    color: AppColors.muted, fontSize: 12.5)),
+                                style: TextStyle(
+                                    color: context.tokens.muted, fontSize: 12.5)),
                           ]),
                     ),
                     Text(xaf(l.lineTotalXaf),

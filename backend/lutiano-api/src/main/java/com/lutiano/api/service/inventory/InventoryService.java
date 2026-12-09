@@ -1,5 +1,7 @@
 package com.lutiano.api.service.inventory;
 
+import org.springframework.http.HttpStatus;
+import com.lutiano.api.exception.ApiException;
 import com.lutiano.api.models.request.PageRequest;
 import com.lutiano.api.models.response.PageResponse;
 import java.time.LocalDate;
@@ -53,9 +55,9 @@ public class InventoryService {
   /** Staff may list every location; sellers must name one of theirs. */
   public PageResponse<Map<String, Object>> balances(Actor actor, String operationId, String q, String category, String status, List<String> ids, String sort, PageRequest req) {
     if (status != null && !status.isBlank()) Validate.oneOf(status, "Status", Set.of("out", "low", "attention"));
-    if (ids != null && ids.size() > PageRequest.MAX_SIZE) throw Validate.bad("Ask for at most " + PageRequest.MAX_SIZE + " products at a time.");
+    if (ids != null && ids.size() > PageRequest.MAX_SIZE) throw new ApiException(HttpStatus.BAD_REQUEST, "Ask for at most " + PageRequest.MAX_SIZE + " products at a time.", "msg.ask_for_at_most_products_at_a", String.valueOf(PageRequest.MAX_SIZE));
     if (operationId == null) {
-      if (actor.isSeller()) throw Validate.bad("operationId is required.");
+      if (actor.isSeller()) throw new ApiException(HttpStatus.BAD_REQUEST, "operationId is required.", "msg.operationid_is_required");
       return inventory.allOperationBalancesPage(req);
     }
     current.requireOperationAccess(actor, operationId);
@@ -67,13 +69,13 @@ public class InventoryService {
   public PageResponse<Map<String, Object>> discrepancies(PageRequest req) { return inventory.discrepancies(req); }
 
   /** Reorder alerts with a suggested quantity that tops stock up to three times the threshold. */
-  public List<Map<String, Object>> reorder() {
+  public PageResponse<Map<String, Object>> reorder(PageRequest req) {
     List<Map<String, Object>> rows = inventory.reorderAlerts();
     for (Map<String, Object> r : rows) {
       int threshold = Rows.asInt(r.get("low_stock_threshold")), qty = Rows.asInt(r.get("quantity")), inbound = Rows.asInt(r.get("inbound"));
       r.put("suggested_quantity", Math.max(0, Math.max(threshold * 3, threshold + 1) - qty - inbound));
     }
-    return rows;
+    return PageResponse.slice(rows, req);
   }
 
   @Transactional
@@ -82,7 +84,7 @@ public class InventoryService {
     int qty = Validate.positive(in.quantity(), "Quantity");
     String source = Validate.oneOf(in.source() == null ? "SUPPLIER" : in.source(), "Source", RECEIPT_SOURCES);
     String supplier = Validate.optional(in.supplier(), "Supplier", 150);
-    if ("SUPPLIER".equals(source) && supplier == null) throw Validate.bad("Enter the supplier for a supplier receipt.");
+    if ("SUPPLIER".equals(source) && supplier == null) throw new ApiException(HttpStatus.BAD_REQUEST, "Enter the supplier for a supplier receipt.", "msg.enter_the_supplier_for_a_supplier_receipt");
     String name = (String) products.requireStockItem(in.productId()).get("name");
     String id = UUID.randomUUID().toString();
     String reference = Validate.optional(in.reference(), "Reference", 80);
@@ -115,7 +117,7 @@ public class InventoryService {
   }
 
   private static void checkPeriod(LocalDate from, LocalDate to) {
-    if (from != null && to != null && to.isBefore(from)) throw Validate.bad("The end date must not be before the start date.");
+    if (from != null && to != null && to.isBefore(from)) throw new ApiException(HttpStatus.BAD_REQUEST, "The end date must not be before the start date.", "msg.the_end_date_must_not_be_before");
   }
 
   /** Everything waiting for a manager, in one call. */

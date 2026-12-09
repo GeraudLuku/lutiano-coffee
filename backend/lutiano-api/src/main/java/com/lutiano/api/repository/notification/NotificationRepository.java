@@ -12,6 +12,7 @@ import org.springframework.stereotype.Repository;
 import java.util.ArrayList;
 import java.util.HashMap;
 import com.lutiano.api.repository.search.SearchOutbox;
+import com.lutiano.api.definitions.enums.MessageChannel;
 import com.lutiano.api.definitions.enums.SearchType;
 
 /** Event switches, texts and the delivery log, plus the staff queries notifications need. */
@@ -64,10 +65,10 @@ public class NotificationRepository {
     search.changed(SearchType.DELIVERY, id);
   }
 
-  /** Records the outcome of an attempt. */
-  public void markAttempt(String id, String status, String error) {
-    db.update("update notification_delivery set status=?,error=?,attempts=attempts+1,sent_at=case when ? in ('SENT','LOGGED') then UTC_TIMESTAMP() else sent_at end where id=?",
-        status, error, status, id);
+  /** Records the outcome of an attempt, and the channel that made it. */
+  public void markAttempt(String id, MessageChannel channel, String status, String error) {
+    db.update("update notification_delivery set channel=?,status=?,error=?,attempts=attempts+1,sent_at=case when ? in ('SENT','LOGGED') then UTC_TIMESTAMP() else sent_at end where id=?",
+        channel.name(), status, error, status, id);
     search.changed(SearchType.DELIVERY, id);
   }
 

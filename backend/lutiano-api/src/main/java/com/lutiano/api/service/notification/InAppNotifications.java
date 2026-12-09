@@ -1,5 +1,7 @@
 package com.lutiano.api.service.notification;
 
+import org.springframework.http.HttpStatus;
+import com.lutiano.api.exception.ApiException;
 import com.lutiano.api.models.response.PageResponse;
 import com.lutiano.api.models.request.PageRequest;
 import com.lutiano.api.utils.Periods;
@@ -36,6 +38,8 @@ public class InAppNotifications {
   /** The Customer app's categories (ORDERS carries order updates and cannot be switched off). */
   public static final List<String> CUSTOMER_CATEGORIES = Enums.list(CustomerNotificationCategory.class);
   public static final Set<String> CUSTOMER_LOCKED = Set.of(CustomerNotificationCategory.ORDERS.name());
+  /** Events that reach a seller whatever their in-app and push switches say: a new order must never be missed. */
+  public static final Set<String> ALWAYS_ON = Set.of(NotificationCatalog.ORDER_PLACED);
   static final int KEEP_CLEARED_DAYS = 90, MAX_IDS = 200;
 
   private final AppNotificationRepository repo;
@@ -49,16 +53,18 @@ public class InAppNotifications {
     Event event = NotificationCatalog.get(eventKey);
     if (event.oneTimeCode()) return;
     String category = NotificationCatalog.inAppCategory(eventKey);
-    if (!LOCKED.contains(category) && repo.inAppOff(recipientId).contains(category)) return;
+    if (!ALWAYS_ON.contains(eventKey) && !LOCKED.contains(category) && repo.inAppOff(recipientId).contains(category)) return;
     String body = stripBrand(text);
     String id = repo.insert(recipientId, eventKey, category, null, body, ESSENTIAL.equals(event.category()), relatedType, relatedId);
-    pushTo(recipientId, category, PushTitles.of(eventKey, language), body, id, relatedType, relatedId);
+    pushTo(recipientId, eventKey, category, PushTitles.of(eventKey, language), body, id, relatedType, relatedId);
   }
 
-  /** The same message on the person's phones, unless they switched push off for the category. */
-  private void pushTo(String recipientId, String category, String title, String body, String notificationId, String relatedType, String relatedId) {
-    if (!push.enabled() || repo.pushOff(recipientId).contains(category)) return;
+  /** The same message on the person's phones, unless they switched push off for the category (always-on events ignore that). */
+  private void pushTo(String recipientId, String eventKey, String category, String title, String body, String notificationId, String relatedType, String relatedId) {
+    boolean on = ALWAYS_ON.contains(eventKey) || !repo.pushOff(recipientId).contains(category);
+    if (!push.enabled() || !on) return;
     Map<String, String> data = new LinkedHashMap<>();
+    data.put("event", eventKey);
     data.put("notificationId", notificationId);
     if (relatedType != null) data.put("relatedType", relatedType);
     if (relatedId != null) data.put("relatedId", relatedId);
@@ -74,7 +80,7 @@ public class InAppNotifications {
   public void announce(String recipientId, String category, String title, String body, boolean important, String announcementId) {
     if (!important && repo.inAppOff(recipientId).contains(category)) return;
     String id = repo.insert(recipientId, "ANNOUNCEMENT", category, title, body, important, "announcement", announcementId);
-    pushTo(recipientId, category, title, body.length() > 200 ? body.substring(0, 197) + "…" : body, id, "announcement", announcementId);
+    pushTo(recipientId, "ANNOUNCEMENT", category, title, body.length() > 200 ? body.substring(0, 197) + "…" : body, id, "announcement", announcementId);
   }
 
   // ----- reads -----
@@ -88,7 +94,7 @@ public class InAppNotifications {
   }
 
   public Map<String, Object> get(Actor me, String id) {
-    return repo.find(Validate.id(id, "Notification"), me.id()).orElseThrow(() -> Validate.notFound("Notification not found."));
+    return repo.find(Validate.id(id, "Notification"), me.id()).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Notification not found.", "msg.notification_not_found"));
   }
 
   public Map<String, Object> unread(Actor me) { return Map.of("unread", repo.unread(me.id())); }
@@ -103,7 +109,7 @@ public class InAppNotifications {
 
   private static List<String> checked(List<String> ids) {
     if (ids == null) return List.of();
-    if (ids.size() > MAX_IDS) throw Validate.bad("Choose at most " + MAX_IDS + " notifications at a time.");
+    if (ids.size() > MAX_IDS) throw new ApiException(HttpStatus.BAD_REQUEST, "Choose at most " + MAX_IDS + " notifications at a time.", "msg.choose_at_most_notifications_at_a_time", String.valueOf(MAX_IDS));
     List<String> out = new ArrayList<>();
     for (String id : ids) out.add(Validate.id(id, "Notification"));
     return out;
@@ -139,6 +145,7 @@ public class InAppNotifications {
       row.put("in_app", locked(me).contains(c) || !saved.containsKey(c) || Boolean.TRUE.equals(saved.get(c).get("in_app")) || Integer.valueOf(1).equals(saved.get(c).get("in_app")));
       row.put("push", !saved.containsKey(c) || Boolean.TRUE.equals(saved.get(c).get("push")) || Integer.valueOf(1).equals(saved.get(c).get("push")));
       row.put("locked", locked(me).contains(c));
+      row.put("always_on", ALWAYS_ON.stream().filter(e -> c.equals(NotificationCatalog.inAppCategory(e))).sorted().toList());
       out.add(row);
     }
     return out;
@@ -146,10 +153,10 @@ public class InAppNotifications {
 
   public List<Map<String, Object>> savePreference(Actor me, String category, Boolean inApp, Boolean push) {
     String c = Validate.oneOf(category, "Category", Set.copyOf(categories(me)));
-    if (inApp == null && push == null) throw Validate.bad("Say what to change.");
+    if (inApp == null && push == null) throw new ApiException(HttpStatus.BAD_REQUEST, "Say what to change.", "msg.say_what_to_change");
     Map<String, Object> now = preferences(me).stream().filter(r -> c.equals(r.get("category"))).findFirst().orElseThrow();
     boolean app = inApp == null ? (boolean) now.get("in_app") : inApp, p = push == null ? (boolean) now.get("push") : push;
-    if (locked(me).contains(c) && !app) throw Validate.conflict("This category carries money and cash messages, so it cannot be switched off.");
+    if (locked(me).contains(c) && !app) throw new ApiException(HttpStatus.CONFLICT, "This category carries money and cash messages, so it cannot be switched off.", "msg.this_category_carries_money_and_cash_messages");
     repo.savePreference(me.id(), c, app, p);
     return preferences(me);
   }

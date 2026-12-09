@@ -34,26 +34,21 @@ class _ScanScreenState extends State<ScanScreen> {
 
   Future<void> _typeCode() async {
     final l = context.l10n;
-    final code = await showDialog<String>(
-      context: context,
-      builder: (ctx) => DialogFields(
-          builder: (ctx, f) => AlertDialog(
-                title: Text(l.enterCodeManually),
-                content: TextField(
+    final code = await showAppSheet<String>(context,
+        builder: (sheetCtx) => DialogFields(
+              builder: (_, f) => AppSheet(
+                title: l.enterCodeManually,
+                icon: Icons.keyboard_outlined,
+                primaryLabel: l.continueLabel,
+                onPrimary: () => Navigator.of(sheetCtx).pop(f[0].text),
+                secondaryLabel: l.cancel,
+                child: TextField(
                     controller: f[0],
                     autofocus: true,
                     decoration:
                         InputDecoration(hintText: l.salesPointCodeHint)),
-                actions: [
-                  TextButton(
-                      onPressed: () => Navigator.of(ctx).pop(),
-                      child: Text(l.cancel)),
-                  FilledButton(
-                      onPressed: () => Navigator.of(ctx).pop(f[0].text),
-                      child: Text(l.continueLabel)),
-                ],
-              )),
-    );
+              ),
+            ));
     if (code != null && code.trim().isNotEmpty && mounted) {
       _done = true;
       Navigator.of(context).pop(code.trim());
@@ -64,11 +59,11 @@ class _ScanScreenState extends State<ScanScreen> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: context.tokens.scannerBackground,
       appBar: AppBar(
           title: Text(l.scanToOrder),
-          backgroundColor: Colors.black,
-          foregroundColor: Colors.white),
+          backgroundColor: context.tokens.scannerBackground,
+          foregroundColor: context.tokens.onImage),
       body: Stack(children: [
         MobileScanner(
             controller: _controller,
@@ -78,18 +73,18 @@ class _ScanScreenState extends State<ScanScreen> {
                     padding: const EdgeInsets.all(24),
                     child: Text(l.cameraUnavailable,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(color: Colors.white))))),
+                        style: TextStyle(color: context.tokens.onImage))))),
         Positioned(
           left: 0,
           right: 0,
           bottom: 32,
           child: Column(children: [
-            Text(l.pointAtQr, style: const TextStyle(color: Colors.white)),
-            const SizedBox(height: 12),
+            Text(l.pointAtQr, style: TextStyle(color: context.tokens.onImage)),
+            SizedBox(height: 12),
             OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(
-                    foregroundColor: Colors.white,
-                    side: const BorderSide(color: Colors.white)),
+                    foregroundColor: context.tokens.onImage,
+                    side: BorderSide(color: context.tokens.onImage)),
                 onPressed: _typeCode,
                 icon: const Icon(Icons.keyboard_outlined),
                 label: Text(l.enterCodeManually)),

@@ -49,13 +49,13 @@ class _SaleEarningsScreenState extends State<SaleEarningsScreen> {
                             style:
                                 const TextStyle(fontWeight: FontWeight.w800)),
                         Text('${dateTime(s.createdAt)} · ${s.operationName}',
-                            style: const TextStyle(
-                                color: AppColors.muted, fontSize: 12.5)),
+                            style: TextStyle(
+                                color: context.tokens.muted, fontSize: 12.5)),
                       ])),
                   Text(signedXaf(s.net),
-                      style: const TextStyle(
-                          fontWeight: FontWeight.w800, color: AppColors.green)),
-                  const Icon(Icons.chevron_right, color: AppColors.muted),
+                      style: TextStyle(
+                          fontWeight: FontWeight.w800, color: context.tokens.success)),
+                  Icon(Icons.chevron_right, color: context.tokens.muted),
                 ]),
               ),
             ),

@@ -19,18 +19,18 @@ class OperationQrScreen extends StatelessWidget {
           ? EmptyState(
               icon: Icons.qr_code_2,
               title: context.l10n.noSalesOperationAssigned)
-          : ListView(padding: const EdgeInsets.all(16), children: [
+          : ListView(padding: EdgeInsets.all(16), children: [
               Text(context.l10n.showThisQrCodeTo,
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: AppColors.muted)),
+                  style: TextStyle(color: context.tokens.muted)),
               const SizedBox(height: 16),
               Center(
                 child: Container(
-                  padding: const EdgeInsets.all(14),
+                  padding: EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: context.tokens.qrBackground,
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: AppColors.gold, width: 3)),
+                      border: Border.all(color: context.tokens.accent, width: 3)),
                   child: Image.network(
                     app.catalog.operationQrUrl(op.id),
                     headers: app.api.authHeaders,
@@ -58,7 +58,7 @@ class OperationQrScreen extends StatelessWidget {
                       fontWeight: FontWeight.w800, fontSize: 18)),
               Text('${op.type.label(context.l10n)} · ${op.code}',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: AppColors.muted)),
+                  style: TextStyle(color: context.tokens.muted)),
               const SizedBox(height: 20),
               InfoNote(context.l10n.thisIsYourPermanentQr),
             ]),

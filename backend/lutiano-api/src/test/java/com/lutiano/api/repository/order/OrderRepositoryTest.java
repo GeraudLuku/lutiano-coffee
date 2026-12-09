@@ -11,14 +11,15 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
-import org.testcontainers.containers.MariaDBContainer;
+import org.testcontainers.containers.MySQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 /** An order moves on only from the status it is in, so two sellers cannot both accept it; lists group statuses and count what is waiting. */
 @Testcontainers
 class OrderRepositoryTest {
-  @Container static MariaDBContainer<?> maria = new MariaDBContainer<>("mariadb:11.4");
+  @Container static MySQLContainer<?> maria = new MySQLContainer<>("mysql:8.4")
+      .withCommand("--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci");
   static JdbcTemplate db;
   static OrderRepository repo;
 
@@ -31,7 +32,7 @@ class OrderRepositoryTest {
   }
 
   private static String order(String id, String customer, String op) {
-    repo.insert(id, "ORD-" + id, customer, op, 1000, null, "key-" + id);
+    repo.insert(id, "ORD-" + id, customer, op, 1000, null, "key-" + id, "1234");
     repo.insertLine(id, 1, "p1", "Latte", 1000, 0, 1);
     return id;
   }

@@ -1,5 +1,7 @@
 package com.lutiano.api.service.staff;
 
+import org.springframework.http.HttpStatus;
+import com.lutiano.api.exception.ApiException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -81,7 +83,7 @@ public class SellerDocumentService {
   /** Marks a document VERIFIED or REJECTED (a rejection needs a reason). */
   public Map<String, Object> review(Actor actor, String sellerId, String documentId, boolean verified, String note) {
     Map<String, Object> d = get(documentId);
-    if (!sellerId.equals(d.get("seller_id"))) throw Validate.notFound("Document not found.");
+    if (!sellerId.equals(d.get("seller_id"))) throw new ApiException(HttpStatus.NOT_FOUND, "Document not found.", "msg.document_not_found");
     String reason = verified ? Validate.optional(note, "Note", 500) : Validate.text(note, "Reason", 500);
     staff.reviewDocument(documentId, verified ? "VERIFIED" : "REJECTED", actor.id(), reason);
     audit.log(actor, verified ? "SELLER_DOCUMENT_VERIFIED" : "SELLER_DOCUMENT_REJECTED", "staff_user", sellerId, d.get("doc_type") + (reason == null ? "" : ": " + reason));
@@ -89,14 +91,14 @@ public class SellerDocumentService {
   }
 
   public DocumentFile download(Actor actor, String sellerId, String documentId) throws Exception {
-    Map<String, Object> row = staff.documentFile(sellerId, documentId).orElseThrow(() -> Validate.notFound("Document not found."));
+    Map<String, Object> row = staff.documentFile(sellerId, documentId).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Document not found.", "msg.document_not_found"));
     ObjectStorage.StoredObject obj = files.load((String) row.get("object_key"), "document");
     audit.log(actor, "SELLER_DOCUMENT_VIEWED", "staff_user", sellerId, (String) row.get("doc_type"));
     return new DocumentFile((String) row.get("file_name"), (String) row.get("content_type"), obj.bytes());
   }
 
   private Map<String, Object> get(String id) {
-    return staff.document(id).orElseThrow(() -> Validate.notFound("Document not found."));
+    return staff.document(id).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Document not found.", "msg.document_not_found"));
   }
 
   private static boolean isExpired(Map<String, Object> d, LocalDate today) {

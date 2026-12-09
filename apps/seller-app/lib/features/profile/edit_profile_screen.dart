@@ -59,8 +59,8 @@ class _EditProfileScreenState extends State<EditProfileScreen>
   }
 
   Future<void> _changePhone() async {
-    final done = await showDialog<bool>(
-        context: context, builder: (_) => const _PhoneChangeDialog());
+    final done = await showAppSheet<bool>(context,
+        builder: (_) => const _PhoneChangeSheet());
     if (done == true && mounted) {
       setState(() {});
       showMessage(context, context.l10n.phoneChanged);
@@ -80,7 +80,7 @@ class _EditProfileScreenState extends State<EditProfileScreen>
           child: Stack(children: [
             CircleAvatar(
               radius: 52,
-              backgroundColor: AppColors.navy,
+              backgroundColor: context.tokens.brand,
               backgroundImage: photo == null ? null : NetworkImage(photo),
               child: photo != null
                   ? null
@@ -88,8 +88,8 @@ class _EditProfileScreenState extends State<EditProfileScreen>
                       user.firstName.isEmpty
                           ? '?'
                           : user.firstName[0].toUpperCase(),
-                      style: const TextStyle(
-                          color: AppColors.gold,
+                      style: TextStyle(
+                          color: context.tokens.accent,
                           fontSize: 40,
                           fontWeight: FontWeight.w800)),
             ),
@@ -99,10 +99,10 @@ class _EditProfileScreenState extends State<EditProfileScreen>
               child: IconButton.filled(
                 tooltip: l.changePhoto,
                 onPressed: busy ? null : _photo,
-                icon: const Icon(Icons.photo_camera, size: 18),
+                icon: Icon(Icons.photo_camera, size: 18),
                 style: IconButton.styleFrom(
-                    backgroundColor: AppColors.gold,
-                    foregroundColor: AppColors.navy),
+                    backgroundColor: context.tokens.accent,
+                    foregroundColor: context.tokens.brand),
               ),
             ),
           ]),
@@ -140,15 +140,15 @@ class _EditProfileScreenState extends State<EditProfileScreen>
 }
 
 /// Asks for the new number, sends a code to it, and confirms the code. Pops true when the number changed.
-class _PhoneChangeDialog extends StatefulWidget {
-  const _PhoneChangeDialog();
+class _PhoneChangeSheet extends StatefulWidget {
+  const _PhoneChangeSheet();
 
   @override
-  State<_PhoneChangeDialog> createState() => _PhoneChangeDialogState();
+  State<_PhoneChangeSheet> createState() => _PhoneChangeSheetState();
 }
 
-class _PhoneChangeDialogState extends State<_PhoneChangeDialog>
-    with SubmitState<_PhoneChangeDialog> {
+class _PhoneChangeSheetState extends State<_PhoneChangeSheet>
+    with SubmitState<_PhoneChangeSheet> {
   final _phone = TextEditingController(), _code = TextEditingController();
   bool _sent = false;
 
@@ -162,8 +162,12 @@ class _PhoneChangeDialogState extends State<_PhoneChangeDialog>
   Future<void> _next() async {
     final app = AppScope.read(context);
     if (!_sent) {
+      if (!phoneValid(_phone.text)) {
+        setState(() => error = context.l10n.enterValidPhone);
+        return;
+      }
       final ok =
-          await submit(() => app.account.startPhoneChange(_phone.text.trim()));
+          await submit(() => app.account.startPhoneChange(phoneValue(_phone)));
       if (ok && mounted) setState(() => _sent = true);
       return;
     }
@@ -176,38 +180,32 @@ class _PhoneChangeDialogState extends State<_PhoneChangeDialog>
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    return AlertDialog(
-      title: Text(l.changePhone),
-      content: SingleChildScrollView(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          if (!_sent)
-            TextField(
-                controller: _phone,
-                keyboardType: TextInputType.phone,
-                decoration: InputDecoration(
-                    labelText: l.newPhoneLabel, hintText: '+237 6 90 00 00 00'))
-          else ...[
-            Text(l.codeSentTo(_phone.text.trim())),
-            const SizedBox(height: 10),
-            TextField(
-                controller: _code,
-                keyboardType: TextInputType.number,
-                decoration: InputDecoration(labelText: l.confirmationCode)),
-          ],
-          if (error != null) ...[
-            const SizedBox(height: 8),
-            ErrorBanner(error!)
-          ],
-        ]),
-      ),
-      actions: [
-        TextButton(
-            onPressed: () => Navigator.pop(context), child: Text(l.cancel)),
-        TextButton(
-            onPressed: busy ? null : _next,
-            child:
-                Text(busy ? l.saving : (_sent ? l.confirm : l.sendPhoneCode))),
-      ],
+    return AppSheet(
+      title: l.changePhone,
+      icon: Icons.phone_outlined,
+      body: _sent ? l.codeSentTo(phoneValue(_phone)) : null,
+      error: error,
+      busy: busy,
+      primaryLabel: _sent ? l.confirm : l.sendPhoneCode,
+      onPrimary: _next,
+      secondaryLabel: l.cancel,
+      child: _sent
+          ? TextField(
+              controller: _code,
+              keyboardType: TextInputType.number,
+              textAlign: TextAlign.center,
+              decoration: InputDecoration(labelText: l.confirmationCode))
+          : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(l.newPhoneLabel,
+                  style: TextStyle(
+                      color: context.tokens.brand, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 8),
+              PhoneField(
+                  controller: _phone,
+                  hint: '6XX XXX XXX',
+                  invalidMessage: l.enterValidPhone,
+                  autofocus: true),
+            ]),
     );
   }
 }

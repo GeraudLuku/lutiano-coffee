@@ -101,7 +101,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:
-  /// **'LUTIANO Coffee'**
+  /// **'LUTIANO'**
   String get appTitle;
 
   /// No description provided for @coffee.
@@ -115,30 +115,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Premium coffee, closer to you.'**
   String get tagline;
-
-  /// No description provided for @welcomeHeadline.
-  ///
-  /// In en, this message translates to:
-  /// **'Great Coffee, Closer to You'**
-  String get welcomeHeadline;
-
-  /// No description provided for @welcomeSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Premium coffee from our points of sale, mobile baristas and your favourite markets.'**
-  String get welcomeSubtitle;
-
-  /// No description provided for @getStarted.
-  ///
-  /// In en, this message translates to:
-  /// **'Get Started'**
-  String get getStarted;
-
-  /// No description provided for @alreadyHaveAccount.
-  ///
-  /// In en, this message translates to:
-  /// **'Already have an account?'**
-  String get alreadyHaveAccount;
 
   /// No description provided for @logIn.
   ///
@@ -185,7 +161,7 @@ abstract class AppLocalizations {
   /// No description provided for @enterValidPhone.
   ///
   /// In en, this message translates to:
-  /// **'Enter a Cameroonian mobile number (6XX XX XX XX).'**
+  /// **'Enter a Cameroonian mobile number (6XX XXX XXX).'**
   String get enterValidPhone;
 
   /// No description provided for @password.
@@ -200,12 +176,6 @@ abstract class AppLocalizations {
   /// **'Enter your password.'**
   String get enterYourPassword;
 
-  /// No description provided for @passwordOptional.
-  ///
-  /// In en, this message translates to:
-  /// **'Password (optional, 10+ characters)'**
-  String get passwordOptional;
-
   /// No description provided for @passwordTooShort.
   ///
   /// In en, this message translates to:
@@ -217,12 +187,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The passwords do not match.'**
   String get passwordsDoNotMatch;
-
-  /// No description provided for @confirmPassword.
-  ///
-  /// In en, this message translates to:
-  /// **'Confirm password'**
-  String get confirmPassword;
 
   /// No description provided for @showPassword.
   ///
@@ -278,17 +242,29 @@ abstract class AppLocalizations {
   /// **'Create Your Account'**
   String get createYourAccount;
 
-  /// No description provided for @joinLutiano.
-  ///
-  /// In en, this message translates to:
-  /// **'Join LUTIANO Coffee and enjoy great coffee and rewards.'**
-  String get joinLutiano;
-
   /// No description provided for @fullName.
   ///
   /// In en, this message translates to:
   /// **'Full name'**
   String get fullName;
+
+  /// No description provided for @firstName.
+  ///
+  /// In en, this message translates to:
+  /// **'First name'**
+  String get firstName;
+
+  /// No description provided for @checkoutSignInTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your number'**
+  String get checkoutSignInTitle;
+
+  /// No description provided for @checkoutSignInMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'We will send a code by SMS. Once it is confirmed, your order is placed on your account.'**
+  String get checkoutSignInMessage;
 
   /// No description provided for @enterYourName.
   ///
@@ -530,6 +506,18 @@ abstract class AppLocalizations {
   /// **'Popular Drinks'**
   String get popularDrinks;
 
+  /// No description provided for @orderAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Order again'**
+  String get orderAgain;
+
+  /// No description provided for @popularHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Popular here'**
+  String get popularHere;
+
   /// No description provided for @seeAll.
   ///
   /// In en, this message translates to:
@@ -620,17 +608,41 @@ abstract class AppLocalizations {
   /// **'Add-ons (optional)'**
   String get addOnsOptional;
 
+  /// No description provided for @addOnDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Add-on details'**
+  String get addOnDetails;
+
+  /// No description provided for @goesWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Available with'**
+  String get goesWith;
+
+  /// No description provided for @noDrinksForAddOn.
+  ///
+  /// In en, this message translates to:
+  /// **'No drinks offer this add-on right now.'**
+  String get noDrinksForAddOn;
+
+  /// No description provided for @addAddOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to drink'**
+  String get addAddOn;
+
+  /// No description provided for @removeAddOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from drink'**
+  String get removeAddOn;
+
   /// No description provided for @addToCartPrice.
   ///
   /// In en, this message translates to:
   /// **'Add to Cart ({price})'**
   String addToCartPrice(String price);
-
-  /// No description provided for @addedToCart.
-  ///
-  /// In en, this message translates to:
-  /// **'Added to cart!'**
-  String get addedToCart;
 
   /// No description provided for @addedToCartMessage.
   ///
@@ -787,6 +799,174 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Closed now'**
   String get closedNow;
+
+  /// No description provided for @nearby.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearby'**
+  String get nearby;
+
+  /// No description provided for @cafe.
+  ///
+  /// In en, this message translates to:
+  /// **'Café'**
+  String get cafe;
+
+  /// No description provided for @restaurant.
+  ///
+  /// In en, this message translates to:
+  /// **'Restaurant'**
+  String get restaurant;
+
+  /// No description provided for @otherType.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get otherType;
+
+  /// No description provided for @allTypes.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get allTypes;
+
+  /// No description provided for @filters.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters'**
+  String get filters;
+
+  /// No description provided for @sortBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort by'**
+  String get sortBy;
+
+  /// No description provided for @sortNearest.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearest'**
+  String get sortNearest;
+
+  /// No description provided for @sortName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get sortName;
+
+  /// No description provided for @showOnMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Map'**
+  String get showOnMap;
+
+  /// No description provided for @nearbySalesPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearby sales points'**
+  String get nearbySalesPoints;
+
+  /// No description provided for @resultsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 result} other{{count} results}}'**
+  String resultsCount(int count);
+
+  /// No description provided for @walkMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'≈ {minutes} min'**
+  String walkMinutes(int minutes);
+
+  /// No description provided for @opensAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens at {time}'**
+  String opensAt(String time);
+
+  /// No description provided for @closedOpensAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed · Opens at {time}'**
+  String closedOpensAt(String time);
+
+  /// No description provided for @opensOnAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens {day} at {time}'**
+  String opensOnAt(String day, String time);
+
+  /// No description provided for @locationNeededTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Location permission needed'**
+  String get locationNeededTitle;
+
+  /// No description provided for @locationNeededBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow location to see sales points near you, nearest first.'**
+  String get locationNeededBody;
+
+  /// No description provided for @allowLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow location'**
+  String get allowLocation;
+
+  /// No description provided for @openSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get openSettings;
+
+  /// No description provided for @noInternetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection'**
+  String get noInternetTitle;
+
+  /// No description provided for @noInternetBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your connection and try again.'**
+  String get noInternetBody;
+
+  /// No description provided for @tryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get tryAgain;
+
+  /// No description provided for @showResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Show results'**
+  String get showResults;
+
+  /// No description provided for @reset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get reset;
+
+  /// No description provided for @menuSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Menu'**
+  String get menuSection;
+
+  /// No description provided for @myLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'My location'**
+  String get myLocation;
+
+  /// No description provided for @nearbyNeedsLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow location to sort by distance.'**
+  String get nearbyNeedsLocation;
 
   /// No description provided for @openingHours.
   ///
@@ -1070,24 +1250,6 @@ abstract class AppLocalizations {
   /// **'Your personal details are removed and you are signed out. This cannot be undone.'**
   String get deleteAccountWarning;
 
-  /// No description provided for @legalDraftNotice.
-  ///
-  /// In en, this message translates to:
-  /// **'Draft text, to be reviewed by LUTIANO\'s legal adviser before the app is released.'**
-  String get legalDraftNotice;
-
-  /// No description provided for @termsBody.
-  ///
-  /// In en, this message translates to:
-  /// **'## Who these terms are for\nThese terms apply to customers of LUTIANO Coffee who use this app.\n\n## Your account\nYour account is personal. Keep your password and codes private. You are responsible for what is done with your account.\n\n## Orders\nAn order is a request to a LUTIANO sales point. It is accepted by the seller and paid at the sales point. Prices and availability are those shown at the sales point when you order.\n\n## Rewards\nPoints and rewards follow the rules shown in the app. They have no cash value and can expire.\n\n## Acceptable use\nUse the app for your own purchases only. Do not try to reach data that is not yours or disturb the service.\n\n## Closing your account\nYou can delete your account from the app at any time. LUTIANO may suspend an account that does not respect these terms.\n\n## Changes and contact\nThese terms may change; the app will show the new version.'**
-  String get termsBody;
-
-  /// No description provided for @privacyBody.
-  ///
-  /// In en, this message translates to:
-  /// **'## What we keep about you\nYour name, phone number, email address if you give one, language, the orders you place and the points you earn. If you sign in with Google or Apple we keep the identifier they give us.\n\n## Why we use it\nTo prepare your orders, give you your rewards, keep your account safe and answer your requests. We do not sell your data.\n\n## Notifications\nWe keep your phone\'s notification token to tell you about your orders and rewards. Offers are sent only if you agreed.\n\n## Who can see it\nLUTIANO staff, within what their role needs, and the services we use to send SMS and notifications.\n\n## How long we keep it\nOrder records are kept as long as the accounts require. When you delete your account your personal details are removed.\n\n## Your choices\nYou can change your details, language and consent in the app, and delete your account.\n\n## Security\nYour session is kept in your phone\'s secure storage and ends when you log out.'**
-  String get privacyBody;
-
   /// No description provided for @checkout.
   ///
   /// In en, this message translates to:
@@ -1202,6 +1364,42 @@ abstract class AppLocalizations {
   /// **'Cancelled'**
   String get filterCancelled;
 
+  /// No description provided for @orderWaitingForSeller.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for seller'**
+  String get orderWaitingForSeller;
+
+  /// No description provided for @orderPreparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing'**
+  String get orderPreparing;
+
+  /// No description provided for @orderCollectedStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Collected'**
+  String get orderCollectedStatus;
+
+  /// No description provided for @trackYourOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'Track and manage your orders'**
+  String get trackYourOrders;
+
+  /// No description provided for @searchOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'Search orders'**
+  String get searchOrders;
+
+  /// No description provided for @noMatchingOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'No orders match your search.'**
+  String get noMatchingOrders;
+
   /// No description provided for @noOrdersYet.
   ///
   /// In en, this message translates to:
@@ -1231,6 +1429,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Order Tracking'**
   String get orderTracking;
+
+  /// No description provided for @acceptCountdown.
+  ///
+  /// In en, this message translates to:
+  /// **'The seller must accept within {time}, or the order is cancelled.'**
+  String acceptCountdown(String time);
+
+  /// No description provided for @pickupCodeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your pickup code'**
+  String get pickupCodeTitle;
+
+  /// No description provided for @pickupCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Show this code at the counter to collect your order.'**
+  String get pickupCodeHint;
 
   /// No description provided for @viewReceipt.
   ///
@@ -1907,7 +2123,7 @@ abstract class AppLocalizations {
   /// No description provided for @ntLutiano.
   ///
   /// In en, this message translates to:
-  /// **'LUTIANO Coffee'**
+  /// **'LUTIANO'**
   String get ntLutiano;
 
   /// No description provided for @helpAndSupport.
@@ -2125,6 +2341,390 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'On the log in screen choose Forgot password, or log in with a code sent to your phone.'**
   String get faqA5;
+
+  /// No description provided for @changeSalesPointTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change sales point?'**
+  String get changeSalesPointTitle;
+
+  /// No description provided for @changeSalesPointMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your cart is for {from}. Ordering from {to} empties it, because prices and availability can differ.'**
+  String changeSalesPointMessage(String from, String to);
+
+  /// No description provided for @keepCurrentSalesPoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep {from}'**
+  String keepCurrentSalesPoint(String from);
+
+  /// No description provided for @changeSalesPointAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Change location'**
+  String get changeSalesPointAction;
+
+  /// No description provided for @signInToContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to continue'**
+  String get signInToContinue;
+
+  /// No description provided for @signInToContinueMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your orders, rewards and profile are kept on your account.'**
+  String get signInToContinueMessage;
+
+  /// No description provided for @signInToPlaceOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to place your order'**
+  String get signInToPlaceOrder;
+
+  /// No description provided for @signInToSaveFavourites.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to save favourites'**
+  String get signInToSaveFavourites;
+
+  /// No description provided for @welcomeGuest.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to LUTIANO'**
+  String get welcomeGuest;
+
+  /// No description provided for @pageUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The page could not be opened. Please try again later.'**
+  String get pageUnavailable;
+
+  /// No description provided for @earnLoyaltyPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Earn loyalty points'**
+  String get earnLoyaltyPoints;
+
+  /// No description provided for @loyaltyCardHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to show your QR code'**
+  String get loyaltyCardHint;
+
+  /// No description provided for @chooseSizeToAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a size'**
+  String get chooseSizeToAdd;
+
+  /// No description provided for @checkoutPickupAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick up at'**
+  String get checkoutPickupAt;
+
+  /// No description provided for @checkoutChooseSalesPoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose where to pick up your order'**
+  String get checkoutChooseSalesPoint;
+
+  /// No description provided for @aboutPointsEarned.
+  ///
+  /// In en, this message translates to:
+  /// **'About {points} pts with this order'**
+  String aboutPointsEarned(int points);
+
+  /// No description provided for @onboardingSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get onboardingSkip;
+
+  /// No description provided for @onboardingNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get onboardingNext;
+
+  /// No description provided for @onboardingBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get onboardingBack;
+
+  /// No description provided for @startShopping.
+  ///
+  /// In en, this message translates to:
+  /// **'Start shopping'**
+  String get startShopping;
+
+  /// No description provided for @onboarding1Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Your favourite coffee, close by'**
+  String get onboarding1Title;
+
+  /// No description provided for @onboarding1Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Discover the drinks and treats of the LUTIANO sales points around you.'**
+  String get onboarding1Body;
+
+  /// No description provided for @onboarding2Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Order in a few taps'**
+  String get onboarding2Title;
+
+  /// No description provided for @onboarding2Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose, order and collect at the counter. No account needed to start.'**
+  String get onboarding2Body;
+
+  /// No description provided for @onboarding3Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Rewarded every time'**
+  String get onboarding3Title;
+
+  /// No description provided for @onboarding3Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Earn points on every order and swap them for treats.'**
+  String get onboarding3Body;
+
+  /// No description provided for @onboardingPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {current} of {total}'**
+  String onboardingPage(int current, int total);
+
+  /// No description provided for @viewIntroduction.
+  ///
+  /// In en, this message translates to:
+  /// **'View the introduction'**
+  String get viewIntroduction;
+
+  /// No description provided for @codeSignInHint.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll text you a 6-digit code. No password needed.'**
+  String get codeSignInHint;
+
+  /// No description provided for @usePasswordInstead.
+  ///
+  /// In en, this message translates to:
+  /// **'Use my password instead'**
+  String get usePasswordInstead;
+
+  /// No description provided for @useCodeInstead.
+  ///
+  /// In en, this message translates to:
+  /// **'Get a code by SMS instead'**
+  String get useCodeInstead;
+
+  /// No description provided for @signUpHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Just your name and number. You can add an email and a password later.'**
+  String get signUpHint;
+
+  /// No description provided for @guestOrdersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow your orders'**
+  String get guestOrdersTitle;
+
+  /// No description provided for @guestOrdersBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to follow each order live, collect it with your pickup code and order again in one tap.'**
+  String get guestOrdersBody;
+
+  /// No description provided for @guestRewardsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Earn points on every order'**
+  String get guestRewardsTitle;
+
+  /// No description provided for @guestRewardsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to collect points, move up the tiers and swap your points for treats.'**
+  String get guestRewardsBody;
+
+  /// No description provided for @guestProfileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your LUTIANO account'**
+  String get guestProfileTitle;
+
+  /// No description provided for @guestProfileBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with your phone number to keep your favourites, orders and rewards.'**
+  String get guestProfileBody;
+
+  /// No description provided for @yourPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Your points'**
+  String get yourPoints;
+
+  /// No description provided for @pointsCardHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep ordering to earn more rewards.'**
+  String get pointsCardHint;
+
+  /// No description provided for @orderInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Your order in progress'**
+  String get orderInProgress;
+
+  /// No description provided for @searchProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Search drinks and treats…'**
+  String get searchProducts;
+
+  /// No description provided for @recentSearches.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent searches'**
+  String get recentSearches;
+
+  /// No description provided for @profileComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Your profile is {percent}% complete'**
+  String profileComplete(int percent);
+
+  /// No description provided for @profileCompleteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the missing details to get the most from your account.'**
+  String get profileCompleteHint;
+
+  /// No description provided for @stepPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number'**
+  String get stepPhone;
+
+  /// No description provided for @stepName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get stepName;
+
+  /// No description provided for @stepEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get stepEmail;
+
+  /// No description provided for @stepPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get stepPhoto;
+
+  /// No description provided for @stepBirthDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Birth date'**
+  String get stepBirthDate;
+
+  /// No description provided for @changePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Change photo'**
+  String get changePhoto;
+
+  /// No description provided for @photoUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo updated.'**
+  String get photoUpdated;
+
+  /// No description provided for @fileTooBig.
+  ///
+  /// In en, this message translates to:
+  /// **'This image is too large (10 MB at most).'**
+  String get fileTooBig;
+
+  /// No description provided for @birthDateOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Birth date (optional)'**
+  String get birthDateOptional;
+
+  /// No description provided for @addonRequiredTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get addonRequiredTag;
+
+  /// No description provided for @addonOptionalTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get addonOptionalTag;
+
+  /// No description provided for @addonChooseExactly.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose {count}'**
+  String addonChooseExactly(int count);
+
+  /// No description provided for @addonAtLeast.
+  ///
+  /// In en, this message translates to:
+  /// **'At least {count}'**
+  String addonAtLeast(int count);
+
+  /// No description provided for @addonUpTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {count}'**
+  String addonUpTo(int count);
+
+  /// No description provided for @addonRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose {min} to {max}'**
+  String addonRange(int min, int max);
+
+  /// No description provided for @addonNoLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'No limit'**
+  String get addonNoLimit;
+
+  /// No description provided for @addonChooseInGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an option in {group}'**
+  String addonChooseInGroup(String group);
+
+  /// No description provided for @addonGroupFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose up to {max} in {group}'**
+  String addonGroupFull(int max, String group);
+
+  /// No description provided for @addonsSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{names} (+{price})'**
+  String addonsSummary(String names, String price);
 }
 
 class _AppLocalizationsDelegate

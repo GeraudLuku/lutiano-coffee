@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/services.dart';
 import 'package:lutiano_core/lutiano_core.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -16,12 +15,16 @@ class CodeScreen extends StatefulWidget {
       required this.phoneHint,
       required this.onVerify,
       this.onResend,
+      this.onVerified,
       this.verifyLabel});
 
   /// Where the code went (masked or the full number), shown in the text.
   final String phoneHint;
   final Future<AuthStep> Function(String code) onVerify;
   final Future<void> Function()? onResend;
+
+  /// Called once the code is accepted (for example to record a new registration).
+  final VoidCallback? onVerified;
   final String? verifyLabel;
 
   @override
@@ -60,7 +63,10 @@ class _CodeScreenState extends State<CodeScreen> with SubmitState<CodeScreen> {
     AuthStep? step;
     final ok =
         await submit(() async => step = await widget.onVerify(_code.text));
-    if (ok && step != null && mounted) await continueAuth(context, step!);
+    if (!ok || step == null || !mounted) return;
+    Analytics.log('phone_verified');
+    widget.onVerified?.call();
+    await continueAuth(context, step!);
   }
 
   Future<void> _resend() async {
@@ -81,20 +87,16 @@ class _CodeScreenState extends State<CodeScreen> with SubmitState<CodeScreen> {
             style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
         const SizedBox(height: 6),
         Text(l.enterCodeSentTo(widget.phoneHint),
-            style: const TextStyle(color: AppColors.muted)),
+            style: TextStyle(color: context.tokens.muted)),
         const SizedBox(height: 18),
-        TextField(
+        OtpBoxes(
           controller: _code,
           autofocus: true,
-          keyboardType: TextInputType.number,
-          textAlign: TextAlign.center,
-          maxLength: 6,
-          style: const TextStyle(
-              fontSize: 26, letterSpacing: 8, fontWeight: FontWeight.w800),
-          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
           onChanged: (_) => setState(() {}),
+          onCompleted: (_) {
+            if (!busy) _verify();
+          },
           onSubmitted: (_) => _verify(),
-          decoration: const InputDecoration(counterText: ''),
         ),
         const SizedBox(height: 12),
         if (error != null) ErrorBanner(error!),

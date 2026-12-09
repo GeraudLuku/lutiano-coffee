@@ -10,7 +10,7 @@ entity/                 typed rows shared across layers (EarningLine, PricedAddo
 models/request/<feature>/   request bodies (public records); models/request/common: ReasonRequest, NoteRequest, ...; PageRequest
 models/response/<feature>/  response records (same JSON keys as before); GenericApiResponse, PageResponse
 definitions/enums/      Role, SearchType, RefundStatus, ... (names are the values stored in the database)
-proxy/         calls to outside systems: SmsUtil, PushSender, SocialVerifier, ObjectStorage, ImageStorage, EvidenceStorage
+proxy/         calls to outside systems: SmsClient, WhatsAppClient, PushSender, SocialVerifier, ObjectStorage, ImageStorage, EvidenceStorage
 security/      CurrentUser, CurrentCustomer, Actor, Roles
 exception/     ApiErrors (maps exceptions to the error envelope)
 utils/         Validate, Rows, Lists, Periods, Phones, SqlFilter, Candidates, Enums, Responses

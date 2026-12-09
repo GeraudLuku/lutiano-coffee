@@ -1,11 +1,7 @@
 {
-  "appTitle": "LUTIANO Coffee",
+  "appTitle": "LUTIANO",
   "coffee": "Coffee",
   "tagline": "Premium coffee, closer to you.",
-  "welcomeHeadline": "Great Coffee, Closer to You",
-  "welcomeSubtitle": "Premium coffee from our points of sale, mobile baristas and your favourite markets.",
-  "getStarted": "Get Started",
-  "alreadyHaveAccount": "Already have an account?",
   "logIn": "Log In",
   "signUp": "Sign Up",
   "noAccount": "Don't have an account?",
@@ -13,13 +9,11 @@
   "accessYourOrders": "Access your orders, rewards and more.",
   "sessionEnded": "Your session ended. Please log in again.",
   "phoneNumber": "Phone number",
-  "enterValidPhone": "Enter a Cameroonian mobile number (6XX XX XX XX).",
+  "enterValidPhone": "Enter a Cameroonian mobile number (6XX XXX XXX).",
   "password": "Password",
   "enterYourPassword": "Enter your password.",
-  "passwordOptional": "Password (optional, 10+ characters)",
   "passwordTooShort": "Use at least 10 characters.",
   "passwordsDoNotMatch": "The passwords do not match.",
-  "confirmPassword": "Confirm password",
   "showPassword": "Show password",
   "hidePassword": "Hide password",
   "signingIn": "Logging in…",
@@ -29,8 +23,10 @@
   "continueWithGoogle": "Continue with Google",
   "continueWithApple": "Continue with Apple",
   "createYourAccount": "Create Your Account",
-  "joinLutiano": "Join LUTIANO Coffee and enjoy great coffee and rewards.",
   "fullName": "Full name",
+  "firstName": "First name",
+  "checkoutSignInTitle": "Confirm your number",
+  "checkoutSignInMessage": "We will send a code by SMS. Once it is confirmed, your order is placed on your account.",
   "enterYourName": "Enter your name.",
   "emailOptional": "Email (optional)",
   "enterValidEmail": "Enter a valid email address.",
@@ -92,6 +88,8 @@
   "recentSalesPoints": "Recent sales points",
   "categories": "Categories",
   "popularDrinks": "Popular Drinks",
+  "orderAgain": "Order again",
+  "popularHere": "Popular here",
   "seeAll": "See all",
   "cart": "Cart",
   "searchMenu": "Search the menu…",
@@ -121,6 +119,11 @@
   "removeFromFavourites": "Remove from favourites",
   "size": "Size",
   "addOnsOptional": "Add-ons (optional)",
+  "addOnDetails": "Add-on details",
+  "goesWith": "Available with",
+  "noDrinksForAddOn": "No drinks offer this add-on right now.",
+  "addAddOn": "Add to drink",
+  "removeAddOn": "Remove from drink",
   "addToCartPrice": "Add to Cart ({price})",
   "@addToCartPrice": {
     "placeholders": {
@@ -129,7 +132,6 @@
       }
     }
   },
-  "addedToCart": "Added to cart!",
   "addedToCartMessage": "{name} was added to your cart.",
   "@addedToCartMessage": {
     "placeholders": {
@@ -170,6 +172,39 @@
   "codeNotRecognised": "This code was not recognised.",
   "openNow": "Open now",
   "closedNow": "Closed now",
+  "nearby": "Nearby",
+  "cafe": "Café",
+  "restaurant": "Restaurant",
+  "otherType": "Other",
+  "allTypes": "All",
+  "filters": "Filters",
+  "sortBy": "Sort by",
+  "sortNearest": "Nearest",
+  "sortName": "Name",
+  "showOnMap": "Map",
+  "nearbySalesPoints": "Nearby sales points",
+  "resultsCount": "{count, plural, =1{1 result} other{{count} results}}",
+  "@resultsCount": {"placeholders": {"count": {"type": "int"}}},
+  "walkMinutes": "≈ {minutes} min",
+  "@walkMinutes": {"placeholders": {"minutes": {"type": "int"}}},
+  "opensAt": "Opens at {time}",
+  "@opensAt": {"placeholders": {"time": {"type": "String"}}},
+  "closedOpensAt": "Closed · Opens at {time}",
+  "@closedOpensAt": {"placeholders": {"time": {"type": "String"}}},
+  "opensOnAt": "Opens {day} at {time}",
+  "@opensOnAt": {"placeholders": {"day": {"type": "String"}, "time": {"type": "String"}}},
+  "locationNeededTitle": "Location permission needed",
+  "locationNeededBody": "Allow location to see sales points near you, nearest first.",
+  "allowLocation": "Allow location",
+  "openSettings": "Open settings",
+  "noInternetTitle": "No internet connection",
+  "noInternetBody": "Check your connection and try again.",
+  "tryAgain": "Try again",
+  "showResults": "Show results",
+  "reset": "Reset",
+  "menuSection": "Menu",
+  "myLocation": "My location",
+  "nearbyNeedsLocation": "Allow location to sort by distance.",
   "openingHours": "Opening hours",
   "paymentMethods": "Accepted payments",
   "cashAtSalesPoint": "Cash at the sales point",
@@ -224,9 +259,6 @@
   "deleteAccount": "Delete Account",
   "deleteAccountQuestion": "Delete your account?",
   "deleteAccountWarning": "Your personal details are removed and you are signed out. This cannot be undone.",
-  "legalDraftNotice": "Draft text, to be reviewed by LUTIANO's legal adviser before the app is released.",
-  "termsBody": "## Who these terms are for\nThese terms apply to customers of LUTIANO Coffee who use this app.\n\n## Your account\nYour account is personal. Keep your password and codes private. You are responsible for what is done with your account.\n\n## Orders\nAn order is a request to a LUTIANO sales point. It is accepted by the seller and paid at the sales point. Prices and availability are those shown at the sales point when you order.\n\n## Rewards\nPoints and rewards follow the rules shown in the app. They have no cash value and can expire.\n\n## Acceptable use\nUse the app for your own purchases only. Do not try to reach data that is not yours or disturb the service.\n\n## Closing your account\nYou can delete your account from the app at any time. LUTIANO may suspend an account that does not respect these terms.\n\n## Changes and contact\nThese terms may change; the app will show the new version.",
-  "privacyBody": "## What we keep about you\nYour name, phone number, email address if you give one, language, the orders you place and the points you earn. If you sign in with Google or Apple we keep the identifier they give us.\n\n## Why we use it\nTo prepare your orders, give you your rewards, keep your account safe and answer your requests. We do not sell your data.\n\n## Notifications\nWe keep your phone's notification token to tell you about your orders and rewards. Offers are sent only if you agreed.\n\n## Who can see it\nLUTIANO staff, within what their role needs, and the services we use to send SMS and notifications.\n\n## How long we keep it\nOrder records are kept as long as the accounts require. When you delete your account your personal details are removed.\n\n## Your choices\nYou can change your details, language and consent in the app, and delete your account.\n\n## Security\nYour session is kept in your phone's secure storage and ends when you log out.",
   "checkout": "Checkout",
   "orderReview": "Order review",
   "totalToPay": "Total to pay",
@@ -246,11 +278,21 @@
   "filterPending": "Pending",
   "filterCompleted": "Completed",
   "filterCancelled": "Cancelled",
+  "orderWaitingForSeller": "Waiting for seller",
+  "orderPreparing": "Preparing",
+  "orderCollectedStatus": "Collected",
+  "trackYourOrders": "Track and manage your orders",
+  "searchOrders": "Search orders",
+  "noMatchingOrders": "No orders match your search.",
   "noOrdersYet": "No orders yet",
   "noOrdersMessage": "You haven't placed any orders yet. Browse the menu and order your favourite coffee.",
   "orderDetails": "Order Details",
   "items": "Items",
   "orderTracking": "Order Tracking",
+  "acceptCountdown": "The seller must accept within {time}, or the order is cancelled.",
+  "@acceptCountdown": {"placeholders": {"time": {"type": "String"}}},
+  "pickupCodeTitle": "Your pickup code",
+  "pickupCodeHint": "Show this code at the counter to collect your order.",
   "viewReceipt": "View Receipt",
   "preparingReceipt": "Preparing your receipt…",
   "buyAgain": "Buy Again",
@@ -470,7 +512,7 @@
   "ntRewardUsed": "Reward used",
   "ntRewardExpired": "Reward expired",
   "ntSupportReply": "Support reply",
-  "ntLutiano": "LUTIANO Coffee",
+  "ntLutiano": "LUTIANO",
   "helpAndSupport": "Help & Support",
   "contactSupport": "Contact Support",
   "myRequests": "My Requests",
@@ -506,5 +548,133 @@
   "faqQ4": "Can I cancel an order?",
   "faqA4": "Yes, while the sales point has not accepted it yet. After that, contact the sales point or write to support.",
   "faqQ5": "I forgot my password.",
-  "faqA5": "On the log in screen choose Forgot password, or log in with a code sent to your phone."
+  "faqA5": "On the log in screen choose Forgot password, or log in with a code sent to your phone.",
+  "changeSalesPointTitle": "Change sales point?",
+  "changeSalesPointMessage": "Your cart is for {from}. Ordering from {to} empties it, because prices and availability can differ.",
+  "@changeSalesPointMessage": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "keepCurrentSalesPoint": "Keep {from}",
+  "@keepCurrentSalesPoint": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      }
+    }
+  },
+  "changeSalesPointAction": "Change location",
+  "signInToContinue": "Sign in to continue",
+  "signInToContinueMessage": "Your orders, rewards and profile are kept on your account.",
+  "signInToPlaceOrder": "Sign in to place your order",
+  "signInToSaveFavourites": "Sign in to save favourites",
+  "welcomeGuest": "Welcome to LUTIANO",
+  "pageUnavailable": "The page could not be opened. Please try again later.",
+  "earnLoyaltyPoints": "Earn loyalty points",
+  "loyaltyCardHint": "Tap to show your QR code",
+  "chooseSizeToAdd": "Choose a size",
+  "checkoutPickupAt": "Pick up at",
+  "checkoutChooseSalesPoint": "Choose where to pick up your order",
+  "aboutPointsEarned": "About {points} pts with this order",
+  "@aboutPointsEarned": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingSkip": "Skip",
+  "onboardingNext": "Next",
+  "onboardingBack": "Back",
+  "startShopping": "Start shopping",
+  "onboarding1Title": "Your favourite coffee, close by",
+  "onboarding1Body": "Discover the drinks and treats of the LUTIANO sales points around you.",
+  "onboarding2Title": "Order in a few taps",
+  "onboarding2Body": "Choose, order and collect at the counter. No account needed to start.",
+  "onboarding3Title": "Rewarded every time",
+  "onboarding3Body": "Earn points on every order and swap them for treats.",
+  "onboardingPage": "Page {current} of {total}",
+  "@onboardingPage": {"placeholders": {"current": {"type": "int"}, "total": {"type": "int"}}},
+  "viewIntroduction": "View the introduction",
+  "codeSignInHint": "We'll text you a 6-digit code. No password needed.",
+  "usePasswordInstead": "Use my password instead",
+  "useCodeInstead": "Get a code by SMS instead",
+  "signUpHint": "Just your name and number. You can add an email and a password later.",
+  "guestOrdersTitle": "Follow your orders",
+  "guestOrdersBody": "Sign in to follow each order live, collect it with your pickup code and order again in one tap.",
+  "guestRewardsTitle": "Earn points on every order",
+  "guestRewardsBody": "Sign in to collect points, move up the tiers and swap your points for treats.",
+  "guestProfileTitle": "Your LUTIANO account",
+  "guestProfileBody": "Sign in with your phone number to keep your favourites, orders and rewards.",
+  "yourPoints": "Your points",
+  "pointsCardHint": "Keep ordering to earn more rewards.",
+  "orderInProgress": "Your order in progress",
+  "searchProducts": "Search drinks and treats…",
+  "recentSearches": "Recent searches",
+  "profileComplete": "Your profile is {percent}% complete",
+  "@profileComplete": {"placeholders": {"percent": {"type": "int"}}},
+  "profileCompleteHint": "Add the missing details to get the most from your account.",
+  "stepPhone": "Phone number",
+  "stepName": "Name",
+  "stepEmail": "Email",
+  "stepPhoto": "Photo",
+  "stepBirthDate": "Birth date",
+  "changePhoto": "Change photo",
+  "photoUpdated": "Photo updated.",
+  "fileTooBig": "This image is too large (10 MB at most).",
+  "birthDateOptional": "Birth date (optional)",
+  "addonRequiredTag": "Required",
+  "addonOptionalTag": "Optional",
+  "addonChooseExactly": "Choose {count}",
+  "@addonChooseExactly": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "addonAtLeast": "At least {count}",
+  "@addonAtLeast": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "addonUpTo": "Up to {count}",
+  "@addonUpTo": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "addonRange": "Choose {min} to {max}",
+  "@addonRange": {
+    "placeholders": {
+      "min": {"type": "int"},
+      "max": {"type": "int"}
+    }
+  },
+  "addonNoLimit": "No limit",
+  "addonChooseInGroup": "Choose an option in {group}",
+  "@addonChooseInGroup": {
+    "placeholders": {
+      "group": {"type": "String"}
+    }
+  },
+  "addonGroupFull": "Choose up to {max} in {group}",
+  "@addonGroupFull": {
+    "placeholders": {
+      "max": {"type": "int"},
+      "group": {"type": "String"}
+    }
+  },
+  "addonsSummary": "{names} (+{price})",
+  "@addonsSummary": {
+    "placeholders": {
+      "names": {"type": "String"},
+      "price": {"type": "String"}
+    }
+  }
 }

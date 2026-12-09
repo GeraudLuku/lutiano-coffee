@@ -26,28 +26,26 @@ class BonusEligibilityScreen extends StatelessWidget {
           final onTrack = t.progressPct >= t.elapsed(today) * 100;
           // where the seller stands right now, in words
           final (status, color, background) = t.reached
-              ? (l.statusReached, AppColors.green, AppColors.greenSoft)
+              ? (l.statusReached, context.tokens.success, context.tokens.successSoft)
               : t.state == TargetState.ended
-                  ? (l.statusNotReached, AppColors.red, AppColors.redSoft)
+                  ? (l.statusNotReached, context.tokens.danger, context.tokens.dangerSoft)
                   : t.state == TargetState.upcoming
-                      ? (l.statusNotStarted, AppColors.blue, AppColors.blueSoft)
+                      ? (l.statusNotStarted, context.tokens.info, context.tokens.infoSoft)
                       : onTrack
                           ? (
                               l.statusOnTrack,
-                              AppColors.amber,
-                              AppColors.goldSoft
+                              context.tokens.warning,
+                              context.tokens.accentSoft
                             )
                           : (
                               l.statusBehind,
-                              AppColors.amber,
-                              AppColors.amberSoft
+                              context.tokens.warning,
+                              context.tokens.warningSoft
                             );
-          return ListView(padding: const EdgeInsets.all(16), children: [
+          return ListView(padding: EdgeInsets.all(16), children: [
             InfoNote(t.reached ? l.eligibleTitle : l.notEligibleYet,
                 icon: t.reached ? Icons.card_giftcard : Icons.hourglass_empty,
-                color: t.reached ? AppColors.green : AppColors.amber,
-                background:
-                    t.reached ? AppColors.greenSoft : AppColors.amberSoft),
+                tone: t.reached ? StatusTone.success : StatusTone.warning),
             SectionLabel(l.eligibilityStatus),
             AppCard(
               child: ListTile(
@@ -56,12 +54,12 @@ class BonusEligibilityScreen extends StatelessWidget {
                     t.reached
                         ? Icons.check_circle
                         : Icons.radio_button_unchecked,
-                    color: t.reached ? AppColors.green : AppColors.muted),
+                    color: t.reached ? context.tokens.success : context.tokens.muted),
                 title: Text(l.conditionReachTarget),
                 trailing: Text(percentText(context, t.progressPct),
                     style: TextStyle(
                         fontWeight: FontWeight.w800,
-                        color: t.reached ? AppColors.green : AppColors.muted)),
+                        color: t.reached ? context.tokens.success : context.tokens.muted)),
               ),
             ),
             const SizedBox(height: 12),
@@ -71,8 +69,8 @@ class BonusEligibilityScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(l.currentStatus,
-                        style: const TextStyle(
-                            color: AppColors.muted, fontSize: 12.5)),
+                        style: TextStyle(
+                            color: context.tokens.muted, fontSize: 12.5)),
                     Text(status,
                         style: TextStyle(
                             fontWeight: FontWeight.w800,
@@ -92,7 +90,7 @@ class BonusEligibilityScreen extends StatelessWidget {
             ),
             const SizedBox(height: 10),
             Text(targetPeriod(t),
-                style: const TextStyle(color: AppColors.muted)),
+                style: TextStyle(color: context.tokens.muted)),
           ]);
         },
       ),

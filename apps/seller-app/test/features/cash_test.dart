@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lutiano_seller/data/models.dart';
 import 'package:lutiano_seller/features/shift/cash_shift_screen.dart';
 import 'package:lutiano_seller/features/shift/shift_detail_screen.dart';
-import 'package:lutiano_seller/features/shift/shift_dialogs.dart';
+import 'package:lutiano_seller/features/shift/shift_sheets.dart';
 import 'package:lutiano_seller/features/shift/shift_lists.dart';
 import 'package:lutiano_seller/state/app_scope.dart';
 import 'package:lutiano_seller/state/app_state.dart';
@@ -184,7 +184,7 @@ void main() {
         state,
         Builder(
             builder: (context) => TextButton(
-                onPressed: () => showCloseShiftDialog(context),
+                onPressed: () => showCloseShiftSheet(context),
                 child: const Text('go')))));
     await tester.tap(find.text('go'));
     await tester.pumpAndSettle();

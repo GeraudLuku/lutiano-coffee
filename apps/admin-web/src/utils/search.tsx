@@ -1,30 +1,32 @@
 import { Fragment, type ReactNode } from 'react';
+import type { TFunction } from 'i18next';
 
-/** What each search type is called and where its result opens. Types a role cannot reach are simply never returned. */
-export const SEARCH_TYPES: Record<string, { label: string; to: (id: string) => string }> = {
-  PRODUCT: { label: 'Product', to: id => `/products/${id}` },
-  CATEGORY: { label: 'Category', to: () => '/products/categories' },
-  ADDON: { label: 'Add-on', to: () => '/products/addons' },
-  OPERATION: { label: 'Location', to: id => `/locations/${id}` },
-  SALE: { label: 'Sale', to: id => `/sales/${id}` },
-  PAYMENT: { label: 'Payment', to: id => `/payments/${id}` },
-  REFUND: { label: 'Refund', to: id => `/sales/refunds/${id}` },
-  STAFF: { label: 'User', to: id => `/users/${id}` },
-  CUSTOMER: { label: 'Customer', to: id => `/loyalty/members/${id}` },
-  PAYOUT: { label: 'Payout', to: id => `/payouts/${id}` },
-  PAYOUT_DESTINATION: { label: 'Payout number', to: () => '/payouts?tab=numbers' },
-  TARGET: { label: 'Target', to: () => '/targets' },
-  CASH_OUTFLOW: { label: 'Cash outflow', to: () => '/sales/shifts' },
-  CASH_REMITTANCE: { label: 'Cash remittance', to: () => '/sales/shifts' },
-  STOCKTAKE: { label: 'Stocktake', to: id => `/inventory/stocktakes/${id}` },
-  ADJUSTMENT: { label: 'Stock adjustment', to: () => '/inventory' },
-  REWARD: { label: 'Reward', to: () => '/loyalty' },
-  EARNING_RULE: { label: 'Earning rule', to: () => '/loyalty' },
-  REDEMPTION: { label: 'Redemption', to: () => '/loyalty' },
-  POINTS_ADJUSTMENT: { label: 'Points adjustment', to: () => '/loyalty' },
+/** Where each search type opens. Types a role cannot reach are simply never returned. Labels are translated under search.types. */
+export const SEARCH_TYPES: Record<string, { to: (id: string) => string }> = {
+  PRODUCT: { to: id => `/products/${id}` },
+  CATEGORY: { to: () => '/products/categories' },
+  ADDON: { to: () => '/products/addons' },
+  OPERATION: { to: id => `/locations/${id}` },
+  SALE: { to: id => `/sales/${id}` },
+  PAYMENT: { to: id => `/payments/${id}` },
+  REFUND: { to: id => `/sales/refunds/${id}` },
+  STAFF: { to: id => `/users/${id}` },
+  CUSTOMER: { to: id => `/loyalty/members/${id}` },
+  PAYOUT: { to: id => `/payouts/${id}` },
+  PAYOUT_DESTINATION: { to: () => '/payouts?tab=numbers' },
+  TARGET: { to: () => '/targets' },
+  CASH_OUTFLOW: { to: () => '/sales/shifts' },
+  CASH_REMITTANCE: { to: () => '/sales/shifts' },
+  STOCKTAKE: { to: id => `/inventory/stocktakes/${id}` },
+  ADJUSTMENT: { to: () => '/inventory' },
+  REWARD: { to: () => '/loyalty' },
+  EARNING_RULE: { to: () => '/loyalty' },
+  REDEMPTION: { to: () => '/loyalty' },
+  POINTS_ADJUSTMENT: { to: () => '/loyalty' },
 };
 
-export const searchLabel = (type: string) => SEARCH_TYPES[type]?.label ?? type;
+/** The translated name of a search type; an unknown type is shown as it came. */
+export const searchLabel = (t: TFunction, type: string) => (SEARCH_TYPES[type] ? t(`search.types.${type}`) : type);
 export const searchTarget = (type: string, id: string) => (SEARCH_TYPES[type]?.to ?? (() => '/'))(id);
 
 const unescape = (s: string) => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#x27;|&#39;/g, "'").replace(/&#x2F;/g, '/').replace(/&amp;/g, '&');

@@ -1,56 +1,59 @@
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { AlertTriangle, Banknote, CheckCircle2, Receipt, Scale, Smartphone } from 'lucide-react';
 import { paymentsApi } from '../../api/services';
 import { useLoad } from '../../hooks/useLoad';
 import { DataTable, Empty, ErrorNote, FilterBar, Loading, Note, PageHeader, Panel, Pill, StatCard, StatRow, TitleCell } from '../../components/ui';
-import { date, dateTime, doualaDate, num, xaf } from '../../utils/format';
+import { date, dateTime, doualaDate, xaf } from '../../utils/format';
+import { useQueryParams } from '../../hooks/useUrlParams';
 
 /** A07 reconciliation: each day's sales against confirmed payments, plus sales whose payments don't add up. */
 export function ReconciliationPage() {
-  const [params, setParams] = useSearchParams();
+  const { t } = useTranslation();
+  const r = 'payments.reconciliation';
+  const [params, setParam] = useQueryParams();
   const from = params.get('from') ?? doualaDate(-6), to = params.get('to') ?? doualaDate();
-  const setParam = (k: string, v: string) => { const p = new URLSearchParams(params); p.set(k, v); setParams(p, { replace: true }); };
-  const { data: r, error, loading, reload } = useLoad(() => paymentsApi.reconciliation(from, to), [from, to]);
+  const { data: rec, error, loading, reload } = useLoad(() => paymentsApi.reconciliation(from, to), [from, to]);
 
   return (
     <>
-      <PageHeader title="Reconciliation" subtitle="Daily sales compared with confirmed payments (Douala business days)." crumbs={[['Payments', '/payments'], ['Reconciliation']]} />
+      <PageHeader title={t(`${r}.title`)} subtitle={t(`${r}.subtitle`)} crumbs={[[t('payments.list.crumb'), '/payments'], [t(`${r}.crumb`)]]} />
       <FilterBar labelled>
-        <label><span>From</span><input className="input" type="date" value={from} max={to} onChange={e => setParam('from', e.target.value)} /></label>
-        <label><span>To</span><input className="input" type="date" value={to} min={from} onChange={e => setParam('to', e.target.value)} /></label>
+        <label><span>{t('dashboard.period.from')}</span><input className="input" type="date" value={from} max={to} onChange={e => setParam('from', e.target.value)} /></label>
+        <label><span>{t('dashboard.period.to')}</span><input className="input" type="date" value={to} min={from} onChange={e => setParam('to', e.target.value)} /></label>
       </FilterBar>
       <ErrorNote error={error} retry={reload} />
-      {loading && !r ? <Loading /> : r && (
+      {loading && !rec ? <Loading /> : rec && (
         <>
-          {r.balanced
-            ? <Note tone="ok" icon={<CheckCircle2 size={16} />}>Balanced: every sale in this period has confirmed payments matching its total.</Note>
-            : <Note tone="warn" icon={<AlertTriangle size={16} />}>{num(r.exceptions.length)} sale{r.exceptions.length === 1 ? '' : 's'} need attention: payments do not match the sale total.</Note>}
+          {rec.balanced
+            ? <Note tone="ok" icon={<CheckCircle2 size={16} />}>{t(`${r}.balanced`)}</Note>
+            : <Note tone="warn" icon={<AlertTriangle size={16} />}>{t(`${r}.attention`, { count: rec.exceptions.length })}</Note>}
           <StatRow>
-            <StatCard tone="blue" icon={<Receipt size={20} />} value={xaf(r.salesXaf)} label="Sales" />
-            <StatCard tone="green" icon={<Scale size={20} />} value={xaf(r.paymentsXaf)} label="Confirmed payments" />
-            <StatCard tone="purple" icon={<Banknote size={20} />} value={xaf(r.cashXaf)} label="Cash" />
-            <StatCard tone="amber" icon={<Smartphone size={20} />} value={xaf(r.mobileMoneyXaf)} label="Mobile Money (soon)" />
+            <StatCard tone="blue" icon={<Receipt size={20} />} value={xaf(rec.salesXaf)} label={t(`${r}.sales`)} />
+            <StatCard tone="green" icon={<Scale size={20} />} value={xaf(rec.paymentsXaf)} label={t(`${r}.confirmedPayments`)} />
+            <StatCard tone="purple" icon={<Banknote size={20} />} value={xaf(rec.cashXaf)} label={t(`${r}.cash`)} />
+            <StatCard tone="amber" icon={<Smartphone size={20} />} value={xaf(rec.mobileMoneyXaf)} label={t(`${r}.momoSoon`)} />
           </StatRow>
-          <Panel title="Daily Summary">
-            {r.days.length === 0 ? <Empty title="No sales in this period" /> : (
-              <DataTable rows={r.days} rowKey={d => d.day} columns={[
-                { header: 'Day', cell: d => <b>{date(d.day)}</b> },
-                { header: 'Sales', align: 'right', cell: d => <TitleCell title={xaf(d.sales_xaf)} sub={`${num(d.sales)} sales`} /> },
-                { header: 'Payments', align: 'right', cell: d => <TitleCell title={xaf(d.payments_xaf)} sub={`${num(d.payments)} confirmed`} /> },
-                { header: 'Cash', align: 'right', cell: d => xaf(d.cash_xaf) },
-                { header: 'Mobile Money', align: 'right', cell: d => <span className="muted">{xaf(d.mobile_money_xaf)}</span> },
-                { header: 'Difference', align: 'right', cell: d => d.difference_xaf === 0 ? <Pill tone="green">Balanced</Pill> : <Pill tone="red">{xaf(d.difference_xaf)}</Pill> },
+          <Panel title={t(`${r}.daily`)}>
+            {rec.days.length === 0 ? <Empty title={t(`${r}.emptyTitle`)} /> : (
+              <DataTable rows={rec.days} rowKey={d => d.day} columns={[
+                { header: t(`${r}.colDay`), cell: d => <b>{date(d.day)}</b> },
+                { header: t(`${r}.colSales`), align: 'right', cell: d => <TitleCell title={xaf(d.sales_xaf)} sub={t(`${r}.salesCount`, { count: Number(d.sales) })} /> },
+                { header: t(`${r}.colPayments`), align: 'right', cell: d => <TitleCell title={xaf(d.payments_xaf)} sub={t(`${r}.confirmedCount`, { count: Number(d.payments) })} /> },
+                { header: t(`${r}.colCash`), align: 'right', cell: d => xaf(d.cash_xaf) },
+                { header: t(`${r}.colMomo`), align: 'right', cell: d => <span className="muted">{xaf(d.mobile_money_xaf)}</span> },
+                { header: t(`${r}.colDifference`), align: 'right', cell: d => d.difference_xaf === 0 ? <Pill tone="green">{t(`${r}.balancedPill`)}</Pill> : <Pill tone="red">{xaf(d.difference_xaf)}</Pill> },
               ]} />
             )}
           </Panel>
-          {r.exceptions.length > 0 && (
-            <Panel title="Exceptions" icon={<AlertTriangle size={19} />}>
-              <DataTable rows={r.exceptions} rowKey={x => x.sale_id} columns={[
-                { header: 'Sale', cell: x => <TitleCell title={<Link className="link" to={`/sales/${x.sale_id}`}>{x.sale_reference}</Link>} sub={dateTime(x.created_at)} /> },
-                { header: 'Location / Seller', cell: x => <TitleCell title={x.operation_name} sub={x.seller_name} /> },
-                { header: 'Sale total', align: 'right', cell: x => xaf(x.total_xaf) },
-                { header: 'Confirmed paid', align: 'right', cell: x => <TitleCell title={xaf(x.paid_xaf)} sub={x.payment_methods ?? 'No confirmed payment'} /> },
-                { header: 'Gap', align: 'right', cell: x => <Pill tone="red">{xaf(x.total_xaf - x.paid_xaf)}</Pill> },
+          {rec.exceptions.length > 0 && (
+            <Panel title={t(`${r}.exceptions`)} icon={<AlertTriangle size={19} />}>
+              <DataTable rows={rec.exceptions} rowKey={x => x.sale_id} columns={[
+                { header: t(`${r}.colSale`), cell: x => <TitleCell title={<Link className="link" to={`/sales/${x.sale_id}`}>{x.sale_reference}</Link>} sub={dateTime(x.created_at)} /> },
+                { header: t(`${r}.colLocSeller`), cell: x => <TitleCell title={x.operation_name} sub={x.seller_name} /> },
+                { header: t(`${r}.colSaleTotal`), align: 'right', cell: x => xaf(x.total_xaf) },
+                { header: t(`${r}.colConfirmed`), align: 'right', cell: x => <TitleCell title={xaf(x.paid_xaf)} sub={x.payment_methods ?? t(`${r}.noConfirmed`)} /> },
+                { header: t(`${r}.colGap`), align: 'right', cell: x => <Pill tone="red">{xaf(x.total_xaf - x.paid_xaf)}</Pill> },
               ]} />
             </Panel>
           )}

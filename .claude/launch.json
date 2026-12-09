@@ -12,6 +12,16 @@
       "url": "http://localhost:8080"
     },
     {
+      "name": "lutiano-api-develop",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "-c",
+        "set -a; . ./.env; set +a; cd backend/lutiano-api && SEARCH_INDEXING_ENABLED=false ./gradlew bootRun --console=plain"
+      ],
+      "port": 8080,
+      "url": "http://localhost:8080"
+    },
+    {
       "name": "lutiano-admin",
       "runtimeExecutable": "bash",
       "runtimeArgs": [

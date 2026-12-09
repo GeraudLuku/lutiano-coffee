@@ -1,12 +1,12 @@
 package com.lutiano.api.service.search;
 
+import com.lutiano.api.exception.ApiException;
 import co.elastic.clients.elasticsearch.ElasticsearchClient;
 import co.elastic.clients.elasticsearch._types.query_dsl.Query;
 import co.elastic.clients.elasticsearch.core.SearchResponse;
 import co.elastic.clients.elasticsearch.core.search.Hit;
 import com.lutiano.api.models.response.PageResponse;
 import com.lutiano.api.models.request.PageRequest;
-import com.lutiano.api.utils.Validate;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashMap;
@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -27,7 +28,7 @@ import com.lutiano.api.config.AppProperties;
 
 /**
  * Text search across the indexed types. Elasticsearch only proposes candidates (most relevant first, at most
- * {@code verification-cap}); every candidate is then re-checked against MariaDB by its type's policy, and results, counts
+ * {@code verification-cap}); every candidate is then re-checked against MySQL by its type's policy, and results, counts
  * and highlights come only from what passed. Counts are exact below the cap and reported as capped above it.
  */
 @Service
@@ -37,24 +38,26 @@ public class SearchService {
   private final SearchPolicies policies;
   private final ContactLookup contacts;
   private final int cap, maxQuery, candidateCap;
+  private final String alias;
 
   public SearchService(ElasticsearchClient es, SearchPolicies policies, ContactLookup contacts,
                        AppProperties.Search search) {
     this.es = es; this.policies = policies; this.contacts = contacts; this.cap = search.verificationCap(); this.maxQuery = search.maxQueryLength(); this.candidateCap = search.candidateCap();
+    this.alias = search.alias();
   }
 
   /** A trimmed query, or null when blank. Over-long queries are rejected. */
   public String clean(String q) {
     if (q == null || q.isBlank()) return null;
     q = q.trim();
-    if (q.length() > maxQuery) throw Validate.bad("Search text is limited to " + maxQuery + " characters.");
+    if (q.length() > maxQuery) throw new ApiException(HttpStatus.BAD_REQUEST, "Search text is limited to " + maxQuery + " characters.", "msg.search_text_is_limited_to_characters", String.valueOf(maxQuery));
     return q;
   }
 
   /** Types the caller asked for (all when empty); unknown names are rejected. */
   public List<String> types(Collection<String> requested) {
     if (requested == null || requested.isEmpty()) return policies.types().stream().sorted().toList();
-    for (String t : requested) if (!policies.types().contains(t)) throw Validate.bad("Unknown search type: " + t);
+    for (String t : requested) if (!policies.types().contains(t)) throw new ApiException(HttpStatus.BAD_REQUEST, "Unknown search type: " + t, "msg.unknown_search_type", String.valueOf(t));
     return List.copyOf(requested);
   }
 
@@ -74,6 +77,7 @@ public class SearchService {
   }
 
   /** A few best verified matches per type, for the header dropdown. */
+  @Cacheable(cacheNames = "search-suggest")
   public List<Map<String, Object>> suggest(SearchPrincipal who, String q, int perType) {
     String text = clean(q);
     if (text == null) return List.of();
@@ -86,7 +90,7 @@ public class SearchService {
 
   /**
    * For a list page's text box: the ids of {@code type} that match, most relevant first, up to the candidate cap. These are not
-   * individually verified: the list applies its own permission scoping in MariaDB. Null when the text is blank.
+   * individually verified: the list applies its own permission scoping in MySQL. Null when the text is blank.
    */
   public Candidates candidates(SearchPrincipal who, String type, String q) {
     String text = clean(q);
@@ -94,7 +98,7 @@ public class SearchService {
     Query query = Query.of(x -> x.bool(b -> b.must(textQuery(text, false)).filter(policies.filter(type, who))
         .filter(f -> f.term(t -> t.field("type").value(type)))));
     try {
-      var res = es.search(s -> s.index(SearchIndex.ALIAS).query(query).size(candidateCap).source(src -> src.fetch(false)).trackTotalHits(t -> t.enabled(false)), SearchDocument.class);
+      var res = es.search(s -> s.index(alias).query(query).size(candidateCap).source(src -> src.fetch(false)).trackTotalHits(t -> t.enabled(false)), SearchDocument.class);
       String prefix = type + ":";
       Set<String> ids = new LinkedHashSet<>();
       for (Hit<SearchDocument> h : res.hits().hits()) ids.add(h.id().startsWith(prefix) ? h.id().substring(prefix.length()) : h.id());
@@ -107,7 +111,7 @@ public class SearchService {
   /** Search is a read path that must never take the caller down: log once, answer 503. */
   private static ResponseStatusException unavailable(Exception e) {
     log.warn("Search unavailable: {}", e.toString());
-    return new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Search is unavailable. Try again shortly.");
+    return new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "Search is unavailable. Try again shortly.", "msg.search_is_unavailable_try_again_shortly");
   }
 
   /** Verified rows in relevance order; {@code capped} when Elasticsearch returned as many candidates as asked for. */
@@ -120,7 +124,7 @@ public class SearchService {
             .filter(a -> a.term(m -> m.field("type").value(ty))).filter(policies.filter(ty, who))))); return t.minimumShouldMatch("1"); }))));
     SearchResponse<SearchDocument> res;
     try {
-      res = es.search(s -> s.index(SearchIndex.ALIAS).query(query).size(size).trackTotalHits(t -> t.enabled(false))
+      res = es.search(s -> s.index(alias).query(query).size(size).trackTotalHits(t -> t.enabled(false))
           .source(src -> src.filter(f -> f.includes("type", "sourceId", "title", "subtitle", "reference")))
           .highlight(h -> h.preTags("<mark>").postTags("</mark>").encoder(HighlighterEncoder.Html).fields("title", f -> f.numberOfFragments(0)).fields("title.autocomplete", f -> f.numberOfFragments(0))), SearchDocument.class);
     } catch (Exception e) {

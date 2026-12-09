@@ -38,8 +38,8 @@ class LowStockScreen extends StatelessWidget {
         header: (context, c) => c.total == 0
             ? const SizedBox.shrink()
             : Column(children: [
-                const Icon(Icons.warning_amber_rounded,
-                    color: AppColors.amber, size: 48),
+                Icon(Icons.warning_amber_rounded,
+                    color: context.tokens.warning, size: 48),
                 const SizedBox(height: 8),
                 Text(context.l10n.productsRunningLow(c.total),
                     textAlign: TextAlign.center,
@@ -47,7 +47,7 @@ class LowStockScreen extends StatelessWidget {
                         fontWeight: FontWeight.w800, fontSize: 18)),
                 Text(context.l10n.askYourInventoryManagerFor,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(color: AppColors.muted)),
+                    style: TextStyle(color: context.tokens.muted)),
                 const SizedBox(height: 16),
               ]),
         empty: EmptyState(

@@ -1,5 +1,7 @@
 package com.lutiano.api.service.order;
 
+import org.springframework.http.HttpStatus;
+import com.lutiano.api.exception.ApiException;
 import com.lutiano.api.service.audit.AuditService;
 import com.lutiano.api.service.catalogue.PublicCatalogueService;
 import com.lutiano.api.models.response.PageResponse;
@@ -25,6 +27,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.security.SecureRandom;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -52,6 +55,7 @@ public class OrderService {
   private static final Set<String> GROUPS = Enums.names(OrderGroup.class);
   private static final Set<String> STATUSES = Enums.names(OrderStatus.class);
   private static final int MAX_LINES = 30, MAX_QUANTITY = 50;
+  private static final SecureRandom RANDOM = new SecureRandom();
 
   public record OrderResult(Map<String, Object> order, boolean created) {}
 
@@ -68,12 +72,14 @@ public class OrderService {
   private final AuditService audit;
   private final References references;
   private final int acceptMinutes;
+  private final PickupCodeAttempts pickupAttempts;
 
   public OrderService(OrderRepository orders, ProductRepository products, AddonService addons, InventoryRepository inventory, OperationRepository operations,
                       SaleService sales, NotificationService notifications, CurrentUser current, AuditService audit, References references,
-                      AppProperties.Orders config) {
+                      AppProperties.Orders config, PickupCodeAttempts pickupAttempts) {
     this.orders = orders; this.products = products; this.addons = addons; this.inventory = inventory; this.operations = operations; this.sales = sales;
     this.notifications = notifications; this.current = current; this.audit = audit; this.references = references; this.acceptMinutes = config.acceptTimeoutMinutes();
+    this.pickupAttempts = pickupAttempts;
   }
 
   // ----- the customer -----
@@ -81,16 +87,16 @@ public class OrderService {
   /** Places an order; a retry with the same key returns the order that was placed. Prices are today's, add-ons checked, stock checked. */
   @Transactional
   public OrderResult place(Actor me, String key, PlaceOrderRequest in) {
-    if (key == null || key.isBlank() || key.length() > 120) throw Validate.bad("Idempotency-Key must be 1-120 characters.");
+    if (key == null || key.isBlank() || key.length() > 120) throw new ApiException(HttpStatus.BAD_REQUEST, "Idempotency-Key must be 1-120 characters.", "msg.idempotency_key_must_be_1_120_characters");
     var previous = orders.byKey(key);
     if (previous.isPresent()) {
-      if (!me.id().equals(previous.get().get("customer_id"))) throw Validate.conflict("This idempotency key has already been used.");
+      if (!me.id().equals(previous.get().get("customer_id"))) throw new ApiException(HttpStatus.CONFLICT, "This idempotency key has already been used.", "msg.this_idempotency_key_has_already_been_used");
       return new OrderResult(detail(previous.get(), true), false);
     }
     String operationId = Validate.id(in.operationId(), "Sales point");
-    if (!operations.isActive(operationId)) throw Validate.conflict("This sales point is not taking orders.");
-    if (!operations.accepts(operationId, PaymentService.CASH)) throw Validate.conflict("This sales point does not take cash payments.");
-    if (!PublicCatalogueService.openNow(operations.hours(operationId))) throw Validate.conflict("This sales point is closed right now.");
+    if (!operations.isActive(operationId)) throw new ApiException(HttpStatus.CONFLICT, "This sales point is not taking orders.", "msg.this_sales_point_is_not_taking_orders");
+    if (!operations.accepts(operationId, PaymentService.CASH)) throw new ApiException(HttpStatus.CONFLICT, "This sales point does not take cash payments.", "msg.this_sales_point_does_not_take_cash");
+    if (!PublicCatalogueService.openNow(operations.hours(operationId))) throw new ApiException(HttpStatus.CONFLICT, "This sales point is closed right now.", "msg.this_sales_point_is_closed_right_now");
     String note = Validate.optional(in.note(), "Note", 200);
 
     List<Merged> lines = merge(in.lines());
@@ -101,17 +107,17 @@ public class OrderService {
     Map<String, String> names = new LinkedHashMap<>();
     long total = 0;
     for (Merged m : lines) {
-      Map<String, Object> p = products.findSellable(m.productId()).orElseThrow(() -> Validate.conflict("A product in your order is no longer available."));
-      List<PricedAddon> a = addons.priceFor(m.productId(), (String) p.get("parent_id"), m.addonIds());
+      Map<String, Object> p = products.findSellable(m.productId()).orElseThrow(() -> new ApiException(HttpStatus.CONFLICT, "A product in your order is no longer available.", "msg.a_product_in_your_order_is_no"));
+      List<PricedAddon> a = addons.priceFor(m.productId(), (String) p.get("parent_id"), m.addonIds(), AddonService.Policy.CUSTOMER_ORDER);
       long unit = Rows.asLong(p.get("price_xaf")), addonUnit = a.stream().mapToLong(PricedAddon::priceXaf).sum();
       total = Math.addExact(total, Math.multiplyExact(Math.addExact(unit, addonUnit), m.quantity()));
       priced.add(new Priced(m, (String) p.get("name"), unit, a));
       if (Boolean.TRUE.equals(p.get("track_stock"))) { tracked.merge(m.productId(), m.quantity(), Math::addExact); names.put(m.productId(), (String) p.get("name")); }
     }
     tracked.forEach((productId, qty) -> {
-      if (inventory.quantity(operationId, productId) < qty) throw Validate.conflict("Not enough " + names.get(productId) + " at this sales point right now.");
+      if (inventory.quantity(operationId, productId) < qty) throw new ApiException(HttpStatus.CONFLICT, "Not enough " + names.get(productId) + " at this sales point right now.", "msg.not_enough_at_this_sales_point_right", String.valueOf(names.get(productId)));
     });
-    orders.insert(id, reference, me.id(), operationId, total, note, key);
+    orders.insert(id, reference, me.id(), operationId, total, note, key, String.format("%04d", RANDOM.nextInt(10_000)));
     int lineNo = 0;
     for (Priced p : priced) {
       orders.insertLine(id, ++lineNo, p.m().productId(), p.name(), p.unit(), p.addons().stream().mapToLong(PricedAddon::priceXaf).sum(), p.m().quantity());
@@ -123,8 +129,17 @@ public class OrderService {
     return new OrderResult(detail(orders.find(id).orElseThrow(), true), true);
   }
 
+  /** The customer's orders, each with a short list of what it holds (items_preview) so the list needs no detail calls. */
   public PageResponse<Map<String, Object>> mine(Actor me, String group, PageRequest req) {
-    return orders.ofCustomer(me.id(), group(group), req).map(o -> clean(o, true));
+    PageResponse<Map<String, Object>> page = orders.ofCustomer(me.id(), group(group), req);
+    Map<String, OrderRepository.Preview> previews = orders.previews(page.items().stream().map(o -> (String) o.get("id")).toList());
+    return page.map(o -> {
+      Map<String, Object> out = clean(o, true);
+      OrderRepository.Preview p = previews.get((String) o.get("id"));
+      out.put("items_preview", p == null ? List.of() : p.items());
+      out.put("image_url", p == null ? null : p.imageUrl());
+      return out;
+    });
   }
 
   public Map<String, Object> mine(Actor me, String id) { return detail(own(me, id), true); }
@@ -134,7 +149,7 @@ public class OrderService {
   public Map<String, Object> cancel(Actor me, String id) {
     Map<String, Object> o = own(me, id);
     if (!orders.transition(id, List.of("PLACED"), "CANCELLED", "closed_at", null, "Cancelled by the customer"))
-      throw Validate.conflict("This order was already accepted or closed, so it can no longer be cancelled here. Ask the sales point.");
+      throw new ApiException(HttpStatus.CONFLICT, "This order was already accepted or closed, so it can no longer be cancelled here. Ask the sales point.", "msg.this_order_was_already_accepted_or_closed");
     audit.log(me, "ORDER_CANCELLED", "customer_order", id, (String) o.get("reference"));
     return mine(me, id);
   }
@@ -156,9 +171,9 @@ public class OrderService {
       List<PricedAddon> current = List.of();
       if (ok) {
         try {
-          current = addons.priceFor((String) l.get("product_id"), (String) p.get().get("parent_id"), addonIds);
+          current = addons.priceFor((String) l.get("product_id"), (String) p.get().get("parent_id"), addonIds, AddonService.Policy.CUSTOMER_ORDER);
           unit = Rows.asLong(p.get().get("price_xaf")) + current.stream().mapToLong(PricedAddon::priceXaf).sum();
-        } catch (RuntimeException e) { ok = false; }
+        } catch (RuntimeException e) { log.warn("Could not price line {} of an order: {}", l.get("product_id"), e.toString()); ok = false; }
       }
       row.put("available", ok);
       row.put("unit_xaf", unit);
@@ -171,7 +186,7 @@ public class OrderService {
   /** The sale behind a collected order, for its receipt. */
   public Map<String, Object> receipt(Actor me, String id) {
     Map<String, Object> o = own(me, id);
-    if (o.get("sale_id") == null) throw Validate.conflict("The receipt is available once the order is collected.");
+    if (o.get("sale_id") == null) throw new ApiException(HttpStatus.CONFLICT, "The receipt is available once the order is collected.", "msg.the_receipt_is_available_once_the_order");
     return sales.receiptData((String) o.get("sale_id"));
   }
 
@@ -181,7 +196,7 @@ public class OrderService {
   public PageResponse<Map<String, Object>> forSeller(Actor seller, String group, String status, String operationId, PageRequest req) {
     List<String> mine = operations.findActiveAssignedTo(seller.id()).stream().map(o -> (String) o.get("id")).toList();
     if (mine.isEmpty()) return PageResponse.of(List.of(), req, 0);
-    if (operationId != null && !operationId.isBlank() && !mine.contains(operationId)) throw Validate.forbidden("This sales point is not assigned to you.");
+    if (operationId != null && !operationId.isBlank() && !mine.contains(operationId)) throw new ApiException(HttpStatus.FORBIDDEN, "This sales point is not assigned to you.", "msg.this_sales_point_is_not_assigned_to");
     return orders.atOperations(mine, group(group), status(status), blankToNull(operationId), req).map(o -> clean(o, false));
   }
 
@@ -190,7 +205,7 @@ public class OrderService {
   @Transactional
   public Map<String, Object> accept(Actor seller, String id) {
     Map<String, Object> o = atMyOperation(seller, id);
-    if (!orders.transition(id, List.of("PLACED"), "ACCEPTED", "accepted_at", seller.id(), null)) throw Validate.conflict("This order was already handled.");
+    if (!orders.transition(id, List.of("PLACED"), "ACCEPTED", "accepted_at", seller.id(), null)) throw new ApiException(HttpStatus.CONFLICT, "This order was already handled.", "msg.this_order_was_already_handled");
     tell(NotificationCatalog.ORDER_ACCEPTED, o, Map.of());
     audit.log(seller, "ORDER_ACCEPTED", "customer_order", id, (String) o.get("reference"));
     return forSeller(seller, id);
@@ -200,7 +215,7 @@ public class OrderService {
   public Map<String, Object> reject(Actor seller, String id, String reason) {
     Map<String, Object> o = atMyOperation(seller, id);
     String why = Validate.text(reason, "Reason", 200);
-    if (!orders.transition(id, List.of("PLACED", "ACCEPTED"), "REJECTED", "closed_at", seller.id(), why)) throw Validate.conflict("This order was already handled.");
+    if (!orders.transition(id, List.of("PLACED", "ACCEPTED"), "REJECTED", "closed_at", seller.id(), why)) throw new ApiException(HttpStatus.CONFLICT, "This order was already handled.", "msg.this_order_was_already_handled");
     tell(NotificationCatalog.ORDER_REJECTED, o, Map.of("reason", why));
     audit.log(seller, "ORDER_REJECTED", "customer_order", id, (String) o.get("reference"));
     return forSeller(seller, id);
@@ -209,7 +224,7 @@ public class OrderService {
   @Transactional
   public Map<String, Object> ready(Actor seller, String id) {
     Map<String, Object> o = atMyOperation(seller, id);
-    if (!orders.transition(id, List.of("ACCEPTED"), "READY", "ready_at", seller.id(), null)) throw Validate.conflict("Accept the order first, or it was already handled.");
+    if (!orders.transition(id, List.of("ACCEPTED"), "READY", "ready_at", seller.id(), null)) throw new ApiException(HttpStatus.CONFLICT, "Accept the order first, or it was already handled.", "msg.accept_the_order_first_or_it_was");
     tell(NotificationCatalog.ORDER_READY, o, Map.of());
     return forSeller(seller, id);
   }
@@ -218,18 +233,46 @@ public class OrderService {
    * Hand-over: records the cash sale (stock, shift, commission and points follow), marks the order collected and thanks the customer. If the
    * sale cannot be made (no open shift, not enough stock) nothing changes and the seller is told why.
    */
+  /**
+   * The seller hands the order over. An order with a pickup code needs that code; after {@link PickupCodeAttempts#LOCK_AFTER} wrong codes
+   * only an override with a reason works, and the reason is kept on the order and audited.
+   */
   @Transactional
-  public Map<String, Object> collect(Actor seller, String id, Long cashReceivedXaf) {
+  public Map<String, Object> collect(Actor seller, String id, Long cashReceivedXaf, String pickupCode, String overrideReason) {
     Map<String, Object> o = atMyOperation(seller, id);
-    if (!orders.transition(id, List.of("ACCEPTED", "READY"), "COLLECTED", "closed_at", seller.id(), null)) throw Validate.conflict("Accept the order before handing it over, or it was already handled.");
+    String expected = (String) o.get("pickup_code");
+    String override = blankToNull(overrideReason == null ? null : overrideReason.trim());
+    boolean overridden = false;
+    if (expected != null) {
+      switch (pickupAttempts.guess(id, blankToNull(pickupCode == null ? null : pickupCode.trim()))) {
+        case LOCKED -> {
+          if (override == null) throw new ApiException(HttpStatus.CONFLICT, "Too many wrong pickup codes. Give a reason to hand the order over without the code.", "msg.too_many_wrong_pickup_codes");
+          overridden = true;
+        }
+        case WRONG -> throw new ApiException(HttpStatus.CONFLICT, "The pickup code does not match this order. Ask the customer for the code shown in their app.", "msg.the_pickup_code_does_not_match_this_order");
+        case MATCH -> { }
+      }
+    }
+    if (!orders.transition(id, List.of("ACCEPTED", "READY"), "COLLECTED", "closed_at", seller.id(), null)) throw new ApiException(HttpStatus.CONFLICT, "Accept the order before handing it over, or it was already handled.", "msg.accept_the_order_before_handing_it_over");
     List<LineItemRequest> lines = new ArrayList<>();
-    for (Map<String, Object> l : orders.lines(id))
-      lines.add(new LineItemRequest((String) l.get("product_id"), Rows.asInt(l.get("quantity")),
-          ((List<Map<String, Object>>) l.get("addons")).stream().map(a -> (String) a.get("addon_id")).toList()));
+    Map<String, SaleService.AgreedLine> agreed = new LinkedHashMap<>();
+    for (Map<String, Object> l : orders.lines(id)) {
+      List<Map<String, Object>> addons = (List<Map<String, Object>>) l.get("addons");
+      String productId = (String) l.get("product_id");
+      List<String> addonIds = addons.stream().map(a -> (String) a.get("addon_id")).toList();
+      lines.add(new LineItemRequest(productId, Rows.asInt(l.get("quantity")), addonIds));
+      List<PricedAddon> pricedAddons = addons.stream()
+          .map(a -> new PricedAddon((String) a.get("addon_id"), (String) a.get("addon_name"), Rows.asLong(a.get("unit_price_xaf")), null)).toList();
+      agreed.putIfAbsent(SaleService.lineKey(productId, addonIds), new SaleService.AgreedLine(productId, addonIds, Rows.asLong(l.get("unit_price_xaf")), pricedAddons));
+    }
     var input = new SaleRequest((String) o.get("operation_id"), lines, cashReceivedXaf, PaymentService.CASH, QrCodeService.CUSTOMER_PREFIX + orders.loyaltyToken((String) o.get("customer_id")));
-    SaleService.SaleResult result = sales.complete(seller, "order:" + id, input);
+    SaleService.SaleResult result = sales.completeAgreed(seller, "order:" + id, input, agreed);
     String saleId = (String) result.sale().get("id");
     orders.setSale(id, saleId, Rows.asLong(result.sale().get("total_xaf")));
+    if (overridden) {
+      orders.setPickupOverride(id, override);
+      audit.log(seller, "ORDER_PICKUP_OVERRIDE", "customer_order", id, (String) o.get("reference") + ": " + override);
+    }
     long points = orders.pointsOfSale(saleId);
     if (points > 0) tell(NotificationCatalog.ORDER_COLLECTED_POINTS, o, Map.of("points", String.valueOf(points)));
     else tell(NotificationCatalog.ORDER_COLLECTED, o, Map.of());
@@ -242,13 +285,13 @@ public class OrderService {
     return orders.atOperations(List.of(), group(group), status(status), blankToNull(operationId), req).map(o -> clean(o, false));
   }
 
-  public Map<String, Object> get(String id) { return detail(orders.find(Validate.id(id, "Order")).orElseThrow(() -> Validate.notFound("Order not found.")), false, true); }
+  public Map<String, Object> get(String id) { return detail(orders.find(Validate.id(id, "Order")).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Order not found.", "msg.order_not_found")), false, true); }
 
   @Transactional
   public Map<String, Object> adminCancel(Actor admin, String id, String reason) {
-    Map<String, Object> o = orders.find(Validate.id(id, "Order")).orElseThrow(() -> Validate.notFound("Order not found."));
+    Map<String, Object> o = orders.find(Validate.id(id, "Order")).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Order not found.", "msg.order_not_found"));
     String why = Validate.text(reason, "Reason", 200);
-    if (!orders.transition(id, List.of("PLACED", "ACCEPTED", "READY"), "CANCELLED", "closed_at", admin.id(), why)) throw Validate.conflict("Only an order still in progress can be cancelled.");
+    if (!orders.transition(id, List.of("PLACED", "ACCEPTED", "READY"), "CANCELLED", "closed_at", admin.id(), why)) throw new ApiException(HttpStatus.CONFLICT, "Only an order still in progress can be cancelled.", "msg.only_an_order_still_in_progress_can");
     tell(NotificationCatalog.ORDER_CANCELLED, o, Map.of());
     audit.log(admin, "ORDER_CANCELLED", "customer_order", id, o.get("reference") + ": " + why);
     return get(id);
@@ -281,14 +324,14 @@ public class OrderService {
   }
 
   private Map<String, Object> own(Actor me, String id) {
-    Map<String, Object> o = orders.find(Validate.id(id, "Order")).orElseThrow(() -> Validate.notFound("Order not found."));
-    if (!me.id().equals(o.get("customer_id"))) throw Validate.notFound("Order not found.");
+    Map<String, Object> o = orders.find(Validate.id(id, "Order")).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Order not found.", "msg.order_not_found"));
+    if (!me.id().equals(o.get("customer_id"))) throw new ApiException(HttpStatus.NOT_FOUND, "Order not found.", "msg.order_not_found");
     return o;
   }
 
   private Map<String, Object> atMyOperation(Actor seller, String id) {
-    Map<String, Object> o = orders.find(Validate.id(id, "Order")).orElseThrow(() -> Validate.notFound("Order not found."));
-    if (!current.isAssigned(seller, (String) o.get("operation_id"))) throw Validate.forbidden("This order is at a sales point that is not assigned to you.");
+    Map<String, Object> o = orders.find(Validate.id(id, "Order")).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Order not found.", "msg.order_not_found"));
+    if (!current.isAssigned(seller, (String) o.get("operation_id"))) throw new ApiException(HttpStatus.FORBIDDEN, "This order is at a sales point that is not assigned to you.", "msg.this_order_is_at_a_sales_point");
     return o;
   }
 
@@ -296,7 +339,10 @@ public class OrderService {
 
   private Map<String, Object> detail(Map<String, Object> o, boolean customerView, boolean admin) {
     Map<String, Object> out = clean(new LinkedHashMap<>(o), customerView);
-    if (admin) { out.put("customer_phone", o.get("customer_phone")); out.put("handled_by", o.get("handled_by")); }
+    if (admin) {
+      out.put("customer_phone", o.get("customer_phone")); out.put("handled_by", o.get("handled_by")); out.put("pickup_code", o.get("pickup_code"));
+      out.put("pickup_attempts", o.get("pickup_attempts")); out.put("pickup_override_reason", o.get("pickup_override_reason"));
+    }
     out.put("lines", orders.lines((String) o.get("id")));
     List<Map<String, Object>> timeline = new ArrayList<>();
     timeline.add(step("PLACED", o.get("placed_at")));
@@ -304,6 +350,9 @@ public class OrderService {
     if (o.get("ready_at") != null) timeline.add(step("READY", o.get("ready_at")));
     if (o.get("closed_at") != null) timeline.add(step((String) o.get("status"), o.get("closed_at")));
     out.put("timeline", timeline);
+    // while it waits to be accepted, the customer sees by when it must be (the same time the order expires)
+    if ("PLACED".equals(o.get("status")) && o.get("placed_at") instanceof java.sql.Timestamp placed)
+      out.put("accept_by", new java.sql.Timestamp(placed.getTime() + acceptMinutes * 60_000L));
     return out;
   }
 
@@ -315,6 +364,10 @@ public class OrderService {
     out.remove("idempotency_key");
     out.remove("handled_by");
     out.remove("customer_phone");
+    // the seller asks the customer for the code, so only the customer (and admin, added in detail) see it; the lock counter is staff-only
+    if (!customerView) out.remove("pickup_code");
+    out.remove("pickup_attempts");
+    out.remove("pickup_override_reason");
     if (customerView) out.remove("customer_name");
     return out;
   }
@@ -324,8 +377,8 @@ public class OrderService {
   private static String blankToNull(String s) { return s == null || s.isBlank() ? null : s; }
 
   private static List<Merged> merge(List<LineItemRequest> lines) {
-    if (lines == null || lines.isEmpty()) throw Validate.bad("Add at least one product to your order.");
-    if (lines.size() > MAX_LINES) throw Validate.bad("An order can have at most " + MAX_LINES + " lines.");
+    if (lines == null || lines.isEmpty()) throw new ApiException(HttpStatus.BAD_REQUEST, "Add at least one product to your order.", "msg.add_at_least_one_product_to_your");
+    if (lines.size() > MAX_LINES) throw new ApiException(HttpStatus.BAD_REQUEST, "An order can have at most " + MAX_LINES + " lines.", "msg.an_order_can_have_at_most_lines", String.valueOf(MAX_LINES));
     TreeMap<String, Merged> merged = new TreeMap<>();
     for (LineItemRequest l : lines) {
       String id = Validate.id(l.productId(), "Product");

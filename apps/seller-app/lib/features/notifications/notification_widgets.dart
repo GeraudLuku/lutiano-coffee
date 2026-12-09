@@ -51,14 +51,14 @@ IconData categoryIcon(NotificationCategory c) => switch (c) {
       NotificationCategory.system => Icons.campaign_outlined,
     };
 
-Color categoryColor(NotificationCategory c) => switch (c) {
-      NotificationCategory.inventory => AppColors.green,
-      NotificationCategory.requests => AppColors.amber,
-      NotificationCategory.sales => AppColors.purple,
-      NotificationCategory.earnings => AppColors.amber,
-      NotificationCategory.targets => AppColors.red,
-      NotificationCategory.operations => AppColors.blue,
-      NotificationCategory.system => AppColors.purple,
+StatusTone categoryTone(NotificationCategory c) => switch (c) {
+      NotificationCategory.inventory => StatusTone.success,
+      NotificationCategory.requests => StatusTone.warning,
+      NotificationCategory.sales => StatusTone.highlight,
+      NotificationCategory.earnings => StatusTone.warning,
+      NotificationCategory.targets => StatusTone.danger,
+      NotificationCategory.operations => StatusTone.info,
+      NotificationCategory.system => StatusTone.highlight,
     };
 
 /// An event's title in the seller's language; an announcement brings its own.
@@ -174,7 +174,7 @@ class NotificationTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final n = notification;
-    final color = categoryColor(n.category);
+    final color = context.tokens.tone(categoryTone(n.category)).foreground;
     return Padding(
       padding: padding,
       child: InkWell(
@@ -182,7 +182,7 @@ class NotificationTile extends StatelessWidget {
         onTap: onTap,
         onLongPress: onLongPress,
         child: AppCard(
-          color: selected == true ? AppColors.goldSoft : Colors.white,
+          color: selected == true ? context.tokens.accentSoft : context.tokens.surface,
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             if (selected != null)
               Padding(
@@ -191,7 +191,7 @@ class NotificationTile extends StatelessWidget {
                       selected!
                           ? Icons.check_box
                           : Icons.check_box_outline_blank,
-                      color: selected! ? AppColors.navy : AppColors.muted)),
+                      color: selected! ? context.tokens.brand : context.tokens.muted)),
             Container(
               width: 40,
               height: 40,
@@ -213,20 +213,20 @@ class NotificationTile extends StatelessWidget {
                   Text(n.body,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                          color: AppColors.muted, fontSize: 12.5)),
+                      style: TextStyle(
+                          color: context.tokens.muted, fontSize: 12.5)),
                 ])),
             const SizedBox(width: 8),
             Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
               Text(timeAgo(context, n.createdAt),
-                  style: const TextStyle(color: AppColors.muted, fontSize: 12)),
+                  style: TextStyle(color: context.tokens.muted, fontSize: 12)),
               const SizedBox(height: 6),
               if (!n.isRead)
                 Container(
                     width: 9,
                     height: 9,
-                    decoration: const BoxDecoration(
-                        color: AppColors.red, shape: BoxShape.circle)),
+                    decoration: BoxDecoration(
+                        color: context.tokens.danger, shape: BoxShape.circle)),
             ]),
           ]),
         ),

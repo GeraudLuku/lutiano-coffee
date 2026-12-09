@@ -30,7 +30,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
         ], selected: _type, onSelected: (t) => setState(() => _type = t)),
         Expanded(
           child: PagedListView<LedgerEntry>(
-            key: ValueKey('history-$_type-${app.loyaltyVersion}'),
+            key: ValueKey('history-$_type'),
+            refreshKey: app.loyaltyVersion,
             fetch: (page, size) =>
                 app.loyalty.history(type: _type, page: page, size: size),
             empty: EmptyState(
@@ -40,11 +41,13 @@ class _HistoryScreenState extends State<HistoryScreen> {
             itemBuilder: (context, e, _, __) {
               final gain = e.points > 0;
               return Padding(
-                padding: const EdgeInsets.only(bottom: 10),
+                padding: EdgeInsets.only(bottom: 10),
                 child: AppCard(
                   child: Row(children: [
                     Icon(gain ? Icons.add_circle : Icons.remove_circle,
-                        color: gain ? AppColors.green : AppColors.red),
+                        color: gain
+                            ? context.tokens.success
+                            : context.tokens.danger),
                     const SizedBox(width: 12),
                     Expanded(
                         child: Column(
@@ -54,13 +57,15 @@ class _HistoryScreenState extends State<HistoryScreen> {
                               style:
                                   const TextStyle(fontWeight: FontWeight.w700)),
                           Text(dateTime(e.at),
-                              style: const TextStyle(
-                                  color: AppColors.muted, fontSize: 12.5)),
+                              style: TextStyle(
+                                  color: context.tokens.muted, fontSize: 12.5)),
                         ])),
                     Text('${gain ? '+' : ''}${e.points} ${l.pts}',
                         style: TextStyle(
                             fontWeight: FontWeight.w800,
-                            color: gain ? AppColors.green : AppColors.red)),
+                            color: gain
+                                ? context.tokens.success
+                                : context.tokens.danger)),
                   ]),
                 ),
               );

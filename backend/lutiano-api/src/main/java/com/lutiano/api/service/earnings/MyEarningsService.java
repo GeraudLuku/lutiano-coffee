@@ -1,5 +1,7 @@
 package com.lutiano.api.service.earnings;
 
+import org.springframework.http.HttpStatus;
+import com.lutiano.api.exception.ApiException;
 import java.time.temporal.ChronoUnit;
 import java.util.Optional;
 import com.lutiano.api.models.response.PageResponse;
@@ -61,9 +63,9 @@ public class MyEarningsService {
     YearMonth now = YearMonth.from(Periods.today());
     if (value == null || value.isBlank()) return now;
     YearMonth m;
-    try { m = YearMonth.parse(value.trim()); } catch (RuntimeException e) { throw Validate.bad("Month must look like 2026-03."); }
-    if (m.isAfter(now)) throw Validate.bad("That month has not started yet.");
-    if (m.isBefore(now.minusMonths(MAX_MONTHS))) throw Validate.bad("Earnings are available for the last " + MAX_MONTHS + " months.");
+    try { m = YearMonth.parse(value.trim()); } catch (RuntimeException e) { throw new ApiException(HttpStatus.BAD_REQUEST, "Month must look like 2026-03.", "msg.month_must_look_like_2026_03"); }
+    if (m.isAfter(now)) throw new ApiException(HttpStatus.BAD_REQUEST, "That month has not started yet.", "msg.that_month_has_not_started_yet");
+    if (m.isBefore(now.minusMonths(MAX_MONTHS))) throw new ApiException(HttpStatus.BAD_REQUEST, "Earnings are available for the last " + MAX_MONTHS + " months.", "msg.earnings_are_available_for_the_last_months", String.valueOf(MAX_MONTHS));
     return m;
   }
 
@@ -208,7 +210,7 @@ public class MyEarningsService {
 
   /** What one of the seller's sales earned: the sale, each line's rule and commission, and what a refund took back. */
   public Map<String, Object> sale(Actor seller, String saleId) {
-    Map<String, Object> sale = mine.saleOf(Validate.id(saleId, "Sale"), seller.id()).orElseThrow(() -> Validate.notFound("Sale not found."));
+    Map<String, Object> sale = mine.saleOf(Validate.id(saleId, "Sale"), seller.id()).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Sale not found.", "msg.sale_not_found"));
     List<Map<String, Object>> lines = new ArrayList<>();
     long commission = 0, reversed = 0;
     for (Map<String, Object> l : commissions.forSale(saleId)) {
@@ -235,7 +237,7 @@ public class MyEarningsService {
   }
 
   public Map<String, Object> payout(Actor seller, String id) {
-    Map<String, Object> p = mine.payout(Validate.id(id, "Payout"), seller.id()).orElseThrow(() -> Validate.notFound("Payout not found."));
+    Map<String, Object> p = mine.payout(Validate.id(id, "Payout"), seller.id()).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Payout not found.", "msg.payout_not_found"));
     Map<String, Object> out = maskPayout(p);
     mine.frozenStatement((String) p.get("period_id"), seller.id()).ifPresent(s -> {
       Map<String, Object> st = new LinkedHashMap<>();
@@ -263,9 +265,9 @@ public class MyEarningsService {
   /** The earnings statement of the signed-in seller for up to twelve months, with the sections they chose, as a PDF. */
   public byte[] statementPdf(Actor seller, String fromMonth, String toMonth, Set<String> sections, String language) {
     YearMonth first = month(fromMonth), last = month(toMonth);
-    if (last.isBefore(first)) throw Validate.bad("The end month must not be before the start month.");
-    if (first.until(last, ChronoUnit.MONTHS) >= 12) throw Validate.bad("A statement covers at most 12 months.");
-    if (sections == null || sections.isEmpty()) throw Validate.bad("Choose what the statement includes.");
+    if (last.isBefore(first)) throw new ApiException(HttpStatus.BAD_REQUEST, "The end month must not be before the start month.", "msg.the_end_month_must_not_be_before");
+    if (first.until(last, ChronoUnit.MONTHS) >= 12) throw new ApiException(HttpStatus.BAD_REQUEST, "A statement covers at most 12 months.", "msg.a_statement_covers_at_most_12_months");
+    if (sections == null || sections.isEmpty()) throw new ApiException(HttpStatus.BAD_REQUEST, "Choose what the statement includes.", "msg.choose_what_the_statement_includes");
     for (String sec : sections) Validate.oneOf(sec, "Section", STATEMENT_SECTIONS);
     List<Map<String, Object>> monthRows = new ArrayList<>();
     for (YearMonth m = first; !m.isAfter(last); m = m.plusMonths(1)) monthRows.add(statement(seller.id(), m));

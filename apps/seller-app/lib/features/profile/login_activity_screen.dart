@@ -39,7 +39,7 @@ class LoginActivityScreen extends StatelessWidget {
             child: Row(children: [
               Icon(
                   a.action == 'SIGNED_IN' ? Icons.login : Icons.shield_outlined,
-                  color: AppColors.navy),
+                  color: context.tokens.brand),
               const SizedBox(width: 12),
               Expanded(
                   child: Column(
@@ -49,11 +49,11 @@ class LoginActivityScreen extends StatelessWidget {
                         style: const TextStyle(fontWeight: FontWeight.w700)),
                     if (a.client != null && a.action == 'SIGNED_IN')
                       Text(a.client!,
-                          style: const TextStyle(
-                              color: AppColors.muted, fontSize: 12.5)),
+                          style: TextStyle(
+                              color: context.tokens.muted, fontSize: 12.5)),
                   ])),
               Text(dateTime(a.at),
-                  style: const TextStyle(color: AppColors.muted, fontSize: 12)),
+                  style: TextStyle(color: context.tokens.muted, fontSize: 12)),
             ]),
           ),
         ),

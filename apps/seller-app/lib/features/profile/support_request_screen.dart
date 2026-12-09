@@ -111,7 +111,7 @@ class _SupportRequestScreenState extends State<SupportRequestScreen>
                   onPressed: () => setState(() => _image = null),
                   child: Text(l.removeAttachment))),
         Text(l.maxTenMb,
-            style: const TextStyle(color: AppColors.muted, fontSize: 12.5)),
+            style: TextStyle(color: context.tokens.muted, fontSize: 12.5)),
         if (error != null) ...[const SizedBox(height: 12), ErrorBanner(error!)],
         const SizedBox(height: 16),
         FilledButton.icon(

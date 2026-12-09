@@ -33,7 +33,7 @@ class LanguageScreen extends StatelessWidget {
     Widget option(String? code, String label) => ListTile(
           title: Text(label),
           trailing: current == code
-              ? Icon(Icons.check_circle, color: AppColors.green)
+              ? Icon(Icons.check_circle, color: context.tokens.success)
               : const Icon(Icons.circle_outlined),
           onTap: () => pick(code),
         );

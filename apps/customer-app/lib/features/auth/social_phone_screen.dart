@@ -62,7 +62,7 @@ class _SocialPhoneScreenState extends State<SocialPhoneScreen>
               style:
                   const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
           Text(l.addYourPhoneWhy,
-              style: const TextStyle(color: AppColors.muted)),
+              style: TextStyle(color: context.tokens.muted)),
           const SizedBox(height: 18),
           TextFormField(
             controller: _name,
@@ -74,7 +74,11 @@ class _SocialPhoneScreenState extends State<SocialPhoneScreen>
                 (v == null || v.trim().length < 2) ? l.enterYourName : null,
           ),
           const SizedBox(height: 12),
-          PhoneField(controller: _phone, textInputAction: TextInputAction.done),
+          PhoneField(
+              controller: _phone,
+              hint: context.l10n.phoneNumber,
+              invalidMessage: context.l10n.enterValidPhone,
+              textInputAction: TextInputAction.done),
           const SizedBox(height: 8),
           CheckboxListTile(
             contentPadding: EdgeInsets.zero,
@@ -85,7 +89,7 @@ class _SocialPhoneScreenState extends State<SocialPhoneScreen>
                 style: const TextStyle(fontSize: 14)),
             subtitle: !_terms && _form.currentState != null
                 ? Text(l.acceptTermsToContinue,
-                    style: const TextStyle(color: AppColors.red))
+                    style: TextStyle(color: context.tokens.danger))
                 : null,
           ),
           if (error != null) ErrorBanner(error!),

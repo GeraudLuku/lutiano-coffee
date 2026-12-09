@@ -81,15 +81,13 @@ class _Totals extends StatelessWidget {
                       icon: Icons.payments_outlined,
                       label: context.l10n.xaf,
                       value: groupDigits(asInt(s['revenue_xaf'])),
-                      iconColor: AppColors.purple,
-                      iconBg: AppColors.purpleSoft)),
+                      tone: StatusTone.highlight)),
               Expanded(
                   child: MetricTile(
                       icon: Icons.local_cafe_outlined,
                       label: context.l10n.items,
                       value: '${asInt(s['units'])}',
-                      iconColor: AppColors.amber,
-                      iconBg: AppColors.amberSoft)),
+                      tone: StatusTone.warning)),
             ])
           : const SkeletonScope(child: SkeletonMetrics()),
     );
@@ -107,11 +105,11 @@ class SaleTile extends StatelessWidget {
             builder: (_) => SaleDetailScreen(saleId: sale.id))),
         child: Row(children: [
           Container(
-            padding: const EdgeInsets.all(9),
+            padding: EdgeInsets.all(9),
             decoration: BoxDecoration(
-                color: AppColors.goldSoft,
+                color: context.tokens.accentSoft,
                 borderRadius: BorderRadius.circular(10)),
-            child: const Icon(Icons.receipt_outlined, color: AppColors.navy),
+            child: Icon(Icons.receipt_outlined, color: context.tokens.brand),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -125,7 +123,7 @@ class SaleTile extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style:
-                      const TextStyle(color: AppColors.muted, fontSize: 12.5)),
+                      TextStyle(color: context.tokens.muted, fontSize: 12.5)),
             ]),
           ),
           Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
@@ -134,7 +132,7 @@ class SaleTile extends StatelessWidget {
             const SizedBox(height: 4),
             completedChip(context),
           ]),
-          const Icon(Icons.chevron_right, color: AppColors.muted),
+          Icon(Icons.chevron_right, color: context.tokens.muted),
         ]),
       );
 }

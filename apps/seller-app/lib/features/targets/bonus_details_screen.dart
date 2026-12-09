@@ -23,35 +23,30 @@ class BonusDetailsScreen extends StatelessWidget {
         load: () => app.targets.get(targetId),
         builder: (context, t, _) {
           final month = monthLabel(t.bonusMonth);
-          final (note, color, background, icon) = switch (t.bonusState) {
+          final (note, tone, icon) = switch (t.bonusState) {
             BonusState.pending => (
                 l.bonusPendingNote,
-                AppColors.amber,
-                AppColors.amberSoft,
+                StatusTone.warning,
                 Icons.hourglass_empty
               ),
             BonusState.included => (
                 l.bonusIncludedNote,
-                AppColors.green,
-                AppColors.greenSoft,
+                StatusTone.success,
                 Icons.check_circle_outline
               ),
             BonusState.reversed => (
                 l.bonusReversedNote,
-                AppColors.red,
-                AppColors.redSoft,
+                StatusTone.danger,
                 Icons.cancel_outlined
               ),
             BonusState.inProgress => (
                 l.bonusInProgressNote,
-                AppColors.blue,
-                AppColors.blueSoft,
+                StatusTone.info,
                 Icons.info_outline
               ),
             _ => (
                 l.bonusNotReachedNote,
-                AppColors.muted,
-                AppColors.background,
+                StatusTone.neutral,
                 Icons.info_outline
               ),
           };
@@ -59,8 +54,8 @@ class BonusDetailsScreen extends StatelessWidget {
           return ListView(padding: const EdgeInsets.all(16), children: [
             AppCard(
               child: Row(children: [
-                const Icon(Icons.card_giftcard,
-                    color: AppColors.amber, size: 30),
+                Icon(Icons.card_giftcard,
+                    color: context.tokens.warning, size: 30),
                 const SizedBox(width: 12),
                 Expanded(
                     child: Text(t.name,
@@ -89,7 +84,7 @@ class BonusDetailsScreen extends StatelessWidget {
               ]),
             ),
             const SizedBox(height: 12),
-            InfoNote(note, icon: icon, color: color, background: background),
+            InfoNote(note, icon: icon, tone: tone),
           ]);
         },
       ),

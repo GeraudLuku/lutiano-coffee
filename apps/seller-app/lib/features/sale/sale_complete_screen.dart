@@ -15,25 +15,25 @@ class SaleCompleteScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        backgroundColor: AppColors.navyDeep,
+        backgroundColor: context.tokens.brandDeep,
         body: SafeArea(
           child: ListView(padding: const EdgeInsets.all(20), children: [
             const SizedBox(height: 24),
-            const Center(
+            Center(
                 child: CircleAvatar(
                     radius: 40,
-                    backgroundColor: AppColors.green,
-                    child: Icon(Icons.check, color: Colors.white, size: 46))),
-            const SizedBox(height: 16),
+                    backgroundColor: context.tokens.success,
+                    child: Icon(Icons.check, color: context.tokens.onBrand, size: 46))),
+            SizedBox(height: 16),
             Text(context.l10n.saleCompleted,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                    color: Colors.white,
+                    color: context.tokens.onBrand,
                     fontSize: 26,
                     fontWeight: FontWeight.w800)),
             Text(context.l10n.thePurchaseHasBeenRecorded,
                 textAlign: TextAlign.center,
-                style: TextStyle(color: AppColors.white70)),
+                style: TextStyle(color: context.tokens.onBrandMuted)),
             const SizedBox(height: 24),
             AppCard(
               child: Column(children: [
@@ -57,11 +57,11 @@ class SaleCompleteScreen extends StatelessWidget {
                     bold: true),
               ]),
             ),
-            const SizedBox(height: 20),
+            SizedBox(height: 20),
             // the receipt is offered here unless the seller switched it off in Settings (it stays in the sale's details)
             if (AppScope.of(context).settings.showReceipt) ...[
               OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(backgroundColor: Colors.white),
+                style: OutlinedButton.styleFrom(backgroundColor: context.tokens.surface),
                 onPressed: () => openReceipt(context, sale.id, sale.reference),
                 icon: const Icon(Icons.receipt_long_outlined),
                 label: Text(context.l10n.viewReceipt),
@@ -82,7 +82,7 @@ class SaleCompleteScreen extends StatelessWidget {
             TextButton(
               onPressed: () => Navigator.of(context).popUntil((r) => r.isFirst),
               child: Text(context.l10n.backToHome,
-                  style: TextStyle(color: Colors.white)),
+                  style: TextStyle(color: context.tokens.onBrand)),
             ),
           ]),
         ),

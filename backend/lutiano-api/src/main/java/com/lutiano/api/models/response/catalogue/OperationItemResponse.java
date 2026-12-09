@@ -8,8 +8,10 @@ import java.util.Map;
 
 public record OperationItemResponse(
     String address,
+    String category,
     String city,
     String code,
+    @JsonProperty("distance_m") Long distanceM,
     Object description,
     String id,
     @JsonProperty("image_url") Object imageUrl,

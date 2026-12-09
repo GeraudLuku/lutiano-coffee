@@ -91,9 +91,9 @@ public class InventoryController {
   }
 
   @GetMapping("/reorder")
-  public ResponseEntity<GenericApiResponse<List<ReorderResponse>>> reorder(Authentication a) {
+  public ResponseEntity<GenericApiResponse<PageResponse<ReorderResponse>>> reorder(PageRequest paging, Authentication a) {
     current.require(a, STAFF);
-    return Responses.list(service.reorder(), ReorderResponse.class);
+    return Responses.page(service.reorder(paging), ReorderResponse.class);
   }
 
   @GetMapping("/approvals")

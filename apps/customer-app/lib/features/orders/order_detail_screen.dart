@@ -4,9 +4,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/l10n.dart';
 import '../../data/models.dart';
 import '../../state/app_scope.dart';
-import '../../state/cart_controller.dart';
 import '../cart/cart_screen.dart';
 import 'order_widgets.dart';
+import 'pickup_widgets.dart';
+import 'reorder_cart.dart';
 
 /// One order: where it stands, what was ordered, the receipt, buy again, and cancelling while it is still new.
 class OrderDetailScreen extends StatefulWidget {
@@ -26,7 +27,8 @@ class _OrderDetailScreenState extends State<OrderDetailScreen>
     return Scaffold(
       appBar: AppBar(title: Text(l.orderDetails)),
       body: AsyncView<Order>(
-        key: ValueKey('order-${widget.orderId}-${app.ordersVersion}'),
+        key: ValueKey('order-${widget.orderId}'),
+        refreshKey: app.ordersVersion,
         load: () => app.orders.get(widget.orderId),
         builder: (context, o, _) =>
             ListView(padding: const EdgeInsets.all(16), children: [
@@ -39,13 +41,22 @@ class _OrderDetailScreenState extends State<OrderDetailScreen>
           ]),
           const SizedBox(height: 4),
           Text('${o.operationName} · ${dateTime(o.placedAt)}',
-              style: const TextStyle(color: AppColors.muted)),
+              style: TextStyle(color: context.tokens.muted)),
           if (o.reason != null &&
               o.reason!.isNotEmpty &&
               (o.status == OrderStatus.rejected)) ...[
+            SizedBox(height: 10),
+            InfoNote(o.reason!, tone: StatusTone.danger),
+          ],
+          if (o.status == OrderStatus.placed && o.acceptBy != null) ...[
             const SizedBox(height: 10),
-            InfoNote(o.reason!,
-                color: AppColors.red, background: AppColors.redSoft),
+            AcceptCountdown(until: o.acceptBy!),
+          ],
+          if (o.pickupCode != null &&
+              (o.status == OrderStatus.accepted ||
+                  o.status == OrderStatus.ready)) ...[
+            const SizedBox(height: 10),
+            PickupCodeCard(code: o.pickupCode!),
           ],
           SectionLabel(l.items),
           AppCard(
@@ -68,8 +79,8 @@ class _OrderDetailScreenState extends State<OrderDetailScreen>
                                       fontWeight: FontWeight.w700)),
                               if (line.addons.isNotEmpty)
                                 Text('+ ${line.addons.join(', ')}',
-                                    style: const TextStyle(
-                                        color: AppColors.muted,
+                                    style: TextStyle(
+                                        color: context.tokens.muted,
                                         fontSize: 12.5)),
                             ])),
                         Text(xaf(line.totalXaf)),
@@ -100,7 +111,8 @@ class _OrderDetailScreenState extends State<OrderDetailScreen>
               onPressed: busy ? null : () => _buyAgain(o)),
           if (o.status == OrderStatus.placed)
             TextButton(
-                style: TextButton.styleFrom(foregroundColor: AppColors.red),
+                style: TextButton.styleFrom(
+                    foregroundColor: context.tokens.danger),
                 onPressed: busy ? null : () => _cancel(o),
                 child: Text(l.cancelOrder)),
         ]),
@@ -110,57 +122,29 @@ class _OrderDetailScreenState extends State<OrderDetailScreen>
 
   Future<void> _cancel(Order o) async {
     final l = context.l10n;
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l.cancelOrderQuestion),
-        content: Text(l.cancelOrderMessage),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.of(ctx).pop(false),
-              child: Text(l.keepOrder)),
-          FilledButton(
-              style: FilledButton.styleFrom(backgroundColor: AppColors.red),
-              onPressed: () => Navigator.of(ctx).pop(true),
-              child: Text(l.cancelOrder)),
-        ],
-      ),
-    );
-    if (ok != true || !mounted) return;
+    final ok = await showConfirmSheet(context,
+        icon: Icons.event_busy_outlined,
+        title: l.cancelOrderQuestion,
+        body: l.cancelOrderMessage,
+        confirmLabel: l.cancelOrder,
+        cancelLabel: l.keepOrder,
+        destructive: true);
+    if (!ok || !mounted) return;
     final app = AppScope.read(context);
     final done = await submit(() => app.orders.cancel(o.id));
     if (done) app.ordersChanged();
   }
 
-  /// Puts the lines of this order, at today's prices, back in the cart for its sales point.
   Future<void> _buyAgain(Order o) async {
     final app = AppScope.read(context);
-    final l = context.l10n;
     final nav = Navigator.of(context);
-    late List<ReorderLine> lines;
-    late SalesPoint point;
+    var added = false;
     final ok = await submit(() async {
-      lines = await app.orders.reorder(o.id);
-      point = await app.catalogue.salesPoint(o.operationId);
+      added = await addOrderToCart(context, app,
+          orderId: o.id, operationId: o.operationId);
     });
-    if (!ok || !mounted) return;
-    final available = lines.where((r) => r.available).toList();
-    if (available.isEmpty) {
-      showMessage(context, l.nothingToReorder, error: true);
-      return;
+    if (ok && added && mounted) {
+      await nav.push(MaterialPageRoute(builder: (_) => const CartScreen()));
     }
-    app.selectSalesPoint(point);
-    for (final r in available) {
-      app.cart.add(CartLine(
-          productId: r.productId,
-          name: r.name,
-          baseXaf: r.unitXaf - r.addons.fold(0, (s, a) => s + a.priceXaf),
-          addons: r.addons,
-          quantity: r.quantity));
-    }
-    if (available.length < lines.length && mounted) {
-      showMessage(context, l.someItemsUnavailable);
-    }
-    await nav.push(MaterialPageRoute(builder: (_) => const CartScreen()));
   }
 }

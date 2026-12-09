@@ -54,4 +54,54 @@ void main() {
     state.signOut();
     expect(store.token, isNull);
   });
+
+  test('every sign-out stops push, saying whether the session had expired', () {
+    final state = AppState(api: FakeApi({}).client(), tokenStore: _Store());
+    final calls = <bool>[];
+    state.beforeSignOut = ({bool expired = false}) => calls.add(expired);
+    state.signOut();
+    state.signOut(expired: true);
+    expect(calls, [false, true]);
+  });
+
+  test('a session that could not be checked offline comes back on resume',
+      () async {
+    var online = false;
+    final api = FakeApi({
+      'GET /customer/me': (_) {
+        if (!online) throw Exception('offline');
+        return (200, customerJson());
+      },
+      'GET /customer/notifications/unread-count': (_) => (200, {'unread': 0}),
+      'GET /customer/favourites': (_) => (200, FakeApi.page([])),
+    });
+    final store = _Store('saved');
+    final state = AppState(api: api.client(), tokenStore: store);
+    await state.restoreSession();
+    expect(state.signedIn, isFalse);
+    expect(store.token, 'saved', reason: 'offline keeps the session');
+
+    online = true;
+    await state.resumed(now: DateTime(2026, 1, 1, 10));
+    expect(state.signedIn, isTrue);
+  });
+
+  test('coming back to the app looks again at most every 30 seconds', () async {
+    final api = FakeApi({
+      'GET /customer/me': (_) => (200, customerJson()),
+      'GET /customer/notifications/unread-count': (_) => (200, {'unread': 0}),
+      'GET /customer/favourites': (_) => (200, FakeApi.page([])),
+    });
+    final state = AppState(api: api.client(), tokenStore: _Store('saved'));
+    await state.restoreSession();
+    final start = DateTime(2026, 1, 1, 10);
+    await state.resumed(now: start);
+    final looked = state.ordersVersion;
+
+    await state.resumed(now: start.add(const Duration(seconds: 10)));
+    expect(state.ordersVersion, looked);
+
+    await state.resumed(now: start.add(const Duration(seconds: 31)));
+    expect(state.ordersVersion, looked + 1);
+  });
 }

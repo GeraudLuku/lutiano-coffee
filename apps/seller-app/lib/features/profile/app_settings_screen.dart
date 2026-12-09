@@ -21,24 +21,18 @@ class AppSettingsScreen extends StatelessWidget {
     final app = AppScope.read(context);
     final l = context.l10n;
     final current = app.settings.languageCode;
-    final choice = await showDialog<String>(
-      context: context,
-      builder: (ctx) => SimpleDialog(title: Text(l.languageLabel), children: [
-        for (final option in <String?>[
-          null,
-          ...AppLocalizations.supportedLocales.map((e) => e.languageCode)
-        ])
-          ListTile(
-            leading: Icon(
-                option == current
-                    ? Icons.radio_button_checked
-                    : Icons.radio_button_unchecked,
-                color: AppColors.navy),
-            title: Text(option == null ? l.followPhone : languageName(option)),
-            onTap: () => Navigator.pop(ctx, option ?? ''),
-          ),
-      ]),
-    );
+    final choice = await showChoiceSheet<String>(context,
+        title: l.languageLabel,
+        icon: Icons.language,
+        options: [
+          ChoiceOption(
+              value: '', title: l.followPhone, selected: current == null),
+          for (final e in AppLocalizations.supportedLocales)
+            ChoiceOption(
+                value: e.languageCode,
+                title: languageName(e.languageCode),
+                selected: e.languageCode == current),
+        ]);
     if (choice == null) return;
     final code = choice.isEmpty ? null : choice;
     await app.settings.setLanguage(code);
@@ -55,22 +49,13 @@ class AppSettingsScreen extends StatelessWidget {
   Future<void> _pickOperation(BuildContext context) async {
     final app = AppScope.read(context);
     final chosen = app.settings.defaultOperationId ?? app.operation?.id;
-    final id = await showDialog<String>(
-      context: context,
-      builder: (ctx) =>
-          SimpleDialog(title: Text(context.l10n.defaultOperation), children: [
-        for (final o in app.operations)
-          ListTile(
-            leading: Icon(
-                o.id == chosen
-                    ? Icons.radio_button_checked
-                    : Icons.radio_button_unchecked,
-                color: AppColors.navy),
-            title: Text(o.name),
-            onTap: () => Navigator.pop(ctx, o.id),
-          ),
-      ]),
-    );
+    final id = await showChoiceSheet<String>(context,
+        title: context.l10n.defaultOperation,
+        icon: Icons.storefront_outlined,
+        options: [
+          for (final o in app.operations)
+            ChoiceOption(value: o.id, title: o.name, selected: o.id == chosen),
+        ]);
     if (id != null) await app.settings.setDefaultOperation(id);
   }
 
@@ -99,6 +84,18 @@ class AppSettingsScreen extends StatelessWidget {
                 title: l.languageLabel,
                 subtitle: code == null ? l.followPhone : languageName(code),
                 onTap: () => _pickLanguage(context)),
+            ListenableBuilder(
+              listenable: app.settings,
+              builder: (context, _) => MenuTile(
+                  icon: Icons.dark_mode_outlined,
+                  title: context.coreL10n.themeTitle,
+                  subtitle: themeModeLabel(context, app.settings.themeMode),
+                  onTap: () async {
+                    final mode =
+                        await showThemeChoice(context, app.settings.themeMode);
+                    if (mode != null) await app.settings.setThemeMode(mode);
+                  }),
+            ),
           ]),
         ),
         SectionLabel(l.operational),
@@ -113,8 +110,8 @@ class AppSettingsScreen extends StatelessWidget {
                   onTap: () => _pickOperation(context)),
             SwitchListTile(
               contentPadding: const EdgeInsets.symmetric(horizontal: 6),
-              secondary: const Icon(Icons.receipt_long_outlined,
-                  color: AppColors.navy),
+              secondary: Icon(Icons.receipt_long_outlined,
+                  color: context.tokens.brand),
               title: Text(l.showReceiptAfterSale),
               subtitle: Text(l.receiptOptionsSub),
               value: app.settings.showReceipt,

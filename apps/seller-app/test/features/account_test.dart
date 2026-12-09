@@ -1,3 +1,4 @@
+import 'package:lutiano_core/lutiano_core.dart';
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -97,8 +98,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Phone'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.widgetWithText(TextField, 'New phone number'),
-        '+237 690 00 00 09');
+    await tester.enterText(
+        find.descendant(
+            of: find.byType(PhoneField), matching: find.byType(EditableText)),
+        '690 00 00 09');
     await tester.tap(find.text('Send code'));
     await tester.pumpAndSettle();
     expect(find.textContaining('We sent a code to'), findsOneWidget);
@@ -106,7 +109,7 @@ void main() {
         find.widgetWithText(TextField, 'Confirmation code'), '123456');
     await tester.tap(find.text('Confirm'));
     await tester.pumpAndSettle();
-    expect(calls, ['start +237 690 00 00 09', 'confirm 123456']);
+    expect(calls, ['start +237690000009', 'confirm 123456']);
     expect(state.user!.phone, '+237690000009');
   });
 
@@ -125,8 +128,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Phone'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.widgetWithText(TextField, 'New phone number'),
-        '+237 690 00 00 01');
+    await tester.enterText(
+        find.descendant(
+            of: find.byType(PhoneField), matching: find.byType(EditableText)),
+        '690 00 00 01');
     await tester.tap(find.text('Send code'));
     await tester.pumpAndSettle();
     expect(

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
 
 export type KpiTone = 'navy' | 'gold' | 'teal' | 'blue' | 'purple' | 'green';
@@ -8,6 +9,7 @@ export type KpiTone = 'navy' | 'gold' | 'teal' | 'blue' | 'purple' | 'green';
 export function Kpi({ tone, icon, value, label, delta, to, foot }: {
   tone: KpiTone; icon: ReactNode; value: ReactNode; label: string; delta?: number | null; to?: string; foot?: ReactNode;
 }) {
+  const { t } = useTranslation();
   const body = (
     <>
       <div className="kpi-icon">{icon}</div>
@@ -15,15 +17,15 @@ export function Kpi({ tone, icon, value, label, delta, to, foot }: {
       <span>{label}</span>
       {delta !== undefined && (
         <em className={delta === null ? 'flat' : delta >= 0 ? 'up' : 'down'}>
-          {delta === null ? 'No previous data'
-            : <>{delta >= 0 ? <ArrowUpRight size={14} /> : <ArrowDownRight size={14} />}{Math.abs(delta).toFixed(1)}% vs previous</>}
+          {delta === null ? t('ui.noPrevious')
+            : <>{delta >= 0 ? <ArrowUpRight size={14} /> : <ArrowDownRight size={14} />}{t('ui.vsPrevious', { value: Math.abs(delta).toFixed(1) })}</>}
         </em>
       )}
       {foot && <div className="kpi-foot">{foot}</div>}
     </>
   );
   return to
-    ? <Link to={to} className={`kpi kpi-${tone} kpi-link`} aria-label={`${label}: view details`}>{body}</Link>
+    ? <Link to={to} className={`kpi kpi-${tone} kpi-link`} aria-label={t('ui.viewDetails', { label })}>{body}</Link>
     : <article className={`kpi kpi-${tone}`}>{body}</article>;
 }
 

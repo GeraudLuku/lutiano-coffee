@@ -69,6 +69,14 @@ a { color: inherit; text-decoration: none; }
 .filter-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
 .filter-chips button { display: inline-flex; gap: 6px; align-items: center; padding: 5px 10px; border-radius: 999px; background: var(--gold-soft); color: var(--ink); font-size: 12.5px; font-weight: 600; }
 .row-actions { display: inline-flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
+.pickup-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.pickup-code { display: inline-flex; align-items: center; gap: 14px; padding: 6px 8px 6px 14px; border: 1px solid var(--gold); border-radius: 10px; background: var(--gold-soft); color: var(--ink); font: inherit; cursor: pointer; transition: background 0.15s, box-shadow 0.15s; }
+.pickup-code:hover { background: #ffe89a; box-shadow: 0 0 0 3px rgba(245, 184, 0, 0.22); }
+.pickup-code:active { transform: translateY(1px); }
+.pickup-code:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.pickup-digits { font-size: 18px; font-weight: 800; letter-spacing: 6px; }
+.pickup-copy { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 7px; background: #fff; color: var(--ink-2); font-size: 12.5px; font-weight: 600; border: 1px solid var(--line); }
+.pickup-code:hover .pickup-copy { color: var(--ink); border-color: var(--gold); }
 .delta-in { color: var(--green); }
 .delta-out { color: var(--red); }
 .count-input { width: 96px; text-align: right; padding: 7px 10px; }
@@ -135,7 +143,20 @@ textarea.input { resize: vertical; }
 .search-results small { color: var(--muted); }
 .notif { position: relative; }
 .badge { position: absolute; top: 3px; right: 3px; min-width: 17px; height: 17px; border-radius: 9px; background: var(--red); color: #fff; font-size: 10px; font-weight: 700; display: grid; place-items: center; padding: 0 4px; }
-.notif-list { width: 300px; }
+/* Bell menu: sized from the window (a 380px card on desktop, most of the width on phones); the list scrolls, the footer stays. */
+.notif-list { width: min(380px, calc(100vw - 48px)); max-height: min(520px, calc(100vh - 110px)); max-height: min(520px, calc(100dvh - 110px)); padding: 0; display: flex; flex-direction: column; overflow: hidden; }
+.notif-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 6px; overscroll-behavior: contain; }
+.notif-foot { flex: 0 0 auto; display: flex; justify-content: space-between; gap: 8px; border-top: 1px solid var(--line); padding: 6px; background: #fff; border-radius: 0 0 12px 12px; }
+.notif-foot .notif-all { margin: 0; border: 0; width: auto; padding: 8px 10px; }
+.notif-work { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; text-align: left; min-width: 0; width: 100%; }
+.notif-work:hover, .notif-msg:hover { background: var(--bg); }
+.ellip { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.notif-list .notif-text { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: var(--ink-2); font-size: 13px; }
+.notif-list .notif-msg small { white-space: nowrap; }
+/* Phones: the menu drops under the header across the screen instead of hanging off the bell. */
+@media (max-width: 600px) {
+  .notif-list { position: fixed; top: 64px; left: 12px; right: 12px; width: auto; max-height: calc(100dvh - 80px); }
+}
 .notif-list h4 { font-size: 13px; padding: 8px 10px 4px; }
 .notif-list b { min-width: 28px; color: var(--red); }
 .user-menu { position: relative; padding-left: 18px; border-left: 1px solid var(--line); }
@@ -483,6 +504,9 @@ tr.clickable:hover td { background: #fafbfd; }
   .product-head .img { max-width: 160px; }
 }
 @media (max-width: 560px) {
+  .search { min-width: 0; }
+  .lang-pill { padding: 0 6px; gap: 2px; }
+  .user-menu > button > .who, .user-menu > button > svg:last-child { display: none; }
   .kpis, .stats4, .stats4.stats5, .stats3, .kpis.two, .form-grid, .form-grid.three { grid-template-columns: 1fr; }
   .page-header h1 { font-size: 24px; }
   .search input::placeholder { color: transparent; }
@@ -698,3 +722,20 @@ tr.clickable:hover td { background: #fafbfd; }
 .chip.active { background: var(--navy); border-color: var(--navy); color: #fff; }
 ::highlight(search-hit) { background-color: #ffe27a; color: inherit; }
 .highlight-pill { position: fixed; right: 18px; bottom: 18px; z-index: 40; display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink); box-shadow: 0 6px 20px rgba(11,31,58,0.15); font-size: 13px; cursor: pointer; }
+
+/* Language switcher in the top bar: a white pill with the flag and a caret; the list shows each language with a check on the current one. */
+.lang-switch { position: relative; }
+.lang-pill { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 10px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); box-shadow: 0 2px 8px rgba(16, 33, 61, 0.08); color: var(--ink); cursor: pointer; }
+.lang-pill:hover { background: var(--bg); }
+.flag { display: block; flex: none; border-radius: 3px; box-shadow: 0 0 0 1px rgba(16, 33, 61, 0.12); }
+.lang-list { min-width: 200px; padding: 6px; }
+.lang-list > button { font-weight: 600; letter-spacing: 0.02em; }
+.lang-list > button > span { flex: 1; }
+.lang-check { color: var(--green); }
+
+/* Separate blocks keep their own heights in a two-column row (the dashboard's activities and inactive sellers). */
+.grid-start { align-items: start; }
+/* Large donut: a wider ring for full-width panels such as Targets by Status. */
+.donut-lg { grid-template-columns: minmax(200px, 280px) minmax(0, 1fr); gap: 28px; }
+.donut-lg svg { max-width: 280px; }
+@media (max-width: 720px) { .donut-lg { grid-template-columns: 1fr; justify-items: center; } .donut-lg svg { max-width: 240px; } }

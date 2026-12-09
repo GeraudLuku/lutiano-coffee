@@ -1,5 +1,7 @@
 package com.lutiano.api.service.loyalty;
 
+import org.springframework.http.HttpStatus;
+import com.lutiano.api.exception.ApiException;
 import com.lutiano.api.repository.common.References;
 import java.sql.Timestamp;
 import java.time.ZonedDateTime;
@@ -101,11 +103,11 @@ public class PointsService {
 
   @Transactional
   public Map<String, Object> redeem(Actor actor, RedeemRequest in) {
-    if (!Boolean.TRUE.equals(in.customerConfirmed())) throw Validate.bad("The customer must confirm before points are spent.");
+    if (!Boolean.TRUE.equals(in.customerConfirmed())) throw new ApiException(HttpStatus.BAD_REQUEST, "The customer must confirm before points are spent.", "msg.the_customer_must_confirm_before_points_are");
     String customerId = Validate.id(in.customerId(), "Customer");
     Map<String, Object> customer = ledger.lock(customerId);
-    if (!"ACTIVE".equals(customer.get("status"))) throw Validate.conflict("This customer account is not active.");
-    Map<String, Object> reward = config.reward(Validate.id(in.rewardId(), "Reward")).orElseThrow(() -> Validate.notFound("Reward not found."));
+    if (!"ACTIVE".equals(customer.get("status"))) throw new ApiException(HttpStatus.CONFLICT, "This customer account is not active.", "msg.this_customer_account_is_not_active");
+    Map<String, Object> reward = config.reward(Validate.id(in.rewardId(), "Reward")).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Reward not found.", "msg.reward_not_found"));
     int cost = requireEligible(customerId, reward);
 
     String id = UUID.randomUUID().toString();
@@ -114,7 +116,9 @@ public class PointsService {
     if (Boolean.TRUE.equals(reward.get("requires_stock"))) {
       operationId = in.operationId() == null || in.operationId().isBlank() ? null : Validate.id(in.operationId(), "Location");
       if (!stock.take(operationId, (String) reward.get("product_id"), 1, MovementType.REWARD_OUT, new StockLedger.Ref("reward", id, reference), actor.id(), reward.get("name").toString()))
-        throw Validate.conflict("No " + reward.get("product_name") + " in stock " + (operationId == null ? "centrally" : "at this location") + ". The redemption was not made.");
+        throw operationId == null
+          ? new ApiException(HttpStatus.CONFLICT, "No " + reward.get("product_name") + " in stock centrally. The redemption was not made.", "msg.no_reward_out_of_stock_central", String.valueOf(reward.get("product_name")))
+          : new ApiException(HttpStatus.CONFLICT, "No " + reward.get("product_name") + " in stock at this location. The redemption was not made.", "msg.no_reward_out_of_stock_here", String.valueOf(reward.get("product_name")));
     }
     points.insertRedemption(id, reference, customerId, (String) reward.get("id"), (String) reward.get("name"), cost, operationId, actor.id());
     for (var t : ledger.debit(customerId, cost, new PointsLedger.Entry(PointsLedger.REDEEMED, "REDEMPTION", id, reference, "Redeemed " + reward.get("name"), actor.id()), false, null))
@@ -128,16 +132,16 @@ public class PointsService {
    * The caller has locked the customer.
    */
   int requireEligible(String customerId, Map<String, Object> reward) {
-    if (!Boolean.TRUE.equals(reward.get("active"))) throw Validate.conflict("This reward is not active.");
+    if (!Boolean.TRUE.equals(reward.get("active"))) throw new ApiException(HttpStatus.CONFLICT, "This reward is not active.", "msg.this_reward_is_not_active");
     Map<String, Object> settings = config.settings();
     int cost = Rows.asInt(reward.get("point_cost")), balance = points.balance(customerId);
-    if (balance < Rows.asInt(settings.get("min_redeem_points"))) throw Validate.conflict("At least " + settings.get("min_redeem_points") + " pts are needed to redeem.");
-    if (balance < cost) throw Validate.conflict("Not enough points: " + cost + " pts needed, " + balance + " pts available.");
+    if (balance < Rows.asInt(settings.get("min_redeem_points"))) throw new ApiException(HttpStatus.CONFLICT, "At least " + settings.get("min_redeem_points") + " pts are needed to redeem.", "msg.at_least_pts_are_needed_to_redeem", String.valueOf(settings.get("min_redeem_points")));
+    if (balance < cost) throw new ApiException(HttpStatus.CONFLICT, "Not enough points: " + cost + " pts needed, " + balance + " pts available.", "msg.not_enough_points_pts_needed_pts_available", String.valueOf(cost), String.valueOf(balance));
     Map<String, Object> c = points.customer(customerId).orElseThrow();
     if (Rows.asInt(c.get("purchases")) < Rows.asInt(reward.get("min_purchases")))
-      throw Validate.conflict("This reward needs at least " + reward.get("min_purchases") + " purchases.");
+      throw new ApiException(HttpStatus.CONFLICT, "This reward needs at least " + reward.get("min_purchases") + " purchases.", "msg.this_reward_needs_at_least_purchases", String.valueOf(reward.get("min_purchases")));
     if (Rows.asLong(c.get("lifetime_spend_xaf")) < Rows.asLong(reward.get("min_spend_xaf")))
-      throw Validate.conflict("This reward needs a total spend of at least " + reward.get("min_spend_xaf") + " XAF.");
+      throw new ApiException(HttpStatus.CONFLICT, "This reward needs a total spend of at least " + reward.get("min_spend_xaf") + " XAF.", "msg.this_reward_needs_a_total_spend_of", String.valueOf(reward.get("min_spend_xaf")));
 
     return cost;
   }
@@ -145,8 +149,8 @@ public class PointsService {
   /** Gives the points back to the batches they came from (and the stock back, if any). */
   @Transactional
   public Map<String, Object> reverseRedemption(Actor actor, String id, String reason) {
-    Map<String, Object> x = points.lockRedemption(Validate.id(id, "Redemption")).orElseThrow(() -> Validate.notFound("Redemption not found."));
-    if (!"COMPLETED".equals(x.get("status"))) throw Validate.conflict("This redemption has already been reversed.");
+    Map<String, Object> x = points.lockRedemption(Validate.id(id, "Redemption")).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Redemption not found.", "msg.redemption_not_found"));
+    if (!"COMPLETED".equals(x.get("status"))) throw new ApiException(HttpStatus.CONFLICT, "This redemption has already been reversed.", "msg.this_redemption_has_already_been_reversed");
     String text = Validate.text(reason, "Reason", 500);
     String customerId = (String) x.get("customer_id");
     ledger.lock(customerId);
@@ -170,11 +174,11 @@ public class PointsService {
   public Map<String, Object> adjust(Actor actor, PointsAdjustmentRequest in) {
     String customerId = Validate.id(in.customerId(), "Customer");
     ledger.lock(customerId);
-    if (in.points() == null || in.points() == 0 || Math.abs(in.points()) > 10_000_000) throw Validate.bad("Enter the points to add (positive) or deduct (negative).");
+    if (in.points() == null || in.points() == 0 || Math.abs(in.points()) > 10_000_000) throw new ApiException(HttpStatus.BAD_REQUEST, "Enter the points to add (positive) or deduct (negative).", "msg.enter_the_points_to_add_positive_or");
     String reason = Validate.oneOf(in.reason(), "Reason", ADJUSTMENT_REASONS);
     String note = Validate.text(in.note(), "Explanation", 500);
     int balance = points.balance(customerId);
-    if (in.points() < 0 && -in.points() > balance) throw Validate.conflict("Not enough points: the balance is " + balance + " pts.");
+    if (in.points() < 0 && -in.points() > balance) throw new ApiException(HttpStatus.CONFLICT, "Not enough points: the balance is " + balance + " pts.", "msg.not_enough_points_the_balance_is_pts", String.valueOf(balance));
     String id = UUID.randomUUID().toString();
     String reference = references.plain("ADJ", "points_adjustment_seq");
     var entry = new PointsLedger.Entry(PointsLedger.ADJUSTED, "ADJUSTMENT", id, reference, reason + ": " + note, actor.id());

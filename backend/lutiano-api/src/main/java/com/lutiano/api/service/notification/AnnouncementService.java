@@ -1,5 +1,7 @@
 package com.lutiano.api.service.notification;
 
+import org.springframework.http.HttpStatus;
+import com.lutiano.api.exception.ApiException;
 import com.lutiano.api.service.audit.AuditService;
 import com.lutiano.api.models.response.PageResponse;
 import com.lutiano.api.models.request.PageRequest;
@@ -41,11 +43,13 @@ public class AnnouncementService {
     if ("ROLE".equals(audience)) role = Validate.oneOf(in.sellerRole(), "Seller role", SellerRoles.CHANNEL.keySet());
     if ("OPERATION".equals(audience)) {
       operationId = Validate.id(in.operationId(), "Sales operation");
-      if (operations.findById(operationId).isEmpty()) throw Validate.notFound("Sales operation not found.");
+      if (operations.findById(operationId).isEmpty()) throw new ApiException(HttpStatus.NOT_FOUND, "Sales operation not found.", "msg.sales_operation_not_found");
     }
     boolean important = Boolean.TRUE.equals(in.important());
     List<String> recipients = announcements.recipients(audience, role, operationId);
-    if (recipients.isEmpty()) throw Validate.conflict("CUSTOMERS".equals(audience) ? "No customer has agreed to receive offers yet." : "No active seller matches this audience.");
+    if (recipients.isEmpty()) throw "CUSTOMERS".equals(audience)
+        ? new ApiException(HttpStatus.CONFLICT, "No customer has agreed to receive offers yet.", "msg.no_customer_has_agreed_to_receive_offers")
+        : new ApiException(HttpStatus.CONFLICT, "No active seller matches this audience.", "msg.no_active_seller_matches_this_audience");
     String id = UUID.randomUUID().toString();
     announcements.insert(id, title, body, audience, role, operationId, important, recipients.size(), admin.id());
     for (String r : recipients) inApp.announce(r, "CUSTOMERS".equals(audience) ? "PROMOTIONS" : "SYSTEM", title, body, important, id);

@@ -36,7 +36,7 @@ class CampaignDetailsScreen extends StatelessWidget {
               ]),
               const SizedBox(height: 4),
               Text(campaignPeriod(c),
-                  style: const TextStyle(color: AppColors.muted)),
+                  style: TextStyle(color: context.tokens.muted)),
               if (c.description != null) ...[
                 const SizedBox(height: 8),
                 Text(c.description!),
@@ -71,8 +71,8 @@ class CampaignDetailsScreen extends StatelessWidget {
                           ? Icons.check_circle
                           : Icons.radio_button_unchecked,
                       color: c.salesXaf >= t.thresholdXaf
-                          ? AppColors.green
-                          : AppColors.muted),
+                          ? context.tokens.success
+                          : context.tokens.muted),
                   title: Text(xaf(t.thresholdXaf)),
                   trailing: Text(l.tierBonus(xaf(t.bonusXaf)),
                       style: const TextStyle(fontWeight: FontWeight.w700)),

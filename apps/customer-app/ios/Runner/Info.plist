@@ -7,11 +7,13 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>NSCameraUsageDescription</key>
-	<string>LUTIANO Coffee uses the camera to scan the QR code of a sales point.</string>
+	<string>LUTIANO uses the camera to scan the QR code of a sales point.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>LUTIANO Coffee uses your photos to set your profile picture.</string>
+	<string>LUTIANO uses your photos to set your profile picture.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>LUTIANO uses your location to show the sales points near you, nearest first.</string>
 	<key>CFBundleDisplayName</key>
-	<string>LUTIANO Coffee</string>
+	<string>LUTIANO</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Download, FileText, ShieldAlert, Users } from 'lucide-react';
 import { staffApi } from '../../api/services';
 import { auditApi } from '../../api/services';
@@ -10,9 +11,14 @@ import { fetchAll } from '../../api/pages';
 import { DataTable, ErrorNote, FilterBar, Pager, Panel, Pill, SearchInput, SelectFilter, StatCard, ListState } from '../../components/ui';
 import { dateTime, humanize, num } from '../../utils/format';
 import { saveFile, toCsv } from '../../utils/files';
-import { MODULE } from '../../utils/labels';
+import { useSharedLabels } from '../../i18n/shared';
+
+const MODULES = ['sale', 'product', 'allocation', 'operation', 'staff_user', 'cash_shift'];
 
 export function AuditTab() {
+  const { t } = useTranslation();
+  const S = useSharedLabels();
+  const a = 'settings.audit';
   const [q, setQ, search] = useDebouncedState('');
   const [module, setModule] = useState('');
   const [action, setAction] = useState('');
@@ -25,35 +31,35 @@ export function AuditTab() {
   const { data, items, summary, pager, error, loading, reload } = usePagedQuery((page, size) => auditApi.list({ ...filters, page, size }), [search, module, action, actorId, from, to]);
   const exporting = useAction();
 
-  const exportCsv = () => exporting.run(async () => saveFile(toCsv((await fetchAll((page, size) => auditApi.list({ ...filters, page, size }), 5000)).map(e => ({ ...e, created_at: dateTime(e.created_at), action: humanize(e.action) })),
-    [['created_at', 'Date & time (Douala)'], ['actor_name', 'User'], ['action', 'Action'], ['entity_type', 'Module'], ['details', 'Details'], ['ip', 'IP address']]), 'lutiano-audit-log.csv'));
+  const exportCsv = () => exporting.run(async () => saveFile(toCsv((await fetchAll((page, size) => auditApi.list({ ...filters, page, size }), 5000)).map(e => ({ ...e, created_at: dateTime(e.created_at), action: t(`audit.actions.${e.action}`, { defaultValue: humanize(e.action) }) })),
+    [['created_at', t(`${a}.csvDate`)], ['actor_name', t(`${a}.csvUser`)], ['action', t(`${a}.csvAction`)], ['entity_type', t(`${a}.csvModule`)], ['details', t(`${a}.csvDetails`)], ['ip', t(`${a}.csvIp`)]]), t(`${a}.file`)));
 
   return (
     <>
       <div className="stats3">
-        <StatCard tone="amber" icon={<FileText size={20} />} value={num(summary?.events ?? 0)} label="Log Entries" />
-        <StatCard tone="blue" icon={<Users size={20} />} value={num(summary?.users ?? 0)} label="Unique Users" />
-        <StatCard tone="red" icon={<ShieldAlert size={20} />} value={num(summary?.critical ?? 0)} label="Critical Actions" />
-        <div className="stat-actions"><button className="btn gold" onClick={exportCsv} disabled={!data?.total || exporting.busy}><Download size={16} />{exporting.busy ? 'Exporting…' : 'Export Logs'}</button></div>
+        <StatCard tone="amber" icon={<FileText size={20} />} value={num(summary?.events ?? 0)} label={t(`${a}.logEntries`)} />
+        <StatCard tone="blue" icon={<Users size={20} />} value={num(summary?.users ?? 0)} label={t(`${a}.uniqueUsers`)} />
+        <StatCard tone="red" icon={<ShieldAlert size={20} />} value={num(summary?.critical ?? 0)} label={t(`${a}.critical`)} />
+        <div className="stat-actions"><button className="btn gold" onClick={exportCsv} disabled={!data?.total || exporting.busy}><Download size={16} />{exporting.busy ? t(`${a}.exporting`) : t(`${a}.export`)}</button></div>
       </div>
       <ErrorNote error={error || exporting.error} retry={reload} />
-      <Panel title="Recent Activity Logs">
+      <Panel title={t(`${a}.recent`)}>
         <FilterBar>
-          <SearchInput value={q} onChange={setQ} placeholder="Search logs, users or details…" />
-          <label className="inline-date"><span>From</span><input className="input" type="date" value={from} max={to || undefined} onChange={e => setFrom(e.target.value)} /></label>
-          <label className="inline-date"><span>To</span><input className="input" type="date" value={to} min={from || undefined} onChange={e => setTo(e.target.value)} /></label>
-          <SelectFilter label="User" value={actorId} onChange={setActorId} allLabel="All Users" options={(people.data ?? []).map(u => [u.id, u.full_name] as [string, string])} />
-          <SelectFilter label="Module" value={module} onChange={setModule} allLabel="All Modules" options={Object.entries(MODULE).map(([k, [l]]) => [k, l])} />
-          <SelectFilter label="Action" value={action} onChange={setAction} allLabel="All Actions" options={(actions.data ?? []).map(a => [a, humanize(a)])} />
+          <SearchInput value={q} onChange={setQ} placeholder={t(`${a}.search`)} />
+          <label className="inline-date"><span>{t(`${a}.from`)}</span><input className="input" type="date" value={from} max={to || undefined} onChange={e => setFrom(e.target.value)} /></label>
+          <label className="inline-date"><span>{t(`${a}.to`)}</span><input className="input" type="date" value={to} min={from || undefined} onChange={e => setTo(e.target.value)} /></label>
+          <SelectFilter label={t(`${a}.user`)} value={actorId} onChange={setActorId} allLabel={t(`${a}.allUsers`)} options={(people.data ?? []).map(u => [u.id, u.full_name] as [string, string])} />
+          <SelectFilter label={t(`${a}.module`)} value={module} onChange={setModule} allLabel={t(`${a}.allModules`)} options={MODULES.map(k => [k, S.module(k)[0]] as [string, string])} />
+          <SelectFilter label={t(`${a}.action`)} value={action} onChange={setAction} allLabel={t(`${a}.allActions`)} options={(actions.data ?? []).map(x => [x, t(`audit.actions.${x}`, { defaultValue: humanize(x) })] as [string, string])} />
         </FilterBar>
-        <ListState loading={loading} data={data} items={items} empty={{ title: 'No log entries' }}>
+        <ListState loading={loading} data={data} items={items} empty={{ title: t(`${a}.empty`) }}>
           <DataTable rows={items} rowKey={e => e.id ?? e.created_at} columns={[
-            { header: 'Date & Time', cell: e => dateTime(e.created_at) },
-            { header: 'User', cell: e => e.actor_name ?? 'System' },
-            { header: 'Action', cell: e => <Pill tone="blue">{humanize(e.action)}</Pill> },
-            { header: 'Module', cell: e => { const [l, t] = MODULE[e.entity_type ?? ''] ?? [e.entity_type, 'grey']; return <Pill tone={t}>{l}</Pill>; } },
-            { header: 'Details', cell: e => e.details ?? '—' },
-            { header: 'IP Address', cell: e => e.ip ?? '—' },
+            { header: t(`${a}.colDate`), cell: e => dateTime(e.created_at) },
+            { header: t(`${a}.user`), cell: e => e.actor_name ?? t(`${a}.system`) },
+            { header: t(`${a}.colAction`), cell: e => <Pill tone="blue">{t(`audit.actions.${e.action}`, { defaultValue: humanize(e.action) })}</Pill> },
+            { header: t(`${a}.colModule`), cell: e => { const [label, tone] = S.module(e.entity_type ?? ''); return <Pill tone={tone}>{label}</Pill>; } },
+            { header: t(`${a}.colDetails`), cell: e => e.details ?? '—' },
+            { header: t(`${a}.colIp`), cell: e => e.ip ?? '—' },
           ]} />
         </ListState>
         <Pager {...pager} />

@@ -1,12 +1,3 @@
-import type { DeliveryStatus } from '../types/models';
-
-/** [label, pill tone] */
-export const DELIVERY_STATUS: Record<DeliveryStatus, [string, string]> = {
-  QUEUED: ['Queued', 'blue'], SENT: ['Sent', 'green'], LOGGED: ['Dev: logged', 'purple'], FAILED: ['Failed', 'red'], SKIPPED: ['Skipped', 'grey'],
-};
-
-export const AUDIENCE_LABEL = { PERSON: 'The person concerned', APPROVERS_FINANCE: 'Approval alert recipients (administrators)', APPROVERS_STOCK: 'Approval alert recipients (administrators, inventory managers)', STOCK_ALERT: 'Stock approvers and the sellers at that location' } as const;
-
 /** One SMS holds 160 plain characters, or 70 when the text has accents, which French almost always does. */
 export const smsParts = (text: string) => {
   const unicode = /[^\x20-\x7e\n]/.test(text);

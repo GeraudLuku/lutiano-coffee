@@ -9,26 +9,13 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'LUTIANO Coffee';
+  String get appTitle => 'LUTIANO';
 
   @override
   String get coffee => 'Coffee';
 
   @override
   String get tagline => 'Premium coffee, closer to you.';
-
-  @override
-  String get welcomeHeadline => 'Great Coffee, Closer to You';
-
-  @override
-  String get welcomeSubtitle =>
-      'Premium coffee from our points of sale, mobile baristas and your favourite markets.';
-
-  @override
-  String get getStarted => 'Get Started';
-
-  @override
-  String get alreadyHaveAccount => 'Already have an account?';
 
   @override
   String get logIn => 'Log In';
@@ -53,7 +40,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get enterValidPhone =>
-      'Enter a Cameroonian mobile number (6XX XX XX XX).';
+      'Enter a Cameroonian mobile number (6XX XXX XXX).';
 
   @override
   String get password => 'Password';
@@ -62,16 +49,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enterYourPassword => 'Enter your password.';
 
   @override
-  String get passwordOptional => 'Password (optional, 10+ characters)';
-
-  @override
   String get passwordTooShort => 'Use at least 10 characters.';
 
   @override
   String get passwordsDoNotMatch => 'The passwords do not match.';
-
-  @override
-  String get confirmPassword => 'Confirm password';
 
   @override
   String get showPassword => 'Show password';
@@ -101,11 +82,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get createYourAccount => 'Create Your Account';
 
   @override
-  String get joinLutiano =>
-      'Join LUTIANO Coffee and enjoy great coffee and rewards.';
+  String get fullName => 'Full name';
 
   @override
-  String get fullName => 'Full name';
+  String get firstName => 'First name';
+
+  @override
+  String get checkoutSignInTitle => 'Confirm your number';
+
+  @override
+  String get checkoutSignInMessage =>
+      'We will send a code by SMS. Once it is confirmed, your order is placed on your account.';
 
   @override
   String get enterYourName => 'Enter your name.';
@@ -237,6 +224,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get popularDrinks => 'Popular Drinks';
 
   @override
+  String get orderAgain => 'Order again';
+
+  @override
+  String get popularHere => 'Popular here';
+
+  @override
   String get seeAll => 'See all';
 
   @override
@@ -287,12 +280,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addOnsOptional => 'Add-ons (optional)';
 
   @override
+  String get addOnDetails => 'Add-on details';
+
+  @override
+  String get goesWith => 'Available with';
+
+  @override
+  String get noDrinksForAddOn => 'No drinks offer this add-on right now.';
+
+  @override
+  String get addAddOn => 'Add to drink';
+
+  @override
+  String get removeAddOn => 'Remove from drink';
+
+  @override
   String addToCartPrice(String price) {
     return 'Add to Cart ($price)';
   }
-
-  @override
-  String get addedToCart => 'Added to cart!';
 
   @override
   String addedToCartMessage(String name) {
@@ -378,6 +383,107 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get closedNow => 'Closed now';
+
+  @override
+  String get nearby => 'Nearby';
+
+  @override
+  String get cafe => 'Café';
+
+  @override
+  String get restaurant => 'Restaurant';
+
+  @override
+  String get otherType => 'Other';
+
+  @override
+  String get allTypes => 'All';
+
+  @override
+  String get filters => 'Filters';
+
+  @override
+  String get sortBy => 'Sort by';
+
+  @override
+  String get sortNearest => 'Nearest';
+
+  @override
+  String get sortName => 'Name';
+
+  @override
+  String get showOnMap => 'Map';
+
+  @override
+  String get nearbySalesPoints => 'Nearby sales points';
+
+  @override
+  String resultsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count results',
+      one: '1 result',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String walkMinutes(int minutes) {
+    return '≈ $minutes min';
+  }
+
+  @override
+  String opensAt(String time) {
+    return 'Opens at $time';
+  }
+
+  @override
+  String closedOpensAt(String time) {
+    return 'Closed · Opens at $time';
+  }
+
+  @override
+  String opensOnAt(String day, String time) {
+    return 'Opens $day at $time';
+  }
+
+  @override
+  String get locationNeededTitle => 'Location permission needed';
+
+  @override
+  String get locationNeededBody =>
+      'Allow location to see sales points near you, nearest first.';
+
+  @override
+  String get allowLocation => 'Allow location';
+
+  @override
+  String get openSettings => 'Open settings';
+
+  @override
+  String get noInternetTitle => 'No internet connection';
+
+  @override
+  String get noInternetBody => 'Check your connection and try again.';
+
+  @override
+  String get tryAgain => 'Try again';
+
+  @override
+  String get showResults => 'Show results';
+
+  @override
+  String get reset => 'Reset';
+
+  @override
+  String get menuSection => 'Menu';
+
+  @override
+  String get myLocation => 'My location';
+
+  @override
+  String get nearbyNeedsLocation => 'Allow location to sort by distance.';
 
   @override
   String get openingHours => 'Opening hours';
@@ -525,18 +631,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your personal details are removed and you are signed out. This cannot be undone.';
 
   @override
-  String get legalDraftNotice =>
-      'Draft text, to be reviewed by LUTIANO\'s legal adviser before the app is released.';
-
-  @override
-  String get termsBody =>
-      '## Who these terms are for\nThese terms apply to customers of LUTIANO Coffee who use this app.\n\n## Your account\nYour account is personal. Keep your password and codes private. You are responsible for what is done with your account.\n\n## Orders\nAn order is a request to a LUTIANO sales point. It is accepted by the seller and paid at the sales point. Prices and availability are those shown at the sales point when you order.\n\n## Rewards\nPoints and rewards follow the rules shown in the app. They have no cash value and can expire.\n\n## Acceptable use\nUse the app for your own purchases only. Do not try to reach data that is not yours or disturb the service.\n\n## Closing your account\nYou can delete your account from the app at any time. LUTIANO may suspend an account that does not respect these terms.\n\n## Changes and contact\nThese terms may change; the app will show the new version.';
-
-  @override
-  String get privacyBody =>
-      '## What we keep about you\nYour name, phone number, email address if you give one, language, the orders you place and the points you earn. If you sign in with Google or Apple we keep the identifier they give us.\n\n## Why we use it\nTo prepare your orders, give you your rewards, keep your account safe and answer your requests. We do not sell your data.\n\n## Notifications\nWe keep your phone\'s notification token to tell you about your orders and rewards. Offers are sent only if you agreed.\n\n## Who can see it\nLUTIANO staff, within what their role needs, and the services we use to send SMS and notifications.\n\n## How long we keep it\nOrder records are kept as long as the accounts require. When you delete your account your personal details are removed.\n\n## Your choices\nYou can change your details, language and consent in the app, and delete your account.\n\n## Security\nYour session is kept in your phone\'s secure storage and ends when you log out.';
-
-  @override
   String get checkout => 'Checkout';
 
   @override
@@ -596,6 +690,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filterCancelled => 'Cancelled';
 
   @override
+  String get orderWaitingForSeller => 'Waiting for seller';
+
+  @override
+  String get orderPreparing => 'Preparing';
+
+  @override
+  String get orderCollectedStatus => 'Collected';
+
+  @override
+  String get trackYourOrders => 'Track and manage your orders';
+
+  @override
+  String get searchOrders => 'Search orders';
+
+  @override
+  String get noMatchingOrders => 'No orders match your search.';
+
+  @override
   String get noOrdersYet => 'No orders yet';
 
   @override
@@ -610,6 +722,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get orderTracking => 'Order Tracking';
+
+  @override
+  String acceptCountdown(String time) {
+    return 'The seller must accept within $time, or the order is cancelled.';
+  }
+
+  @override
+  String get pickupCodeTitle => 'Your pickup code';
+
+  @override
+  String get pickupCodeHint =>
+      'Show this code at the counter to collect your order.';
 
   @override
   String get viewReceipt => 'View Receipt';
@@ -987,7 +1111,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ntSupportReply => 'Support reply';
 
   @override
-  String get ntLutiano => 'LUTIANO Coffee';
+  String get ntLutiano => 'LUTIANO';
 
   @override
   String get helpAndSupport => 'Help & Support';
@@ -1102,4 +1226,231 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get faqA5 =>
       'On the log in screen choose Forgot password, or log in with a code sent to your phone.';
+
+  @override
+  String get changeSalesPointTitle => 'Change sales point?';
+
+  @override
+  String changeSalesPointMessage(String from, String to) {
+    return 'Your cart is for $from. Ordering from $to empties it, because prices and availability can differ.';
+  }
+
+  @override
+  String keepCurrentSalesPoint(String from) {
+    return 'Keep $from';
+  }
+
+  @override
+  String get changeSalesPointAction => 'Change location';
+
+  @override
+  String get signInToContinue => 'Sign in to continue';
+
+  @override
+  String get signInToContinueMessage =>
+      'Your orders, rewards and profile are kept on your account.';
+
+  @override
+  String get signInToPlaceOrder => 'Sign in to place your order';
+
+  @override
+  String get signInToSaveFavourites => 'Sign in to save favourites';
+
+  @override
+  String get welcomeGuest => 'Welcome to LUTIANO';
+
+  @override
+  String get pageUnavailable =>
+      'The page could not be opened. Please try again later.';
+
+  @override
+  String get earnLoyaltyPoints => 'Earn loyalty points';
+
+  @override
+  String get loyaltyCardHint => 'Tap to show your QR code';
+
+  @override
+  String get chooseSizeToAdd => 'Choose a size';
+
+  @override
+  String get checkoutPickupAt => 'Pick up at';
+
+  @override
+  String get checkoutChooseSalesPoint => 'Choose where to pick up your order';
+
+  @override
+  String aboutPointsEarned(int points) {
+    return 'About $points pts with this order';
+  }
+
+  @override
+  String get onboardingSkip => 'Skip';
+
+  @override
+  String get onboardingNext => 'Next';
+
+  @override
+  String get onboardingBack => 'Back';
+
+  @override
+  String get startShopping => 'Start shopping';
+
+  @override
+  String get onboarding1Title => 'Your favourite coffee, close by';
+
+  @override
+  String get onboarding1Body =>
+      'Discover the drinks and treats of the LUTIANO sales points around you.';
+
+  @override
+  String get onboarding2Title => 'Order in a few taps';
+
+  @override
+  String get onboarding2Body =>
+      'Choose, order and collect at the counter. No account needed to start.';
+
+  @override
+  String get onboarding3Title => 'Rewarded every time';
+
+  @override
+  String get onboarding3Body =>
+      'Earn points on every order and swap them for treats.';
+
+  @override
+  String onboardingPage(int current, int total) {
+    return 'Page $current of $total';
+  }
+
+  @override
+  String get viewIntroduction => 'View the introduction';
+
+  @override
+  String get codeSignInHint =>
+      'We\'ll text you a 6-digit code. No password needed.';
+
+  @override
+  String get usePasswordInstead => 'Use my password instead';
+
+  @override
+  String get useCodeInstead => 'Get a code by SMS instead';
+
+  @override
+  String get signUpHint =>
+      'Just your name and number. You can add an email and a password later.';
+
+  @override
+  String get guestOrdersTitle => 'Follow your orders';
+
+  @override
+  String get guestOrdersBody =>
+      'Sign in to follow each order live, collect it with your pickup code and order again in one tap.';
+
+  @override
+  String get guestRewardsTitle => 'Earn points on every order';
+
+  @override
+  String get guestRewardsBody =>
+      'Sign in to collect points, move up the tiers and swap your points for treats.';
+
+  @override
+  String get guestProfileTitle => 'Your LUTIANO account';
+
+  @override
+  String get guestProfileBody =>
+      'Sign in with your phone number to keep your favourites, orders and rewards.';
+
+  @override
+  String get yourPoints => 'Your points';
+
+  @override
+  String get pointsCardHint => 'Keep ordering to earn more rewards.';
+
+  @override
+  String get orderInProgress => 'Your order in progress';
+
+  @override
+  String get searchProducts => 'Search drinks and treats…';
+
+  @override
+  String get recentSearches => 'Recent searches';
+
+  @override
+  String profileComplete(int percent) {
+    return 'Your profile is $percent% complete';
+  }
+
+  @override
+  String get profileCompleteHint =>
+      'Add the missing details to get the most from your account.';
+
+  @override
+  String get stepPhone => 'Phone number';
+
+  @override
+  String get stepName => 'Name';
+
+  @override
+  String get stepEmail => 'Email';
+
+  @override
+  String get stepPhoto => 'Photo';
+
+  @override
+  String get stepBirthDate => 'Birth date';
+
+  @override
+  String get changePhoto => 'Change photo';
+
+  @override
+  String get photoUpdated => 'Photo updated.';
+
+  @override
+  String get fileTooBig => 'This image is too large (10 MB at most).';
+
+  @override
+  String get birthDateOptional => 'Birth date (optional)';
+
+  @override
+  String get addonRequiredTag => 'Required';
+
+  @override
+  String get addonOptionalTag => 'Optional';
+
+  @override
+  String addonChooseExactly(int count) {
+    return 'Choose $count';
+  }
+
+  @override
+  String addonAtLeast(int count) {
+    return 'At least $count';
+  }
+
+  @override
+  String addonUpTo(int count) {
+    return 'Up to $count';
+  }
+
+  @override
+  String addonRange(int min, int max) {
+    return 'Choose $min to $max';
+  }
+
+  @override
+  String get addonNoLimit => 'No limit';
+
+  @override
+  String addonChooseInGroup(String group) {
+    return 'Choose an option in $group';
+  }
+
+  @override
+  String addonGroupFull(int max, String group) {
+    return 'Choose up to $max in $group';
+  }
+
+  @override
+  String addonsSummary(String names, String price) {
+    return '$names (+$price)';
+  }
 }

@@ -1,8 +1,8 @@
-import 'package:flutter/services.dart';
 import 'package:lutiano_core/lutiano_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n.dart';
+import '../web/web_page_screen.dart';
 
 /// The dark sign-in page: the LUTIANO mark, a title and a white card for the form.
 class AuthScaffold extends StatelessWidget {
@@ -12,7 +12,7 @@ class AuthScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        backgroundColor: AppColors.navyDeep,
+        backgroundColor: context.tokens.brandDeep,
         body: SafeArea(
           child: Column(children: [
             // the back arrow sits on the same dark page (no separate bar, so nothing is cut off behind it)
@@ -24,7 +24,8 @@ class AuthScaffold extends StatelessWidget {
                     ? IconButton(
                         tooltip:
                             MaterialLocalizations.of(context).backButtonTooltip,
-                        icon: const Icon(Icons.arrow_back, color: Colors.white),
+                        icon: Icon(Icons.arrow_back,
+                            color: context.tokens.onBrand),
                         onPressed: () => Navigator.of(context).maybePop())
                     : null,
               ),
@@ -54,41 +55,6 @@ class AuthScaffold extends StatelessWidget {
 }
 
 /// A Cameroonian mobile number; the +237 is added by the app.
-class PhoneField extends StatelessWidget {
-  const PhoneField(
-      {super.key,
-      required this.controller,
-      this.textInputAction = TextInputAction.next});
-  final TextEditingController controller;
-  final TextInputAction textInputAction;
-
-  @override
-  Widget build(BuildContext context) => TextFormField(
-        controller: controller,
-        keyboardType: TextInputType.phone,
-        textInputAction: textInputAction,
-        autofillHints: const [AutofillHints.telephoneNumberNational],
-        inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9 ]'))],
-        decoration: InputDecoration(
-            hintText: context.l10n.phoneNumber,
-            prefixIcon: const Padding(
-                padding: EdgeInsets.only(left: 12, right: 8),
-                child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Icon(Icons.phone_outlined),
-                  SizedBox(width: 8),
-                  Text('+237', style: TextStyle(fontWeight: FontWeight.w700))
-                ]))),
-        validator: (v) => phoneValid(v) ? null : context.l10n.enterValidPhone,
-      );
-}
-
-bool phoneValid(String? v) =>
-    RegExp(r'^6\d{8}$').hasMatch((v ?? '').replaceAll(' ', ''));
-
-/// The number as the API wants it.
-String phoneValue(TextEditingController c) =>
-    '+237${c.text.replaceAll(' ', '')}';
-
 class PasswordField extends StatefulWidget {
   const PasswordField(
       {super.key,
@@ -151,3 +117,23 @@ class _PasswordFieldState extends State<PasswordField> {
         },
       );
 }
+
+/// A link to a legal page: its name, a 48-pixel tap target.
+Widget legalLink(BuildContext context, String label, String url) => Semantics(
+      link: true,
+      child: InkWell(
+        onTap: () => Navigator.of(context).push(MaterialPageRoute(
+            builder: (_) => WebPageScreen(title: label, url: url))),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Align(
+            widthFactor: 1,
+            alignment: Alignment.centerLeft,
+            child: Text(label,
+                style: TextStyle(
+                    color: context.tokens.info,
+                    decoration: TextDecoration.underline)),
+          ),
+        ),
+      ),
+    );

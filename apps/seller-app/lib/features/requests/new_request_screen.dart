@@ -43,36 +43,30 @@ class _NewRequestScreenState extends State<NewRequestScreen> {
       });
 
   Future<void> _edit(StockItem item, int current) async {
-    final value = await showDialog<int>(
-        context: context,
-        builder: (context) => DialogFields(
+    final value = await showAppSheet<int>(context,
+        builder: (sheetCtx) => DialogFields(
             initial: [current > 0 ? '$current' : ''],
-            builder: (context, f) => AlertDialog(
-                  title: Text(item.product.name),
-                  content: TextField(
+            builder: (_, f) => AppSheet(
+                  title: item.product.name,
+                  icon: Icons.edit_outlined,
+                  primaryLabel: context.l10n.confirm,
+                  onPrimary: () =>
+                      Navigator.pop(sheetCtx, int.tryParse(f[0].text) ?? 0),
+                  secondaryLabel: context.l10n.cancel,
+                  child: TextField(
                       controller: f[0],
                       autofocus: true,
                       keyboardType: TextInputType.number,
+                      textAlign: TextAlign.center,
                       decoration: InputDecoration(
                           labelText: context.l10n.totalQuantity)),
-                  actions: [
-                    TextButton(
-                        onPressed: () => Navigator.pop(context),
-                        child: Text(context.l10n.cancel)),
-                    TextButton(
-                        onPressed: () => Navigator.pop(
-                            context, int.tryParse(f[0].text) ?? 0),
-                        child: Text(context.l10n.confirm)),
-                  ],
                 )));
     if (value != null) _set(item, value);
   }
 
   Future<void> _fromPrevious() async {
     final app = AppScope.read(context);
-    final picked = await showModalBottomSheet<StockRequest>(
-        context: context,
-        isScrollControlled: true,
+    final picked = await showAppSheet<StockRequest>(context,
         builder: (context) =>
             _PreviousRequests(operationId: app.operation!.id));
     if (picked == null || !mounted) return;
@@ -160,8 +154,8 @@ class _NewRequestScreenState extends State<NewRequestScreen> {
                               style:
                                   const TextStyle(fontWeight: FontWeight.w800)),
                           Text(context.l10n.stockNow(item.quantity),
-                              style: const TextStyle(
-                                  color: AppColors.muted, fontSize: 12.5)),
+                              style: TextStyle(
+                                  color: context.tokens.muted, fontSize: 12.5)),
                         ])),
                     QuantityStepper(
                       value: quantity,
@@ -194,7 +188,7 @@ class _SelectionBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Material(
         elevation: 8,
-        color: Colors.white,
+        color: context.tokens.surface,
         child: SafeArea(
           top: false,
           child: Padding(
@@ -207,7 +201,7 @@ class _SelectionBar extends StatelessWidget {
                     Text(context.l10n.productsSelected(products),
                         style: const TextStyle(fontWeight: FontWeight.w700)),
                     Text(context.l10n.totalQuantityValue(quantity),
-                        style: const TextStyle(color: AppColors.muted)),
+                        style: TextStyle(color: context.tokens.muted)),
                   ])),
               // the theme's buttons fill the width; in a row this one keeps its own size
               FilledButton(
@@ -262,10 +256,10 @@ class _PreviousRequests extends StatelessWidget {
                                 .join(', '),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                                color: AppColors.muted, fontSize: 12.5)),
+                            style: TextStyle(
+                                color: context.tokens.muted, fontSize: 12.5)),
                       ])),
-                  const Icon(Icons.chevron_right, color: AppColors.muted),
+                  Icon(Icons.chevron_right, color: context.tokens.muted),
                 ]),
               ),
             ),

@@ -17,12 +17,14 @@ val keyProperties = Properties().apply {
 
 android {
     namespace = "com.lutiano.lutiano_seller"
-    compileSdk = flutter.compileSdkVersion
+    // 37: androidx.core 1.19 (pulled in by the Firebase and notification plugins) requires it.
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+        isCoreLibraryDesugaringEnabled = true
     }
 
     defaultConfig {
@@ -61,6 +63,10 @@ kotlin {
     compilerOptions {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
     }
+}
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }
 
 flutter {

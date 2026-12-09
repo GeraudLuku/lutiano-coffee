@@ -101,11 +101,10 @@ class _RequestSummaryScreenState extends State<RequestSummaryScreen>
           ]),
         ),
       ),
-      body: ListView(padding: const EdgeInsets.all(16), children: [
+      body: ListView(padding: EdgeInsets.all(16), children: [
         InfoNote(context.l10n.reviewAndSubmit,
             icon: Icons.inventory_2_outlined,
-            color: AppColors.navy,
-            background: AppColors.goldSoft),
+            tone: StatusTone.accent),
         const SizedBox(height: 12),
         AppCard(
           child: Column(children: [
@@ -113,7 +112,7 @@ class _RequestSummaryScreenState extends State<RequestSummaryScreen>
             ListTile(
               contentPadding: EdgeInsets.zero,
               title: Text(context.l10n.requestedDelivery,
-                  style: const TextStyle(color: AppColors.muted)),
+                  style: TextStyle(color: context.tokens.muted)),
               subtitle: Text(
                   _neededBy == null
                       ? context.l10n.asSoonAsPossible

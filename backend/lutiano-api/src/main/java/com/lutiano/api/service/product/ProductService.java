@@ -1,5 +1,8 @@
 package com.lutiano.api.service.product;
 
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.http.HttpStatus;
+import com.lutiano.api.exception.ApiException;
 import java.util.LinkedHashMap;
 import com.lutiano.api.utils.Lists;
 import com.lutiano.api.models.request.PageRequest;
@@ -80,13 +83,13 @@ public class ProductService {
     return PageResponse.slice(rows, req).withSummary(summary).withTruncated(text != null && text.truncated());
   }
 
-  public Map<String, Object> get(String id) { return products.findById(id).orElseThrow(() -> Validate.notFound("Product not found.")); }
+  public Map<String, Object> get(String id) { return products.findById(id).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Product not found.", "msg.product_not_found")); }
 
   /** A product that can hold stock: not a parent, and stock tracking on. */
   public Map<String, Object> requireStockItem(String id) {
     Map<String, Object> p = get(id);
-    if (PARENT.equals(p.get("kind"))) throw Validate.bad(p.get("name") + " has variants; choose a specific variant.");
-    if (!Boolean.TRUE.equals(p.get("track_stock"))) throw Validate.bad(p.get("name") + " does not track stock.");
+    if (PARENT.equals(p.get("kind"))) throw new ApiException(HttpStatus.BAD_REQUEST, p.get("name") + " has variants; choose a specific variant.", "msg.has_variants_choose_a_specific_variant", String.valueOf(p.get("name")));
+    if (!Boolean.TRUE.equals(p.get("track_stock"))) throw new ApiException(HttpStatus.BAD_REQUEST, p.get("name") + " does not track stock.", "msg.does_not_track_stock", String.valueOf(p.get("name")));
     return p;
   }
 
@@ -98,12 +101,13 @@ public class ProductService {
     p.put("stock", products.stockByOperation(id));
     p.put("variants", PARENT.equals(p.get("kind")) ? products.findVariants(id) : List.of());
     String addonOwner = VARIANT.equals(p.get("kind")) ? (String) p.get("parent_id") : id;
-    p.put("addon_ids", products.addonIds(addonOwner));
+    p.put("addon_group_ids", products.addonGroupIds(addonOwner));
     p.put("addons", addons.forProduct(addonOwner));
     return p;
   }
 
   @Transactional
+  @CacheEvict(cacheNames = "catalogue", allEntries = true)
   public Map<String, Object> create(Actor actor, ProductRequest in) {
     Clean c = clean(in);
     String id = UUID.randomUUID().toString();
@@ -115,15 +119,16 @@ public class ProductService {
   }
 
   @Transactional
+  @CacheEvict(cacheNames = "catalogue", allEntries = true)
   public Map<String, Object> update(Actor actor, String id, ProductRequest in) {
     Map<String, Object> before = get(id);
-    if (VARIANT.equals(before.get("kind"))) throw Validate.bad("Edit variants from their parent product.");
+    if (VARIANT.equals(before.get("kind"))) throw new ApiException(HttpStatus.BAD_REQUEST, "Edit variants from their parent product.", "msg.edit_variants_from_their_parent_product");
     Clean c = clean(in);
     if (!c.kind.equals(before.get("kind"))) {
       if (PARENT.equals(c.kind) && (products.stockAnywhere(id) > 0 || products.hasSales(id)))
-        throw Validate.conflict("This product already has stock or sales, so it cannot be turned into a product with variants. Create a new product instead.");
+        throw new ApiException(HttpStatus.CONFLICT, "This product already has stock or sales, so it cannot be turned into a product with variants. Create a new product instead.", "msg.this_product_already_has_stock_or_sales");
       if (SIMPLE.equals(c.kind) && Rows.asInt(before.get("variant_count")) > 0)
-        throw Validate.conflict("Remove or deactivate the variants before selling this product on its own.");
+        throw new ApiException(HttpStatus.CONFLICT, "Remove or deactivate the variants before selling this product on its own.", "msg.remove_or_deactivate_the_variants_before_selling");
     }
     if (SIMPLE.equals(c.kind)) requireTrackingChangeAllowed(id, before, c.trackStock);
     products.update(id, c.kind, c.sku, c.name, c.category, c.description, c.unit, c.price, c.threshold, c.active, c.trackStock, c.loyalty, c.promotion);
@@ -138,6 +143,7 @@ public class ProductService {
   }
 
   @Transactional
+  @CacheEvict(cacheNames = "catalogue", allEntries = true)
   public Map<String, Object> addVariant(Actor actor, String parentId, VariantRequest in) {
     Map<String, Object> parent = requireParent(parentId);
     CleanVariant v = cleanVariant(in);
@@ -151,10 +157,11 @@ public class ProductService {
   }
 
   @Transactional
+  @CacheEvict(cacheNames = "catalogue", allEntries = true)
   public Map<String, Object> updateVariant(Actor actor, String parentId, String variantId, VariantRequest in) {
     Map<String, Object> parent = requireParent(parentId);
     Map<String, Object> before = get(variantId);
-    if (!parentId.equals(before.get("parent_id"))) throw Validate.notFound("Variant not found for this product.");
+    if (!parentId.equals(before.get("parent_id"))) throw new ApiException(HttpStatus.NOT_FOUND, "Variant not found for this product.", "msg.variant_not_found_for_this_product");
     CleanVariant v = cleanVariant(in);
     requireTrackingChangeAllowed(variantId, before, v.trackStock);
     products.updateVariant(variantId, v.variantName, parent.get("name") + " – " + v.variantName, v.sku, v.unit, v.price, v.threshold, v.active, v.trackStock);
@@ -165,24 +172,27 @@ public class ProductService {
     return get(variantId);
   }
 
+  @CacheEvict(cacheNames = "catalogue", allEntries = true)
   public void setActive(Actor actor, String id, boolean active) {
-    if (products.setActive(id, active) != 1) throw Validate.notFound("Product not found.");
+    if (products.setActive(id, active) != 1) throw new ApiException(HttpStatus.NOT_FOUND, "Product not found.", "msg.product_not_found");
     stockAlerts.recheck(id);
     audit.log(actor, active ? "PRODUCT_ACTIVATED" : "PRODUCT_DEACTIVATED", "product", id);
   }
 
-  /** Which add-ons can be ordered with this product (set on simple products and on parents for all variants). */
+  /** Which add-on groups a product offers (set on simple products and on parents for all variants). */
   @Transactional
-  public Map<String, Object> setAddons(Actor actor, String id, List<String> addonIds) {
+  @CacheEvict(cacheNames = "catalogue", allEntries = true)
+  public Map<String, Object> setAddonGroups(Actor actor, String id, List<String> groupIds) {
     Map<String, Object> p = get(id);
-    if (VARIANT.equals(p.get("kind"))) throw Validate.bad("Set add-ons on the parent product; its variants share them.");
-    Set<String> ids = new LinkedHashSet<>(addonIds == null ? List.of() : addonIds);
-    for (String a : ids) addons.get(Validate.id(a, "Add-on"));
-    products.replaceAddons(id, ids);
-    audit.log(actor, "PRODUCT_ADDONS_UPDATED", "product", id, ids.size() + " add-ons allowed");
+    if (VARIANT.equals(p.get("kind"))) throw new ApiException(HttpStatus.BAD_REQUEST, "Set add-ons on the parent product; its variants share them.", "msg.set_add_ons_on_the_parent_product");
+    Set<String> ids = new LinkedHashSet<>(groupIds == null ? List.of() : groupIds);
+    for (String g : ids) addons.group(Validate.id(g, "Add-on group"));
+    products.replaceAddonGroups(id, ids);
+    audit.log(actor, "PRODUCT_ADDON_GROUPS_UPDATED", "product", id, ids.size() + " add-on groups offered");
     return detail(id);
   }
 
+  @CacheEvict(cacheNames = "catalogue", allEntries = true)
   public String uploadImage(Actor actor, String id, MultipartFile file) throws Exception {
     get(id);
     String url = images.save(ImageStorage.PRODUCTS, id, file);
@@ -194,12 +204,12 @@ public class ProductService {
   /** Stock tracking can only be switched off when nothing is held or in transit, so balances never go stale. */
   private void requireTrackingChangeAllowed(String id, Map<String, Object> before, boolean trackStock) {
     if (Boolean.TRUE.equals(before.get("track_stock")) && !trackStock && products.stockAnywhere(id) > 0)
-      throw Validate.conflict("Stock tracking can only be switched off when no stock is held or in transit. Adjust the stock to zero first.");
+      throw new ApiException(HttpStatus.CONFLICT, "Stock tracking can only be switched off when no stock is held or in transit. Adjust the stock to zero first.", "msg.stock_tracking_can_only_be_switched_off");
   }
 
   private Map<String, Object> requireParent(String parentId) {
     Map<String, Object> parent = get(Validate.id(parentId, "Product"));
-    if (!PARENT.equals(parent.get("kind"))) throw Validate.bad("Turn on \"Require variant\" for this product before adding variants.");
+    if (!PARENT.equals(parent.get("kind"))) throw new ApiException(HttpStatus.BAD_REQUEST, "Turn on \"Require variant\" for this product before adding variants.", "msg.turn_on_require_variant_for_this_product");
     return parent;
   }
 
@@ -210,7 +220,7 @@ public class ProductService {
     boolean parent = Boolean.TRUE.equals(in.requireVariants());
     long price = 0;
     if (!parent) {
-      if (in.priceXaf() == null || in.priceXaf() < 0) throw Validate.bad("Price must be zero or more (whole FCFA).");
+      if (in.priceXaf() == null || in.priceXaf() < 0) throw new ApiException(HttpStatus.BAD_REQUEST, "Price must be zero or more (whole FCFA).", "msg.price_must_be_zero_or_more_whole");
       price = in.priceXaf();
     }
     return new Clean(parent ? PARENT : SIMPLE, Validate.text(in.sku(), "SKU", 80).toUpperCase(), Validate.text(in.name(), "Product name", 150),
@@ -222,7 +232,7 @@ public class ProductService {
   private record CleanVariant(String variantName, String sku, String unit, long price, int threshold, boolean trackStock, boolean active) {}
 
   private CleanVariant cleanVariant(VariantRequest in) {
-    if (in.priceXaf() == null || in.priceXaf() < 0) throw Validate.bad("Price must be zero or more (whole FCFA).");
+    if (in.priceXaf() == null || in.priceXaf() < 0) throw new ApiException(HttpStatus.BAD_REQUEST, "Price must be zero or more (whole FCFA).", "msg.price_must_be_zero_or_more_whole");
     return new CleanVariant(Validate.text(in.variantName(), "Variant name", 80), Validate.text(in.sku(), "SKU", 80).toUpperCase(),
         Validate.optional(in.unit(), "Unit", 30), in.priceXaf(), threshold(in.lowStockThreshold()),
         in.trackStock() == null || in.trackStock(), in.active() == null || in.active());
@@ -230,7 +240,7 @@ public class ProductService {
 
   private static int threshold(Integer t) {
     int value = t == null ? 10 : t;
-    if (value < 0) throw Validate.bad("Low-stock threshold cannot be negative.");
+    if (value < 0) throw new ApiException(HttpStatus.BAD_REQUEST, "Low-stock threshold cannot be negative.", "msg.low_stock_threshold_cannot_be_negative");
     return value;
   }
 }

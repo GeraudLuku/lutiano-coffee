@@ -41,14 +41,15 @@ class _CustomerOrdersScreenState extends State<CustomerOrdersScreen> {
                         label: Text(label),
                         selected: _group == value,
                         showCheckmark: false,
-                        selectedColor: AppColors.gold,
+                        selectedColor: context.tokens.accent,
                         onSelected: (_) => setState(() => _group = value))),
             ]),
           ),
         ),
         Expanded(
           child: PagedListView<CustomerOrder>(
-            key: ValueKey('orders-$_group-${app.dataVersion}'),
+            key: ValueKey('orders-$_group'),
+            refreshKey: app.ordersVersion,
             fetch: (page, size) =>
                 app.orders.page(group: _group, page: page, size: size),
             empty: EmptyState(
@@ -58,10 +59,10 @@ class _CustomerOrdersScreenState extends State<CustomerOrdersScreen> {
             itemBuilder: (context, o, _, __) => Padding(
               padding: const EdgeInsets.only(bottom: 10),
               child: AppCard(
+                semanticLabel: '${o.reference}, ${o.customerName}',
                 onTap: () async {
                   await Navigator.of(context).push(MaterialPageRoute(
                       builder: (_) => CustomerOrderScreen(orderId: o.id)));
-                  app.dataChanged();
                 },
                 child: Row(children: [
                   Expanded(
@@ -72,10 +73,10 @@ class _CustomerOrdersScreenState extends State<CustomerOrdersScreen> {
                             style:
                                 const TextStyle(fontWeight: FontWeight.w800)),
                         Text(o.customerName,
-                            style: const TextStyle(color: AppColors.muted)),
+                            style: TextStyle(color: context.tokens.muted)),
                         Text(o.operationName,
-                            style: const TextStyle(
-                                color: AppColors.muted, fontSize: 12.5)),
+                            style: TextStyle(
+                                color: context.tokens.muted, fontSize: 12.5)),
                       ])),
                   Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
                     Text(xaf(o.totalXaf),

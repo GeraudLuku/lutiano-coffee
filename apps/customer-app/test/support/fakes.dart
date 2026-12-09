@@ -36,6 +36,25 @@ const cappuccino = {
   'addons': [
     {'id': 'a1', 'name': 'Caramel Syrup', 'price_xaf': 300},
   ],
+  'addon_groups': [
+    {
+      'id': 'g1',
+      'name': 'Syrups',
+      'description': null,
+      'min_select': 0,
+      'max_select': null,
+      'default_addon_id': null,
+      'addons': [
+        {
+          'id': 'a1',
+          'name': 'Caramel Syrup',
+          'price_xaf': 300,
+          'image_url': null,
+          'description': null
+        },
+      ],
+    },
+  ],
 };
 
 const croissant = {

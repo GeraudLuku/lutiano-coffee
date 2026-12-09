@@ -79,22 +79,19 @@ class _TargetsScreenState extends State<TargetsScreen> {
                             icon: Icons.emoji_events_outlined,
                             label: l.activeTargets,
                             value: '${s.current}',
-                            iconColor: AppColors.amber,
-                            iconBg: AppColors.amberSoft)),
+                            tone: StatusTone.warning)),
                     Expanded(
                         child: MetricTile(
                             icon: Icons.star_outline,
                             label: l.bonusEligible,
                             value: '${s.bonusPending}',
-                            iconColor: AppColors.blue,
-                            iconBg: AppColors.blueSoft)),
+                            tone: StatusTone.info)),
                     Expanded(
                         child: MetricTile(
                             icon: Icons.card_giftcard,
                             label: l.bonusIncluded,
                             value: '${s.bonusIncluded}',
-                            iconColor: AppColors.red,
-                            iconBg: AppColors.redSoft)),
+                            tone: StatusTone.danger)),
                   ]),
                 ),
                 if (main != null) ...[
@@ -157,7 +154,7 @@ class _Figure extends StatelessWidget {
           Expanded(
               child: Text(label,
                   style:
-                      const TextStyle(color: AppColors.muted, fontSize: 12.5))),
+                      TextStyle(color: context.tokens.muted, fontSize: 12.5))),
           Text(value, style: const TextStyle(fontWeight: FontWeight.w800)),
         ]),
       );
@@ -182,8 +179,8 @@ class _Ring extends StatelessWidget {
               child: CircularProgressIndicator(
                   value: (percent / 100).clamp(0, 1).toDouble(),
                   strokeWidth: 10,
-                  color: percent >= 100 ? AppColors.green : AppColors.gold,
-                  backgroundColor: AppColors.line),
+                  color: percent >= 100 ? context.tokens.success : context.tokens.accent,
+                  backgroundColor: context.tokens.line),
             ),
             Text(percentText(context, percent),
                 style:

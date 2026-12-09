@@ -1,11 +1,13 @@
 package com.lutiano.api.service.dashboard;
 
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.http.HttpStatus;
+import com.lutiano.api.exception.ApiException;
 import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.util.*;
 import com.lutiano.api.utils.Periods;
 import com.lutiano.api.utils.Rows;
-import com.lutiano.api.utils.Validate;
 import com.lutiano.api.repository.payout.PayoutRepository;
 import org.springframework.stereotype.Service;
 import com.lutiano.api.repository.dashboard.DashboardRepository;
@@ -30,14 +32,15 @@ public class DashboardService {
    * Totals for a Douala date range (inclusive), compared with the equally long period just before.
    * Either pass from/to, or `days` for the last N days ending today. Finance figures (members, points, commission, payouts) are included for administrators only.
    */
+  @Cacheable(cacheNames = "dashboard")
   public Map<String, Object> summary(Integer requestedDays, LocalDate fromDay, LocalDate toDay, boolean admin) {
     LocalDate today = Periods.today();
     LocalDate first, last;
     if (fromDay != null || toDay != null) {
       last = toDay != null ? toDay : today;
       first = fromDay != null ? fromDay : last.minusDays(29);
-      if (first.isAfter(last)) throw Validate.bad("The start date must be on or before the end date.");
-      if (first.plusDays(366).isBefore(last)) throw Validate.bad("Choose a range of one year or less.");
+      if (first.isAfter(last)) throw new ApiException(HttpStatus.BAD_REQUEST, "The start date must be on or before the end date.", "msg.the_start_date_must_be_on_or");
+      if (first.plusDays(366).isBefore(last)) throw new ApiException(HttpStatus.BAD_REQUEST, "Choose a range of one year or less.", "msg.choose_a_range_of_one_year_or");
     } else {
       int days = Math.max(1, Math.min(requestedDays == null ? 30 : requestedDays, 365));
       last = today;

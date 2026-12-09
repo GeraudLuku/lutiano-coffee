@@ -1,5 +1,7 @@
 package com.lutiano.api.service.inventory;
 
+import org.springframework.http.HttpStatus;
+import com.lutiano.api.exception.ApiException;
 import com.lutiano.api.service.notification.NotificationCatalog;
 import com.lutiano.api.service.notification.NotificationService;
 import com.lutiano.api.models.request.PageRequest;
@@ -55,9 +57,9 @@ public class TransferService {
     Validate.id(productId, "Product");
     int qty = Validate.positive(quantity, "Quantity");
     current.requireOperationAccess(actor, operationId);
-    if (!operations.isActive(operationId)) throw Validate.conflict("Stock can only be sent to an active sales location.");
+    if (!operations.isActive(operationId)) throw new ApiException(HttpStatus.CONFLICT, "Stock can only be sent to an active sales location.", "msg.stock_can_only_be_sent_to_an");
     Map<String, Object> product = products.requireStockItem(productId);
-    if (!Boolean.TRUE.equals(product.get("active"))) throw Validate.conflict("Inactive products cannot be transferred.");
+    if (!Boolean.TRUE.equals(product.get("active"))) throw new ApiException(HttpStatus.CONFLICT, "Inactive products cannot be transferred.", "msg.inactive_products_cannot_be_transferred");
     String id = UUID.randomUUID().toString();
     transfers.insertRequest(id, operationId, productId, qty, actor.id(), Validate.optional(note, "Note", 500));
     audit.log(actor, "TRANSFER_REQUESTED", "allocation", id, qty + " x " + product.get("name"));
@@ -70,12 +72,12 @@ public class TransferService {
   public Map<String, Object> approve(Actor actor, String id, String note) {
     Map<String, Object> t = lockInStatus(id, PENDING, "approved");
     policy.requireDifferentApprover(actor, t.get("created_by"), "a transfer request");
-    if (!operations.isActive((String) t.get("operation_id"))) throw Validate.conflict("The destination sales location is inactive.");
+    if (!operations.isActive((String) t.get("operation_id"))) throw new ApiException(HttpStatus.CONFLICT, "The destination sales location is inactive.", "msg.the_destination_sales_location_is_inactive");
     String productId = (String) t.get("product_id");
     int qty = Rows.asInt(t.get("sent_quantity"));
     String name = (String) products.get(productId).get("name");
     if (!ledger.take(null, productId, qty, MovementType.ALLOCATION_OUT, StockLedger.Ref.of("allocation", id), actor.id(), null))
-      throw Validate.conflict("Not enough central stock: " + inventory.quantity(null, productId) + " " + name + " available, " + qty + " requested.");
+      throw new ApiException(HttpStatus.CONFLICT, "Not enough central stock: " + inventory.quantity(null, productId) + " " + name + " available, " + qty + " requested.", "msg.not_enough_central_stock_available_requested", String.valueOf(inventory.quantity(null, productId)), String.valueOf(name), String.valueOf(qty));
     transfers.approve(id, actor.id(), Validate.optional(note, "Note", 500));
     audit.log(actor, "TRANSFER_APPROVED", "allocation", id, qty + " x " + name);
     return transfers.find(id);
@@ -102,11 +104,11 @@ public class TransferService {
   /** Requester or staff may cancel before dispatch; approved stock goes back to central. */
   @Transactional
   public Map<String, Object> cancel(Actor actor, String id, String reason) {
-    Map<String, Object> t = transfers.lock(id).orElseThrow(() -> Validate.notFound("Transfer not found."));
+    Map<String, Object> t = transfers.lock(id).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Transfer not found.", "msg.transfer_not_found"));
     requireNotInRequest(t);
     String status = (String) t.get("status");
-    if (!PENDING.equals(status) && !APPROVED.equals(status)) throw Validate.conflict("Only transfers that have not been dispatched can be cancelled.");
-    if (actor.isSeller() && !actor.id().equals(t.get("created_by"))) throw Validate.forbidden("You can only cancel your own requests.");
+    if (!PENDING.equals(status) && !APPROVED.equals(status)) throw new ApiException(HttpStatus.CONFLICT, "Only transfers that have not been dispatched can be cancelled.", "msg.only_transfers_that_have_not_been_dispatched");
+    if (actor.isSeller() && !actor.id().equals(t.get("created_by"))) throw new ApiException(HttpStatus.FORBIDDEN, "You can only cancel your own requests.", "msg.you_can_only_cancel_your_own_requests");
     if (APPROVED.equals(status))
       ledger.add(null, (String) t.get("product_id"), Rows.asInt(t.get("sent_quantity")), MovementType.ALLOCATION_RELEASED,
           StockLedger.Ref.of("allocation", id), actor.id(), "Transfer cancelled before dispatch");
@@ -119,17 +121,19 @@ public class TransferService {
   @Transactional
   public boolean confirmReceipt(Actor actor, String id, Integer quantity, String note) {
     Validate.id(id, "Allocation");
-    if (quantity == null || quantity < 0) throw Validate.bad("Received quantity cannot be negative.");
-    Map<String, Object> t = transfers.lock(id).orElseThrow(() -> Validate.notFound("Transfer not found."));
+    if (quantity == null || quantity < 0) throw new ApiException(HttpStatus.BAD_REQUEST, "Received quantity cannot be negative.", "msg.received_quantity_cannot_be_negative");
+    Map<String, Object> t = transfers.lock(id).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Transfer not found.", "msg.transfer_not_found"));
     String operationId = (String) t.get("operation_id"), productId = (String) t.get("product_id");
     current.requireOperationAccess(actor, operationId);
     if (!IN_TRANSIT.equals(t.get("status")))
-      throw Validate.conflict(RECEIVED.equals(t.get("status")) ? "This transfer has already been confirmed." : "This transfer has not been dispatched yet.");
+      throw RECEIVED.equals(t.get("status"))
+          ? new ApiException(HttpStatus.CONFLICT, "This transfer has already been confirmed.", "msg.this_transfer_has_already_been_confirmed")
+          : new ApiException(HttpStatus.CONFLICT, "This transfer has not been dispatched yet.", "msg.this_transfer_has_not_been_dispatched_yet");
     int sent = Rows.asInt(t.get("sent_quantity"));
-    if (quantity > sent) throw Validate.bad("Received quantity cannot exceed the " + sent + " units dispatched.");
+    if (quantity > sent) throw new ApiException(HttpStatus.BAD_REQUEST, "Received quantity cannot exceed the " + sent + " units dispatched.", "msg.received_quantity_cannot_exceed_the_units_dispatched", String.valueOf(sent));
     String reason = Validate.optional(note, "Note", 500);
     boolean discrepancy = quantity != sent;
-    if (discrepancy && reason == null) throw Validate.bad("Explain the difference between dispatched and received quantities.");
+    if (discrepancy && reason == null) throw new ApiException(HttpStatus.BAD_REQUEST, "Explain the difference between dispatched and received quantities.", "msg.explain_the_difference_between_dispatched_and_received");
 
     transfers.markReceived(id, quantity, actor.id());
     if (quantity > 0) ledger.add(operationId, productId, quantity, MovementType.TRANSFER_IN, StockLedger.Ref.of("allocation", id), actor.id(), null);
@@ -151,14 +155,14 @@ public class TransferService {
   }
 
   private Map<String, Object> lockInStatus(String id, String expected, String verb) {
-    Map<String, Object> t = transfers.lock(Validate.id(id, "Transfer")).orElseThrow(() -> Validate.notFound("Transfer not found."));
+    Map<String, Object> t = transfers.lock(Validate.id(id, "Transfer")).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Transfer not found.", "msg.transfer_not_found"));
     requireNotInRequest(t);
     return Validate.status(t, "transfer", verb, expected);
   }
 
   /** A product of a stock request is decided with the whole request (see StockRequestService). */
   private static void requireNotInRequest(Map<String, Object> t) {
-    if (t.get("request_id") != null) throw Validate.conflict("This product belongs to a stock request. Approve, reject, dispatch or cancel the request instead.");
+    if (t.get("request_id") != null) throw new ApiException(HttpStatus.CONFLICT, "This product belongs to a stock request. Approve, reject, dispatch or cancel the request instead.", "msg.this_product_belongs_to_a_stock_request");
   }
 
 }

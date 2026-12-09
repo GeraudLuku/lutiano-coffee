@@ -1,5 +1,7 @@
 package com.lutiano.api.service.inventory;
 
+import org.springframework.http.HttpStatus;
+import com.lutiano.api.exception.ApiException;
 import com.lutiano.api.service.notification.NotificationCatalog;
 import com.lutiano.api.service.notification.NotificationService;
 import com.lutiano.api.models.request.PageRequest;
@@ -65,20 +67,20 @@ public class AdjustmentService {
     Validate.id(productId, "Product");
     String why = Validate.oneOf(reason, "Reason", REASONS);
     String text = Validate.text(note, "Note", 500);
-    if (quantityDelta == null || quantityDelta == 0) throw Validate.bad("Enter a quantity other than zero.");
-    if (DECREASE_ONLY.contains(why) && quantityDelta > 0) throw Validate.bad("This reason can only remove stock.");
-    if (INCREASE_ONLY.contains(why) && quantityDelta < 0) throw Validate.bad("This reason can only add stock.");
+    if (quantityDelta == null || quantityDelta == 0) throw new ApiException(HttpStatus.BAD_REQUEST, "Enter a quantity other than zero.", "msg.enter_a_quantity_other_than_zero");
+    if (DECREASE_ONLY.contains(why) && quantityDelta > 0) throw new ApiException(HttpStatus.BAD_REQUEST, "This reason can only remove stock.", "msg.this_reason_can_only_remove_stock");
+    if (INCREASE_ONLY.contains(why) && quantityDelta < 0) throw new ApiException(HttpStatus.BAD_REQUEST, "This reason can only add stock.", "msg.this_reason_can_only_add_stock");
     if (operationId == null) {
-      if (actor.isSeller()) throw Validate.forbidden("Sellers can only report adjustments for their own sales location.");
-      if (RETURN_TO_CENTRAL.equals(why)) throw Validate.bad("Returns to central stock must come from a sales location.");
+      if (actor.isSeller()) throw new ApiException(HttpStatus.FORBIDDEN, "Sellers can only report adjustments for their own sales location.", "msg.sellers_can_only_report_adjustments_for_their");
+      if (RETURN_TO_CENTRAL.equals(why)) throw new ApiException(HttpStatus.BAD_REQUEST, "Returns to central stock must come from a sales location.", "msg.returns_to_central_stock_must_come_from");
     } else {
       Validate.id(operationId, "Sales location");
       current.requireOperationAccess(actor, operationId);
-      operations.findById(operationId).orElseThrow(() -> Validate.notFound("Sales location not found."));
+      operations.findById(operationId).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Sales location not found.", "msg.sales_location_not_found"));
     }
     Map<String, Object> product = products.requireStockItem(productId);
     if (quantityDelta < 0 && inventory.quantity(operationId, productId) < -quantityDelta)
-      throw Validate.bad("Only " + inventory.quantity(operationId, productId) + " " + product.get("name") + " in stock here.");
+      throw new ApiException(HttpStatus.BAD_REQUEST, "Only " + inventory.quantity(operationId, productId) + " " + product.get("name") + " in stock here.", "msg.only_in_stock_here", String.valueOf(inventory.quantity(operationId, productId)), String.valueOf(product.get("name")));
     String id = UUID.randomUUID().toString();
     adjustments.insert(id, operationId, productId, quantityDelta, why, text, actor.id());
     audit.log(actor, "ADJUSTMENT_REQUESTED", "adjustment", id, signed(quantityDelta) + " " + product.get("name") + " (" + why + ")");
@@ -96,7 +98,7 @@ public class AdjustmentService {
     StockLedger.Ref ref = StockLedger.Ref.of("adjustment", id);
     if (RETURN_TO_CENTRAL.equals(j.get("reason"))) {
       if (!ledger.take(operationId, productId, -delta, MovementType.RETURN_OUT, ref, actor.id(), null))
-        throw Validate.conflict("Not enough " + name + " left at the location to return " + (-delta) + ".");
+        throw new ApiException(HttpStatus.CONFLICT, "Not enough " + name + " left at the location to return " + (-delta) + ".", "msg.not_enough_left_at_the_location_to", String.valueOf(name), String.valueOf((-delta)));
       ledger.add(null, productId, -delta, MovementType.RETURN_IN, ref, actor.id(), null);
     } else {
       ledger.apply(operationId, productId, delta, MovementType.ADJUSTMENT, ref, actor.id(), (String) j.get("reason"), name);
@@ -117,7 +119,7 @@ public class AdjustmentService {
   @Transactional
   public Map<String, Object> cancel(Actor actor, String id) {
     Map<String, Object> j = lockPending(id, "cancelled");
-    if (actor.isSeller() && !actor.id().equals(j.get("requested_by"))) throw Validate.forbidden("You can only cancel your own requests.");
+    if (actor.isSeller() && !actor.id().equals(j.get("requested_by"))) throw new ApiException(HttpStatus.FORBIDDEN, "You can only cancel your own requests.", "msg.you_can_only_cancel_your_own_requests");
     adjustments.decide(id, CANCELLED, actor.id(), null);
     audit.log(actor, "ADJUSTMENT_CANCELLED", "adjustment", id);
     return adjustments.find(id);
@@ -131,7 +133,7 @@ public class AdjustmentService {
   public List<Map<String, Object>> pending() { return adjustments.search(PENDING, null, null); }
 
   private Map<String, Object> lockPending(String id, String verb) {
-    return Validate.status(adjustments.lock(Validate.id(id, "Adjustment")).orElseThrow(() -> Validate.notFound("Adjustment not found.")),
+    return Validate.status(adjustments.lock(Validate.id(id, "Adjustment")).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Adjustment not found.", "msg.adjustment_not_found")),
         "adjustment", verb, PENDING);
   }
 

@@ -20,10 +20,10 @@ class TargetRulesScreen extends StatelessWidget {
                 child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Padding(
+                      Padding(
                           padding: EdgeInsets.only(top: 6, right: 10),
                           child: Icon(Icons.circle,
-                              size: 6, color: AppColors.amber)),
+                              size: 6, color: context.tokens.warning)),
                       Expanded(child: Text(t)),
                     ]),
               ),

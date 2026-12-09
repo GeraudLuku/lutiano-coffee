@@ -1,5 +1,7 @@
 package com.lutiano.api.service.loyalty;
 
+import org.springframework.http.HttpStatus;
+import com.lutiano.api.exception.ApiException;
 import java.util.Set;
 import com.lutiano.api.models.response.PageResponse;
 import com.lutiano.api.models.request.PageRequest;
@@ -130,7 +132,7 @@ public class CustomerLoyaltyService {
   }
 
   public Map<String, Object> reward(Actor me, String id) {
-    return rewards(me, PageRequest.of(1, 200)).items().stream().filter(r -> id.equals(r.get("id"))).findFirst().orElseThrow(() -> Validate.notFound("Reward not found."));
+    return rewards(me, PageRequest.of(1, 200)).items().stream().filter(r -> id.equals(r.get("id"))).findFirst().orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Reward not found.", "msg.reward_not_found"));
   }
 
   private static Map<String, Object> tierView(Map<String, Object> t, Map<String, Object> from) {

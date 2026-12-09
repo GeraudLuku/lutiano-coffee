@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { num } from '../../utils/format';
 
@@ -31,18 +32,19 @@ export function DataTable<T>({ rows, columns, rowKey, onRowClick }: {
 
 /** {@code truncated}: the text search matched more records than it can return, so the list asks the user to narrow it. */
 export function Pager({ page, pages, total, size, onPage, truncated }: { page: number; pages: number; total: number; size: number; onPage: (p: number) => void; truncated?: boolean }) {
+  const { t } = useTranslation();
   if (total === 0) return null;
   const first = (page - 1) * size + 1, last = Math.min(total, page * size);
   const visible = Array.from({ length: pages }, (_, i) => i + 1).filter(p => p === 1 || p === pages || Math.abs(p - page) <= 1);
   return (
     <div className="pager">
-      <span>Showing {first}–{last} of {num(total)}{truncated ? ' · more matches exist, refine your search' : ''}</span>
+      <span>{t('ui.showing', { first, last, total: num(total) })}{truncated ? t('ui.truncated') : ''}</span>
       <div>
-        <button disabled={page <= 1} onClick={() => onPage(page - 1)} aria-label="Previous page"><ChevronLeft size={16} /></button>
+        <button disabled={page <= 1} onClick={() => onPage(page - 1)} aria-label={t('ui.prevPage')}><ChevronLeft size={16} /></button>
         {visible.map((p, i) => (
           <span key={p}>{i > 0 && p - visible[i - 1]! > 1 && <em>…</em>}<button className={p === page ? 'active' : ''} aria-current={p === page} onClick={() => onPage(p)}>{p}</button></span>
         ))}
-        <button disabled={page >= pages} onClick={() => onPage(page + 1)} aria-label="Next page"><ChevronRight size={16} /></button>
+        <button disabled={page >= pages} onClick={() => onPage(page + 1)} aria-label={t('ui.nextPage')}><ChevronRight size={16} /></button>
       </div>
     </div>
   );

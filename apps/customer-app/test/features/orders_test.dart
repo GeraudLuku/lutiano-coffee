@@ -40,6 +40,7 @@ Map<String, Object?> _order(String status) => {
 
 AppState _stateWithCart(FakeApi api) {
   final state = AppState(api: api.client());
+  state.customer = Customer.fromJson(customerJson());
   state.selectSalesPoint(SalesPoint.fromJson(salesPointJson));
   final item = MenuItem.fromJson(cappuccino);
   state.cart.add(CartLine.of(item, size: item.sizes.last, addons: item.addons));
@@ -110,7 +111,41 @@ void main() {
         home: const OrdersScreen(), state: AppState(api: api.client())));
     await tester.pumpAndSettle();
     expect(find.text('ORD-20261118-00001'), findsOneWidget);
-    expect(find.text('Being prepared'), findsOneWidget);
+    // the chip and the card's progress step both read "Preparing"
+    expect(find.text('Preparing'), findsWidgets);
+  });
+
+  testWidgets('the pickup code appears once the seller accepts the order',
+      (tester) async {
+    tester.view.physicalSize = const Size(800, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    var accepted = false;
+    final api = FakeApi({
+      'GET /customer/orders/o1': (_) {
+        final order = _order(accepted ? 'ACCEPTED' : 'PLACED');
+        order['pickup_code'] = '4821';
+        order['accept_by'] = DateTime.now()
+            .add(const Duration(minutes: 5))
+            .toUtc()
+            .toIso8601String();
+        return (200, order);
+      },
+    });
+    final state = AppState(api: api.client());
+    await tester.pumpWidget(
+        testApp(home: const OrderDetailScreen(orderId: 'o1'), state: state));
+    await tester.pumpAndSettle();
+    expect(find.text('4821'), findsNothing,
+        reason: 'the seller has not accepted yet');
+    expect(find.textContaining('must accept within'), findsOneWidget);
+
+    // the push that says the order was accepted reloads the screen in place
+    accepted = true;
+    state.ordersChanged();
+    await tester.pumpAndSettle();
+    expect(find.text('4821'), findsOneWidget);
+    expect(find.textContaining('must accept within'), findsNothing);
   });
 
   testWidgets('a new order can be cancelled', (tester) async {

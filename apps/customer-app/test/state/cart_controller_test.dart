@@ -18,7 +18,7 @@ void main() {
   test(
       'the same product, size and add-ons is one line; another size is another line',
       () {
-    final cart = CartController()..bindTo('op1');
+    final cart = CartController()..bindTo('op1', 'Point 1');
     cart.add(_line());
     cart.add(_line(quantity: 2));
     cart.add(_line(size: 'v2'));
@@ -29,16 +29,16 @@ void main() {
   });
 
   test('choosing another sales point starts an empty cart', () {
-    final cart = CartController()..bindTo('op1');
+    final cart = CartController()..bindTo('op1', 'Point 1');
     cart.add(_line());
-    cart.bindTo('op1');
+    cart.bindTo('op1', 'Point 1');
     expect(cart.isEmpty, isFalse);
-    cart.bindTo('op2');
+    cart.bindTo('op2', 'Point 2');
     expect(cart.isEmpty, isTrue);
   });
 
   test('the checkout key stays the same until the cart changes', () {
-    final cart = CartController()..bindTo('op1');
+    final cart = CartController()..bindTo('op1', 'Point 1');
     cart.add(_line());
     final key = cart.checkoutKey;
     expect(cart.checkoutKey, key);
@@ -47,7 +47,7 @@ void main() {
   });
 
   test('setting a quantity of zero removes the line', () {
-    final cart = CartController()..bindTo('op1');
+    final cart = CartController()..bindTo('op1', 'Point 1');
     cart.add(_line());
     cart.setQuantity(cart.lines.single.key, 0);
     expect(cart.isEmpty, isTrue);
@@ -57,7 +57,7 @@ void main() {
     final app = AppState(api: FakeApi({}).client());
     var heard = 0;
     app.addListener(() => heard++);
-    app.cart.bindTo('op1');
+    app.cart.bindTo('op1', 'Point 1');
     app.cart.add(_line());
     expect(heard, greaterThanOrEqualTo(1));
     expect(app.cart.count, 1);

@@ -17,45 +17,38 @@ Future<void> scanReward(BuildContext context) async {
   try {
     final r = await app.rewards.lookup(code);
     if (!context.mounted) return;
-    final give = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(r.rewardName),
-        content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(l.rewardFor(r.customerName)),
-              if (r.discountPct != null)
-                Padding(
-                    padding: const EdgeInsets.only(top: 8),
-                    child: Text(l.takeOffPercent(r.discountPct!),
-                        style: const TextStyle(fontWeight: FontWeight.w800))),
-              if (r.requiresStock)
-                Padding(
-                    padding: const EdgeInsets.only(top: 8),
-                    child: Text(l.fromThisStock)),
-              if (!r.usable)
-                Padding(
-                    padding: const EdgeInsets.only(top: 8),
-                    child: Text(
-                        r.state == 'USED'
-                            ? l.rewardAlreadyUsed
-                            : l.rewardExpiredCode,
-                        style: const TextStyle(
-                            color: AppColors.red,
-                            fontWeight: FontWeight.w700))),
-            ]),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.of(ctx).pop(false),
-              child: Text(l.cancel)),
-          FilledButton(
-              onPressed: r.usable ? () => Navigator.of(ctx).pop(true) : null,
-              child: Text(l.giveReward)),
-        ],
-      ),
-    );
+    final give = await showAppSheet<bool>(context,
+        builder: (ctx) => AppSheet(
+              title: r.rewardName,
+              icon: Icons.card_giftcard_outlined,
+              body: l.rewardFor(r.customerName),
+              primaryLabel: l.giveReward,
+              onPrimary: r.usable ? () => Navigator.of(ctx).pop(true) : null,
+              secondaryLabel: l.cancel,
+              onSecondary: () => Navigator.of(ctx).pop(false),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                if (r.discountPct != null)
+                  Text(l.takeOffPercent(r.discountPct!),
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(fontWeight: FontWeight.w800)),
+                if (r.requiresStock)
+                  Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child:
+                          Text(l.fromThisStock, textAlign: TextAlign.center)),
+                if (!r.usable)
+                  Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Text(
+                          r.state == 'USED'
+                              ? l.rewardAlreadyUsed
+                              : l.rewardExpiredCode,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                              color: context.tokens.danger,
+                              fontWeight: FontWeight.w700))),
+              ]),
+            ));
     if (give != true || !context.mounted) return;
     await app.rewards.use(code, op.id);
     app.dataChanged();

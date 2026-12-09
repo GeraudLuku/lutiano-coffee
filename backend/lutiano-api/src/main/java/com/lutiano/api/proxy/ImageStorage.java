@@ -1,10 +1,11 @@
 package com.lutiano.api.proxy;
 
+import org.springframework.http.HttpStatus;
+import com.lutiano.api.exception.ApiException;
 import java.io.InputStream;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
-import com.lutiano.api.utils.Validate;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import com.lutiano.api.config.AppProperties;
@@ -36,7 +37,7 @@ public class ImageStorage {
   public String save(String kind, String ownerId, MultipartFile file) throws Exception {
     String type = file.getContentType();
     if (type == null || !IMAGE_TYPES.contains(type) || file.isEmpty() || file.getSize() > MAX_IMAGE_BYTES)
-      throw Validate.bad("Use a JPEG, PNG or WebP image up to 5 MB.");
+      throw new ApiException(HttpStatus.BAD_REQUEST, "Use a JPEG, PNG or WebP image up to 5 MB.", "msg.use_a_jpeg_png_or_webp_image");
     String name = UUID.randomUUID() + "." + (type.equals("image/jpeg") ? "jpg" : type.substring(6));
     try (InputStream in = file.getInputStream()) {
       storage.put(bucket, key(kind, ownerId, name), in, file.getSize(), type);

@@ -21,12 +21,12 @@ StatusChip orderStatusChip(BuildContext context, OrderStatus s) {
   final label = orderStatusLabel(context, s);
   return switch (s) {
     OrderStatus.placed =>
-      StatusChip(label, color: AppColors.blue, background: AppColors.blueSoft),
+      StatusChip(label, tone: StatusTone.info),
     OrderStatus.accepted => StatusChip(label,
-        color: AppColors.amber, background: AppColors.amberSoft),
+        tone: StatusTone.warning),
     OrderStatus.ready => StatusChip(label,
-        color: AppColors.purple, background: AppColors.purpleSoft),
+        tone: StatusTone.highlight),
     OrderStatus.collected => StatusChip(label),
-    _ => StatusChip(label, color: AppColors.red, background: AppColors.redSoft),
+    _ => StatusChip(label, tone: StatusTone.danger),
   };
 }

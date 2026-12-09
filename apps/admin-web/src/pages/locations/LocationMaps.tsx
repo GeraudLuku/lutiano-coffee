@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { LocateFixed } from 'lucide-react';
 import type { Operation, OperationType } from '../../types/models';
-import { TYPE_LABEL } from '../../utils/labels';
+import { channelName } from '../../i18n/labels';
 import { CITY_ZOOM, distanceKm, placeView } from '../../utils/places';
 
 /** OpenStreetMap tiles; their usage policy requires the attribution shown in the map corner. */
@@ -34,6 +35,7 @@ const esc = (s: string) => s.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
  * several cities; it opens on the city with the most locations. The view re-fits when the pins or the map's size change.
  */
 export function LocationsMap({ locations, onOpen }: { locations: Operation[]; onOpen: (id: string) => void }) {
+  const { t } = useTranslation();
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
   const layer = useRef<L.LayerGroup | null>(null);
@@ -70,11 +72,11 @@ export function LocationsMap({ locations, onOpen }: { locations: Operation[]; on
     group.clearLayers();
     for (const o of placed) {
       L.marker([o.latitude!, o.longitude!], { icon: pin(o.type, !!o.active), title: o.name, keyboard: true })
-        .bindTooltip(`<b>${esc(o.name)}</b><br>${esc(o.code)} · ${TYPE_LABEL[o.type]}${o.active ? '' : ' · Inactive'}`)
+        .bindTooltip(`<b>${esc(o.name)}</b><br>${esc(o.code)} · ${channelName(t, o.type)}${o.active ? '' : t('locations.maps.inactiveSuffix')}`)
         .on('click', () => open.current(o.id))
         .addTo(group);
     }
-  }, [placed]);
+  }, [placed, t]);
 
   useEffect(() => {
     const inView = shownCity ? placed.filter(o => o.city === shownCity) : placed;
@@ -84,11 +86,11 @@ export function LocationsMap({ locations, onOpen }: { locations: Operation[]; on
 
   return (
     <div className="loc-map-wrap">
-      <div ref={el} className="loc-map" role="region" aria-label="Map of sales locations" />
+      <div ref={el} className="loc-map" role="region" aria-label={t('locations.maps.mapLabel')} />
       {cities.length > 1 && (
-        <div className="map-cities" role="group" aria-label="Show city">
+        <div className="map-cities" role="group" aria-label={t('locations.maps.showCity')}>
           {cities.map(c => <button key={c} type="button" aria-pressed={shownCity === c} onClick={() => setCity(c)}>{c}</button>)}
-          <button type="button" aria-pressed={shownCity === null} onClick={() => setCity('')}>All</button>
+          <button type="button" aria-pressed={shownCity === null} onClick={() => setCity('')}>{t('locations.maps.all')}</button>
         </div>
       )}
     </div>
@@ -99,6 +101,7 @@ export function LocationsMap({ locations, onOpen }: { locations: Operation[]; on
 export function PositionPicker({ value, region, city, type, onChange }: {
   value: Position | null; region: string; city: string; type: OperationType; onChange: (p: Position) => void;
 }) {
+  const { t } = useTranslation();
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
   const marker = useRef<L.Marker | null>(null);
@@ -147,12 +150,12 @@ export function PositionPicker({ value, region, city, type, onChange }: {
 
   return (
     <div className="pos-picker">
-      <div ref={el} className="loc-map small" role="application" aria-label="Click the map to set the location's position" />
+      <div ref={el} className="loc-map small" role="application" aria-label={t('locations.maps.pickAria')} />
       <div className="pos-row">
-        <span className={value ? '' : 'muted'}>{value ? `${value.lat.toFixed(6)}, ${value.lng.toFixed(6)}` : 'Click the map to place the pin.'}</span>
-        {'geolocation' in navigator && <button type="button" className="btn sm" onClick={here}><LocateFixed size={15} />Use my current position</button>}
+        <span className={value ? '' : 'muted'}>{value ? `${value.lat.toFixed(6)}, ${value.lng.toFixed(6)}` : t('locations.maps.clickToPlace')}</span>
+        {'geolocation' in navigator && <button type="button" className="btn sm" onClick={here}><LocateFixed size={15} />{t('locations.maps.useCurrent')}</button>}
       </div>
-      {far && <p className="pos-warn">This pin is over {FAR_KM} km from {place!.name}. Move it if that is not intended.</p>}
+      {far && <p className="pos-warn">{t('locations.maps.farPin', { km: FAR_KM, name: place!.name })}</p>}
     </div>
   );
 }

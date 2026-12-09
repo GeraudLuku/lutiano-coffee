@@ -22,40 +22,56 @@ class SecurityScreen extends StatelessWidget {
     final app = AppScope.read(context);
     final l = context.l10n;
     final me = app.customer!;
-    final r = await showDialog<(String, String)>(
-      context: context,
-      builder: (ctx) => DialogFields(
-          count: 2,
-          builder: (ctx, f) => AlertDialog(
-                title: Text(me.hasPassword ? l.changePassword : l.setPassword),
-                content: Column(mainAxisSize: MainAxisSize.min, children: [
-                  if (me.hasPassword)
-                    TextField(
-                        controller: f[0],
-                        obscureText: true,
-                        decoration:
-                            InputDecoration(hintText: l.currentPassword)),
-                  TextField(
-                      controller: f[1],
-                      obscureText: true,
-                      decoration: InputDecoration(hintText: l.newPasswordMin)),
-                ]),
-                actions: [
-                  TextButton(
-                      onPressed: () => Navigator.of(ctx).pop(),
-                      child: Text(l.cancel)),
-                  FilledButton(
-                      onPressed: () =>
-                          Navigator.of(ctx).pop((f[0].text, f[1].text)),
-                      child: Text(l.save)),
-                ],
-              )),
-    );
-    final (currentText, nextText) = r ?? ('', '');
-    if (r != null && context.mounted) {
+    String? currentText;
+    String? nextText;
+    String? problem;
+    await showAppSheet<void>(context,
+        builder: (sheetCtx) => DialogFields(
+              count: 2,
+              builder: (_, f) => StatefulBuilder(
+                builder: (ctx, setLocal) {
+                  return AppSheet(
+                    title: me.hasPassword ? l.changePassword : l.setPassword,
+                    icon: Icons.key_outlined,
+                    error: problem,
+                    primaryLabel: l.save,
+                    onPrimary: () {
+                      if (me.hasPassword && f[0].text.isEmpty) {
+                        setLocal(() => problem = l.enterYourPassword);
+                        return;
+                      }
+                      if (f[1].text.length < 10) {
+                        setLocal(() => problem = l.passwordTooShort);
+                        return;
+                      }
+                      currentText = f[0].text;
+                      nextText = f[1].text;
+                      Navigator.of(sheetCtx).pop();
+                    },
+                    secondaryLabel: l.cancel,
+                    child: Column(children: [
+                      if (me.hasPassword) ...[
+                        TextField(
+                            controller: f[0],
+                            obscureText: true,
+                            decoration:
+                                InputDecoration(hintText: l.currentPassword)),
+                        const SizedBox(height: 12),
+                      ],
+                      TextField(
+                          controller: f[1],
+                          obscureText: true,
+                          decoration:
+                              InputDecoration(hintText: l.newPasswordMin)),
+                    ]),
+                  );
+                },
+              ),
+            ));
+    if (nextText != null && context.mounted) {
       await _run(context, () async {
         await app.account
-            .changePassword(me.hasPassword ? currentText : null, nextText);
+            .changePassword(me.hasPassword ? currentText : null, nextText!);
         await app.reloadProfile();
       }, l.passwordChanged);
     }
@@ -74,32 +90,41 @@ class SecurityScreen extends StatelessWidget {
       }
     }
     if (!context.mounted) return;
-    final value = await showDialog<String>(
-      context: context,
-      builder: (ctx) => DialogFields(
-          builder: (ctx, f) => AlertDialog(
-                title: Text(l.deleteAccountQuestion),
-                content: Column(mainAxisSize: MainAxisSize.min, children: [
-                  Text(l.deleteAccountWarning),
-                  TextField(
-                      controller: f[0],
-                      obscureText: me.hasPassword,
-                      decoration: InputDecoration(
-                          hintText:
-                              me.hasPassword ? l.password : l.sixDigitCode)),
-                ]),
-                actions: [
-                  TextButton(
-                      onPressed: () => Navigator.of(ctx).pop(),
-                      child: Text(l.cancel)),
-                  FilledButton(
-                      style: FilledButton.styleFrom(
-                          backgroundColor: AppColors.red),
-                      onPressed: () => Navigator.of(ctx).pop(f[0].text),
-                      child: Text(l.deleteAccount)),
-                ],
-              )),
-    );
+    String? value;
+    String? problem;
+    await showAppSheet<void>(context,
+        builder: (sheetCtx) => DialogFields(
+              builder: (_, f) => StatefulBuilder(
+                builder: (ctx, setLocal) {
+                  return AppSheet(
+                    title: l.deleteAccountQuestion,
+                    icon: Icons.delete_outline,
+                    body: l.deleteAccountWarning,
+                    destructive: true,
+                    error: problem,
+                    primaryLabel: l.deleteAccount,
+                    onPrimary: () {
+                      if (f[0].text.trim().isEmpty) {
+                        setLocal(() => problem = me.hasPassword
+                            ? l.enterYourPassword
+                            : l.enterTheCode);
+                        return;
+                      }
+                      value = f[0].text;
+                      Navigator.of(sheetCtx).pop();
+                    },
+                    secondaryLabel: l.cancel,
+                    child: TextField(
+                        controller: f[0],
+                        obscureText: me.hasPassword,
+                        textAlign: TextAlign.center,
+                        decoration: InputDecoration(
+                            hintText:
+                                me.hasPassword ? l.password : l.sixDigitCode)),
+                  );
+                },
+              ),
+            ));
     if (value == null || !context.mounted) return;
     try {
       await app.account.deleteAccount(
@@ -149,11 +174,11 @@ class SecurityScreen extends StatelessWidget {
                     l.signedOutEverywhere)),
           ]),
         ),
-        const SizedBox(height: 16),
+        SizedBox(height: 16),
         OutlinedButton.icon(
             style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.red,
-                side: const BorderSide(color: AppColors.red)),
+                foregroundColor: context.tokens.danger,
+                side: BorderSide(color: context.tokens.danger)),
             icon: const Icon(Icons.delete_outline),
             label: Text(l.deleteAccount),
             onPressed: () => _delete(context)),

@@ -19,9 +19,9 @@ class CartBar extends StatelessWidget {
           : SafeArea(
               child: Container(
                 margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                padding: const EdgeInsets.fromLTRB(16, 10, 10, 10),
+                padding: EdgeInsets.fromLTRB(16, 10, 10, 10),
                 decoration: BoxDecoration(
-                    color: AppColors.navy,
+                    color: context.tokens.brand,
                     borderRadius: BorderRadius.circular(14)),
                 child: Row(children: [
                   Expanded(
@@ -31,10 +31,10 @@ class CartBar extends StatelessWidget {
                         children: [
                           Text(
                               '${cart.itemCount} ${cart.itemCount == 1 ? 'item' : 'items'}',
-                              style: const TextStyle(color: AppColors.white70)),
+                              style: TextStyle(color: context.tokens.onBrandMuted)),
                           Text(xaf(cart.totalXaf),
-                              style: const TextStyle(
-                                  color: Colors.white,
+                              style: TextStyle(
+                                  color: context.tokens.onBrand,
                                   fontSize: 18,
                                   fontWeight: FontWeight.w800)),
                         ]),

@@ -13,9 +13,9 @@ StatusChip payoutStatusChip(BuildContext context, PayoutItem p) {
   return switch (p.group) {
     PayoutGroup.completed => StatusChip(l.payoutCompleted),
     PayoutGroup.pending => StatusChip(l.payoutPending,
-        color: AppColors.amber, background: AppColors.amberSoft),
+        tone: StatusTone.warning),
     PayoutGroup.cancelled => StatusChip(l.payoutCancelled,
-        color: AppColors.red, background: AppColors.redSoft),
+        tone: StatusTone.danger),
   };
 }
 
@@ -63,8 +63,8 @@ class _PayoutsScreenState extends State<PayoutsScreen> {
                 onTap: () => Navigator.of(context).push(MaterialPageRoute(
                     builder: (_) => PayoutDetailsScreen(payoutId: p.id))),
                 child: Row(children: [
-                  const Icon(Icons.account_balance_outlined,
-                      color: AppColors.navy),
+                  Icon(Icons.account_balance_outlined,
+                      color: context.tokens.brand),
                   const SizedBox(width: 12),
                   Expanded(
                       child: Column(
@@ -74,15 +74,15 @@ class _PayoutsScreenState extends State<PayoutsScreen> {
                             style:
                                 const TextStyle(fontWeight: FontWeight.w800)),
                         Text(dayMonthYear(p.paidAt ?? p.requestedAt),
-                            style: const TextStyle(
-                                color: AppColors.muted, fontSize: 12.5)),
+                            style: TextStyle(
+                                color: context.tokens.muted, fontSize: 12.5)),
                       ])),
                   Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
                     Text(xaf(p.amountXaf),
                         style: const TextStyle(fontWeight: FontWeight.w800)),
                     payoutStatusChip(context, p),
                   ]),
-                  const Icon(Icons.chevron_right, color: AppColors.muted),
+                  Icon(Icons.chevron_right, color: context.tokens.muted),
                 ]),
               ),
             ),
@@ -101,23 +101,23 @@ class _Totals extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: EdgeInsets.only(bottom: 12),
       child: Column(children: [
         AppCard(
-          color: AppColors.navy,
+          color: context.tokens.brand,
           child: Row(children: [
-            const Icon(Icons.account_balance_wallet_outlined,
-                color: AppColors.gold, size: 30),
+            Icon(Icons.account_balance_wallet_outlined,
+                color: context.tokens.accent, size: 30),
             const SizedBox(width: 12),
             Expanded(
                 child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                   Text(l.totalPaidOut,
-                      style: const TextStyle(color: AppColors.white70)),
+                      style: TextStyle(color: context.tokens.onBrandMuted)),
                   Text(xaf(counts.paidOut),
-                      style: const TextStyle(
-                          color: Colors.white,
+                      style: TextStyle(
+                          color: context.tokens.onBrand,
                           fontWeight: FontWeight.w800,
                           fontSize: 22)),
                 ])),
@@ -136,15 +136,13 @@ class _Totals extends StatelessWidget {
                     icon: Icons.hourglass_empty,
                     label: l.payoutPending,
                     value: '${counts.pending}',
-                    iconColor: AppColors.amber,
-                    iconBg: AppColors.amberSoft)),
+                    tone: StatusTone.warning)),
             Expanded(
                 child: MetricTile(
                     icon: Icons.cancel_outlined,
                     label: l.payoutCancelled,
                     value: '${counts.cancelled}',
-                    iconColor: AppColors.red,
-                    iconBg: AppColors.redSoft)),
+                    tone: StatusTone.danger)),
           ]),
         ),
       ]),

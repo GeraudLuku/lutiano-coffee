@@ -33,15 +33,14 @@ class _CommissionBreakdownScreenState extends State<CommissionBreakdownScreen> {
             key: ValueKey('breakdown-$_month-${app.dataVersion}'),
             load: () => app.earnings.breakdown(month: _month),
             builder: (context, b, _) =>
-                ListView(padding: const EdgeInsets.all(16), children: [
+                ListView(padding: EdgeInsets.all(16), children: [
               AppCard(
-                color: AppColors.goldSoft,
+                color: context.tokens.accentSoft,
                 child: MetricTile(
                     icon: Icons.savings_outlined,
                     label: l.totalCommissions,
                     value: xaf(b.commission),
-                    iconColor: AppColors.amber,
-                    iconBg: Colors.white),
+                    tone: StatusTone.warning),
               ),
               SectionLabel(l.bySource),
               AppCard(
@@ -95,7 +94,7 @@ class _Share extends StatelessWidget {
               width: 56,
               child: Text(sharePercent(amount, whole),
                   textAlign: TextAlign.right,
-                  style: const TextStyle(color: AppColors.muted))),
+                  style: TextStyle(color: context.tokens.muted))),
         ]),
       );
 }

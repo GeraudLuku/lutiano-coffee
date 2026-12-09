@@ -1,5 +1,7 @@
 package com.lutiano.api.service.payout;
 
+import org.springframework.http.HttpStatus;
+import com.lutiano.api.exception.ApiException;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -55,10 +57,10 @@ public class DestinationService {
   /** Adds the number and sends it a code. If the SMS cannot be sent the number is still added: the code can be sent again. */
   public Map<String, Object> add(Actor actor, DestinationRequest in) {
     String sellerId = Validate.id(in.sellerId(), "Seller");
-    Map<String, Object> seller = staff.findById(sellerId).filter(s -> "SELLER".equals(s.get("role"))).orElseThrow(() -> Validate.notFound("Seller not found."));
+    Map<String, Object> seller = staff.findById(sellerId).filter(s -> "SELLER".equals(s.get("role"))).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Seller not found.", "msg.seller_not_found"));
     String provider = Validate.oneOf(in.provider(), "Provider", PROVIDERS);
     String phone = Phones.require(in.phone(), "Phone number");
-    if (destinations.activeNumberExists(sellerId, provider, phone)) throw Validate.conflict("This number is already registered for " + seller.get("full_name") + ".");
+    if (destinations.activeNumberExists(sellerId, provider, phone)) throw new ApiException(HttpStatus.CONFLICT, "This number is already registered for " + seller.get("full_name") + ".", "msg.this_number_is_already_registered_for", String.valueOf(seller.get("full_name")));
     String id = UUID.randomUUID().toString();
     destinations.insert(id, sellerId, provider, phone, Validate.text(in.accountName(), "Account holder name", 150), Validate.optional(in.note(), "Note", 255), actor.id());
     destinations.replaceOthers(sellerId, provider, id, "PENDING");
@@ -78,7 +80,7 @@ public class DestinationService {
 
   private void sendCode(Map<String, Object> d) {
     String sellerId = (String) d.get("seller_id");
-    Map<String, Object> seller = staff.findById(sellerId).orElseThrow(() -> Validate.notFound("Seller not found."));
+    Map<String, Object> seller = staff.findById(sellerId).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Seller not found.", "msg.seller_not_found"));
     otp.start("payout-number", (String) d.get("id"), NotificationCatalog.OTP_PAYOUT_NUMBER, sellerId, (String) seller.get("full_name"), (String) d.get("phone"), (String) seller.get("language"), false);
   }
 
@@ -107,10 +109,10 @@ public class DestinationService {
   }
 
   public Map<String, Object> get(String id) {
-    return destinations.find(Validate.id(id, "Number")).orElseThrow(() -> Validate.notFound("Payout number not found."));
+    return destinations.find(Validate.id(id, "Number")).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Payout number not found.", "msg.payout_number_not_found"));
   }
 
   private Map<String, Object> lock(String id) {
-    return destinations.lock(Validate.id(id, "Number")).orElseThrow(() -> Validate.notFound("Payout number not found."));
+    return destinations.lock(Validate.id(id, "Number")).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Payout number not found.", "msg.payout_number_not_found"));
   }
 }

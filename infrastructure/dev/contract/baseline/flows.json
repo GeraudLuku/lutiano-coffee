@@ -1,0 +1,2079 @@
+{
+ "entries": {
+  "activate product": {
+   "envelope": [
+    "data",
+    "success",
+    "timestamp"
+   ],
+   "shape": {
+    "status": "str"
+   },
+   "status": 200,
+   "type": "application/json"
+  },
+  "activate seller": {
+   "envelope": [
+    "data",
+    "success",
+    "timestamp"
+   ],
+   "shape": {
+    "status": "str"
+   },
+   "status": 200,
+   "type": "application/json"
+  },
+  "assign seller": {
+   "envelope": [
+    "data",
+    "success",
+    "timestamp"
+   ],
+   "shape": {
+    "status": "str"
+   },
+   "status": 200,
+   "type": "application/json"
+  },
+  "cash outflow cancel": {
+   "envelope": [
+    "data",
+    "success",
+    "timestamp"
+   ],
+   "shape": {
+    "amount_xaf": "int",
+    "category": "str",
+    "decided_at": "str",
+    "decided_by": "str",
+    "decided_by_name": "str",
+    "decision_note": "null",
+    "description": "str",
+    "id": "str",
+    "reference": "str",
+    "requested_at": "str",
+    "seller_id": "str",
+    "seller_name": "str",
+    "shift_id": "str",
+    "status": "str"
+   },
+   "status": 200,
+   "type": "application/json"
+  },
+  "cash outflow request": {
+   "envelope": [
+    "data",
+    "success",
+    "timestamp"
+   ],
+   "shape": {
+    "amount_xaf": "int",
+    "category": "str",
+    "decided_at": "null",
+    "decided_by": "null",
+    "decided_by_name": "null",
+    "decision_note": "null",
+    "description": "str",
+    "id": "str",
+    "reference": "str",
+    "requested_at": "str",
+    "seller_id": "str",
+    "seller_name": "str",
+    "shift_id": "str",
+    "status": "str"
+   },
+   "status": 201,
+   "type": "application/json"
+  },
+  "create addon": {
+   "envelope": [
+    "data",
+    "success",
+    "timestamp"
+   ],
+   "shape": {
+    "active": "bool",
+    "created_at": "str",
+    "id": "str",
+    "image_url": "null",
+    "name": "str",
+    "price_xaf": "int",
+    "product_count": "int",
+    "sort_order": "int"
+   },
+   "status": 201,
+   "type": "application/json"
+  },
+  "create category": {
+   "envelope": [
+    "data",
+    "success",
+    "timestamp"
+   ],
+   "shape": {
+    "active": "bool",
+    "created_at": "str",
+    "description": "str",
+    "id": "str",
+    "image_url": "null",
+    "name": "str",
+    "product_count": "int",
+    "sort_order": "int"
+   },
+   "status": 201,
+   "type": "application/json"
+  },
+  "create operation": {
+   "envelope": [
+    "data",
+    "success",
+    "timestamp"
+   ],
+   "shape": {
+    "active": "bool",
+    "address": "str",
+    "city": "str",
+    "code": "str",
+    "created_at": "str",
+    "description": "null",
+    "id": "str",
+    "image_url": "null",
+    "latitude": "float",
+    "longitude": "float",
+    "name": "str",
+    "region": "str",
+    "type": "str"
+   },
+   "status": 201,
+   "type": "application/json"
+  },
+  "create product": {
+   "envelope": [
+    "data",
+    "success",
+    "timestamp"
+   ],
+   "shape": {
+    "active": "bool",
+    "active_variant_count": "int",
+    "category": "str",
+    "central_quantity": "int",
+    "created_at": "str",
+    "description": "str",
+    "id": "str",
+    "image_url": "null",
+    "kind": "str",
+    "low_stock_threshold": "int",
+    "loyalty_eligible": "bool",
+    "min_variant_price": "null",
+    "name": "str",
+    "parent_active": "null",
+    "parent_id": "null",
+    "parent_name": "null",
+    "price_xaf": "int",
+    "promotion_eligible": "bool",
+    "sku": "str",
+    "sort_order": "int",
+    "track_stock": "bool",
+    "unit": "str",
+    "updated_at": "null",
+    "variant_count": "int",
+    "variant_name": "null",
+    "variants_central_quantity": "int"
+   },
+   "status": 201,
+   "type": "application/json"
+  },
+  "create seller": {
+   "envelope": [
+    "data",
+    "success",
+    "timestamp"
+   ],
+   "shape": {
+    "active": "bool",
+    "address": "str",
+    "approval_alerts": "bool",
+    "area": "str",
+    "created_at": "str",
+    "deactivated_at": "null",
+    "deactivated_by_name": "null",
+    "deactivation_reason": "null",
+    "email": "str",
+    "full_name": "str",
+    "id": "str",
+    "image_url": "null",
+    "language": "str",
+    "last_login_at": "null",
+    "mfa_enrolled_at": "null",
+    "phone": "str",
+    "role": "str",
+    "seller_role": "str",
+    "ui_language": "null"
+   },
+   "status": 201,
+   "type": "application/json"
+  },
+  "customer profile update": {
+   "envelope": [
+    "data",
+    "success",
+    "timestamp"
+   ],
+   "shape": {
+    "birth_date": "null",
+    "code": "str",
+    "created_at": "str",
+    "email": "null",
+    "full_name": "str",
+    "has_password": "bool",
+    "id": "str",
+    "image_url": "null",
+    "language": "str",
+    "linked_accounts": [],
+    "loyalty_qr": "str",
+    "marketing_consent": "bool",
+    "phone": "str",
+    "tier_code": "str",
+    "two_factor_enabled": "bool"
+   },
+   "status": 200,
+   "type": "application/json"
+  },
+  "customer support create": {
+   "envelope": [
+    "data",
+    "success",
+    "timestamp"
+   ],
+   "shape": {
+    "attachment_name": "str",
+    "attachment_type": "str",
+    "created_at": "str",
+    "description": "str",
+    "has_attachment": "int",
+    "id": "str",
+    "reference": "str",
+    "replied_at": "null",
+    "replied_by_name": "null",
+    "reply": "null",
+    "requester_type": "str",
+    "status": "str",
+    "subject": "str",
+    "type": "str",
+    "user_id": "str",
+    "user_name": "str"
+   },
+   "status": 201,
+   "type": "application/json"
+  },
+  "deactivate product": {
+   "envelope": [
+    "data",
+    "success",
+    "timestamp"
+   ],
+   "shape": {
+    "status": "str"
+   },
+   "status": 200,
+   "type": "application/json"
+  },
+  "deactivate seller": {
+   "envelope": [
+    "data",
+    "success",
+    "timestamp"
+   ],
+   "shape": {
+    "status": "str"
+   },
+   "status": 200,
+   "type": "application/json"
+  },
+  "err anon login empty body": {
+   "envelope": [
+    "error",
+    "success",
+    "timestamp"
+   ],
+   "shape": {
+    "code": "str",
+    "message": "str",
+    "status": "int"
+   },
+   "status": 400,
+   "type": "application/json"
+  },
+  "err anon login wrong password": {
+   "envelope": [
+    "error",
+    "success",
+    "timestamp"
+   ],
+   "shape": {
+    "code": "str",
+    "message": "str",
+    "status": "int"
+   },
+   "status": 401,
+   "type": "application/json"
+  },
+  "err anon no token": {
+   "envelope": [
+    "error",
+    "success",
+    "timestamp"
+   ],
+   "shape": {
+    "code": "str",
+    "message": "str",
+    "status": "int"
+   },
+   "status": 401,
+   "type": "application/json"
+  },
+  "err bad email": {
+   "envelope": [
+    "error",
+    "success",
+    "timestamp"
+   ],
+   "shape": {
+    "code": "str",
+    "message": "str",
+    "status": "int"
+   },
+   "status": 400,
+   "type": "application/json"
+  },
+  "err bad json": {
+   "envelope": [
+    "error",
+    "success",
+    "timestamp"
+   ],
+   "shape": {
+    "code": "str",
+    "message": "str",
+    "status": "int"
+   },
+   "status": 400,
+   "type": "application/json"
+  },
+  "err bad page param": {
+   "envelope": [
+    "error",
+    "success",
+    "timestamp"
+   ],
+   "shape": {
+    "code": "str",
+    "message": "str",
+    "status": "int"
+   },
+   "status": 500,
+   "type": "application/json"
+  },
+  "err customer on staff route": {
+   "envelope": [
+    "error",
+    "success",
+    "timestamp"
+   ],
+   "shape": {
+    "code": "str",
+    "message": "str",
+    "status": "int"
+   },
+   "status": 403,
+   "type": "application/json"
+  },
+  "err duplicate category": {
+   "envelope": [
+    "error",
+    "success",
+    "timestamp"
+   ],
+   "shape": {
+    "code": "str",
+    "message": "str",
+    "status": "int"
+   },
+   "status": 409,
+   "type": "application/json"
+  },
+  "err duplicate staff email": {
+   "envelope": [
+    "error",
+    "success",
+    "timestamp"
+   ],
+   "shape": {
+    "code": "str",
+    "message": "str",
+    "status": "int"
+   },
+   "status": 409,
+   "type": "application/json"
+  },
+  "err method not allowed": {
+   "envelope": [
+    "error",
+    "success",
+    "timestamp"
+   ],
+   "shape": {
+    "code": "str",
+    "message": "str",
+    "status": "int"
+   },
+   "status": 405,
+   "type": "application/json"
+  },
+  "err missing field": {
+   "envelope": [
+    "error",
+    "success",
+    "timestamp"
+   ],
+   "shape": {
+    "code": "str",
+    "message": "str",
+    "status": "int"
+   },
+   "status": 400,
+   "type": "application/json"
+  },
+  "err not found id": {
+   "envelope": [
+    "error",
+    "success",
+    "timestamp"
+   ],
+   "shape": {
+    "code": "str",
+    "message": "str",
+    "status": "int"
+   },
+   "status": 404,
+   "type": "application/json"
+  },
+  "err page size over max": {
+   "envelope": [
+    "data",
+    "success",
+    "timestamp"
+   ],
+   "shape": {
+    "items": [
+     {
+      "cash_received_xaf": "int",
+      "created_at": "str",
+      "customer_code": "str",
+      "customer_id": "str",
+      "customer_name": "str",
+      "id": "str",
+      "item_count": "int",
+      "open_refunds": "int",
+      "operation_code": "str",
+      "operation_id": "str",
+      "operation_name": "str",
+      "operation_type": "str",
+      "payment_method": "str",
+      "reference": "str",
+      "refunded_xaf": "int",
+      "seller_id": "str",
+      "seller_name": "str",
+      "shift_id": "str",
+      "total_xaf": "int"
+     }
+    ],
+    "page": "int",
+    "pages": "int",
+    "size": "int",
+    "summary": {
+     "commission_xaf": "int",
+     "points_issued": "int",
+     "revenue_xaf": "int",
+     "sales": "int",
+     "units": "int"
+    },
+    "total": "int"
+   },
+   "status": 200,
+   "type": "application/json"
+  },
+  "err sale empty lines": {
+   "envelope": [
+    "error",
+    "success",
+    "timestamp"
+   ],
+   "shape": {
+    "code": "str",
+    "message": "str",
+    "status": "int"
+   },
+   "status": 400,
+   "type": "application/json"
+  },
+  "err sale without key": {
+   "envelope": [
+    "error",
+    "success",
+    "timestamp"
+   ],
+   "shape": {
+    "code": "str",
+    "message": "str",
+    "status": "int"
+   },
+   "status": 400,
+   "type": "application/json"
+  },
+  "err seller forbidden": {
+   "envelope": [
+    "error",
+    "success",
+    "timestamp"
+   ],
+   "shape": {
+    "code": "str",
+    "message": "str",
+    "status": "int"
+   },
+   "status": 403,
+   "type": "application/json"
+  },
+  "err staff on customer route": {
+   "envelope": [
+    "error",
+    "success",
+    "timestamp"
+   ],
+   "shape": {
+    "code": "str",
+    "message": "str",
+    "status": "int"
+   },
+   "status": 403,
+   "type": "application/json"
+  },
+  "err unknown route": {
+   "envelope": [
+    "error",
+    "success",
+    "timestamp"
+   ],
+   "shape": {
+    "code": "str",
+    "message": "str",
+    "status": "int"
+   },
+   "status": 404,
+   "type": "application/json"
+  },
+  "err upload too large": {
+   "status": "rejected (413, or the connection closed before the upload finished)"
+  },
+  "err upload wrong type": {
+   "envelope": [
+    "error",
+    "success",
+    "timestamp"
+   ],
+   "shape": {
+    "code": "str",
+    "message": "str",
+    "status": "int"
+   },
+   "status": 400,
+   "type": "application/json"
+  },
+  "err wrong media type": {
+   "envelope": [
+    "error",
+    "success",
+    "timestamp"
+   ],
+   "shape": {
+    "code": "str",
+    "message": "str",
+    "status": "int"
+   },
+   "status": 415,
+   "type": "application/json"
+  },
+  "favourite add": {
+   "envelope": [
+    "data",
+    "success",
+    "timestamp"
+   ],
+   "shape": {
+    "favourite": "bool"
+   },
+   "status": 200,
+   "type": "application/json"
+  },
+  "favourite remove": {
+   "envelope": [
+    "data",
+    "success",
+    "timestamp"
+   ],
+   "shape": {
+    "favourite": "bool"
+   },
+   "status": 200,
+   "type": "application/json"
+  },
+  "get product": {
+   "envelope": [
+    "data",
+    "success",
+    "timestamp"
+   ],
+   "shape": {
+    "active": "bool",
+    "active_variant_count": "int",
+    "addon_ids": [],
+    "addons": [],
+    "category": "str",
+    "central_quantity": "int",
+    "created_at": "str",
+    "description": "str",
+    "id": "str",
+    "image_url": "null",
+    "kind": "str",
+    "low_stock_threshold": "int",
+    "loyalty_eligible": "bool",
+    "min_variant_price": "null",
+    "name": "str",
+    "parent_active": "null",
+    "parent_id": "null",
+    "parent_name": "null",
+    "price_xaf": "int",
+    "promotion_eligible": "bool",
+    "sku": "str",
+    "sort_order": "int",
+    "stats": {
+     "commission_xaf": "int",
+     "points_awarded": "int",
+     "revenue_xaf": "int",
+     "transactions": "int",
+     "units_sold": "int"
+    },
+    "stock": [],
+    "track_stock": "bool",
+    "unit": "str",
+    "updated_at": "null",
+    "variant_count": "int",
+    "variant_name": "null",
+    "variants": [],
+    "variants_central_quantity": "int"
+   },
+   "status": 200,
+   "type": "application/json"
+  },
+  "list sellers": {
+   "envelope": [
+    "data",
+    "success",
+    "timestamp"
+   ],
+   "shape": {
+    "items": [
+     {
+      "active": "bool",
+      "address": "str",
+      "approval_alerts": "bool",
+      "area": "str",
+      "created_at": "str",
+      "deactivated_at": "null",
+      "deactivated_by_name": "null",
+      "deactivation_reason": "null",
+      "eligibility": {
+       "eligible": "bool",
+       "expired": [],
+       "missing": [
+        "str"
+       ],
+       "pending": [],
+       "required": [
+        "str"
+       ]
+      },
+      "email": "str",
+      "full_name": "str",
+      "id": "str",
+      "image_url": "null",
+      "language": "str",
+      "last_login_at": "str",
+      "last_sale_at": "str",
+      "mfa_enrolled_at": "null",
+      "mismatched_operations": "int",
+      "open_shift": "int",
+      "operation_count": "int",
+      "operation_names": "str",
+      "phone": "str",
+      "revenue_30d": "int",
+      "role": "str",
+      "sales_30d": "int",
+      "seller_role": "str",
+      "ui_language": "null"
+     }
+    ],
+    "page": "int",
+    "pages": "int",
+    "size": "int",
+    "summary": {
+     "active": "int",
+     "attention": "int",
+     "eligible": "int",
+     "open_shifts": "int"
+    },
+    "total": "int"
+   },
+   "status": 200,
+   "type": "application/json"
+  },
+  "list staff": {
+   "envelope": [
+    "data",
+    "success",
+    "timestamp"
+   ],
+   "shape": {
+    "items": [
+     {
+      "active": "bool",
+      "address": "str",
+      "approval_alerts": "bool",
+      "area": "str",
+      "created_at": "str",
+      "deactivated_at": "null",
+      "deactivated_by_name": "null",
+      "deactivation_reason": "null",
+      "email": "str",
+      "full_name": "str",
+      "id": "str",
+      "image_url": "null",
+      "language": "str",
+      "last_login_at": "str",
+      "mfa_enrolled_at": "null",
+      "operation_count": "int",
+      "phone": "str",
+      "role": "str",
+      "seller_role": "str",
+      "ui_language": "null"
+     }
+    ],
+    "page": "int",
+    "pages": "int",
+    "size": "int",
+    "summary": {
+     "ADMIN": "int",
+     "INVENTORY_MANAGER": "int",
+     "SELLER": "int",
+     "total": "int"
+    },
+    "total": "int"
+   },
+   "status": 200,
+   "type": "application/json"
+  },
+  "loyalty customer create": {
+   "envelope": [
+    "data",
+    "success",
+    "timestamp"
+   ],
+   "shape": {
+    "code": "str",
+    "created_at": "str",
+    "expiring_soon": "int",
+    "expiry_notice_days": "int",
+    "full_name": "str",
+    "id": "str",
+    "last_purchase_at": "null",
+    "lifetime_spend_xaf": "int",
+    "loyalty_token": "str",
+    "phone": "str",
+    "phone_verified": "bool",
+    "points_balance": "int",
+    "purchases": "int",
+    "rewards_redeemed": "int",
+    "status": "str",
+    "tier_code": "str",
+    "tier_color": "str",
+    "tier_name": "str"
+   },
+   "status": 201,
+   "type": "application/json"
+  },
+  "mark notifications read": {
+   "envelope": [
+    "data",
+    "success",
+    "timestamp"
+   ],
+   "shape": {
+    "status": "str"
+   },
+   "status": 200,
+   "type": "application/json"
+  },
+  "open shifts": {
+   "envelope": [
+    "data",
+    "success",
+    "timestamp"
+   ],
+   "shape": [
+    {
+     "closed_at": "null",
+     "counted_cash": "null",
+     "expected_cash": "int",
+     "id": "str",
+     "opened_at": "str",
+     "opening_float": "int",
+     "refunds_paid_xaf": "int",
+     "review_note": "null",
+     "review_status": "null",
+     "reviewed_at": "null",
+     "reviewed_by": "null",
+     "sale_count": "int",
+     "seller_id": "str",
+     "seller_name": "str",
+     "status": "str",
+     "variance": "null",
+     "variance_reason": "null"
+    }
+   ],
+   "status": 200,
+   "type": "application/json"
+  },
+  "operation qr png": {
+   "bytes": "png",
+   "status": 200,
+   "type": "image/png"
+  },
+  "operation qr zip": {
+   "bytes": "zip",
+   "status": 200,
+   "type": "application/zip"
+  },
+  "order cancel": {
+   "envelope": [
+    "data",
+    "success",
+    "timestamp"
+   ],
+   "shape": {
+    "accepted_at": "null",
+    "closed_at": "str",
+    "customer_id": "str",
+    "id": "str",
+    "lines": [
+     {
+      "addons": [],
+      "addons_unit_xaf": "int",
+      "line_no": "int",
+      "product_id": "str",
+      "product_name": "str",
+      "quantity": "int",
+      "unit_price_xaf": "int"
+     }
+    ],
+    "note": "str",
+    "operation_id": "str",
+    "operation_name": "str",
+    "payment_method": "str",
+    "placed_at": "str",
+    "ready_at": "null",
+    "reason": "str",
+    "reference": "str",
+    "sale_id": "null",
+    "status": "str",
+    "status_group": "str",
+    "timeline": [
+     {
+      "at": "str",
+      "status": "str"
+     }
+    ],
+    "total_xaf": "int"
+   },
+   "status": 200,
+   "type": "application/json"
+  },
+  "order detail": {
+   "envelope": [
+    "data",
+    "success",
+    "timestamp"
+   ],
+   "shape": {
+    "accepted_at": "null",
+    "closed_at": "null",
+    "customer_id": "str",
+    "id": "str",
+    "lines": [
+     {
+      "addons": [],
+      "addons_unit_xaf": "int",
+      "line_no": "int",
+      "product_id": "str",
+      "product_name": "str",
+      "quantity": "int",
+      "unit_price_xaf": "int"
+     }
+    ],
+    "note": "str",
+    "operation_id": "str",
+    "operation_name": "str",
+    "payment_method": "str",
+    "placed_at": "str",
+    "ready_at": "null",
+    "reason": "null",
+    "reference": "str",
+    "sale_id": "null",
+    "status": "str",
+    "status_group": "str",
+    "timeline": [
+     {
+      "at": "str",
+      "status": "str"
+     }
+    ],
+    "total_xaf": "int"
+   },
+   "status": 200,
+   "type": "application/json"
+  },
+  "order place": {
+   "envelope": [
+    "data",
+    "success",
+    "timestamp"
+   ],
+   "shape": {
+    "accepted_at": "null",
+    "closed_at": "null",
+    "customer_id": "str",
+    "id": "str",
+    "lines": [
+     {
+      "addons": [],
+      "addons_unit_xaf": "int",
+      "line_no": "int",
+      "product_id": "str",
+      "product_name": "str",
+      "quantity": "int",
+      "unit_price_xaf": "int"
+     }
+    ],
+    "note": "str",
+    "operation_id": "str",
+    "operation_name": "str",
+    "payment_method": "str",
+    "placed_at": "str",
+    "ready_at": "null",
+    "reason": "null",
+    "reference": "str",
+    "sale_id": "null",
+    "status": "str",
+    "status_group": "str",
+    "timeline": [
+     {
+      "at": "str",
+      "status": "str"
+     }
+    ],
+    "total_xaf": "int"
+   },
+   "status": 201,
+   "type": "application/json"
+  },
+  "order replay": {
+   "envelope": [
+    "data",
+    "success",
+    "timestamp"
+   ],
+   "shape": {
+    "accepted_at": "null",
+    "closed_at": "null",
+    "customer_id": "str",
+    "id": "str",
+    "lines": [
+     {
+      "addons": [],
+      "addons_unit_xaf": "int",
+      "line_no": "int",
+      "product_id": "str",
+      "product_name": "str",
+      "quantity": "int",
+      "unit_price_xaf": "int"
+     }
+    ],
+    "note": "str",
+    "operation_id": "str",
+    "operation_name": "str",
+    "payment_method": "str",
+    "placed_at": "str",
+    "ready_at": "null",
+    "reason": "null",
+    "reference": "str",
+    "sale_id": "null",
+    "status": "str",
+    "status_group": "str",
+    "timeline": [
+     {
+      "at": "str",
+      "status": "str"
+     }
+    ],
+    "total_xaf": "int"
+   },
+   "status": 200,
+   "type": "application/json"
+  },
+  "product addons": {
+   "envelope": [
+    "data",
+    "success",
+    "timestamp"
+   ],
+   "shape": {
+    "active": "bool",
+    "active_variant_count": "int",
+    "addon_ids": [
+     "str"
+    ],
+    "addons": [
+     {
+      "active": "bool",
+      "created_at": "str",
+      "id": "str",
+      "image_url": "null",
+      "name": "str",
+      "price_xaf": "int",
+      "sort_order": "int"
+     }
+    ],
+    "category": "str",
+    "central_quantity": "int",
+    "created_at": "str",
+    "description": "str",
+    "id": "str",
+    "image_url": "null",
+    "kind": "str",
+    "low_stock_threshold": "int",
+    "loyalty_eligible": "bool",
+    "min_variant_price": "null",
+    "name": "str",
+    "parent_active": "null",
+    "parent_id": "null",
+    "parent_name": "null",
+    "price_xaf": "int",
+    "promotion_eligible": "bool",
+    "sku": "str",
+    "sort_order": "int",
+    "stats": {
+     "commission_xaf": "int",
+     "points_awarded": "int",
+     "revenue_xaf": "int",
+     "transactions": "int",
+     "units_sold": "int"
+    },
+    "stock": [],
+    "track_stock": "bool",
+    "unit": "str",
+    "updated_at": "str",
+    "variant_count": "int",
+    "variant_name": "null",
+    "variants": [],
+    "variants_central_quantity": "int"
+   },
+   "status": 200,
+   "type": "application/json"
+  },
+  "product image": {
+   "envelope": [
+    "data",
+    "success",
+    "timestamp"
+   ],
+   "shape": {
+    "imageUrl": "str"
+   },
+   "status": 200,
+   "type": "application/json"
+  },
+  "public operations": {
+   "envelope": [
+    "data",
+    "success",
+    "timestamp"
+   ],
+   "shape": {
+    "items": [
+     {
+      "address": "str",
+      "city": "str",
+      "code": "str",
+      "description": "null",
+      "id": "str",
+      "image_url": "null",
+      "latitude": "float",
+      "longitude": "float",
+      "name": "str",
+      "open_now": "bool",
+      "region": "str",
+      "type": "str"
+     }
+    ],
+    "page": "int",
+    "pages": "int",
+    "size": "int",
+    "summary": "null",
+    "total": "int"
+   },
+   "status": 200,
+   "type": "application/json"
+  },
+  "public product by id": {
+   "envelope": [
+    "data",
+    "success",
+    "timestamp"
+   ],
+   "shape": {
+    "addons": [
+     {
+      "id": "str",
+      "image_url": "null",
+      "name": "str",
+      "price_xaf": "int",
+      "product_id": "str"
+     }
+    ],
+    "category": "str",
+    "description": "str",
+    "id": "str",
+    "image_url": "str",
+    "kind": "str",
+    "name": "str",
+    "price_xaf": "int",
+    "variants": []
+   },
+   "status": 200,
+   "type": "application/json"
+  },
+  "public products": {
+   "envelope": [
+    "data",
+    "success",
+    "timestamp"
+   ],
+   "shape": {
+    "items": [
+     {
+      "addons": "[{\"id\": \"str\", \"image_url\": \"null\", \"name\": \"str\", \"price_xaf\": \"int\", \"product_id\": \"str\"}]|[]|[{\"id\": \"str\", \"image_url\": \"null\", \"name\": \"str\", \"price_xaf\": \"int\", \"product_id\": \"str\"}]|[{\"id\": \"str\", \"image_url\": \"null\", \"name\": \"str\", \"price_xaf\": \"int\", \"product_id\": \"str\"}]",
+      "category": "str",
+      "description": "str",
+      "id": "str",
+      "image_url": "null",
+      "kind": "str",
+      "name": "str",
+      "price_xaf": "int",
+      "variants": "[]|[{\"id\": \"str\", \"image_url\": \"null\", \"parent_id\": \"str\", \"price_xaf\": \"int\", \"variant_name\": \"str\"}]|[]|[]|[{\"id\": \"str\", \"image_url\": \"null\", \"parent_id\": \"str\", \"price_xaf\": \"int\", \"variant_name\": \"str\"}]"
+     }
+    ],
+    "page": "int",
+    "pages": "int",
+    "size": "int",
+    "summary": "null",
+    "total": "int"
+   },
+   "status": 200,
+   "type": "application/json"
+  },
+  "refund cancel": {
+   "envelope": [
+    "error",
+    "success",
+    "timestamp"
+   ],
+   "shape": {
+    "code": "str",
+    "message": "str",
+    "status": "int"
+   },
+   "status": 400,
+   "type": "application/json"
+  },
+  "refund lookup": {
+   "envelope": [
+    "data",
+    "success",
+    "timestamp"
+   ],
+   "shape": {
+    "committed_xaf": "int",
+    "created_at": "str",
+    "customer_code": "null",
+    "customer_id": "null",
+    "customer_name": "null",
+    "customer_phone": "null",
+    "id": "str",
+    "operation_id": "str",
+    "reference": "str",
+    "refundable_xaf": "int",
+    "refunds": [],
+    "seller_id": "str",
+    "total_xaf": "int"
+   },
+   "status": 200,
+   "type": "application/json"
+  },
+  "refund request": {
+   "envelope": [
+    "data",
+    "success",
+    "timestamp"
+   ],
+   "shape": {
+    "advance_amount_xaf": "null",
+    "advance_reference": "null",
+    "advance_returned_xaf": "null",
+    "amount_xaf": "int",
+    "customer_name": "null",
+    "customer_phone": "null",
+    "decided_at": "null",
+    "decided_by": "null",
+    "decided_by_name": "null",
+    "decision_note": "null",
+    "events": [
+     {
+      "actor_id": "str",
+      "actor_name": "str",
+      "created_at": "str",
+      "details": "str",
+      "event_type": "str",
+      "from_status": "null",
+      "id": "str",
+      "refund_id": "str",
+      "to_status": "str"
+     }
+    ],
+    "evidence": [],
+    "fund_source": "null",
+    "id": "str",
+    "note": "str",
+    "operation_code": "str",
+    "operation_id": "str",
+    "operation_name": "str",
+    "paid_at": "null",
+    "paid_by": "null",
+    "paid_by_name": "null",
+    "payment_note": "null",
+    "reason": "str",
+    "recipient_acknowledged": "bool",
+    "recipient_name": "null",
+    "reference": "str",
+    "refund_type": "str",
+    "requested_at": "str",
+    "requested_by": "str",
+    "requested_by_name": "str",
+    "returnable": [
+     {
+      "product_id": "str",
+      "product_name": "str",
+      "returnable": "int",
+      "returned": "int",
+      "sold": "int",
+      "tracked": "bool"
+     }
+    ],
+    "sale_created_at": "str",
+    "sale_id": "str",
+    "sale_reference": "str",
+    "sale_refundable_xaf": "int",
+    "sale_total_xaf": "int",
+    "seller_id": "str",
+    "seller_name": "str",
+    "shift_id": "null",
+    "shift_seller_id": "null",
+    "shift_seller_name": "null",
+    "status": "str",
+    "stock_returns": []
+   },
+   "status": 201,
+   "type": "application/json"
+  },
+  "sale create": {
+   "envelope": [
+    "data",
+    "success",
+    "timestamp"
+   ],
+   "shape": {
+    "cash_received_xaf": "int",
+    "change_xaf": "int",
+    "commissions": [
+     {
+      "basis": "str",
+      "commission_xaf": "int",
+      "created_at": "str",
+      "line_no": "int",
+      "line_value_xaf": "int",
+      "operation_name": "str",
+      "product_id": "str",
+      "product_name": "str",
+      "quantity": "int",
+      "rate": "int",
+      "reversed_xaf": "int",
+      "rule_id": "str",
+      "sale_created_at": "str",
+      "sale_id": "str",
+      "sale_reference": "str",
+      "seller_id": "str"
+     }
+    ],
+    "created_at": "str",
+    "customer_code": "null",
+    "customer_id": "null",
+    "customer_name": "null",
+    "id": "str",
+    "item_count": "int",
+    "lines": [
+     {
+      "addons": [],
+      "addons_unit_xaf": "int",
+      "image_url": "null",
+      "line_no": "int",
+      "line_total_xaf": "int",
+      "product_id": "str",
+      "product_name": "str",
+      "quantity": "int",
+      "sku": "str",
+      "unit_price_xaf": "int",
+      "variant_name": "null"
+     }
+    ],
+    "loyalty": "null",
+    "open_refunds": "int",
+    "operation_code": "str",
+    "operation_id": "str",
+    "operation_name": "str",
+    "operation_type": "str",
+    "payment_method": "str",
+    "payment_status": "str",
+    "payments": [
+     {
+      "amount_xaf": "int",
+      "cash_received_xaf": "int",
+      "change_xaf": "int",
+      "confirmed_at": "str",
+      "confirmed_by": "str",
+      "confirmed_by_name": "str",
+      "created_at": "str",
+      "currency": "str",
+      "events": [
+       {
+        "actor_id": "str",
+        "actor_name": "str",
+        "created_at": "str",
+        "details": "str",
+        "event_type": "str",
+        "from_status": "null",
+        "id": "str",
+        "payment_id": "str",
+        "source": "str",
+        "to_status": "str"
+       }
+      ],
+      "id": "str",
+      "merchant_account": "null",
+      "method": "str",
+      "method_label": "str",
+      "operation_code": "str",
+      "operation_id": "str",
+      "operation_name": "str",
+      "payer_account": "null",
+      "provider_reference": "null",
+      "reference": "str",
+      "sale_id": "str",
+      "sale_reference": "str",
+      "sale_total_xaf": "int",
+      "seller_id": "str",
+      "seller_name": "str",
+      "shift_id": "str",
+      "status": "str"
+     }
+    ],
+    "reference": "str",
+    "refunded_xaf": "int",
+    "refunds": [],
+    "seller_id": "str",
+    "seller_name": "str",
+    "shift_id": "str",
+    "status": "str",
+    "total_xaf": "int"
+   },
+   "status": 201,
+   "type": "application/json"
+  },
+  "sale detail": {
+   "envelope": [
+    "data",
+    "success",
+    "timestamp"
+   ],
+   "shape": {
+    "cash_received_xaf": "int",
+    "change_xaf": "int",
+    "commissions": [
+     {
+      "basis": "str",
+      "commission_xaf": "int",
+      "created_at": "str",
+      "line_no": "int",
+      "line_value_xaf": "int",
+      "operation_name": "str",
+      "product_id": "str",
+      "product_name": "str",
+      "quantity": "int",
+      "rate": "int",
+      "reversed_xaf": "int",
+      "rule_id": "str",
+      "sale_created_at": "str",
+      "sale_id": "str",
+      "sale_reference": "str",
+      "seller_id": "str"
+     }
+    ],
+    "created_at": "str",
+    "customer_code": "null",
+    "customer_id": "null",
+    "customer_name": "null",
+    "id": "str",
+    "item_count": "int",
+    "lines": [
+     {
+      "addons": [],
+      "addons_unit_xaf": "int",
+      "image_url": "null",
+      "line_no": "int",
+      "line_total_xaf": "int",
+      "product_id": "str",
+      "product_name": "str",
+      "quantity": "int",
+      "sku": "str",
+      "unit_price_xaf": "int",
+      "variant_name": "null"
+     }
+    ],
+    "loyalty": "null",
+    "open_refunds": "int",
+    "operation_code": "str",
+    "operation_id": "str",
+    "operation_name": "str",
+    "operation_type": "str",
+    "payment_method": "str",
+    "payment_status": "str",
+    "payments": [
+     {
+      "amount_xaf": "int",
+      "cash_received_xaf": "int",
+      "change_xaf": "int",
+      "confirmed_at": "str",
+      "confirmed_by": "str",
+      "confirmed_by_name": "str",
+      "created_at": "str",
+      "currency": "str",
+      "events": [
+       {
+        "actor_id": "str",
+        "actor_name": "str",
+        "created_at": "str",
+        "details": "str",
+        "event_type": "str",
+        "from_status": "null",
+        "id": "str",
+        "payment_id": "str",
+        "source": "str",
+        "to_status": "str"
+       }
+      ],
+      "id": "str",
+      "merchant_account": "null",
+      "method": "str",
+      "method_label": "str",
+      "operation_code": "str",
+      "operation_id": "str",
+      "operation_name": "str",
+      "payer_account": "null",
+      "provider_reference": "null",
+      "reference": "str",
+      "sale_id": "str",
+      "sale_reference": "str",
+      "sale_total_xaf": "int",
+      "seller_id": "str",
+      "seller_name": "str",
+      "shift_id": "str",
+      "status": "str"
+     }
+    ],
+    "reference": "str",
+    "refunded_xaf": "int",
+    "refunds": [],
+    "seller_id": "str",
+    "seller_name": "str",
+    "shift_id": "str",
+    "status": "str",
+    "total_xaf": "int"
+   },
+   "status": 200,
+   "type": "application/json"
+  },
+  "sale receipt pdf": {
+   "bytes": "pdf",
+   "status": 200,
+   "type": "application/pdf"
+  },
+  "sale replay (idempotent)": {
+   "envelope": [
+    "data",
+    "success",
+    "timestamp"
+   ],
+   "shape": {
+    "cash_received_xaf": "int",
+    "change_xaf": "int",
+    "commissions": [
+     {
+      "basis": "str",
+      "commission_xaf": "int",
+      "created_at": "str",
+      "line_no": "int",
+      "line_value_xaf": "int",
+      "operation_name": "str",
+      "product_id": "str",
+      "product_name": "str",
+      "quantity": "int",
+      "rate": "int",
+      "reversed_xaf": "int",
+      "rule_id": "str",
+      "sale_created_at": "str",
+      "sale_id": "str",
+      "sale_reference": "str",
+      "seller_id": "str"
+     }
+    ],
+    "created_at": "str",
+    "customer_code": "null",
+    "customer_id": "null",
+    "customer_name": "null",
+    "id": "str",
+    "item_count": "int",
+    "lines": [
+     {
+      "addons": [],
+      "addons_unit_xaf": "int",
+      "image_url": "null",
+      "line_no": "int",
+      "line_total_xaf": "int",
+      "product_id": "str",
+      "product_name": "str",
+      "quantity": "int",
+      "sku": "str",
+      "unit_price_xaf": "int",
+      "variant_name": "null"
+     }
+    ],
+    "loyalty": "null",
+    "open_refunds": "int",
+    "operation_code": "str",
+    "operation_id": "str",
+    "operation_name": "str",
+    "operation_type": "str",
+    "payment_method": "str",
+    "payment_status": "str",
+    "payments": [
+     {
+      "amount_xaf": "int",
+      "cash_received_xaf": "int",
+      "change_xaf": "int",
+      "confirmed_at": "str",
+      "confirmed_by": "str",
+      "confirmed_by_name": "str",
+      "created_at": "str",
+      "currency": "str",
+      "events": [
+       {
+        "actor_id": "str",
+        "actor_name": "str",
+        "created_at": "str",
+        "details": "str",
+        "event_type": "str",
+        "from_status": "null",
+        "id": "str",
+        "payment_id": "str",
+        "source": "str",
+        "to_status": "str"
+       }
+      ],
+      "id": "str",
+      "merchant_account": "null",
+      "method": "str",
+      "method_label": "str",
+      "operation_code": "str",
+      "operation_id": "str",
+      "operation_name": "str",
+      "payer_account": "null",
+      "provider_reference": "null",
+      "reference": "str",
+      "sale_id": "str",
+      "sale_reference": "str",
+      "sale_total_xaf": "int",
+      "seller_id": "str",
+      "seller_name": "str",
+      "shift_id": "str",
+      "status": "str"
+     }
+    ],
+    "reference": "str",
+    "refunded_xaf": "int",
+    "refunds": [],
+    "seller_id": "str",
+    "seller_name": "str",
+    "shift_id": "str",
+    "status": "str",
+    "total_xaf": "int"
+   },
+   "status": 200,
+   "type": "application/json"
+  },
+  "seller support create": {
+   "envelope": [
+    "data",
+    "success",
+    "timestamp"
+   ],
+   "shape": {
+    "attachment_name": "str",
+    "attachment_type": "str",
+    "created_at": "str",
+    "description": "str",
+    "has_attachment": "int",
+    "id": "str",
+    "reference": "str",
+    "replied_at": "null",
+    "replied_by_name": "null",
+    "reply": "null",
+    "requester_type": "str",
+    "status": "str",
+    "subject": "str",
+    "type": "str",
+    "user_id": "str",
+    "user_name": "str"
+   },
+   "status": 201,
+   "type": "application/json"
+  },
+  "stock request create": {
+   "envelope": [
+    "data",
+    "success",
+    "timestamp"
+   ],
+   "shape": {
+    "approved_at": "null",
+    "approved_by": "null",
+    "approved_by_name": "null",
+    "closed_at": "null",
+    "closed_by": "null",
+    "closed_by_name": "null",
+    "completed_at": "null",
+    "created_at": "str",
+    "decision_note": "null",
+    "dispatched_at": "null",
+    "id": "str",
+    "idempotency_key": "str",
+    "item_count": "int",
+    "items": [
+     {
+      "approved_at": "null",
+      "approved_by": "null",
+      "approved_by_name": "null",
+      "central_quantity": "int",
+      "closed_at": "null",
+      "closed_by": "null",
+      "closed_by_name": "null",
+      "confirmed_by": "null",
+      "confirmed_by_name": "null",
+      "created_at": "str",
+      "created_by": "str",
+      "created_by_name": "str",
+      "created_by_role": "str",
+      "decision_note": "null",
+      "dispatched_at": "null",
+      "dispatched_by": "null",
+      "dispatched_by_name": "null",
+      "id": "str",
+      "image_url": "null",
+      "operation_code": "str",
+      "operation_id": "str",
+      "operation_name": "str",
+      "product_id": "str",
+      "product_name": "str",
+      "received_at": "null",
+      "received_quantity": "null",
+      "request_id": "str",
+      "request_note": "str",
+      "sent_quantity": "int",
+      "sku": "str",
+      "status": "str"
+     }
+    ],
+    "needed_by": "null",
+    "operation_code": "str",
+    "operation_id": "str",
+    "operation_name": "str",
+    "reason": "str",
+    "reference": "str",
+    "requested_by": "str",
+    "requested_by_name": "str",
+    "status": "str",
+    "total_quantity": "int"
+   },
+   "status": 201,
+   "type": "application/json"
+  },
+  "stock request detail": {
+   "envelope": [
+    "data",
+    "success",
+    "timestamp"
+   ],
+   "shape": {
+    "approved_at": "null",
+    "approved_by": "null",
+    "approved_by_name": "null",
+    "closed_at": "null",
+    "closed_by": "null",
+    "closed_by_name": "null",
+    "completed_at": "null",
+    "created_at": "str",
+    "decision_note": "null",
+    "dispatched_at": "null",
+    "id": "str",
+    "idempotency_key": "str",
+    "item_count": "int",
+    "items": [
+     {
+      "approved_at": "null",
+      "approved_by": "null",
+      "approved_by_name": "null",
+      "central_quantity": "int",
+      "closed_at": "null",
+      "closed_by": "null",
+      "closed_by_name": "null",
+      "confirmed_by": "null",
+      "confirmed_by_name": "null",
+      "created_at": "str",
+      "created_by": "str",
+      "created_by_name": "str",
+      "created_by_role": "str",
+      "decision_note": "null",
+      "dispatched_at": "null",
+      "dispatched_by": "null",
+      "dispatched_by_name": "null",
+      "id": "str",
+      "image_url": "null",
+      "operation_code": "str",
+      "operation_id": "str",
+      "operation_name": "str",
+      "product_id": "str",
+      "product_name": "str",
+      "received_at": "null",
+      "received_quantity": "null",
+      "request_id": "str",
+      "request_note": "str",
+      "sent_quantity": "int",
+      "sku": "str",
+      "status": "str"
+     }
+    ],
+    "needed_by": "null",
+    "operation_code": "str",
+    "operation_id": "str",
+    "operation_name": "str",
+    "reason": "str",
+    "reference": "str",
+    "requested_by": "str",
+    "requested_by_name": "str",
+    "status": "str",
+    "total_quantity": "int"
+   },
+   "status": 200,
+   "type": "application/json"
+  },
+  "stock request reject": {
+   "envelope": [
+    "data",
+    "success",
+    "timestamp"
+   ],
+   "shape": {
+    "approved_at": "null",
+    "approved_by": "null",
+    "approved_by_name": "null",
+    "closed_at": "str",
+    "closed_by": "str",
+    "closed_by_name": "str",
+    "completed_at": "null",
+    "created_at": "str",
+    "decision_note": "str",
+    "dispatched_at": "null",
+    "id": "str",
+    "idempotency_key": "str",
+    "item_count": "int",
+    "items": [
+     {
+      "approved_at": "null",
+      "approved_by": "null",
+      "approved_by_name": "null",
+      "central_quantity": "int",
+      "closed_at": "str",
+      "closed_by": "str",
+      "closed_by_name": "str",
+      "confirmed_by": "null",
+      "confirmed_by_name": "null",
+      "created_at": "str",
+      "created_by": "str",
+      "created_by_name": "str",
+      "created_by_role": "str",
+      "decision_note": "str",
+      "dispatched_at": "null",
+      "dispatched_by": "null",
+      "dispatched_by_name": "null",
+      "id": "str",
+      "image_url": "null",
+      "operation_code": "str",
+      "operation_id": "str",
+      "operation_name": "str",
+      "product_id": "str",
+      "product_name": "str",
+      "received_at": "null",
+      "received_quantity": "null",
+      "request_id": "str",
+      "request_note": "str",
+      "sent_quantity": "int",
+      "sku": "str",
+      "status": "str"
+     }
+    ],
+    "needed_by": "null",
+    "operation_code": "str",
+    "operation_id": "str",
+    "operation_name": "str",
+    "reason": "str",
+    "reference": "str",
+    "requested_by": "str",
+    "requested_by_name": "str",
+    "status": "str",
+    "total_quantity": "int"
+   },
+   "status": 200,
+   "type": "application/json"
+  },
+  "stock request replay": {
+   "envelope": [
+    "data",
+    "success",
+    "timestamp"
+   ],
+   "shape": {
+    "approved_at": "null",
+    "approved_by": "null",
+    "approved_by_name": "null",
+    "closed_at": "null",
+    "closed_by": "null",
+    "closed_by_name": "null",
+    "completed_at": "null",
+    "created_at": "str",
+    "decision_note": "null",
+    "dispatched_at": "null",
+    "id": "str",
+    "idempotency_key": "str",
+    "item_count": "int",
+    "items": [
+     {
+      "approved_at": "null",
+      "approved_by": "null",
+      "approved_by_name": "null",
+      "central_quantity": "int",
+      "closed_at": "null",
+      "closed_by": "null",
+      "closed_by_name": "null",
+      "confirmed_by": "null",
+      "confirmed_by_name": "null",
+      "created_at": "str",
+      "created_by": "str",
+      "created_by_name": "str",
+      "created_by_role": "str",
+      "decision_note": "null",
+      "dispatched_at": "null",
+      "dispatched_by": "null",
+      "dispatched_by_name": "null",
+      "id": "str",
+      "image_url": "null",
+      "operation_code": "str",
+      "operation_id": "str",
+      "operation_name": "str",
+      "product_id": "str",
+      "product_name": "str",
+      "received_at": "null",
+      "received_quantity": "null",
+      "request_id": "str",
+      "request_note": "str",
+      "sent_quantity": "int",
+      "sku": "str",
+      "status": "str"
+     }
+    ],
+    "needed_by": "null",
+    "operation_code": "str",
+    "operation_id": "str",
+    "operation_name": "str",
+    "reason": "str",
+    "reference": "str",
+    "requested_by": "str",
+    "requested_by_name": "str",
+    "status": "str",
+    "total_quantity": "int"
+   },
+   "status": 201,
+   "type": "application/json"
+  },
+  "unassign seller": {
+   "envelope": [
+    "data",
+    "success",
+    "timestamp"
+   ],
+   "shape": {
+    "status": "str"
+   },
+   "status": 200,
+   "type": "application/json"
+  },
+  "update addon": {
+   "envelope": [
+    "data",
+    "success",
+    "timestamp"
+   ],
+   "shape": {
+    "active": "bool",
+    "created_at": "str",
+    "id": "str",
+    "image_url": "null",
+    "name": "str",
+    "price_xaf": "int",
+    "product_count": "int",
+    "sort_order": "int"
+   },
+   "status": 200,
+   "type": "application/json"
+  },
+  "update category": {
+   "envelope": [
+    "data",
+    "success",
+    "timestamp"
+   ],
+   "shape": {
+    "active": "bool",
+    "created_at": "str",
+    "description": "str",
+    "id": "str",
+    "image_url": "null",
+    "name": "str",
+    "product_count": "int",
+    "sort_order": "int"
+   },
+   "status": 200,
+   "type": "application/json"
+  },
+  "update operation": {
+   "envelope": [
+    "data",
+    "success",
+    "timestamp"
+   ],
+   "shape": {
+    "active": "bool",
+    "address": "str",
+    "city": "str",
+    "code": "str",
+    "created_at": "str",
+    "description": "null",
+    "id": "str",
+    "image_url": "null",
+    "latitude": "float",
+    "longitude": "float",
+    "name": "str",
+    "region": "str",
+    "type": "str"
+   },
+   "status": 200,
+   "type": "application/json"
+  },
+  "update product": {
+   "envelope": [
+    "data",
+    "success",
+    "timestamp"
+   ],
+   "shape": {
+    "active": "bool",
+    "active_variant_count": "int",
+    "category": "str",
+    "central_quantity": "int",
+    "created_at": "str",
+    "description": "str",
+    "id": "str",
+    "image_url": "null",
+    "kind": "str",
+    "low_stock_threshold": "int",
+    "loyalty_eligible": "bool",
+    "min_variant_price": "null",
+    "name": "str",
+    "parent_active": "null",
+    "parent_id": "null",
+    "parent_name": "null",
+    "price_xaf": "int",
+    "promotion_eligible": "bool",
+    "sku": "str",
+    "sort_order": "int",
+    "track_stock": "bool",
+    "unit": "str",
+    "updated_at": "str",
+    "variant_count": "int",
+    "variant_name": "null",
+    "variants_central_quantity": "int"
+   },
+   "status": 200,
+   "type": "application/json"
+  }
+ },
+ "unresolved": []
+}

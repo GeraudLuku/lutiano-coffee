@@ -1,6 +1,7 @@
 package com.lutiano.api.service.inventory;
 
-import com.lutiano.api.utils.Validate;
+import org.springframework.http.HttpStatus;
+import com.lutiano.api.exception.ApiException;
 import com.lutiano.api.security.Actor;
 import org.springframework.stereotype.Component;
 import com.lutiano.api.config.AppProperties;
@@ -19,6 +20,6 @@ public class ApprovalPolicy {
 
   public void requireDifferentApprover(Actor approver, Object creatorId, String what) {
     if (secondApprover && approver.id().equals(creatorId))
-      throw Validate.forbidden("Another manager must approve " + what + " that you created.");
+      throw new ApiException(HttpStatus.FORBIDDEN, "Another manager must approve " + what + " that you created.", "msg.another_manager_must_approve_that_you_created", String.valueOf(what));
   }
 }

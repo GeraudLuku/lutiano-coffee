@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/config.dart';
 import 'package:lutiano_core/lutiano_core.dart';
 import '../../widgets/widgets.dart';
 import 'legal_screen.dart';
@@ -21,9 +20,9 @@ class AboutScreen extends StatelessWidget {
           Text(context.l10n.sellerOperationsApp,
               textAlign: TextAlign.center,
               style: TextStyle(fontWeight: FontWeight.w700)),
-          Text(context.l10n.versionValue(AppConfig.appVersion),
+          Text(context.l10n.versionValue(UpdateController.instance.versionName),
               textAlign: TextAlign.center,
-              style: const TextStyle(color: AppColors.muted)),
+              style: TextStyle(color: context.tokens.muted)),
           const SizedBox(height: 24),
           AppCard(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -49,7 +48,7 @@ class AboutScreen extends StatelessWidget {
                   onTap: () => showLicensePage(
                       context: context,
                       applicationName: context.l10n.appTitle,
-                      applicationVersion: AppConfig.appVersion)),
+                      applicationVersion: UpdateController.instance.versionName)),
             ]),
           ),
         ]),

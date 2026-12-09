@@ -1,17 +1,18 @@
 services:
-  mariadb:
-    image: mariadb:11.4
+  mysql:
+    image: mysql:8.4
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
     environment:
-      MARIADB_DATABASE: lutiano
-      MARIADB_USER: lutiano
-      MARIADB_PASSWORD: ${DB_PASSWORD:-local-lutiano}
-      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-local-root}
+      MYSQL_DATABASE: lutiano
+      MYSQL_USER: lutiano
+      MYSQL_PASSWORD: ${DB_PASSWORD:-local-lutiano}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-local-root}
     ports:
       - "${DB_PORT:-3306}:3306"
     volumes:
-      - mariadb_data:/var/lib/mysql
+      - mysql_data:/var/lib/mysql
     healthcheck:
-      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
       interval: 5s
       timeout: 3s
       retries: 20
@@ -99,7 +100,7 @@ services:
     ports:
       - "127.0.0.1:${KIBANA_PORT:-5601}:5601"
 volumes:
-  mariadb_data:
+  mysql_data:
   redis_data:
   storage_data:
   elasticsearch_data:

@@ -1,9 +1,14 @@
+import { useTranslation } from 'react-i18next';
 import { Banknote, Smartphone } from 'lucide-react';
 import { Pill } from '../../components/ui';
-import { PAYMENT_STATUS } from '../../utils/paymentStatus';
 import type { PaymentStatus } from '../../types/models';
 
-export const PaymentStatusPill = ({ status }: { status: PaymentStatus }) => <Pill tone={PAYMENT_STATUS[status][1]}>{PAYMENT_STATUS[status][0]}</Pill>;
+const STATUS_TONE: Record<PaymentStatus, string> = { PENDING: 'amber', CONFIRMED: 'green', FAILED: 'red', CANCELLED: 'grey' };
+
+export const PaymentStatusPill = ({ status }: { status: PaymentStatus }) => {
+  const { t } = useTranslation();
+  return <Pill tone={STATUS_TONE[status]}>{t(`payments.status.${status}`)}</Pill>;
+};
 
 export const MethodIcon = ({ code, size = 18 }: { code: string; size?: number }) =>
   code === 'CASH' ? <Banknote size={size} aria-hidden="true" /> : <Smartphone size={size} aria-hidden="true" />;

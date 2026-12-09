@@ -14,21 +14,14 @@ class SecurityScreen extends StatelessWidget {
   Future<void> _signOutEverywhere(BuildContext context) async {
     final l = context.l10n;
     final app = AppScope.read(context);
-    final ok = await showDialog<bool>(
-        context: context,
-        builder: (ctx) => AlertDialog(
-              title: Text(l.signOutEverywhere),
-              content: Text(l.signOutEverywhereConfirm),
-              actions: [
-                TextButton(
-                    onPressed: () => Navigator.pop(ctx, false),
-                    child: Text(l.cancel)),
-                TextButton(
-                    onPressed: () => Navigator.pop(ctx, true),
-                    child: Text(l.confirm)),
-              ],
-            ));
-    if (ok != true) return;
+    final ok = await showConfirmSheet(context,
+        icon: Icons.phonelink_erase_outlined,
+        title: l.signOutEverywhere,
+        body: l.signOutEverywhereConfirm,
+        confirmLabel: l.confirm,
+        cancelLabel: l.cancel,
+        destructive: true);
+    if (!ok) return;
     try {
       // this phone gets a fresh token, every other one is signed out
       app.replaceToken(await app.account.signOutEverywhere());
@@ -45,11 +38,10 @@ class SecurityScreen extends StatelessWidget {
         Navigator.of(context).push(MaterialPageRoute(builder: (_) => w));
     return Scaffold(
       appBar: AppBar(title: Text(l.security)),
-      body: ListView(padding: const EdgeInsets.all(16), children: [
+      body: ListView(padding: EdgeInsets.all(16), children: [
         InfoNote(l.securityIntro,
             icon: Icons.shield_outlined,
-            color: AppColors.green,
-            background: AppColors.greenSoft),
+            tone: StatusTone.success),
         const SizedBox(height: 12),
         AppCard(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),

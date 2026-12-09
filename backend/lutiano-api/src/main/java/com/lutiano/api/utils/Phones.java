@@ -1,5 +1,8 @@
 package com.lutiano.api.utils;
 
+import com.lutiano.api.exception.ApiException;
+import org.springframework.http.HttpStatus;
+
 /** Cameroonian mobile numbers: stored as +2376XXXXXXXX, shown with the middle hidden. */
 public final class Phones {
   private Phones() {}
@@ -16,7 +19,7 @@ public final class Phones {
   /** Like {@link #normalize} but a bad number is a 400 with a message the user can act on. */
   public static String require(String raw, String field) {
     String phone = normalize(Validate.text(raw, field, 30));
-    if (phone == null) throw Validate.bad("Enter a Cameroonian mobile number, e.g. +237 6XX XX XX XX.");
+    if (phone == null) throw new ApiException(HttpStatus.BAD_REQUEST, "Enter a Cameroonian mobile number, e.g. +237 6XX XX XX XX.", "msg.enter_a_cameroonian_mobile_number_e_g");
     return phone;
   }
 

@@ -1,9 +1,10 @@
 package com.lutiano.api.service.cash;
 
+import org.springframework.http.HttpStatus;
+import com.lutiano.api.exception.ApiException;
 import java.util.Map;
 import java.util.UUID;
 import com.lutiano.api.utils.Rows;
-import com.lutiano.api.utils.Validate;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,11 +30,11 @@ public class CashLedger {
    */
   @Transactional(propagation = Propagation.MANDATORY)
   public long post(String shiftId, String type, long amount, String sourceType, String sourceId, String actorId, String note) {
-    Map<String, Object> shift = cash.lockShift(shiftId).orElseThrow(() -> Validate.notFound("Cash shift not found."));
-    if (!"OPEN".equals(shift.get("status"))) throw Validate.conflict("That cash shift is closed.");
+    Map<String, Object> shift = cash.lockShift(shiftId).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Cash shift not found.", "msg.cash_shift_not_found"));
+    if (!"OPEN".equals(shift.get("status"))) throw new ApiException(HttpStatus.CONFLICT, "That cash shift is closed.", "msg.that_cash_shift_is_closed");
     long balance = Rows.asLong(shift.get("expected_cash")) + amount;
     if (amount < 0 && balance < 0)
-      throw Validate.conflict("The drawer holds only " + Rows.asLong(shift.get("expected_cash")) + " XAF, not enough for " + (-amount) + " XAF.");
+      throw new ApiException(HttpStatus.CONFLICT, "The drawer holds only " + Rows.asLong(shift.get("expected_cash")) + " XAF, not enough for " + (-amount) + " XAF.", "msg.the_drawer_holds_only_xaf_not_enough", String.valueOf(Rows.asLong(shift.get("expected_cash"))), String.valueOf((-amount)));
     cash.setExpectedCash(shiftId, balance, REFUND_PAID.equals(type) ? -amount : 0);
     cash.insertLedgerEntry(UUID.randomUUID().toString(), shiftId, type, amount, balance, sourceType, sourceId, actorId, note);
     return balance;

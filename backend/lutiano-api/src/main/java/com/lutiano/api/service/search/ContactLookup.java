@@ -10,7 +10,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
 /**
- * Phone numbers and emails are never indexed, so a search that looks like one is answered by an exact lookup in MariaDB.
+ * Phone numbers and emails are never indexed, so a search that looks like one is answered by an exact lookup in MySQL.
  * Only administrators may do this (it is how staff and customers are found by contact), and it is rate limited by the caller.
  */
 @Component

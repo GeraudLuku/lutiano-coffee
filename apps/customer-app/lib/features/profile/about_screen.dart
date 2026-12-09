@@ -3,7 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/config.dart';
 import '../../core/l10n.dart';
-import 'legal_screen.dart';
+import '../onboarding/onboarding_screen.dart';
+import '../web/web_page_screen.dart';
 
 class AboutScreen extends StatelessWidget {
   const AboutScreen({super.key});
@@ -21,9 +22,9 @@ class AboutScreen extends StatelessWidget {
         Text(l.tagline,
             textAlign: TextAlign.center,
             style: const TextStyle(fontWeight: FontWeight.w700)),
-        Text(l.versionValue(AppConfig.appVersion),
+        Text(l.versionValue(UpdateController.instance.versionName),
             textAlign: TextAlign.center,
-            style: const TextStyle(color: AppColors.muted)),
+            style: TextStyle(color: context.tokens.muted)),
         const SizedBox(height: 24),
         AppCard(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -31,25 +32,29 @@ class AboutScreen extends StatelessWidget {
             MenuTile(
                 icon: Icons.description_outlined,
                 title: l.termsOfUse,
-                onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                    builder: (_) =>
-                        LegalScreen(title: l.termsOfUse, body: l.termsBody)))),
+                onTap: () => _open(context, l.termsOfUse, AppConfig.termsUrl)),
             MenuTile(
                 icon: Icons.privacy_tip_outlined,
                 title: l.privacyPolicy,
-                onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                    builder: (_) => LegalScreen(
-                        title: l.privacyPolicy, body: l.privacyBody)))),
+                onTap: () =>
+                    _open(context, l.privacyPolicy, AppConfig.privacyUrl)),
             MenuTile(
                 icon: Icons.code,
                 title: l.licenses,
-                onTap: () => showLicensePage(
-                    context: context,
-                    applicationName: l.appTitle,
-                    applicationVersion: AppConfig.appVersion)),
+                onTap: () => _open(context, l.licenses, AppConfig.licensesUrl)),
+            MenuTile(
+                icon: Icons.auto_stories_outlined,
+                title: l.viewIntroduction,
+                onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                    fullscreenDialog: true,
+                    builder: (_) => const OnboardingScreen(replay: true)))),
           ]),
         ),
       ]),
     );
   }
+
+  void _open(BuildContext context, String title, String url) =>
+      Navigator.of(context).push(MaterialPageRoute(
+          builder: (_) => WebPageScreen(title: title, url: url)));
 }

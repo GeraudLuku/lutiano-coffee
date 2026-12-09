@@ -9,26 +9,13 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
-  String get appTitle => 'LUTIANO Coffee';
+  String get appTitle => 'LUTIANO';
 
   @override
   String get coffee => 'Coffee';
 
   @override
   String get tagline => 'Un café d\'exception, plus près de vous.';
-
-  @override
-  String get welcomeHeadline => 'Un grand café, plus près de vous';
-
-  @override
-  String get welcomeSubtitle =>
-      'Du café d\'exception dans nos points de vente, chez nos baristas mobiles et sur vos marchés préférés.';
-
-  @override
-  String get getStarted => 'Commencer';
-
-  @override
-  String get alreadyHaveAccount => 'Vous avez déjà un compte ?';
 
   @override
   String get logIn => 'Se connecter';
@@ -55,7 +42,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get enterValidPhone =>
-      'Entrez un numéro mobile camerounais (6XX XX XX XX).';
+      'Entrez un numéro mobile camerounais (6XX XXX XXX).';
 
   @override
   String get password => 'Mot de passe';
@@ -64,17 +51,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get enterYourPassword => 'Entrez votre mot de passe.';
 
   @override
-  String get passwordOptional =>
-      'Mot de passe (facultatif, 10 caractères min.)';
-
-  @override
   String get passwordTooShort => 'Utilisez au moins 10 caractères.';
 
   @override
   String get passwordsDoNotMatch => 'Les mots de passe ne correspondent pas.';
-
-  @override
-  String get confirmPassword => 'Confirmer le mot de passe';
 
   @override
   String get showPassword => 'Afficher le mot de passe';
@@ -104,11 +84,17 @@ class AppLocalizationsFr extends AppLocalizations {
   String get createYourAccount => 'Créez votre compte';
 
   @override
-  String get joinLutiano =>
-      'Rejoignez LUTIANO Coffee : du bon café et des récompenses.';
+  String get fullName => 'Nom complet';
 
   @override
-  String get fullName => 'Nom complet';
+  String get firstName => 'Prénom';
+
+  @override
+  String get checkoutSignInTitle => 'Confirmez votre numéro';
+
+  @override
+  String get checkoutSignInMessage =>
+      'Nous enverrons un code par SMS. Une fois confirmé, votre commande est placée sur votre compte.';
 
   @override
   String get enterYourName => 'Entrez votre nom.';
@@ -242,6 +228,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get popularDrinks => 'Boissons populaires';
 
   @override
+  String get orderAgain => 'Recommander';
+
+  @override
+  String get popularHere => 'Populaire ici';
+
+  @override
   String get seeAll => 'Voir tout';
 
   @override
@@ -293,12 +285,25 @@ class AppLocalizationsFr extends AppLocalizations {
   String get addOnsOptional => 'Suppléments (facultatif)';
 
   @override
+  String get addOnDetails => 'Détails du supplément';
+
+  @override
+  String get goesWith => 'Disponible avec';
+
+  @override
+  String get noDrinksForAddOn =>
+      'Aucune boisson ne propose ce supplément pour le moment.';
+
+  @override
+  String get addAddOn => 'Ajouter à la boisson';
+
+  @override
+  String get removeAddOn => 'Retirer de la boisson';
+
+  @override
   String addToCartPrice(String price) {
     return 'Ajouter au panier ($price)';
   }
-
-  @override
-  String get addedToCart => 'Ajouté au panier !';
 
   @override
   String addedToCartMessage(String name) {
@@ -385,6 +390,108 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get closedNow => 'Fermé';
+
+  @override
+  String get nearby => 'À proximité';
+
+  @override
+  String get cafe => 'Café';
+
+  @override
+  String get restaurant => 'Restaurant';
+
+  @override
+  String get otherType => 'Autre';
+
+  @override
+  String get allTypes => 'Tous';
+
+  @override
+  String get filters => 'Filtres';
+
+  @override
+  String get sortBy => 'Trier par';
+
+  @override
+  String get sortNearest => 'Plus proche';
+
+  @override
+  String get sortName => 'Nom';
+
+  @override
+  String get showOnMap => 'Carte';
+
+  @override
+  String get nearbySalesPoints => 'Points de vente proches';
+
+  @override
+  String resultsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count résultats',
+      one: '1 résultat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String walkMinutes(int minutes) {
+    return '≈ $minutes min';
+  }
+
+  @override
+  String opensAt(String time) {
+    return 'Ouvre à $time';
+  }
+
+  @override
+  String closedOpensAt(String time) {
+    return 'Fermé · Ouvre à $time';
+  }
+
+  @override
+  String opensOnAt(String day, String time) {
+    return 'Ouvre $day à $time';
+  }
+
+  @override
+  String get locationNeededTitle => 'Autorisation de localisation requise';
+
+  @override
+  String get locationNeededBody =>
+      'Autorisez la localisation pour voir les points de vente près de vous, du plus proche au plus loin.';
+
+  @override
+  String get allowLocation => 'Autoriser la localisation';
+
+  @override
+  String get openSettings => 'Ouvrir les réglages';
+
+  @override
+  String get noInternetTitle => 'Pas de connexion internet';
+
+  @override
+  String get noInternetBody => 'Vérifiez votre connexion et réessayez.';
+
+  @override
+  String get tryAgain => 'Réessayer';
+
+  @override
+  String get showResults => 'Afficher les résultats';
+
+  @override
+  String get reset => 'Réinitialiser';
+
+  @override
+  String get menuSection => 'Menu';
+
+  @override
+  String get myLocation => 'Ma position';
+
+  @override
+  String get nearbyNeedsLocation =>
+      'Autorisez la localisation pour trier par distance.';
 
   @override
   String get openingHours => 'Horaires d\'ouverture';
@@ -533,18 +640,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Vos informations personnelles sont supprimées et vous êtes déconnecté. Cette action est irréversible.';
 
   @override
-  String get legalDraftNotice =>
-      'Texte provisoire, à faire relire par le conseil juridique de LUTIANO avant la mise en service de l\'application.';
-
-  @override
-  String get termsBody =>
-      '## À qui s\'adressent ces conditions\nCes conditions s\'appliquent aux clients de LUTIANO Coffee qui utilisent cette application.\n\n## Votre compte\nVotre compte est personnel. Gardez votre mot de passe et vos codes secrets. Vous êtes responsable de ce qui est fait avec votre compte.\n\n## Commandes\nUne commande est une demande adressée à un point de vente LUTIANO. Elle est acceptée par le vendeur et payée au point de vente. Les prix et la disponibilité sont ceux affichés au point de vente au moment de la commande.\n\n## Récompenses\nLes points et récompenses suivent les règles affichées dans l\'application. Ils n\'ont pas de valeur en espèces et peuvent expirer.\n\n## Usage acceptable\nUtilisez l\'application pour vos propres achats uniquement. N\'essayez pas d\'accéder à des données qui ne sont pas les vôtres et ne perturbez pas le service.\n\n## Fermeture du compte\nVous pouvez supprimer votre compte depuis l\'application à tout moment. LUTIANO peut suspendre un compte qui ne respecte pas ces conditions.\n\n## Modifications et contact\nCes conditions peuvent évoluer ; l\'application affichera la nouvelle version.';
-
-  @override
-  String get privacyBody =>
-      '## Ce que nous conservons sur vous\nVotre nom, numéro de téléphone, adresse e-mail si vous en donnez une, langue, les commandes que vous passez et les points que vous gagnez. Si vous vous connectez avec Google ou Apple, nous conservons l\'identifiant qu\'ils nous fournissent.\n\n## Pourquoi nous l\'utilisons\nPour préparer vos commandes, vous donner vos récompenses, sécuriser votre compte et répondre à vos demandes. Nous ne vendons pas vos données.\n\n## Notifications\nNous conservons l\'identifiant de notification de votre téléphone pour vous informer de vos commandes et récompenses. Les offres ne sont envoyées que si vous y avez consenti.\n\n## Qui peut les voir\nLe personnel de LUTIANO, dans la limite de ce que son rôle exige, et les services que nous utilisons pour envoyer SMS et notifications.\n\n## Durée de conservation\nLes enregistrements de commandes sont conservés aussi longtemps que la comptabilité l\'exige. Lorsque vous supprimez votre compte, vos informations personnelles sont supprimées.\n\n## Vos choix\nVous pouvez modifier vos informations, votre langue et vos consentements dans l\'application, et supprimer votre compte.\n\n## Sécurité\nVotre session est conservée dans le stockage sécurisé de votre téléphone et se termine à votre déconnexion.';
-
-  @override
   String get checkout => 'Commande';
 
   @override
@@ -604,6 +699,25 @@ class AppLocalizationsFr extends AppLocalizations {
   String get filterCancelled => 'Annulées';
 
   @override
+  String get orderWaitingForSeller => 'En attente du vendeur';
+
+  @override
+  String get orderPreparing => 'En préparation';
+
+  @override
+  String get orderCollectedStatus => 'Récupérée';
+
+  @override
+  String get trackYourOrders => 'Suivez et gérez vos commandes';
+
+  @override
+  String get searchOrders => 'Rechercher une commande';
+
+  @override
+  String get noMatchingOrders =>
+      'Aucune commande ne correspond à votre recherche.';
+
+  @override
   String get noOrdersYet => 'Aucune commande';
 
   @override
@@ -618,6 +732,18 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get orderTracking => 'Suivi de la commande';
+
+  @override
+  String acceptCountdown(String time) {
+    return 'Le vendeur doit accepter dans $time, sinon la commande est annulée.';
+  }
+
+  @override
+  String get pickupCodeTitle => 'Votre code de retrait';
+
+  @override
+  String get pickupCodeHint =>
+      'Montrez ce code au comptoir pour récupérer votre commande.';
 
   @override
   String get viewReceipt => 'Voir le reçu';
@@ -999,7 +1125,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get ntSupportReply => 'Réponse du support';
 
   @override
-  String get ntLutiano => 'LUTIANO Coffee';
+  String get ntLutiano => 'LUTIANO';
 
   @override
   String get helpAndSupport => 'Aide et assistance';
@@ -1114,4 +1240,233 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get faqA5 =>
       'Sur l\'écran de connexion, choisissez Mot de passe oublié, ou connectez-vous avec un code envoyé sur votre téléphone.';
+
+  @override
+  String get changeSalesPointTitle => 'Changer de point de vente ?';
+
+  @override
+  String changeSalesPointMessage(String from, String to) {
+    return 'Votre panier est pour $from. Commander à $to le videra, car les prix et les disponibilités peuvent différer.';
+  }
+
+  @override
+  String keepCurrentSalesPoint(String from) {
+    return 'Garder $from';
+  }
+
+  @override
+  String get changeSalesPointAction => 'Changer de point de vente';
+
+  @override
+  String get signInToContinue => 'Connectez-vous pour continuer';
+
+  @override
+  String get signInToContinueMessage =>
+      'Vos commandes, récompenses et profil sont liés à votre compte.';
+
+  @override
+  String get signInToPlaceOrder => 'Connectez-vous pour commander';
+
+  @override
+  String get signInToSaveFavourites =>
+      'Connectez-vous pour enregistrer vos favoris';
+
+  @override
+  String get welcomeGuest => 'Bienvenue chez LUTIANO';
+
+  @override
+  String get pageUnavailable =>
+      'La page n\'a pas pu être ouverte. Réessayez plus tard.';
+
+  @override
+  String get earnLoyaltyPoints => 'Gagner des points fidélité';
+
+  @override
+  String get loyaltyCardHint => 'Appuyez pour afficher votre QR code';
+
+  @override
+  String get chooseSizeToAdd => 'Choisissez une taille';
+
+  @override
+  String get checkoutPickupAt => 'À retirer à';
+
+  @override
+  String get checkoutChooseSalesPoint => 'Choisissez où retirer votre commande';
+
+  @override
+  String aboutPointsEarned(int points) {
+    return 'Environ $points pts avec cette commande';
+  }
+
+  @override
+  String get onboardingSkip => 'Passer';
+
+  @override
+  String get onboardingNext => 'Suivant';
+
+  @override
+  String get onboardingBack => 'Retour';
+
+  @override
+  String get startShopping => 'Commencer mes achats';
+
+  @override
+  String get onboarding1Title => 'Votre café préféré, tout près';
+
+  @override
+  String get onboarding1Body =>
+      'Découvrez les boissons et douceurs des points de vente LUTIANO autour de vous.';
+
+  @override
+  String get onboarding2Title => 'Commandez en quelques gestes';
+
+  @override
+  String get onboarding2Body =>
+      'Choisissez, commandez et récupérez au comptoir. Pas besoin de compte pour commencer.';
+
+  @override
+  String get onboarding3Title => 'Récompensé à chaque achat';
+
+  @override
+  String get onboarding3Body =>
+      'Gagnez des points à chaque commande et échangez-les contre des douceurs.';
+
+  @override
+  String onboardingPage(int current, int total) {
+    return 'Page $current sur $total';
+  }
+
+  @override
+  String get viewIntroduction => 'Revoir la présentation';
+
+  @override
+  String get codeSignInHint =>
+      'Nous vous envoyons un code à 6 chiffres par SMS. Pas besoin de mot de passe.';
+
+  @override
+  String get usePasswordInstead => 'Utiliser mon mot de passe';
+
+  @override
+  String get useCodeInstead => 'Recevoir plutôt un code par SMS';
+
+  @override
+  String get signUpHint =>
+      'Seulement votre nom et votre numéro. Vous pourrez ajouter un e-mail et un mot de passe plus tard.';
+
+  @override
+  String get guestOrdersTitle => 'Suivez vos commandes';
+
+  @override
+  String get guestOrdersBody =>
+      'Connectez-vous pour suivre chaque commande en direct, la récupérer avec votre code de retrait et recommander en un geste.';
+
+  @override
+  String get guestRewardsTitle => 'Gagnez des points à chaque commande';
+
+  @override
+  String get guestRewardsBody =>
+      'Connectez-vous pour cumuler des points, monter de niveau et les échanger contre des douceurs.';
+
+  @override
+  String get guestProfileTitle => 'Votre compte LUTIANO';
+
+  @override
+  String get guestProfileBody =>
+      'Connectez-vous avec votre numéro de téléphone pour garder vos favoris, commandes et récompenses.';
+
+  @override
+  String get yourPoints => 'Vos points';
+
+  @override
+  String get pointsCardHint =>
+      'Continuez à commander pour gagner plus de récompenses.';
+
+  @override
+  String get orderInProgress => 'Votre commande en cours';
+
+  @override
+  String get searchProducts => 'Rechercher boissons et douceurs…';
+
+  @override
+  String get recentSearches => 'Recherches récentes';
+
+  @override
+  String profileComplete(int percent) {
+    return 'Votre profil est complet à $percent %';
+  }
+
+  @override
+  String get profileCompleteHint =>
+      'Ajoutez les informations manquantes pour profiter pleinement de votre compte.';
+
+  @override
+  String get stepPhone => 'Numéro de téléphone';
+
+  @override
+  String get stepName => 'Nom';
+
+  @override
+  String get stepEmail => 'E-mail';
+
+  @override
+  String get stepPhoto => 'Photo';
+
+  @override
+  String get stepBirthDate => 'Date de naissance';
+
+  @override
+  String get changePhoto => 'Changer la photo';
+
+  @override
+  String get photoUpdated => 'Photo mise à jour.';
+
+  @override
+  String get fileTooBig => 'Cette image est trop lourde (10 Mo au maximum).';
+
+  @override
+  String get birthDateOptional => 'Date de naissance (facultatif)';
+
+  @override
+  String get addonRequiredTag => 'Obligatoire';
+
+  @override
+  String get addonOptionalTag => 'Facultatif';
+
+  @override
+  String addonChooseExactly(int count) {
+    return 'Choisir $count';
+  }
+
+  @override
+  String addonAtLeast(int count) {
+    return 'Au moins $count';
+  }
+
+  @override
+  String addonUpTo(int count) {
+    return 'Jusqu’à $count';
+  }
+
+  @override
+  String addonRange(int min, int max) {
+    return 'Choisir de $min à $max';
+  }
+
+  @override
+  String get addonNoLimit => 'Sans limite';
+
+  @override
+  String addonChooseInGroup(String group) {
+    return 'Choisissez une option dans $group';
+  }
+
+  @override
+  String addonGroupFull(int max, String group) {
+    return 'Choisissez jusqu’à $max dans $group';
+  }
+
+  @override
+  String addonsSummary(String names, String price) {
+    return '$names (+$price)';
+  }
 }

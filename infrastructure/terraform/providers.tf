@@ -6,6 +6,17 @@ terraform {
       source  = "oracle/oci"
       version = "~> 6.0"
     }
+
+    mysql = {
+      source  = "petoju/mysql"
+      version = "~> 3.0"
+    }
+
+    random = {
+      source  = "hashicorp/random"
+      version = "~> 3.6"
+    }
+
   }
 
   backend "s3" {
@@ -28,4 +39,11 @@ provider "oci" {
   region              = var.region
   auth                = "SecurityToken"
   config_file_profile = "lutiano-terraform"
+}
+
+provider "mysql" {
+  endpoint = "localhost:13306"
+  username = "lutiano_admin"
+  password = random_password.mysql_admin.result
+  tls      = "skip-verify"
 }

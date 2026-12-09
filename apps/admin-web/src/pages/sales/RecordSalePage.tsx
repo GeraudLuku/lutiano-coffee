@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Check, Minus, Plus, Search, X } from 'lucide-react';
 import { customersApi, paymentsApi, productsApi, salesApi, staffApi } from '../../api/services';
 import { useAction } from '../../hooks/useAction';
@@ -15,6 +16,7 @@ interface Line { productId: string; name: string; sku: string; price: number; im
 /** Record Sale (design 5.3): an administrator enters a cash sale for a seller who has an open shift. */
 export function RecordSalePage() {
   const nav = useNavigate();
+  const { t } = useTranslation();
   const shifts = useLoad(() => salesApi.openShifts(), []);
   const products = useLoad(() => productsApi.all('sellable'), []);
   const methods = useLoad(() => paymentsApi.methods(), []);
@@ -46,83 +48,83 @@ export function RecordSalePage() {
   const setQty = (id: string, q: number) => setLines(prev => prev.map(l => (l.productId === id ? { ...l, quantity: Math.max(1, q) } : l)));
 
   async function submit() {
-    if (!sellerId || !operationId) { setError('Choose the seller and the sales location.'); return; }
-    if (!lines.length) { setError('Add at least one product.'); return; }
+    if (!sellerId || !operationId) { setError(t('sales.record.errSeller')); return; }
+    if (!lines.length) { setError(t('sales.record.errProducts')); return; }
     const received = Number(cash);
-    if (method === 'CASH' && (cash === '' || !Number.isInteger(received) || received < total)) { setError(`Enter the cash received, at least ${xaf(total)}.`); return; }
+    if (method === 'CASH' && (cash === '' || !Number.isInteger(received) || received < total)) { setError(t('sales.record.errCash', { amount: xaf(total) })); return; }
     const sale = await run(async () => {
       const token = customer ? (await customersApi.get(customer.id)).loyalty_token : undefined;
       return salesApi.recordForSeller({ sellerId, operationId, lines: lines.map(l => ({ productId: l.productId, quantity: l.quantity, addonIds: [] })), paymentMethod: method, cashReceivedXaf: method === 'CASH' ? received : undefined, customerToken: token }, key);
-    }, 'Sale recorded.');
+    }, t('sales.record.saved'));
     if (sale) nav(`/sales/${sale.id}`);
   }
 
   return (
     <>
-      <PageHeader title="Record Sale" subtitle="Enter a sale for a seller who has an open cash shift. It counts as that seller's sale." crumbs={[['Sales Transactions', '/sales'], ['Record Sale']]} />
+      <PageHeader title={t('sales.record.title')} subtitle={t('sales.record.subtitle')} crumbs={[[t('sales.record.crumbSales'), '/sales'], [t('sales.record.title')]]} />
       <ErrorNote error={error} />
       <div className="grid-form wide-left">
         <div className="stack">
-          <Panel title="Sale Information">
+          <Panel title={t('sales.record.saleInformation')}>
             <div className="form-grid">
-              <Field label="Seller (open shift)" required>
+              <Field label={t('sales.record.sellerOpenShift')} required>
                 <select className="input" value={sellerId} onChange={e => { setSellerId(e.target.value); setOperationId(''); }}>
-                  <option value="">{shifts.loading ? 'Loading…' : shifts.data?.length ? 'Choose a seller…' : 'No seller has an open shift'}</option>
+                  <option value="">{shifts.loading ? t('sales.record.loading') : shifts.data?.length ? t('sales.record.chooseSeller') : t('sales.record.noOpenShift')}</option>
                   {(shifts.data ?? []).map(s => <option key={s.id} value={s.seller_id}>{s.seller_name}</option>)}
                 </select>
               </Field>
-              <Field label="Sales Location" required>
+              <Field label={t('sales.record.location')} required>
                 <select className="input" value={operationId} onChange={e => setOperationId(e.target.value)} disabled={!sellerId}>
-                  <option value="">{sellerId ? 'Choose a location…' : 'Choose a seller first'}</option>
+                  <option value="">{sellerId ? t('sales.record.chooseLocation') : t('sales.record.chooseSellerFirst')}</option>
                   {operations.map(o => <option key={o.id} value={o.id}>{o.name} ({o.code})</option>)}
                 </select>
               </Field>
             </div>
-            <Field label="Customer (optional)" hint="Search a loyalty member by name, phone or code so they earn points.">
+            <Field label={t('sales.record.customerOptional')} hint={t('sales.record.customerHint')}>
               {customer ? (
-                <div className="chosen"><b>{customer.full_name}</b> · {customer.phone}<button type="button" className="btn sm" onClick={() => setCustomer(null)}><X size={14} />Remove</button></div>
+                <div className="chosen"><b>{customer.full_name}</b> · {customer.phone}<button type="button" className="btn sm" onClick={() => setCustomer(null)}><X size={14} />{t('sales.record.remove')}</button></div>
               ) : (
                 <>
-                  <input className="input" value={customerQ} onChange={e => setCustomerQ(e.target.value)} placeholder="Search by name or phone…" />
+                  <input className="input" value={customerQ} onChange={e => setCustomerQ(e.target.value)} placeholder={t('sales.record.searchCustomer')} />
                   {matches.data?.items.length ? <ul className="pick-list">{matches.data.items.map(c => <li key={c.id}><button type="button" onClick={() => { setCustomer(c); setCustomerQ(''); }}>{c.full_name} · {c.phone}</button></li>)}</ul> : null}
                 </>
               )}
             </Field>
           </Panel>
-          <Panel title="Add Products">
-            <label className="input-icon"><Search size={17} aria-hidden="true" /><input value={find} onChange={e => setFind(e.target.value)} placeholder="Search products by name or SKU…" aria-label="Search products" /></label>
+          <Panel title={t('sales.record.addProducts')}>
+            <label className="input-icon"><Search size={17} aria-hidden="true" /><input value={find} onChange={e => setFind(e.target.value)} placeholder={t('sales.record.searchProducts')} aria-label={t('sales.record.searchProductsLabel')} /></label>
             {results.length > 0 && <ul className="pick-list">{results.map(p => <li key={p.id}><button type="button" onClick={() => add(p)}><ProductThumb url={p.image_url} size={28} />{p.name} · {xaf(p.price_xaf)}</button></li>)}</ul>}
-            {lines.length === 0 ? <p className="muted">No products added yet.</p> : (
+            {lines.length === 0 ? <p className="muted">{t('sales.record.noProducts')}</p> : (
               <ul className="sale-lines">{lines.map(l => (
                 <li key={l.productId}>
                   <ProductThumb url={l.image} size={36} />
                   <span><b>{l.name}</b><small>{l.sku} · {xaf(l.price)}</small></span>
-                  <span className="qty"><button type="button" aria-label="Fewer" onClick={() => setQty(l.productId, l.quantity - 1)}><Minus size={14} /></button><b>{l.quantity}</b><button type="button" aria-label="More" onClick={() => setQty(l.productId, l.quantity + 1)}><Plus size={14} /></button></span>
+                  <span className="qty"><button type="button" aria-label={t('sales.record.fewer')} onClick={() => setQty(l.productId, l.quantity - 1)}><Minus size={14} /></button><b>{l.quantity}</b><button type="button" aria-label={t('sales.record.more')} onClick={() => setQty(l.productId, l.quantity + 1)}><Plus size={14} /></button></span>
                   <b>{xaf(l.price * l.quantity)}</b>
-                  <button type="button" className="btn sm" aria-label={`Remove ${l.name}`} onClick={() => setLines(prev => prev.filter(x => x.productId !== l.productId))}><X size={14} /></button>
+                  <button type="button" className="btn sm" aria-label={t('sales.record.removeProduct', { name: l.name })} onClick={() => setLines(prev => prev.filter(x => x.productId !== l.productId))}><X size={14} /></button>
                 </li>))}</ul>
             )}
-            <Note>Add-ons are not available here; use the Seller app for sales with add-ons.</Note>
+            <Note>{t('sales.record.addonsNote')}</Note>
           </Panel>
         </div>
-        <Panel title="Payment">
-          <Field label="Payment method" group>
+        <Panel title={t('sales.record.payment')}>
+          <Field label={t('sales.record.paymentMethod')} group>
             <div className="method-tiles">
               {(methods.data ?? []).map(m => {
                 const usable = m.available && m.enabled;
-                return <button key={m.code} type="button" disabled={!usable} className={`method-tile${method === m.code ? ' on' : ''}`} onClick={() => setMethod(m.code)}>{m.label}{!usable && <small>Not available yet</small>}</button>;
+                return <button key={m.code} type="button" disabled={!usable} className={`method-tile${method === m.code ? ' on' : ''}`} onClick={() => setMethod(m.code)}>{m.label}{!usable && <small>{t('sales.record.notAvailable')}</small>}</button>;
               })}
             </div>
           </Field>
-          {method === 'CASH' && <Field label="Cash received (XAF)" required><input className="input" type="number" min={0} step={1} value={cash} onChange={e => setCash(e.target.value)} /></Field>}
+          {method === 'CASH' && <Field label={t('sales.record.cashReceived')} required><input className="input" type="number" min={0} step={1} value={cash} onChange={e => setCash(e.target.value)} /></Field>}
           <dl className="totals">
-            <div><dt>Items</dt><dd>{num(lines.reduce((n, l) => n + l.quantity, 0))}</dd></div>
-            <div className="grand"><dt>Total Amount</dt><dd>{xaf(total)}</dd></div>
-            {method === 'CASH' && cash !== '' && Number(cash) >= total && <div><dt>Change</dt><dd>{xaf(Number(cash) - total)}</dd></div>}
+            <div><dt>{t('sales.record.items')}</dt><dd>{num(lines.reduce((n, l) => n + l.quantity, 0))}</dd></div>
+            <div className="grand"><dt>{t('sales.record.totalAmount')}</dt><dd>{xaf(total)}</dd></div>
+            {method === 'CASH' && cash !== '' && Number(cash) >= total && <div><dt>{t('sales.record.change')}</dt><dd>{xaf(Number(cash) - total)}</dd></div>}
           </dl>
           <div className="form-actions">
-            <button type="button" className="btn" onClick={() => nav('/sales')}>Cancel</button>
-            <button type="button" className="btn gold" disabled={busy} onClick={submit}><Check size={16} />{busy ? 'Recording…' : 'Complete Sale'}</button>
+            <button type="button" className="btn" onClick={() => nav('/sales')}>{t('sales.record.cancel')}</button>
+            <button type="button" className="btn gold" disabled={busy} onClick={submit}><Check size={16} />{busy ? t('sales.record.recording') : t('sales.record.complete')}</button>
           </div>
         </Panel>
       </div>

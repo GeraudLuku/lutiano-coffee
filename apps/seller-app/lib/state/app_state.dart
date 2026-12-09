@@ -68,6 +68,12 @@ class AppState extends ChangeNotifier {
   /// Bumped after any change that affects lists (sale completed, stock confirmed); screens key their loaders on it.
   int dataVersion = 0;
 
+  /// Bumps when customer orders change (a new one, or one acted on): the order screens reload in place, the rest of the app stays put.
+  int ordersVersion = 0;
+
+  /// Customer orders waiting for this seller: the badge on Home.
+  int openOrders = 0;
+
   /// How many notifications are unread (the bell's badge); refreshed at sign-in, when the app comes back, and after reading.
   int unreadNotifications = 0;
 
@@ -75,7 +81,11 @@ class AppState extends ChangeNotifier {
   bool pushRegistered = false;
 
   /// Called first when someone signs out, so the phone stops receiving their notifications (it must start its request before the token goes).
-  void Function()? beforeSignOut;
+  /// [expired] says the session already ended, so the server can no longer be asked.
+  void Function({bool expired})? beforeSignOut;
+
+  /// Called after signing out every other device, which makes the server forget all of the person's phones: this one registers again.
+  VoidCallback? afterTokenReplaced;
 
   bool get signedIn => user != null;
 
@@ -99,7 +109,8 @@ class AppState extends ChangeNotifier {
     user = profile;
     sessionExpired = false;
     await refreshContext();
-    refreshUnread(); // not awaited: the badge fills in when it arrives
+    refreshUnread(); // not awaited: the badges fill in when they arrive
+    refreshOrderCounts();
   }
 
   /// Signs the seller back in from the token kept on this phone, if it is still valid; otherwise the sign-in screen shows.
@@ -113,6 +124,7 @@ class AppState extends ChangeNotifier {
       user = profile;
       await refreshContext();
       refreshUnread();
+      refreshOrderCounts();
     } catch (e) {
       // expired or revoked (the client already signed out on a 401), or no network: start from the sign-in screen
       api.token = null;
@@ -127,10 +139,11 @@ class AppState extends ChangeNotifier {
   void replaceToken(String token) {
     api.token = token;
     tokenStore?.write(token);
+    afterTokenReplaced?.call();
   }
 
   void signOut({bool expired = false}) {
-    if (!expired) beforeSignOut?.call();
+    beforeSignOut?.call(expired: expired);
     pushRegistered = false;
     api.token = null;
     tokenStore?.clear();
@@ -168,6 +181,21 @@ class AppState extends ChangeNotifier {
   void dataChanged() {
     dataVersion++;
     notifyListeners();
+  }
+
+  void ordersChanged() {
+    ordersVersion++;
+    refreshOrderCounts();
+    notifyListeners();
+  }
+
+  Future<void> refreshOrderCounts() async {
+    try {
+      openOrders = (await orders.counts()).open;
+      notifyListeners();
+    } catch (_) {
+      // the badge is a convenience: never let it break a screen
+    }
   }
 
   Future<void> refreshShift() async {

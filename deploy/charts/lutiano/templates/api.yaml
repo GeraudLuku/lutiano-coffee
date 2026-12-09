@@ -55,6 +55,12 @@ spec:
                 secretKeyRef:
                   name: lutiano-api
                   key: jwt-secret
+            - name: HOMBEE_SMS_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: hombee-sms
+                  key: api-key
+                  optional: true
           ports:
             - containerPort: 8080
           startupProbe:

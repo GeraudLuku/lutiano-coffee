@@ -24,7 +24,8 @@ class AuthScaffold extends StatelessWidget {
                     ? IconButton(
                         tooltip:
                             MaterialLocalizations.of(context).backButtonTooltip,
-                        icon: Icon(Icons.arrow_back, color: context.tokens.onBrand),
+                        icon: Icon(Icons.arrow_back,
+                            color: context.tokens.onBrand),
                         onPressed: () => Navigator.of(context).maybePop())
                     : null,
               ),

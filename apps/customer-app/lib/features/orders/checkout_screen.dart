@@ -37,6 +37,12 @@ class _CheckoutScreenState extends State<CheckoutScreen>
   String _sentTo = '';
 
   @override
+  void initState() {
+    super.initState();
+    Analytics.log('checkout_started');
+  }
+
+  @override
   void dispose() {
     _note.dispose();
     _scroll.dispose();
@@ -90,6 +96,7 @@ class _CheckoutScreenState extends State<CheckoutScreen>
     final app = AppScope.read(context);
     final ok = await submit(() async {
       final step = await app.auth.checkoutVerify(_sentTo, _code.text);
+      Analytics.log('phone_verified', {'at': 'checkout'});
       if (step is SignedIn) await app.startSession(step);
     });
     if (!mounted) return;
@@ -124,6 +131,7 @@ class _CheckoutScreenState extends State<CheckoutScreen>
       return;
     }
     final placed = order!;
+    Analytics.log('checkout_completed', {'total_xaf': placed.totalXaf});
     app.cart.clear();
     app.ordersChanged();
     await Navigator.of(context).pushReplacement(

@@ -39,8 +39,7 @@ void main() {
     await tester.pumpWidget(testApp(
         home: const HomeScreen(), state: AppState(api: _menuApi().client())));
     await tester.pumpAndSettle();
-    expect(
-        tester.getSemantics(find.bySemanticsLabel('Coffee').first),
+    expect(tester.getSemantics(find.bySemanticsLabel('Coffee').first),
         matchesSemantics(label: 'Coffee', isButton: true, hasTapAction: true));
     handle.dispose();
   });

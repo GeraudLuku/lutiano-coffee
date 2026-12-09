@@ -54,8 +54,8 @@ class _OrderAgainCardState extends State<OrderAgainCard>
               Text(o.itemsPreview.join(' · '),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                      color: context.tokens.muted, fontSize: 12.5)),
+                  style:
+                      TextStyle(color: context.tokens.muted, fontSize: 12.5)),
             Text(xaf(o.totalXaf),
                 style: const TextStyle(fontWeight: FontWeight.w700)),
           ]),

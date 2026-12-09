@@ -58,8 +58,8 @@ Future<void> _expectReadableInDark(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final handle = tester.ensureSemantics();
-  await tester.pumpWidget(
-      testApp(home: home, state: state, themeMode: ThemeMode.dark));
+  await tester
+      .pumpWidget(testApp(home: home, state: state, themeMode: ThemeMode.dark));
   await tester.pumpAndSettle();
   expect(tester.takeException(), isNull);
   await expectLater(tester, meetsGuideline(textContrastGuideline));
@@ -77,7 +77,10 @@ void main() {
           ),
       'GET /public/operations/op1/products': (_) => (
             200,
-            FakeApi.page([cappuccino, {...croissant, 'available': false}])
+            FakeApi.page([
+              cappuccino,
+              {...croissant, 'available': false}
+            ])
           ),
     });
     final state = AppState(api: api.client());
@@ -106,29 +109,30 @@ void main() {
     final api = FakeApi({
       'GET /customer/orders/o1': (_) => (200, _orderJson),
     });
-    await _expectReadableInDark(
-        tester,
-        const OrderDetailScreen(orderId: 'o1'),
+    await _expectReadableInDark(tester, const OrderDetailScreen(orderId: 'o1'),
         AppState(api: api.client()));
   });
 
   testWidgets('the rewards tab renders in dark with readable text',
       (tester) async {
     final api = FakeApi({
-      'GET /customer/loyalty/overview': (_) => (200, {
-            'programme_active': true,
-            'points_balance': 1060,
-            'tier': {
-              'code': 'BRONZE',
-              'name': 'Bronze',
-              'color': '#B87333',
-              'min_annual_spend_xaf': 0,
-              'multiplier_pct': 100
-            },
-            'next_tier': null,
-          }),
+      'GET /customer/loyalty/overview': (_) => (
+            200,
+            {
+              'programme_active': true,
+              'points_balance': 1060,
+              'tier': {
+                'code': 'BRONZE',
+                'name': 'Bronze',
+                'color': '#B87333',
+                'min_annual_spend_xaf': 0,
+                'multiplier_pct': 100
+              },
+              'next_tier': null,
+            }
+          ),
     });
-    await _expectReadableInDark(
-        tester, const RewardsScreen(), AppState(api: api.client())..customer = null);
+    await _expectReadableInDark(tester, const RewardsScreen(),
+        AppState(api: api.client())..customer = null);
   });
 }

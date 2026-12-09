@@ -50,9 +50,8 @@ class SalesPointCard extends StatelessWidget {
       padding: const EdgeInsets.all(10),
       color: selected ? t.accentSoft : null,
       onTap: onTap,
-      semanticLabel: [name, line, statusText]
-          .where((part) => part.isNotEmpty)
-          .join(', '),
+      semanticLabel:
+          [name, line, statusText].where((part) => part.isNotEmpty).join(', '),
       child: Row(children: [
         ClipRRect(
           borderRadius: BorderRadius.circular(12),

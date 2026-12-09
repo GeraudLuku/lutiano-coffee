@@ -7,7 +7,7 @@ import '../../core/config.dart';
 import 'auth_widgets.dart';
 import 'code_screen.dart';
 
-/// Create an account: name, phone (confirmed by an SMS code), optional email and password.
+/// Create an account with only a name and a phone number, confirmed by an SMS code. Email and password can be added later.
 class SignUpScreen extends StatefulWidget {
   const SignUpScreen({super.key});
 
@@ -20,15 +20,12 @@ class _SignUpScreenState extends State<SignUpScreen>
   final _form = GlobalKey<FormState>();
   final _name = TextEditingController();
   final _phone = TextEditingController();
-  final _email = TextEditingController();
-  final _password = TextEditingController();
-  final _confirm = TextEditingController();
   bool _terms = false;
   bool _termsError = false;
 
   @override
   void dispose() {
-    for (final c in [_name, _phone, _email, _password, _confirm]) {
+    for (final c in [_name, _phone]) {
       c.dispose();
     }
     super.dispose();
@@ -40,12 +37,9 @@ class _SignUpScreenState extends State<SignUpScreen>
     final app = AppScope.read(context);
     final phone = phoneValue(_phone);
     final language = Localizations.localeOf(context).languageCode;
-    final ok = await submit(() => app.auth.signUp(
-        fullName: _name.text.trim(),
-        phone: phone,
-        language: language,
-        email: _email.text.trim(),
-        password: _password.text));
+    Analytics.log('authentication_started', {'method': 'sign_up'});
+    final ok = await submit(() => app.auth
+        .signUp(fullName: _name.text.trim(), phone: phone, language: language));
     if (!ok || !mounted) return;
     await Navigator.of(context).push(MaterialPageRoute(
         builder: (_) => CodeScreen(
@@ -53,11 +47,8 @@ class _SignUpScreenState extends State<SignUpScreen>
             verifyLabel: context.l10n.verifyAccount,
             onVerify: (code) => app.auth.verifySignUp(phone, code),
             onResend: () => app.auth.signUp(
-                fullName: _name.text.trim(),
-                phone: phone,
-                language: language,
-                email: _email.text.trim(),
-                password: _password.text))));
+                fullName: _name.text.trim(), phone: phone, language: language),
+            onVerified: () => Analytics.log('customer_registered'))));
   }
 
   @override
@@ -72,7 +63,7 @@ class _SignUpScreenState extends State<SignUpScreen>
           Text(l.createYourAccount,
               style:
                   const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
-          Text(l.joinLutiano, style: TextStyle(color: context.tokens.muted)),
+          Text(l.signUpHint, style: TextStyle(color: context.tokens.muted)),
           const SizedBox(height: 18),
           TextFormField(
             controller: _name,
@@ -88,33 +79,8 @@ class _SignUpScreenState extends State<SignUpScreen>
           PhoneField(
               controller: _phone,
               hint: context.l10n.phoneNumber,
-              invalidMessage: context.l10n.enterValidPhone),
-          const SizedBox(height: 12),
-          TextFormField(
-            controller: _email,
-            keyboardType: TextInputType.emailAddress,
-            textInputAction: TextInputAction.next,
-            decoration: InputDecoration(
-                hintText: l.emailOptional,
-                prefixIcon: const Icon(Icons.mail_outline)),
-            validator: (v) => (v == null || v.trim().isEmpty || v.contains('@'))
-                ? null
-                : l.enterValidEmail,
-          ),
-          const SizedBox(height: 12),
-          PasswordField(
-              controller: _password,
-              hint: l.passwordOptional,
-              minLength: 10,
-              textInputAction: TextInputAction.next,
-              optional: true),
-          const SizedBox(height: 12),
-          PasswordField(
-              controller: _confirm,
-              hint: l.confirmPassword,
-              optional: true,
-              match: _password,
-              onSubmitted: _submit),
+              invalidMessage: context.l10n.enterValidPhone,
+              textInputAction: TextInputAction.done),
           const SizedBox(height: 8),
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Checkbox(

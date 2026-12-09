@@ -49,8 +49,7 @@ class _AcceptCountdownState extends State<AcceptCountdown> {
     final time =
         '${_left.inMinutes.toString().padLeft(2, '0')}:${(_left.inSeconds % 60).toString().padLeft(2, '0')}';
     return InfoNote(context.l10n.acceptCountdown(time),
-        icon: Icons.timer_outlined,
-        tone: StatusTone.warning);
+        icon: Icons.timer_outlined, tone: StatusTone.warning);
   }
 }
 

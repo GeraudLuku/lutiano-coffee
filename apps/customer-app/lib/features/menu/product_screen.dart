@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:lutiano_core/lutiano_core.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -8,8 +10,11 @@ import '../../state/cart_controller.dart';
 import '../auth/guest.dart';
 import '../cart/cart_screen.dart';
 import '../cart/switch_sales_point.dart';
+import 'addon_details_sheet.dart';
+import 'addon_group_section.dart';
+import 'addon_group_strip.dart';
 
-/// One product: photo, description, size, add-ons and quantity, then "Add to cart".
+/// One product: photo, description, size, add-on groups and quantity, then "Add to cart".
 class ProductScreen extends StatefulWidget {
   const ProductScreen({super.key, required this.item});
   final MenuItem item;
@@ -22,16 +27,170 @@ class _ProductScreenState extends State<ProductScreen> {
   late ProductSize? _size =
       widget.item.sizeRequired ? null : widget.item.sizes.firstOrNull;
   final Set<String> _addons = {};
+  final Map<String, GlobalKey> _groupKeys = {};
+  final ScrollController _scroll = ScrollController();
+  final GlobalKey _scrollKey = GlobalKey();
+  String? _flashGroup;
+  Timer? _flashTimer;
   int _quantity = 1;
+  // the pinned group strip: shown once the first group has scrolled past, and highlighting the group in view
+  bool _stripVisible = false;
+  int _activeGroup = 0;
 
   MenuItem get item => widget.item;
+
+  @override
+  void dispose() {
+    _flashTimer?.cancel();
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _scroll.addListener(_onScroll);
+    Analytics.log('product_viewed', {'product_id': widget.item.id});
+    // the API sends only free defaults, so pre-selecting one never adds a charge the customer did not choose
+    for (final g in item.addonGroups) {
+      if (g.defaultAddonId != null) _addons.add(g.defaultAddonId!);
+    }
+  }
 
   CartLine get _line => CartLine.of(item,
       size: _size,
       addons: item.addons.where((a) => _addons.contains(a.id)).toList(),
       quantity: _quantity);
 
+  AddonGroup? _groupOf(String addonId) => item.addonGroups
+      .where((g) => g.addons.any((a) => a.id == addonId))
+      .firstOrNull;
+
+  /// Where a group's heading sits inside the scrolling page, or null when it is not laid out yet.
+  double? _groupTop(RenderBox page, String groupId) {
+    final box = _groupKeys[groupId]?.currentContext?.findRenderObject();
+    if (box is! RenderBox || !box.attached) return null;
+    return box.localToGlobal(Offset.zero, ancestor: page).dy;
+  }
+
+  /// Shows the strip once the first group has scrolled past, and highlights the last group whose heading has reached the top.
+  void _onScroll() {
+    final page = _scrollKey.currentContext?.findRenderObject();
+    final groups = item.addonGroups;
+    if (page is! RenderBox || groups.length < 2) return;
+    final tops = [for (final g in groups) _groupTop(page, g.id)];
+    final visible = tops.first != null && tops.first! < 0;
+    // a group counts as in view once its heading reaches the upper part of the list, so the
+    // last group lights up without the customer having to scroll all the way down
+    final cutoff = page.size.height * 0.4;
+    var active = 0;
+    for (var i = 0; i < tops.length; i++) {
+      final top = tops[i];
+      if (top != null && top <= cutoff) active = i;
+    }
+    // at the very bottom the last group is in view, even when its heading cannot reach the top
+    if (_scroll.hasClients &&
+        _scroll.position.pixels >= _scroll.position.maxScrollExtent) {
+      active = groups.length - 1;
+    }
+    if (visible != _stripVisible || active != _activeGroup) {
+      setState(() {
+        _stripVisible = visible;
+        _activeGroup = active;
+      });
+    }
+  }
+
+  /// Scrolls so the chosen group's heading is at the top of the page.
+  void _jumpTo(int index) {
+    final context = _groupKeys[item.addonGroups[index].id]?.currentContext;
+    if (context != null) {
+      Scrollable.ensureVisible(context,
+          duration: const Duration(milliseconds: 350), alignment: 0);
+    }
+    setState(() => _activeGroup = index);
+  }
+
+  /// Tapping a tile chooses it, or un-chooses it when it is already chosen.
+  void _toggle(AddonGroup group, Addon addon) =>
+      _select(group, addon, choose: !_addons.contains(addon.id));
+
+  /// Applies a choice within [group]: a single-choice group swaps its add-on, and a group with a most-choices limit refuses more.
+  void _select(AddonGroup group, Addon addon, {required bool choose}) {
+    final ids = {for (final a in group.addons) a.id};
+    if (!choose) {
+      // a required single-choice group keeps its choice, so the customer always has one
+      if (group.single && group.required) return;
+      setState(() => _addons.remove(addon.id));
+      return;
+    }
+    if (group.single) {
+      setState(() => _addons
+        ..removeAll(ids)
+        ..add(addon.id));
+      return;
+    }
+    final max = group.maxSelect;
+    final chosen = _addons.where(ids.contains).length;
+    if (max != null && chosen >= max) {
+      showMessage(context, context.l10n.addonGroupFull(max, group.name));
+      return;
+    }
+    setState(() => _addons.add(addon.id));
+  }
+
+  /// Opens an add-on's details; the sheet returns the new choice, which this screen then applies.
+  Future<void> _showAddon(Addon addon) async {
+    final app = AppScope.read(context);
+    final chosen = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (_) => AddonDetailsSheet(
+          addon: addon,
+          selected: _addons.contains(addon.id),
+          drinks: drinksWithAddon(app, addon.id)),
+    );
+    if (chosen == null || !mounted) return;
+    final group = _groupOf(addon.id);
+    if (group == null) {
+      setState(() => chosen ? _addons.add(addon.id) : _addons.remove(addon.id));
+    } else {
+      _select(group, addon, choose: chosen);
+    }
+  }
+
+  /// The first required group that does not have enough choices yet.
+  AddonGroup? _firstMissingRequired() {
+    for (final g in item.addonGroups) {
+      if (!g.required) continue;
+      final chosen = g.addons.where((a) => _addons.contains(a.id)).length;
+      if (chosen < g.minSelect) return g;
+    }
+    return null;
+  }
+
+  /// Scrolls to a required group the customer has not chosen from, highlights it and says what to do.
+  void _revealGroup(AddonGroup group) {
+    final context = _groupKeys[group.id]?.currentContext;
+    if (context != null) {
+      Scrollable.ensureVisible(context,
+          duration: const Duration(milliseconds: 350), alignment: 0.1);
+    }
+    setState(() => _flashGroup = group.id);
+    showMessage(this.context, this.context.l10n.addonChooseInGroup(group.name));
+    _flashTimer?.cancel();
+    _flashTimer = Timer(const Duration(seconds: 2), () {
+      if (mounted) setState(() => _flashGroup = null);
+    });
+  }
+
   Future<void> _add() async {
+    final missing = _firstMissingRequired();
+    if (missing != null) {
+      _revealGroup(missing);
+      return;
+    }
     final app = AppScope.read(context);
     if (app.salesPoint == null && await pickSalesPoint(context, app) == null) {
       return;
@@ -39,6 +198,8 @@ class _ProductScreenState extends State<ProductScreen> {
     if (!mounted) return;
     final line = _line;
     app.cart.add(line);
+    Analytics.log('product_added_to_cart',
+        {'product_id': item.id, 'quantity': line.quantity});
     if (!mounted) return;
     final l = context.l10n;
     showMessage(context, l.addedToCartMessage(item.name),
@@ -59,92 +220,111 @@ class _ProductScreenState extends State<ProductScreen> {
           tooltip: fav ? l.removeFromFavourites : l.addToFavourites,
           icon: Icon(fav ? Icons.favorite : Icons.favorite_border,
               color: fav ? context.tokens.danger : null),
-          onPressed: () => toggleFavouriteOrSignIn(context, app, item.id),
+          onPressed: () => toggleHeart(context, app, item.id),
         ),
       ]),
-      body: ListView(padding: const EdgeInsets.all(16), children: [
-        SizedBox(
-            height: 280, child: DetailPhoto(url: item.imageUrl, radius: 16)),
-        const SizedBox(height: 14),
-        Row(children: [
-          Expanded(
-              child: Text(item.name,
-                  style: const TextStyle(
-                      fontSize: 22, fontWeight: FontWeight.w800))),
-          Text(
-              needsSize
-                  ? l.fromPrice(xaf(item.priceXaf))
-                  : xaf(_size?.priceXaf ?? item.priceXaf),
-              style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w800,
-                  color: context.tokens.warning)),
-        ]),
-        if (item.description != null && item.description!.isNotEmpty) ...[
-          const SizedBox(height: 6),
-          Text(item.description!)
-        ],
-        if (!item.available) ...[
-          SizedBox(height: 10),
-          InfoNote(l.unavailableHere,
-              icon: Icons.info_outline, tone: StatusTone.danger)
-        ],
-        if (item.hasSizes) ...[
-          SectionLabel(l.size),
-          Wrap(spacing: 8, runSpacing: 8, children: [
-            for (final s in item.sizes)
-              ChoiceChip(
-                  label: Text('${s.name} · ${xaf(s.priceXaf)}'),
-                  selected: _size?.id == s.id,
-                  selectedColor: context.tokens.accent,
-                  showCheckmark: false,
-                  onSelected: (_) => setState(() => _size = s)),
-          ]),
-        ],
-        if (item.addons.isNotEmpty) ...[
-          SectionLabel(l.addOnsOptional),
-          for (final a in item.addons)
-            CheckboxListTile(
-              contentPadding: EdgeInsets.zero,
-              controlAffinity: ListTileControlAffinity.leading,
-              value: _addons.contains(a.id),
-              onChanged: (v) => setState(
-                  () => v == true ? _addons.add(a.id) : _addons.remove(a.id)),
-              title: Row(children: [
-                if (a.imageUrl != null) ...[
-                  ProductImage(url: a.imageUrl, size: 40, radius: 8),
-                  const SizedBox(width: 10),
-                ],
-                Expanded(child: Text(a.name)),
+      body: Column(children: [
+        if (_stripVisible)
+          AddonGroupStrip(
+            names: [for (final g in item.addonGroups) g.name],
+            active: _activeGroup,
+            onTap: _jumpTo,
+          ),
+        Expanded(
+            child: SingleChildScrollView(
+          key: _scrollKey,
+          controller: _scroll,
+          padding: const EdgeInsets.all(16),
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            SizedBox(
+                height: 280,
+                child: DetailPhoto(url: item.imageUrl, radius: 16)),
+            const SizedBox(height: 14),
+            Row(children: [
+              Expanded(
+                  child: Text(item.name,
+                      style: const TextStyle(
+                          fontSize: 22, fontWeight: FontWeight.w800))),
+              Text(
+                  needsSize
+                      ? l.fromPrice(xaf(item.priceXaf))
+                      : xaf(_size?.priceXaf ?? item.priceXaf),
+                  style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                      color: context.tokens.warning)),
+            ]),
+            if (item.description != null && item.description!.isNotEmpty) ...[
+              const SizedBox(height: 6),
+              Text(item.description!)
+            ],
+            if (!item.available) ...[
+              SizedBox(height: 10),
+              InfoNote(l.unavailableHere,
+                  icon: Icons.info_outline, tone: StatusTone.danger)
+            ],
+            if (item.hasSizes) ...[
+              SectionLabel(l.size),
+              Wrap(spacing: 8, runSpacing: 8, children: [
+                for (final s in item.sizes)
+                  ChoiceChip(
+                      label: Text('${s.name} · ${xaf(s.priceXaf)}'),
+                      selected: _size?.id == s.id,
+                      selectedColor: context.tokens.accent,
+                      showCheckmark: false,
+                      onSelected: (_) => setState(() => _size = s)),
               ]),
-              secondary: Text('+${xaf(a.priceXaf)}',
-                  style: const TextStyle(fontWeight: FontWeight.w700)),
-            ),
-        ],
-        const SizedBox(height: 80),
+            ],
+            for (final g in item.addonGroups)
+              AddonGroupSection(
+                key: _groupKeys.putIfAbsent(g.id, () => GlobalKey()),
+                group: g,
+                selected: _addons,
+                highlighted: _flashGroup == g.id,
+                onToggle: (a) => _toggle(g, a),
+                onInfo: _showAddon,
+              ),
+            const SizedBox(height: 80),
+          ]),
+        )),
       ]),
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(12),
-          child: Row(children: [
-            QuantityStepper(
-                value: _quantity,
-                onMinus:
-                    _quantity > 1 ? () => setState(() => _quantity--) : null,
-                onPlus: () => setState(() => _quantity++)),
-            const SizedBox(width: 12),
-            Expanded(
-                child: FilledButton(
-                    onPressed: item.available && !needsSize ? _add : null,
-                    // one line: the label shrinks to the button's width instead of wrapping
-                    child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                            needsSize
-                                ? l.chooseSizeToAdd
-                                : l.addToCartPrice(xaf(_line.totalXaf)),
-                            maxLines: 1,
-                            softWrap: false)))),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            if (_line.addons.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Text(
+                    l.addonsSummary(
+                        _line.addons.map((a) => a.name).join(', '),
+                        xaf(_line.addons
+                            .fold<int>(0, (s, a) => s + a.priceXaf))),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: context.tokens.muted)),
+              ),
+            Row(children: [
+              QuantityStepper(
+                  value: _quantity,
+                  onMinus:
+                      _quantity > 1 ? () => setState(() => _quantity--) : null,
+                  onPlus: () => setState(() => _quantity++)),
+              const SizedBox(width: 12),
+              Expanded(
+                  child: FilledButton(
+                      onPressed: item.available && !needsSize ? _add : null,
+                      // one line: the label shrinks to the button's width instead of wrapping
+                      child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                              needsSize
+                                  ? l.chooseSizeToAdd
+                                  : l.addToCartPrice(xaf(_line.totalXaf)),
+                              maxLines: 1,
+                              softWrap: false)))),
+            ]),
           ]),
         ),
       ),

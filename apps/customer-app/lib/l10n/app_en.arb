@@ -2,10 +2,6 @@
   "appTitle": "LUTIANO",
   "coffee": "Coffee",
   "tagline": "Premium coffee, closer to you.",
-  "welcomeHeadline": "Great Products, Closer to You",
-  "welcomeSubtitle": "Premium coffee from our points of sale, mobile baristas and your favourite markets.",
-  "getStarted": "Get Started",
-  "alreadyHaveAccount": "Already have an account?",
   "logIn": "Log In",
   "signUp": "Sign Up",
   "noAccount": "Don't have an account?",
@@ -16,10 +12,8 @@
   "enterValidPhone": "Enter a Cameroonian mobile number (6XX XXX XXX).",
   "password": "Password",
   "enterYourPassword": "Enter your password.",
-  "passwordOptional": "Password (optional, 10+ characters)",
   "passwordTooShort": "Use at least 10 characters.",
   "passwordsDoNotMatch": "The passwords do not match.",
-  "confirmPassword": "Confirm password",
   "showPassword": "Show password",
   "hidePassword": "Hide password",
   "signingIn": "Logging in…",
@@ -29,7 +23,6 @@
   "continueWithGoogle": "Continue with Google",
   "continueWithApple": "Continue with Apple",
   "createYourAccount": "Create Your Account",
-  "joinLutiano": "Join LUTIANO and enjoy great products and rewards.",
   "fullName": "Full name",
   "firstName": "First name",
   "checkoutSignInTitle": "Confirm your number",
@@ -126,6 +119,11 @@
   "removeFromFavourites": "Remove from favourites",
   "size": "Size",
   "addOnsOptional": "Add-ons (optional)",
+  "addOnDetails": "Add-on details",
+  "goesWith": "Available with",
+  "noDrinksForAddOn": "No drinks offer this add-on right now.",
+  "addAddOn": "Add to drink",
+  "removeAddOn": "Remove from drink",
   "addToCartPrice": "Add to Cart ({price})",
   "@addToCartPrice": {
     "placeholders": {
@@ -577,7 +575,6 @@
   "signInToPlaceOrder": "Sign in to place your order",
   "signInToSaveFavourites": "Sign in to save favourites",
   "welcomeGuest": "Welcome to LUTIANO",
-  "browseMenuFirst": "Browse the menu first",
   "pageUnavailable": "The page could not be opened. Please try again later.",
   "earnLoyaltyPoints": "Earn loyalty points",
   "loyaltyCardHint": "Tap to show your QR code",
@@ -590,6 +587,94 @@
       "points": {
         "type": "int"
       }
+    }
+  },
+  "onboardingSkip": "Skip",
+  "onboardingNext": "Next",
+  "onboardingBack": "Back",
+  "startShopping": "Start shopping",
+  "onboarding1Title": "Your favourite coffee, close by",
+  "onboarding1Body": "Discover the drinks and treats of the LUTIANO sales points around you.",
+  "onboarding2Title": "Order in a few taps",
+  "onboarding2Body": "Choose, order and collect at the counter. No account needed to start.",
+  "onboarding3Title": "Rewarded every time",
+  "onboarding3Body": "Earn points on every order and swap them for treats.",
+  "onboardingPage": "Page {current} of {total}",
+  "@onboardingPage": {"placeholders": {"current": {"type": "int"}, "total": {"type": "int"}}},
+  "viewIntroduction": "View the introduction",
+  "codeSignInHint": "We'll text you a 6-digit code. No password needed.",
+  "usePasswordInstead": "Use my password instead",
+  "useCodeInstead": "Get a code by SMS instead",
+  "signUpHint": "Just your name and number. You can add an email and a password later.",
+  "guestOrdersTitle": "Follow your orders",
+  "guestOrdersBody": "Sign in to follow each order live, collect it with your pickup code and order again in one tap.",
+  "guestRewardsTitle": "Earn points on every order",
+  "guestRewardsBody": "Sign in to collect points, move up the tiers and swap your points for treats.",
+  "guestProfileTitle": "Your LUTIANO account",
+  "guestProfileBody": "Sign in with your phone number to keep your favourites, orders and rewards.",
+  "yourPoints": "Your points",
+  "pointsCardHint": "Keep ordering to earn more rewards.",
+  "orderInProgress": "Your order in progress",
+  "searchProducts": "Search drinks and treats…",
+  "recentSearches": "Recent searches",
+  "profileComplete": "Your profile is {percent}% complete",
+  "@profileComplete": {"placeholders": {"percent": {"type": "int"}}},
+  "profileCompleteHint": "Add the missing details to get the most from your account.",
+  "stepPhone": "Phone number",
+  "stepName": "Name",
+  "stepEmail": "Email",
+  "stepPhoto": "Photo",
+  "stepBirthDate": "Birth date",
+  "changePhoto": "Change photo",
+  "photoUpdated": "Photo updated.",
+  "fileTooBig": "This image is too large (10 MB at most).",
+  "birthDateOptional": "Birth date (optional)",
+  "addonRequiredTag": "Required",
+  "addonOptionalTag": "Optional",
+  "addonChooseExactly": "Choose {count}",
+  "@addonChooseExactly": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "addonAtLeast": "At least {count}",
+  "@addonAtLeast": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "addonUpTo": "Up to {count}",
+  "@addonUpTo": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "addonRange": "Choose {min} to {max}",
+  "@addonRange": {
+    "placeholders": {
+      "min": {"type": "int"},
+      "max": {"type": "int"}
+    }
+  },
+  "addonNoLimit": "No limit",
+  "addonChooseInGroup": "Choose an option in {group}",
+  "@addonChooseInGroup": {
+    "placeholders": {
+      "group": {"type": "String"}
+    }
+  },
+  "addonGroupFull": "Choose up to {max} in {group}",
+  "@addonGroupFull": {
+    "placeholders": {
+      "max": {"type": "int"},
+      "group": {"type": "String"}
+    }
+  },
+  "addonsSummary": "{names} (+{price})",
+  "@addonsSummary": {
+    "placeholders": {
+      "names": {"type": "String"},
+      "price": {"type": "String"}
     }
   }
 }

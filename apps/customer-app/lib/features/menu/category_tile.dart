@@ -18,10 +18,11 @@ class CategoryTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-        button: true,
-        label: category.name,
-        onTap: onTap,
-        child: ExcludeSemantics(child: SizedBox(
+      button: true,
+      label: category.name,
+      onTap: onTap,
+      child: ExcludeSemantics(
+          child: SizedBox(
         width: width,
         height: heightOf(context),
         child: Material(

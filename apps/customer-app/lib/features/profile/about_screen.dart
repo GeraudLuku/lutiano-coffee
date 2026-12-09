@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/config.dart';
 import '../../core/l10n.dart';
+import '../onboarding/onboarding_screen.dart';
 import '../web/web_page_screen.dart';
 
 class AboutScreen extends StatelessWidget {
@@ -41,6 +42,12 @@ class AboutScreen extends StatelessWidget {
                 icon: Icons.code,
                 title: l.licenses,
                 onTap: () => _open(context, l.licenses, AppConfig.licensesUrl)),
+            MenuTile(
+                icon: Icons.auto_stories_outlined,
+                title: l.viewIntroduction,
+                onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                    fullscreenDialog: true,
+                    builder: (_) => const OnboardingScreen(replay: true)))),
           ]),
         ),
       ]),

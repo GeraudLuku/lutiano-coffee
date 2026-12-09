@@ -11,9 +11,12 @@ Future<void> main() async {
   UpdateController.instance.configure(
       app: 'customer',
       appName: 'LUTIANO',
-      defaultStoreUrl: 'https://play.google.com/store/apps/details?id=com.lutiano.lutiano_customer');
+      defaultStoreUrl:
+          'https://play.google.com/store/apps/details?id=com.lutiano.lutiano_customer');
   // Reads the cached update policy before the first frame, but for at most a second: the gate fetches the newest one in the background.
-  await UpdateController.instance.loadCached().timeout(const Duration(seconds: 1), onTimeout: () {});
+  await UpdateController.instance
+      .loadCached()
+      .timeout(const Duration(seconds: 1), onTimeout: () {});
   final state = AppState(
       settings: await AppSettings.load(), tokenStore: const TokenStore());
   await state.restoreSession();

@@ -55,6 +55,18 @@ spec:
                 secretKeyRef:
                   name: lutiano-api
                   key: jwt-secret
+            - name: HOMBEE_SMS_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: hombee-sms
+                  key: api-key
+                  optional: true
+            - name: WHATSAPP_ACCESS_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: whatsapp-api
+                  key: access-token
+                  optional: true
           ports:
             - containerPort: 8080
           startupProbe:

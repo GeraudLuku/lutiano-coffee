@@ -35,7 +35,7 @@ class EnvironmentIsolationTest {
 
   @Test
   void templateUsesThePrefixForKeysOnly() {
-    var props = new AppProperties(null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null,
+    var props = new AppProperties(null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null,
         new AppProperties.Redis("lutiano-develop"));
 
     StringRedisTemplate template = new RedisConfig().stringRedisTemplate(new LettuceConnectionFactory(), props);

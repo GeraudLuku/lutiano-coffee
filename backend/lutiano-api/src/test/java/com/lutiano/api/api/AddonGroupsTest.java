@@ -43,6 +43,7 @@ class AddonGroupsTest extends ApiIntegrationTest {
     customer = signUpCustomer();
     savedHours = jdbc.queryForList("SELECT weekday, opens, closes FROM operation_hours WHERE operation_id = ?", OPERATION);
     jdbc.update("DELETE FROM operation_hours WHERE operation_id = ?", OPERATION);
+    evictOperationHours();
     mvc.perform(withJson(post(API + "/shifts/open").header("Authorization", "Bearer " + seller), Map.of()));
     originalGroups = new ArrayList<>();
     product().path("addon_group_ids").forEach(g -> originalGroups.add(g.asText()));
@@ -52,6 +53,7 @@ class AddonGroupsTest extends ApiIntegrationTest {
     mvc.perform(withJson(put(API + "/products/" + ESPRESSO + "/addon-groups").header("Authorization", "Bearer " + admin), Map.of("groupIds", originalGroups)))
         .andExpect(status().isOk());
     jdbc.update("DELETE FROM operation_hours WHERE operation_id = ?", OPERATION);
+    evictOperationHours();
     for (Map<String, Object> h : savedHours) {
       jdbc.update("INSERT INTO operation_hours (operation_id, weekday, opens, closes) VALUES (?, ?, ?, ?)", OPERATION, h.get("weekday"), h.get("opens"), h.get("closes"));
     }

@@ -3,6 +3,7 @@ package com.lutiano.api.api;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.CacheManager;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
@@ -42,6 +43,13 @@ public abstract class ApiIntegrationTest {
     r.add("spring.data.redis.host", REDIS::getHost);
     r.add("spring.data.redis.port", () -> REDIS.getMappedPort(6379));
     r.add("lutiano.search.indexing-enabled", () -> "false");   // search is covered by SearchLifecycleTest
+  }
+
+  @Autowired protected CacheManager cacheManager;
+
+  /** Tests that write operation_hours with plain SQL must call this: only OperationRepository.replaceHours evicts the cache. */
+  protected void evictOperationHours() {
+    cacheManager.getCache("operation-hours").clear();
   }
 
   /** MockMvc has no servlet context path, so paths here are the ones after /api/v1. */

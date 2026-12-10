@@ -41,10 +41,12 @@ class CustomerOrderPriceTest extends ApiIntegrationTest {
   @BeforeEach void openAllDay() {
     savedHours = jdbc.queryForList("SELECT weekday, opens, closes FROM operation_hours WHERE operation_id = ?", OPERATION);
     jdbc.update("DELETE FROM operation_hours WHERE operation_id = ?", OPERATION);
+    evictOperationHours();
   }
 
   @AfterEach void restoreHours() {
     jdbc.update("DELETE FROM operation_hours WHERE operation_id = ?", OPERATION);
+    evictOperationHours();
     for (Map<String, Object> h : savedHours) {
       jdbc.update("INSERT INTO operation_hours (operation_id, weekday, opens, closes) VALUES (?, ?, ?, ?)",
           OPERATION, h.get("weekday"), h.get("opens"), h.get("closes"));

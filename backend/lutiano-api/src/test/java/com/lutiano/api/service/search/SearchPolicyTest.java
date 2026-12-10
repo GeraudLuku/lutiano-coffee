@@ -13,6 +13,7 @@ import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.testcontainers.containers.MySQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
+import com.lutiano.api.repository.search.SearchRepository;
 import com.lutiano.api.utils.Candidates;
 import com.lutiano.api.models.request.PageRequest;
 import com.lutiano.api.utils.SqlFilter;
@@ -30,7 +31,7 @@ class SearchPolicyTest {
   @BeforeAll static void setUp() {
     Flyway.configure().dataSource(maria.getJdbcUrl(), maria.getUsername(), maria.getPassword()).load().migrate();
     db = new JdbcTemplate(new DriverManagerDataSource(maria.getJdbcUrl(), maria.getUsername(), maria.getPassword()));
-    policies = new SearchPolicies(db);
+    policies = new SearchPolicies(new SearchRepository(db));
     db.update("insert into operation (id,name,code,active,qr_token) values (?,?,?,true,uuid()),(?,?,?,true,uuid()),(?,?,?,false,uuid())",
         LOC_A, "Alpha", "ALPHA", LOC_B, "Beta", "BETA", LOC_OFF, "Closed", "CLOSED");
     db.update("insert into seller_operation values (?,?),(?,?)", S1, LOC_A, S2, LOC_A);

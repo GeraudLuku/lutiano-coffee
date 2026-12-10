@@ -278,7 +278,7 @@ public class RefundService {
   }
 
   private Map<String, Object> lockIn(String id, String verb, String... allowed) {
-    return Validate.status(refunds.lock(Validate.id(id, "Refund")).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Refund not found.", "msg.refund_not_found")), "refund", verb, allowed);
+    return Validate.locked(refunds::lock, "refund", id, verb, allowed);
   }
 
   private void event(String refundId, String type, String from, String to, Actor actor, String details) {

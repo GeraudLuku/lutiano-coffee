@@ -14,7 +14,6 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import com.lutiano.api.utils.Rows;
@@ -30,7 +29,6 @@ import com.lutiano.api.config.AppProperties;
 public class SearchIndexer {
   private static final Logger log = LoggerFactory.getLogger(SearchIndexer.class);
 
-  private final JdbcTemplate db;
   private final ElasticsearchClient es;
   private final SearchOutbox outbox;
   private final Map<String, SearchHandler> handlers;
@@ -38,9 +36,8 @@ public class SearchIndexer {
   private final int batchSize, maxAttempts;
   private final String alias;
 
-  public SearchIndexer(JdbcTemplate db, ElasticsearchClient es, SearchOutbox outbox, List<SearchHandler> handlers,
-                       AppProperties.Search search) {
-    this.db = db; this.es = es; this.outbox = outbox; this.enabled = search.indexingEnabled(); this.batchSize = search.batchSize(); this.maxAttempts = search.retryMaxAttempts();
+  public SearchIndexer(ElasticsearchClient es, SearchOutbox outbox, List<SearchHandler> handlers, AppProperties.Search search) {
+    this.es = es; this.outbox = outbox; this.enabled = search.indexingEnabled(); this.batchSize = search.batchSize(); this.maxAttempts = search.retryMaxAttempts();
     this.alias = search.alias();
     this.handlers = handlers.stream().collect(Collectors.toUnmodifiableMap(SearchHandler::type, Function.identity()));
   }
@@ -61,13 +58,12 @@ public class SearchIndexer {
 
   /** Processes up to one batch of due changes; returns how many rows it picked up. */
   public int runBatch() throws Exception {
-    List<Map<String, Object>> rows = db.queryForList(
-        "select id, type, source_id from search_outbox where status='PENDING' and next_attempt_at <= now() order by id limit ?", batchSize);
+    List<Map<String, Object>> rows = outbox.due(batchSize);
     if (rows.isEmpty()) return 0;
     BulkRequest.Builder bulk = new BulkRequest.Builder();
     List<Map<String, Object>> sent = new ArrayList<>();
     for (Map<String, Object> r : rows) {
-      long rev = ((Number) r.get("id")).longValue();
+      long rev = rev(r);
       String type = (String) r.get("type"), id = (String) r.get("source_id");
       SearchHandler h = handlers.get(type);
       if (h == null) { settle(rev, "FAILED", "No handler for type " + type); continue; }
@@ -110,16 +106,15 @@ public class SearchIndexer {
   }
 
   private void settle(long id, String status, String error) {
-    db.update("update search_outbox set status=?, error=? where id=?", status, Rows.clip(error, 500), id);
+    outbox.settle(id, status, Rows.clip(error, 500));
   }
 
   /** Exponential backoff (5 s, 10 s, 20 s, ...) up to the attempt limit, then FAILED until an administrator re-queues it. */
   private void retry(long id, String error) {
-    Integer attempts = db.queryForObject("select attempts from search_outbox where id=?", Integer.class, id);
-    int next = (attempts == null ? 0 : attempts) + 1;
+    int next = outbox.attempts(id) + 1;
     String msg = Rows.clip(error == null ? "error" : error, 500);
-    if (next >= maxAttempts) db.update("update search_outbox set status='FAILED', attempts=?, error=? where id=?", next, msg, id);
-    else db.update("update search_outbox set attempts=?, error=?, next_attempt_at=now() + interval ? second where id=?", next, msg, 5 << Math.min(next - 1, 8), id);
+    if (next >= maxAttempts) outbox.fail(id, next, msg);
+    else outbox.retryIn(id, next, msg, 5 << Math.min(next - 1, 8));
   }
 
   /** Pending and failed counts for the administrator status screen. */

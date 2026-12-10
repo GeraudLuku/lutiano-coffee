@@ -2,6 +2,7 @@ package com.lutiano.api.service.search;
 
 import co.elastic.clients.elasticsearch.ElasticsearchClient;
 import co.elastic.clients.elasticsearch.core.BulkRequest;
+import com.lutiano.api.repository.search.SearchOutbox;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -9,7 +10,6 @@ import java.util.Optional;
 import java.util.concurrent.atomic.AtomicBoolean;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 import com.lutiano.api.config.AppProperties;
@@ -24,7 +24,7 @@ import com.lutiano.api.config.AppProperties;
 public class SearchReindexer {
   private static final Logger log = LoggerFactory.getLogger(SearchReindexer.class);
 
-  private final JdbcTemplate db;
+  private final SearchOutbox outbox;
   private final ElasticsearchClient es;
   private final SearchIndex index;
   private final SearchIndexer indexer;
@@ -32,9 +32,9 @@ public class SearchReindexer {
   private final AtomicBoolean running = new AtomicBoolean();
   private volatile Map<String, Object> progress = Map.of("state", "IDLE");
 
-  public SearchReindexer(JdbcTemplate db, ElasticsearchClient es, SearchIndex index, SearchIndexer indexer,
+  public SearchReindexer(SearchOutbox outbox, ElasticsearchClient es, SearchIndex index, SearchIndexer indexer,
                          AppProperties.Search search) {
-    this.db = db; this.es = es; this.index = index; this.indexer = indexer; this.batchSize = search.batchSize();
+    this.outbox = outbox; this.es = es; this.index = index; this.indexer = indexer; this.batchSize = search.batchSize();
   }
 
   public Map<String, Object> progress() { return progress; }
@@ -52,8 +52,7 @@ public class SearchReindexer {
   public boolean isRunning() { return running.get(); }
 
   void run() throws Exception {
-    Long w = db.queryForObject("select coalesce(max(id),0) from search_outbox", Long.class);
-    long watermark = w == null ? 0 : w;
+    long watermark = outbox.latestId();
     String target = index.create();
     Map<String, Object> p = new LinkedHashMap<>(Map.of("state", "BACKFILL", "target", target, "watermark", watermark));
     Map<String, Long> expected = new LinkedHashMap<>();
@@ -94,7 +93,7 @@ public class SearchReindexer {
   private long replay(String target, long from) throws Exception {
     long last = from;
     while (true) {
-      List<Map<String, Object>> rows = db.queryForList("select id, type, source_id from search_outbox where id > ? order by id limit ?", last, batchSize);
+      List<Map<String, Object>> rows = outbox.after(last, batchSize);
       if (rows.isEmpty()) return last;
       BulkRequest.Builder bulk = new BulkRequest.Builder();
       boolean any = false;

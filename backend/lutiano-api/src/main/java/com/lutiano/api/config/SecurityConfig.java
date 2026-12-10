@@ -107,6 +107,8 @@ public class SecurityConfig {
             .requestMatchers("/health", "/auth/login", "/auth/mfa/**", "/auth/password/forgot", "/auth/password/reset", "/media/**", "/error", "/catalogue/search").permitAll()
             // the Customer app: open sign-up and sign-in and the public menu; everything else of a customer needs a customer token
             .requestMatchers("/public/**", "/customer/auth/**").permitAll()
+            // Meta's WhatsApp webhook: no user token; every POST is checked by its HMAC signature instead
+            .requestMatchers("/webhooks/whatsapp").permitAll()
             .requestMatchers("/customer/**").hasRole(Roles.CUSTOMER)
             // a customer token never works on a staff endpoint, whatever the endpoint checks
             .anyRequest().access((auth, ctx) -> new AuthorizationDecision(isStaffToken(auth.get()))))

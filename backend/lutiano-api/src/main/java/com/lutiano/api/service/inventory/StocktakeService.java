@@ -124,7 +124,6 @@ public class StocktakeService {
   }
 
   private Map<String, Object> lockIn(String id, String expected, String verb) {
-    return Validate.status(stocktakes.lock(Validate.id(id, "Stocktake")).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Stock count not found.", "msg.stock_count_not_found")),
-        "stock count", verb, expected);
+    return Validate.locked(stocktakes::lock, "stock count", id, verb, expected);
   }
 }

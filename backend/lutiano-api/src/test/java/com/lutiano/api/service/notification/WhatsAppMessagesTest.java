@@ -21,7 +21,7 @@ class WhatsAppMessagesTest {
   @BeforeEach void setUp() {
     client = mock(WhatsAppClient.class);
     AppProperties.WhatsApp config = new AppProperties.WhatsApp("live", "123", "token",
-        Map.of("en", "lutiano_otp_en", "fr", "lutiano_otp_fr"), 1000, 2000);
+        Map.of("en", "lutiano_otp_en", "fr", "lutiano_otp_fr"), 1000, 2000, "", "", 60, 90, "https://graph.facebook.com");
     messages = new WhatsAppMessages(client, config);
   }
 

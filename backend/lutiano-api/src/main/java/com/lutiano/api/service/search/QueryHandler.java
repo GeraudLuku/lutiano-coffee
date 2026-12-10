@@ -1,31 +1,30 @@
 package com.lutiano.api.service.search;
 
+import com.lutiano.api.repository.search.SearchRepository;
 import java.sql.Timestamp;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
-import org.springframework.jdbc.core.JdbcTemplate;
 
-/** A {@link SearchHandler} defined by one select (by id) and a row-to-document mapping; see {@link SearchHandlers}. */
+/** A {@link SearchHandler} that loads one row of its type and maps it to a document; see {@link com.lutiano.api.config.SearchHandlers}. */
 public class QueryHandler implements SearchHandler {
-  private final JdbcTemplate db;
-  private final String type, byIdSql, table;
+  private final SearchRepository repo;
+  private final String type;
   private final Function<Map<String, Object>, SearchDocument> mapper;
 
-  /** @param byIdSql a select returning the row for {@code id = ?}; {@code table} is the table whose ids are backfilled */
-  public QueryHandler(JdbcTemplate db, String type, String table, String byIdSql, Function<Map<String, Object>, SearchDocument> mapper) {
-    this.db = db; this.type = type; this.table = table; this.byIdSql = byIdSql; this.mapper = mapper;
+  public QueryHandler(SearchRepository repo, String type, Function<Map<String, Object>, SearchDocument> mapper) {
+    this.repo = repo; this.type = type; this.mapper = mapper;
   }
 
   @Override public String type() { return type; }
 
   @Override public Optional<SearchDocument> load(String id) {
-    return db.queryForList(byIdSql, id).stream().findFirst().map(mapper);   // a mapper returning null means "not indexed"
+    return repo.row(type, id).map(mapper);   // a mapper returning null means "not indexed"
   }
 
   @Override public List<String> idsAfter(String afterId, int limit) {
-    return db.queryForList("select id from " + table + " where id > ? order by id limit ?", String.class, afterId == null ? "" : afterId, limit);
+    return repo.idsAfter(type, afterId, limit);
   }
 
   /** A MySQL UTC timestamp as an ISO local date-time string, which the strict date mapping accepts. */

@@ -1,45 +1,64 @@
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:lutiano_customer/app.dart';
-import 'package:lutiano_customer/state/app_state.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:lutiano_core/lutiano_core.dart';
 
-/// A customer with points opens Rewards, redeems the first reward they can afford and sees its QR (against a running local API).
-/// Needs the customer 655777001 / Password12345! with at least 400 points. Writes data.
+import 'support/journey.dart';
+
+/// A new customer with points opens Rewards, redeems a reward and sees its QR (against a running local API with the demo data).
+/// Writes data.
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('log in, open Rewards, redeem, see the QR and the wallet',
-      (tester) async {
-    tester.platformDispatcher.localesTestValue = const [Locale('en', 'US')];
-    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
-    final state = AppState();
-    await tester.pumpWidget(CustomerApp(state: state));
-    await tester.pumpAndSettle();
-    Future<void> settle() => tester.pumpAndSettle(const Duration(seconds: 1),
-        EnginePhase.sendSemanticsUpdate, const Duration(seconds: 30));
-
-    await tester.tap(find.textContaining('Log In').last);
-    await settle();
-    await tester.enterText(find.byType(EditableText).at(0), '655777001');
-    await tester.enterText(find.byType(EditableText).at(1), 'Password12345!');
-    await tester.tap(find.text('Log In').last);
-    await settle();
-    expect(state.signedIn, isTrue);
+  testWidgets('open Rewards, redeem, see the QR', (tester) async {
+    final state = await openSignedUp(tester);
+    await _givePointsAndReward(state.api.baseUrl, state.customer!.id);
+    // the tabs loaded at sign-up; a push would tell the app its points changed
+    state.loyaltyChanged();
 
     await tester.tap(find.text('Rewards').last);
-    await settle();
-    expect(find.textContaining('pts'), findsWidgets);
+    await settle(tester);
+    expect(find.text('500 pts'), findsOneWidget);
     expect(find.text('Retry'), findsNothing);
 
     await tester.tap(find.text('Rewards Catalogue'));
-    await settle();
-    await tester.tap(find.text('Free Espresso'));
-    await settle();
+    await settle(tester);
+    await tester.tap(find.text(_reward));
+    await settle(tester);
     await tester.tap(find.text('Redeem'));
-    await settle();
+    await settle(tester);
     expect(find.text('Reward Redeemed!'), findsOneWidget);
     expect(find.text('Show this code to the seller.'), findsOneWidget);
+  });
+}
+
+const _reward = 'Free Espresso';
+
+/// As the demo administrator: gives the customer 500 points, and adds the reward (400 points) when it is not there yet.
+Future<void> _givePointsAndReward(String baseUrl, String customerId) async {
+  final admin = ApiClient(baseUrl: baseUrl);
+  var step = await admin.post('/auth/login',
+      body: {'email': 'admin@lutiano.local', 'password': 'Coffee123!'});
+  if (step['mfaRequired'] == true) {
+    step = await admin.post('/auth/mfa/verify',
+        body: {'challenge': step['challenge'], 'code': '123456'});
+  }
+  admin.token = step['token'] as String;
+  await admin.post('/loyalty/adjustments', body: {
+    'customerId': customerId,
+    'points': 500,
+    'reason': 'GOODWILL',
+    'note': 'Integration test'
+  });
+  bool named(dynamic item, String name) => item['name'] == name;
+  final rewards = await admin.get('/loyalty/rewards', query: {'size': '100'});
+  if ((rewards['items'] as List).any((r) => named(r, _reward))) return;
+  final menu = await admin.get('/public/products', query: {'size': '100'});
+  final espresso =
+      (menu['items'] as List).firstWhere((p) => named(p, 'Espresso'));
+  await admin.post('/loyalty/rewards', body: {
+    'name': _reward,
+    'rewardType': 'FREE_PRODUCT',
+    'pointCost': 400,
+    'productId': espresso['id']
   });
 }

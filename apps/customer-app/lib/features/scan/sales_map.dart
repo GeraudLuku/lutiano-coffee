@@ -19,6 +19,7 @@ class SalesPointMap extends StatelessWidget {
     required this.coveredFraction,
     required this.onSelect,
     required this.onOpen,
+    this.onPinTap,
     this.me,
     this.snap = const MagneticSnapConfig(),
   });
@@ -35,6 +36,9 @@ class SalesPointMap extends StatelessWidget {
   final MagneticSnapConfig snap;
   final ValueChanged<SalesPoint> onSelect;
   final ValueChanged<SalesPoint> onOpen;
+
+  /// Called when a pin is tapped (not when a drag snaps to a pin).
+  final ValueChanged<SalesPoint>? onPinTap;
 
   @override
   Widget build(BuildContext context) {
@@ -59,6 +63,7 @@ class SalesPointMap extends StatelessWidget {
       locateTooltip: l.myLocation,
       userAgent: 'com.lutiano.lutiano_customer',
       onSelect: (pin) => onSelect(pin.data),
+      onPinTap: (pin) => onPinTap?.call(pin.data),
       pinBuilder: (context, pin, state) => _Pin(pin: pin, state: state),
       calloutBuilder: (context, pin) =>
           _Callout(point: pin.data, onTap: () => onOpen(pin.data)),

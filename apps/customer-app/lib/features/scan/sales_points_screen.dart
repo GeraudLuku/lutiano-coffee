@@ -49,6 +49,9 @@ class _SalesPointsScreenState extends State<SalesPointsScreen> {
   final _covered = ValueNotifier<double>(_Sheet.start);
   final _sheet = DraggableScrollableController();
 
+  /// The list's scroll position, taken from the sheet's builder, so a new selection can start at the top of the list.
+  ScrollController? _listScroll;
+
   @override
   void initState() {
     super.initState();
@@ -120,6 +123,25 @@ class _SalesPointsScreenState extends State<SalesPointsScreen> {
       return;
     }
     _change(() => _nearest = !_nearest);
+  }
+
+  /// Folds the sheet to its smallest size, so the map shows.
+  void _showMap() => _sheet.animateTo(_Sheet.collapsed,
+      duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
+
+  /// A point picked on the map or in the list: it becomes the selection, moves to the top of the list, and the sheet folds.
+  void _choose(SalesPoint p) {
+    setState(() => _selectedId = p.id);
+    final list = _listScroll;
+    if (list != null && list.hasClients) list.jumpTo(0);
+    _showMap();
+  }
+
+  /// The selected point first, then the rest in the order the server sent them.
+  List<SalesPoint> _selectedFirst(List<SalesPoint> points) {
+    final i = points.indexWhere((p) => p.id == _selectedId);
+    if (i <= 0) return points;
+    return [points[i], ...points.sublist(0, i), ...points.sublist(i + 1)];
   }
 
   Future<void> _open(SalesPoint p) async {
@@ -242,6 +264,7 @@ class _SalesPointsScreenState extends State<SalesPointsScreen> {
   Widget _mapAndSheet(BuildContext context, List<SalesPoint> points) {
     final l = context.l10n;
     final locationMissing = _access != null && !_granted;
+    final listed = _selectedFirst(points);
     return Stack(children: [
       SalesPointMap(
         points: points,
@@ -250,6 +273,7 @@ class _SalesPointsScreenState extends State<SalesPointsScreen> {
         me: _me,
         coveredFraction: _covered,
         onSelect: (p) => setState(() => _selectedId = p.id),
+        onPinTap: _choose,
         onOpen: _open,
       ),
       NotificationListener<DraggableScrollableNotification>(
@@ -263,98 +287,99 @@ class _SalesPointsScreenState extends State<SalesPointsScreen> {
           minChildSize: _Sheet.collapsed,
           maxChildSize: _Sheet.expanded,
           snap: false,
-          builder: (context, scroll) => Material(
-            color: context.tokens.surface,
-            elevation: 10,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-            clipBehavior: Clip.antiAlias,
-            child: CustomScrollView(controller: scroll, slivers: [
-              SliverToBoxAdapter(
-                child: Center(
-                  child: Container(
-                    margin: const EdgeInsets.only(top: 8),
-                    width: 40,
-                    height: 4,
-                    decoration: BoxDecoration(
-                        color: context.tokens.muted.withValues(alpha: 0.5),
-                        borderRadius: BorderRadius.circular(2)),
+          builder: (context, scroll) {
+            _listScroll = scroll;
+            return Material(
+              key: const ValueKey('sales-sheet'),
+              color: context.tokens.surface,
+              elevation: 10,
+              borderRadius:
+                  const BorderRadius.vertical(top: Radius.circular(24)),
+              clipBehavior: Clip.antiAlias,
+              child: CustomScrollView(controller: scroll, slivers: [
+                SliverToBoxAdapter(
+                  child: Center(
+                    child: Container(
+                      margin: const EdgeInsets.only(top: 8),
+                      width: 40,
+                      height: 4,
+                      decoration: BoxDecoration(
+                          color: context.tokens.muted.withValues(alpha: 0.5),
+                          borderRadius: BorderRadius.circular(2)),
+                    ),
                   ),
                 ),
-              ),
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 6, 8, 8),
-                  child: Row(children: [
-                    Expanded(
-                        child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                          Text(
-                              _granted && _nearest
-                                  ? l.nearbySalesPoints
-                                  : l.salesPoints,
-                              style: const TextStyle(
-                                  fontWeight: FontWeight.w800, fontSize: 16)),
-                          Text(l.resultsCount(points.length),
-                              style: TextStyle(
-                                  color: context.tokens.muted, fontSize: 12)),
-                        ])),
-                    TextButton.icon(
-                      onPressed: () => _sheet.animateTo(_Sheet.collapsed,
-                          duration: const Duration(milliseconds: 300),
-                          curve: Curves.easeOut),
-                      icon: const Icon(Icons.map_outlined, size: 18),
-                      label: Text(l.showOnMap),
-                      style: TextButton.styleFrom(
-                        foregroundColor: context.tokens.brand,
-                        backgroundColor:
-                            context.tokens.accent.withValues(alpha: 0.35),
-                        shape: const StadiumBorder(),
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 6, 8, 8),
+                    child: Row(children: [
+                      Expanded(
+                          child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                            Text(
+                                _granted && _nearest
+                                    ? l.nearbySalesPoints
+                                    : l.salesPoints,
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.w800, fontSize: 16)),
+                            Text(l.resultsCount(points.length),
+                                style: TextStyle(
+                                    color: context.tokens.muted, fontSize: 12)),
+                          ])),
+                      TextButton.icon(
+                        onPressed: _showMap,
+                        icon: const Icon(Icons.map_outlined, size: 18),
+                        label: Text(l.showOnMap),
+                        style: TextButton.styleFrom(
+                          foregroundColor: context.tokens.brand,
+                          backgroundColor:
+                              context.tokens.accent.withValues(alpha: 0.35),
+                          shape: const StadiumBorder(),
+                        ),
                       ),
-                    ),
-                  ]),
+                    ]),
+                  ),
                 ),
-              ),
-              if (locationMissing)
-                SliverToBoxAdapter(child: _locationNote(context)),
-              if (_offline) SliverToBoxAdapter(child: _offlineNote(context)),
-              if (points.isEmpty && !_offline)
-                SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: EmptyState(
-                      icon: Icons.storefront_outlined,
-                      title: l.noSalesPoints,
-                      message: l.tryAnotherSearch),
+                if (locationMissing)
+                  SliverToBoxAdapter(child: _locationNote(context)),
+                if (_offline) SliverToBoxAdapter(child: _offlineNote(context)),
+                if (points.isEmpty && !_offline)
+                  SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: EmptyState(
+                        icon: Icons.storefront_outlined,
+                        title: l.noSalesPoints,
+                        message: l.tryAnotherSearch),
+                  ),
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                  sliver: SliverList.separated(
+                    itemCount: listed.length,
+                    separatorBuilder: (_, __) => const SizedBox(height: 10),
+                    itemBuilder: (context, i) {
+                      final p = listed[i];
+                      return SalesPointCard(
+                        name: p.name,
+                        place: p.place,
+                        imageUrl: p.imageUrl,
+                        openNow: p.openNow,
+                        status: salesPointStatus(context, p),
+                        distance: p.distanceM == null
+                            ? null
+                            : DeviceLocation.distanceText(p.distanceM!,
+                                Localizations.localeOf(context).toString()),
+                        selected: p.id == _selectedId,
+                        // picking a point goes straight to its details to confirm; browsing selects it on the map
+                        onTap: widget.pick ? () => _open(p) : () => _choose(p),
+                        onOpen: () => _open(p),
+                      );
+                    },
+                  ),
                 ),
-              SliverPadding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-                sliver: SliverList.separated(
-                  itemCount: points.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 10),
-                  itemBuilder: (context, i) {
-                    final p = points[i];
-                    return SalesPointCard(
-                      name: p.name,
-                      place: p.place,
-                      imageUrl: p.imageUrl,
-                      openNow: p.openNow,
-                      status: salesPointStatus(context, p),
-                      distance: p.distanceM == null
-                          ? null
-                          : DeviceLocation.distanceText(p.distanceM!,
-                              Localizations.localeOf(context).toString()),
-                      selected: p.id == _selectedId,
-                      // picking a point goes straight to its details to confirm; browsing selects it on the map
-                      onTap: widget.pick
-                          ? () => _open(p)
-                          : () => setState(() => _selectedId = p.id),
-                      onOpen: () => _open(p),
-                    );
-                  },
-                ),
-              ),
-            ]),
-          ),
+              ]),
+            );
+          },
         ),
       ),
     ]);

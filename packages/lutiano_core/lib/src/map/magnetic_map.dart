@@ -90,6 +90,7 @@ class MagneticMap<T> extends StatefulWidget {
     required this.center,
     required this.coveredFraction,
     required this.onSelect,
+    this.onPinTap,
     required this.pinBuilder,
     this.calloutBuilder,
     this.me,
@@ -115,6 +116,9 @@ class MagneticMap<T> extends StatefulWidget {
 
   /// Called when the map picks a pin: by a tap, a release that snapped, or a selection that moved the camera.
   final ValueChanged<MapPin<T>> onSelect;
+
+  /// Called only when the customer taps a pin, not when a drag snaps to a pin.
+  final ValueChanged<MapPin<T>>? onPinTap;
 
   /// Draws a pin in the given state.
   final Widget Function(BuildContext context, MapPin<T> pin, MapPinState state) pinBuilder;
@@ -318,10 +322,12 @@ class _MagneticMapState<T> extends State<MagneticMap<T>> with TickerProviderStat
     });
   }
 
+  /// A tap on a pin: selects it, glides the camera there and tells the app it was tapped.
   void _select(MapPin<T> pin) {
     _settledId = pin.id;
     widget.onSelect(pin);
     _focusOn(pin);
+    widget.onPinTap?.call(pin);
   }
 
   MapPin<T>? _find(String? id) {

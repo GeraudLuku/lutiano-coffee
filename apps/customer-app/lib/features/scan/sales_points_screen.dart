@@ -13,10 +13,12 @@ import 'sales_point_status.dart';
 import 'scan_flow.dart';
 
 /// The sales points on a map, with a sheet of them under it: search, chips for nearby, open now, café and restaurant, and a filter
-/// sheet. With [pick] a chosen point is returned to the screen that asked.
+/// sheet. With [pick] a chosen point is returned to the screen that asked; with [having] only the points where that product is
+/// available now are listed.
 class SalesPointsScreen extends StatefulWidget {
-  const SalesPointsScreen({super.key, this.pick = false});
+  const SalesPointsScreen({super.key, this.pick = false, this.having});
   final bool pick;
+  final MenuItem? having;
 
   @override
   State<SalesPointsScreen> createState() => _SalesPointsScreenState();
@@ -96,6 +98,7 @@ class _SalesPointsScreenState extends State<SalesPointsScreen> {
         category: _category,
         openOnly: _openOnly,
         byDistance: _nearest && me != null,
+        productId: widget.having?.id,
         size: 100,
       );
       _offline = false;
@@ -177,8 +180,10 @@ class _SalesPointsScreenState extends State<SalesPointsScreen> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final having = widget.having;
+    final title = having == null ? l.salesPoints : l.whereToFind(having.name);
     return Scaffold(
-      appBar: AppBar(title: Text(l.salesPoints), actions: [
+      appBar: AppBar(title: Text(title), actions: [
         IconButton(
             tooltip: l.scanToOrder,
             icon: const Icon(Icons.qr_code_scanner),
@@ -265,6 +270,8 @@ class _SalesPointsScreenState extends State<SalesPointsScreen> {
     final l = context.l10n;
     final locationMissing = _access != null && !_granted;
     final listed = _selectedFirst(points);
+    final having = widget.having;
+    final filtered = _query.isNotEmpty || _category != null || _openOnly;
     return Stack(children: [
       SalesPointMap(
         points: points,
@@ -349,8 +356,13 @@ class _SalesPointsScreenState extends State<SalesPointsScreen> {
                     hasScrollBody: false,
                     child: EmptyState(
                         icon: Icons.storefront_outlined,
-                        title: l.noSalesPoints,
-                        message: l.tryAnotherSearch),
+                        // with a search or filter on, another sales point may still have it
+                        title: having == null || filtered
+                            ? l.noSalesPoints
+                            : l.noSalesPointHas(having.name),
+                        message: having == null || filtered
+                            ? l.tryAnotherSearch
+                            : null),
                   ),
                 SliverPadding(
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),

@@ -12,13 +12,6 @@ void main() {
   final first = {...salesPointJson, 'id': 'op1', 'name': 'Bonanjo Cafe'};
   final second = {...salesPointJson, 'id': 'op2', 'name': 'Akwa Mobile'};
 
-  /// The map keeps loading tiles, so the screen never settles: pump by time instead.
-  Future<void> settle(WidgetTester tester) async {
-    for (var i = 0; i < 10; i++) {
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-  }
-
   Future<void> openList(WidgetTester tester) async {
     await tester.binding.setSurfaceSize(const Size(800, 1600));
     final api = FakeApi({

@@ -14,7 +14,7 @@ import 'addon_details_sheet.dart';
 import 'addon_group_section.dart';
 import 'addon_group_strip.dart';
 
-/// One product: photo, description, size, add-on groups and quantity, then "Add to cart".
+/// One product: photo, description, size, add-on groups and quantity, then "Add to cart", or a way to a sales point that has it.
 class ProductScreen extends StatefulWidget {
   const ProductScreen({super.key, required this.item});
   final MenuItem item;
@@ -33,6 +33,10 @@ class _ProductScreenState extends State<ProductScreen> {
   String? _flashGroup;
   Timer? _flashTimer;
   int _quantity = 1;
+
+  /// Whether the chosen sales point has it now. Lists that do not know (Home, favourites) say yes, so it is checked on opening.
+  late bool _available = widget.item.available;
+
   // the pinned group strip: shown once the first group has scrolled past, and highlighting the group in view
   bool _stripVisible = false;
   int _activeGroup = 0;
@@ -55,6 +59,30 @@ class _ProductScreenState extends State<ProductScreen> {
     for (final g in item.addonGroups) {
       if (g.defaultAddonId != null) _addons.add(g.defaultAddonId!);
     }
+    _checkAvailable();
+  }
+
+  Future<void> _checkAvailable() async {
+    final app = AppScope.read(context);
+    final point = app.salesPoint;
+    if (point == null) return;
+    try {
+      final here = await app.catalogue.productAt(point.id, item.id);
+      // the customer may have picked another sales point meanwhile
+      if (!mounted || app.salesPoint?.id != point.id) return;
+      setState(() => _available = here.available);
+    } on ApiException {
+      // what the list said stands; the order itself is checked again
+    }
+  }
+
+  /// Lets the customer choose among the sales points that have it. True once one is chosen.
+  Future<bool> _pickWhereAvailable() async {
+    final point =
+        await pickSalesPoint(context, AppScope.read(context), having: item);
+    if (point == null || !mounted) return false;
+    setState(() => _available = true);
+    return true;
   }
 
   CartLine get _line => CartLine.of(item,
@@ -192,9 +220,7 @@ class _ProductScreenState extends State<ProductScreen> {
       return;
     }
     final app = AppScope.read(context);
-    if (app.salesPoint == null && await pickSalesPoint(context, app) == null) {
-      return;
-    }
+    if (app.salesPoint == null && !await _pickWhereAvailable()) return;
     if (!mounted) return;
     final line = _line;
     app.cart.add(line);
@@ -259,7 +285,7 @@ class _ProductScreenState extends State<ProductScreen> {
               const SizedBox(height: 6),
               Text(item.description!)
             ],
-            if (!item.available) ...[
+            if (!_available) ...[
               SizedBox(height: 10),
               InfoNote(l.unavailableHere,
                   icon: Icons.info_outline, tone: StatusTone.danger)
@@ -305,26 +331,35 @@ class _ProductScreenState extends State<ProductScreen> {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(color: context.tokens.muted)),
               ),
-            Row(children: [
-              QuantityStepper(
-                  value: _quantity,
-                  onMinus:
-                      _quantity > 1 ? () => setState(() => _quantity--) : null,
-                  onPlus: () => setState(() => _quantity++)),
-              const SizedBox(width: 12),
-              Expanded(
-                  child: FilledButton(
-                      onPressed: item.available && !needsSize ? _add : null,
-                      // one line: the label shrinks to the button's width instead of wrapping
-                      child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(
-                              needsSize
-                                  ? l.chooseSizeToAdd
-                                  : l.addToCartPrice(xaf(_line.totalXaf)),
-                              maxLines: 1,
-                              softWrap: false)))),
-            ]),
+            if (!_available)
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                    onPressed: _pickWhereAvailable,
+                    icon: const Icon(Icons.storefront_outlined),
+                    label: Text(l.findWhereAvailable)),
+              )
+            else
+              Row(children: [
+                QuantityStepper(
+                    value: _quantity,
+                    onMinus:
+                        _quantity > 1 ? () => setState(() => _quantity--) : null,
+                    onPlus: () => setState(() => _quantity++)),
+                const SizedBox(width: 12),
+                Expanded(
+                    child: FilledButton(
+                        onPressed: needsSize ? null : _add,
+                        // one line: the label shrinks to the button's width instead of wrapping
+                        child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                                needsSize
+                                    ? l.chooseSizeToAdd
+                                    : l.addToCartPrice(xaf(_line.totalXaf)),
+                                maxLines: 1,
+                                softWrap: false)))),
+              ]),
           ]),
         ),
       ),

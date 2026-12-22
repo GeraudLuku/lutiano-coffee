@@ -48,22 +48,23 @@ public class PublicCatalogueController {
     return Responses.page(service.popular(operationId, paging), CatalogueProductItemResponse.class);
   }
 
+  /** One product; with operationId it also says whether it is available at that location now. */
   @GetMapping("/products" + ID)
-  public ResponseEntity<GenericApiResponse<Map<String, Object>>> product(@PathVariable String id, HttpServletRequest req) {
+  public ResponseEntity<GenericApiResponse<Map<String, Object>>> product(@PathVariable String id, @RequestParam(required = false) String operationId, HttpServletRequest req) {
     limit(req);
-    return Responses.ok(service.product(id));
+    return Responses.ok(operationId == null ? service.product(id) : service.productAt(id, operationId));
   }
 
   /**
    * q (text), lat and lng (both, to get distance_m and to sort by distance), category (CAFE, RESTAURANT or OTHER), open=true (only those open
-   * now), sort=distance (nearest first) or name (the default).
+   * now), sort=distance (nearest first) or name (the default), productId (only those where that product is available now).
    */
   @GetMapping("/operations")
   public ResponseEntity<GenericApiResponse<PageResponse<OperationItemResponse>>> operations(@RequestParam(required = false) String q, @RequestParam(required = false) Double lat,
                                           @RequestParam(required = false) Double lng, @RequestParam(required = false) String category, @RequestParam(required = false) Boolean open,
-                                          @RequestParam(required = false) String sort, PageRequest paging, HttpServletRequest req) {
+                                          @RequestParam(required = false) String sort, @RequestParam(required = false) String productId, PageRequest paging, HttpServletRequest req) {
     limit(req);
-    return Responses.page(service.operations(q, lat, lng, category, open, sort, paging), OperationItemResponse.class);
+    return Responses.page(service.operations(q, lat, lng, category, open, sort, productId, paging), OperationItemResponse.class);
   }
 
   @GetMapping("/operations" + ID)
@@ -79,7 +80,7 @@ public class PublicCatalogueController {
     return Responses.ok(service.operationByQr(code));
   }
 
-  /** The menu at one location, each product saying whether it is available there now. */
+  /** The menu at one location, each product saying whether it is available there now; the available ones come first. */
   @GetMapping("/operations" + ID + "/products")
   public ResponseEntity<GenericApiResponse<PageResponse<CatalogueProductItemResponse>>> menuAt(@PathVariable String id, @RequestParam(required = false) String category, @RequestParam(required = false) String q,
                                           PageRequest paging, HttpServletRequest req) {

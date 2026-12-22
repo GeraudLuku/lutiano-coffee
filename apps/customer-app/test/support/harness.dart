@@ -1,3 +1,4 @@
+import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
 import 'package:lutiano_core/lutiano_core.dart';
 import 'package:lutiano_customer/core/l10n.dart';
@@ -38,4 +39,11 @@ Widget testApp(
       ),
     ),
   );
+}
+
+/// Lets a screen with the map catch up: the map keeps loading tiles, so it never settles; pump by time instead.
+Future<void> settle(WidgetTester tester) async {
+  for (var i = 0; i < 10; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
 }

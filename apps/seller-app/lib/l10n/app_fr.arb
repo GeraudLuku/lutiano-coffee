@@ -325,7 +325,7 @@
       }
     }
   },
-  "deliveriesToConfirm": "{count, plural, =1{1 livraison à confirmer} other{{count} livraisons à confirmer}}",
+  "deliveriesToConfirm": "{count, plural, =1{{count} livraison à confirmer} other{{count} livraisons à confirmer}}",
   "@deliveriesToConfirm": {
     "placeholders": {
       "count": {
@@ -392,7 +392,7 @@
       }
     }
   },
-  "productsNeedAttention": "{count, plural, =1{1 produit demande votre attention} other{{count} produits demandent votre attention}}",
+  "productsNeedAttention": "{count, plural, =1{{count} produit demande votre attention} other{{count} produits demandent votre attention}}",
   "@productsNeedAttention": {
     "placeholders": {
       "count": {
@@ -561,7 +561,7 @@
   "cash": "Espèces",
   "mtnMomo": "MTN MoMo",
   "orangeMoney": "Orange Money",
-  "productsRunningLow": "{count, plural, =1{1 produit est bientôt en rupture} other{{count} produits sont bientôt en rupture}}",
+  "productsRunningLow": "{count, plural, =1{{count} produit est bientôt en rupture} other{{count} produits sont bientôt en rupture}}",
   "@productsRunningLow": {
     "placeholders": {
       "count": {
@@ -715,7 +715,7 @@
       }
     }
   },
-  "productsSelected": "{count, plural, =1{1 produit sélectionné} other{{count} produits sélectionnés}}",
+  "productsSelected": "{count, plural, =1{{count} produit sélectionné} other{{count} produits sélectionnés}}",
   "@productsSelected": {
     "placeholders": {
       "count": {
@@ -731,7 +731,7 @@
       }
     }
   },
-  "requestItemsLine": "{when} · {count, plural, =1{1 article} other{{count} articles}}",
+  "requestItemsLine": "{when} · {count, plural, =1{{count} article} other{{count} articles}}",
   "@requestItemsLine": {
     "placeholders": {
       "when": {
@@ -832,7 +832,7 @@
   "cashMovements": "Mouvements de caisse",
   "shiftNotReviewed": "Aucune revue nécessaire : le comptage correspond.",
   "startRecount": "Compter à nouveau",
-  "outflowsAwaiting": "{count, plural, =1{1 demande de sortie en attente d'approbation} other{{count} demandes de sortie en attente d'approbation}}",
+  "outflowsAwaiting": "{count, plural, =1{{count} demande de sortie en attente d'approbation} other{{count} demandes de sortie en attente d'approbation}}",
   "@outflowsAwaiting": {
     "placeholders": {
       "count": {
@@ -840,7 +840,7 @@
       }
     }
   },
-  "remittancesAwaiting": "{count, plural, =1{1 remise en attente de confirmation} other{{count} remises en attente de confirmation}} · {amount}",
+  "remittancesAwaiting": "{count, plural, =1{{count} remise en attente de confirmation} other{{count} remises en attente de confirmation}} · {amount}",
   "@remittancesAwaiting": {
     "placeholders": {
       "count": {
@@ -851,7 +851,7 @@
       }
     }
   },
-  "remittancesDisputed": "{count, plural, =1{1 remise contestée} other{{count} remises contestées}}",
+  "remittancesDisputed": "{count, plural, =1{{count} remise contestée} other{{count} remises contestées}}",
   "@remittancesDisputed": {
     "placeholders": {
       "count": {
@@ -859,7 +859,7 @@
       }
     }
   },
-  "recountsRequested": "{count, plural, =1{1 nouveau comptage demandé} other{{count} nouveaux comptages demandés}}",
+  "recountsRequested": "{count, plural, =1{{count} nouveau comptage demandé} other{{count} nouveaux comptages demandés}}",
   "@recountsRequested": {
     "placeholders": {
       "count": {
@@ -867,7 +867,7 @@
       }
     }
   },
-  "closeRemindOutflows": "{count, plural, =1{1 demande de sortie est encore en attente et sera retirée à la clôture.} other{{count} demandes de sortie sont encore en attente et seront retirées à la clôture.}}",
+  "closeRemindOutflows": "{count, plural, =1{{count} demande de sortie est encore en attente et sera retirée à la clôture.} other{{count} demandes de sortie sont encore en attente et seront retirées à la clôture.}}",
   "@closeRemindOutflows": {
     "placeholders": {
       "count": {
@@ -875,7 +875,7 @@
       }
     }
   },
-  "closeRemindRemittances": "{count, plural, =1{1 remise} other{{count} remises}} ({amount}) pas encore confirmée par le destinataire. Relancez avant de partir.",
+  "closeRemindRemittances": "{count, plural, =1{{count} remise ({amount}) pas encore confirmée} other{{count} remises ({amount}) pas encore confirmées}} par le destinataire. Relancez avant de partir.",
   "@closeRemindRemittances": {
     "placeholders": {
       "count": {
@@ -1023,7 +1023,7 @@
       }
     }
   },
-  "salesCountValue": "{count, plural, =1{1 vente} other{{count} ventes}}",
+  "salesCountValue": "{count, plural, =1{{count} vente} other{{count} ventes}}",
   "@salesCountValue": {
     "placeholders": {
       "count": {

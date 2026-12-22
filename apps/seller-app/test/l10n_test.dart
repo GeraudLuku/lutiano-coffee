@@ -42,6 +42,17 @@ void main() {
     }
   });
 
+  test('French counts say zero, not one: French uses the singular for both',
+      () {
+    for (final k in _keys(fr).where((k) => k != '@@locale')) {
+      expect(fr[k], isNot(matches(r'=1\{[^{}]*1')),
+          reason: '$k: use {count} in the singular too');
+    }
+    final l = lookupAppLocalizations(const Locale('fr'));
+    expect([for (final n in [0, 1, 2]) l.salesCountValue(n)],
+        ['0 vente', '1 vente', '2 ventes']);
+  });
+
   test('no string is empty', () {
     for (final arb in [en, fr]) {
       for (final k in _keys(arb).where((k) => k != '@@locale')) {

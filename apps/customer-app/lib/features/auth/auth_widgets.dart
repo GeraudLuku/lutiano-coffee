@@ -118,22 +118,7 @@ class _PasswordFieldState extends State<PasswordField> {
       );
 }
 
-/// A link to a legal page: its name, a 48-pixel tap target.
-Widget legalLink(BuildContext context, String label, String url) => Semantics(
-      link: true,
-      child: InkWell(
-        onTap: () => Navigator.of(context).push(MaterialPageRoute(
-            builder: (_) => WebPageScreen(title: label, url: url))),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 48),
-          child: Align(
-            widthFactor: 1,
-            alignment: Alignment.centerLeft,
-            child: Text(label,
-                style: TextStyle(
-                    color: context.tokens.info,
-                    decoration: TextDecoration.underline)),
-          ),
-        ),
-      ),
-    );
+/// Opens a legal page (terms, privacy) inside the app.
+void openLegalPage(BuildContext context, String label, String url) =>
+    Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) => WebPageScreen(title: label, url: url)));

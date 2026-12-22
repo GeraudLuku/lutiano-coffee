@@ -88,4 +88,28 @@ void main() {
     expect(state.cart.salesPointId, 'op1');
     expect(state.cart.count, 2, reason: 'nothing was added or lost');
   });
+
+  testWidgets(
+      'while picking a sales point, its products do not open and the store is the only action',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1600));
+    final akwa = {...salesPointJson, 'id': 'op2', 'name': 'Akwa Mobile'};
+    final state = AppState(
+        api: FakeApi({
+      'GET /public/operations/op2/products': (_) =>
+          (200, FakeApi.page([croissant])),
+    }).client());
+    await tester.pumpWidget(testApp(
+        home: SalesPointScreen(
+            salesPointId: 'op2',
+            preloaded: SalesPoint.fromJson(akwa),
+            pick: true),
+        state: state));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Butter Croissant'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ProductScreen), findsNothing);
+    expect(find.text('Select this sales point'), findsOneWidget);
+  });
 }

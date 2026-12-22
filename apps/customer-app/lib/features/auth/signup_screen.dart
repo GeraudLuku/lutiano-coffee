@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:lutiano_core/lutiano_core.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -23,11 +24,21 @@ class _SignUpScreenState extends State<SignUpScreen>
   bool _terms = false;
   bool _termsError = false;
 
+  // the two links in the terms sentence open the legal pages
+  late final _termsLink = TapGestureRecognizer()
+    ..onTap = () => openLegalPage(
+        context, context.l10n.termsOfUse, AppConfig.termsUrl);
+  late final _privacyLink = TapGestureRecognizer()
+    ..onTap = () => openLegalPage(
+        context, context.l10n.privacyPolicy, AppConfig.privacyUrl);
+
   @override
   void dispose() {
     for (final c in [_name, _phone]) {
       c.dispose();
     }
+    _termsLink.dispose();
+    _privacyLink.dispose();
     super.dispose();
   }
 
@@ -54,6 +65,8 @@ class _SignUpScreenState extends State<SignUpScreen>
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final linkStyle = TextStyle(
+        color: context.tokens.info, decoration: TextDecoration.underline);
     return AuthScaffold(
       showBack: true,
       child: Form(
@@ -87,14 +100,22 @@ class _SignUpScreenState extends State<SignUpScreen>
                 value: _terms,
                 onChanged: (v) => setState(() => _terms = v ?? false)),
             Expanded(
+              // one paragraph, so the lines keep the normal text spacing; the first line centres on the checkbox
               child: Padding(
-                padding: const EdgeInsets.only(top: 10),
-                child: Wrap(children: [
-                  Text('${l.iAgreeTo} '),
-                  legalLink(context, l.termsOfUse, AppConfig.termsUrl),
-                  Text(' ${l.and} '),
-                  legalLink(context, l.privacyPolicy, AppConfig.privacyUrl),
-                ]),
+                padding: const EdgeInsets.only(top: 14),
+                child: Text.rich(TextSpan(children: [
+                  TextSpan(text: '${l.iAgreeTo} '),
+                  // non-breaking spaces keep each link name on one line
+                  TextSpan(
+                      text: l.termsOfUse.replaceAll(' ', '\u00A0'),
+                      style: linkStyle,
+                      recognizer: _termsLink),
+                  TextSpan(text: ' ${l.and} '),
+                  TextSpan(
+                      text: l.privacyPolicy.replaceAll(' ', '\u00A0'),
+                      style: linkStyle,
+                      recognizer: _privacyLink),
+                ])),
               ),
             ),
           ]),

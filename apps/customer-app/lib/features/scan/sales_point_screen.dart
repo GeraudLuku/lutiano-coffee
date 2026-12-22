@@ -147,7 +147,8 @@ class SalesPointScreen extends StatelessWidget {
                       ],
                       if (items.isNotEmpty) ...[
                         SectionLabel(l.menuSection),
-                        for (final item in items) _ItemRow(item: item),
+                        for (final item in items)
+                          _ItemRow(item: item, open: !pick),
                       ],
                     ]),
               ),
@@ -179,10 +180,11 @@ class SalesPointScreen extends StatelessWidget {
 }
 
 /// One thing sold here: its photo, name, price and, when it is not available right now, that it cannot be ordered. A tap opens the
-/// menu at its category.
+/// product. While a store is being picked ([open] false) the row only shows what is sold, so the picker cannot open products.
 class _ItemRow extends StatelessWidget {
-  const _ItemRow({required this.item});
+  const _ItemRow({required this.item, this.open = true});
   final MenuItem item;
+  final bool open;
 
   @override
   Widget build(BuildContext context) {
@@ -190,8 +192,10 @@ class _ItemRow extends StatelessWidget {
     final t = context.tokens;
     return InkWell(
       borderRadius: BorderRadius.circular(12),
-      onTap: () => Navigator.of(context)
-          .push(MaterialPageRoute(builder: (_) => ProductScreen(item: item))),
+      onTap: open
+          ? () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => ProductScreen(item: item)))
+          : null,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
         child: Row(children: [
@@ -221,7 +225,7 @@ class _ItemRow extends StatelessWidget {
                     style: TextStyle(color: t.danger, fontSize: 12)),
             ]),
           ),
-          Icon(Icons.chevron_right, color: t.brand),
+          if (open) Icon(Icons.chevron_right, color: t.brand),
         ]),
       ),
     );

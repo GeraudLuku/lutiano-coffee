@@ -23,10 +23,12 @@ Future<bool> confirmSwitchSalesPoint(
 }
 
 /// Lets the customer choose where to order (warning first when that empties the cart) and makes it the sales point.
+/// With [having] only the sales points where that product is available are offered.
 /// Resolves to the chosen sales point, or null when the customer backed out.
-Future<SalesPoint?> pickSalesPoint(BuildContext context, AppState app) async {
-  final chosen = await Navigator.of(context).push<SalesPoint>(
-      MaterialPageRoute(builder: (_) => const SalesPointsScreen(pick: true)));
+Future<SalesPoint?> pickSalesPoint(BuildContext context, AppState app,
+    {MenuItem? having}) async {
+  final chosen = await Navigator.of(context).push<SalesPoint>(MaterialPageRoute(
+      builder: (_) => SalesPointsScreen(pick: true, having: having)));
   if (chosen == null ||
       !context.mounted ||
       !await confirmSwitchSalesPoint(context, app.cart, chosen)) {

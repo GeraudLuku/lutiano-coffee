@@ -584,6 +584,24 @@ abstract class AppLocalizations {
   /// **'Not available at this sales point right now.'**
   String get unavailableHere;
 
+  /// No description provided for @findWhereAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a sales point that has it'**
+  String get findWhereAvailable;
+
+  /// No description provided for @whereToFind.
+  ///
+  /// In en, this message translates to:
+  /// **'Where to find {name}'**
+  String whereToFind(String name);
+
+  /// No description provided for @noSalesPointHas.
+  ///
+  /// In en, this message translates to:
+  /// **'No sales point has {name} right now'**
+  String noSalesPointHas(String name);
+
   /// No description provided for @addToFavourites.
   ///
   /// In en, this message translates to:

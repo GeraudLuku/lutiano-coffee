@@ -268,6 +268,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get unavailableHere => 'Not available at this sales point right now.';
 
   @override
+  String get findWhereAvailable => 'Find a sales point that has it';
+
+  @override
+  String whereToFind(String name) {
+    return 'Where to find $name';
+  }
+
+  @override
+  String noSalesPointHas(String name) {
+    return 'No sales point has $name right now';
+  }
+
+  @override
   String get addToFavourites => 'Add to favourites';
 
   @override

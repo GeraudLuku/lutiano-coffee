@@ -115,6 +115,23 @@
     }
   },
   "unavailableHere": "Not available at this sales point right now.",
+  "findWhereAvailable": "Find a sales point that has it",
+  "whereToFind": "Where to find {name}",
+  "@whereToFind": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "noSalesPointHas": "No sales point has {name} right now",
+  "@noSalesPointHas": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "addToFavourites": "Add to favourites",
   "removeFromFavourites": "Remove from favourites",
   "size": "Size",

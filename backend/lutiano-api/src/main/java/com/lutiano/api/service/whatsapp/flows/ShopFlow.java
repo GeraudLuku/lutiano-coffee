@@ -42,7 +42,7 @@ public class ShopFlow {
   /** Lists the active sales points by name. {@code change} selects the list used to move a cart (ids cs:…), otherwise browsing (op:…). */
   public void salesPoints(Turn t, boolean change, int page) {
     Session s = t.session();
-    PageResponse<Map<String, Object>> locations = catalogue.operations(null, null, null, null, null, "name", new PageRequest(page, OPERATIONS_PAGE));
+    PageResponse<Map<String, Object>> locations = catalogue.operations(null, null, null, null, null, "name", null, new PageRequest(page, OPERATIONS_PAGE));
     List<Row> rows = new ArrayList<>();
     for (Map<String, Object> o : locations.items()) {
       boolean open = Boolean.TRUE.equals(o.get("open_now"));

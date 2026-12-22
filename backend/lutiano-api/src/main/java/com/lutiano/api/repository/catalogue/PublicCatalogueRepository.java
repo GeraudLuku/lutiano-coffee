@@ -11,6 +11,7 @@ import com.lutiano.api.repository.product.CatalogRepository;
 import com.lutiano.api.utils.Candidates;
 import com.lutiano.api.models.response.PageResponse;
 import com.lutiano.api.models.request.PageRequest;
+import com.lutiano.api.utils.Rows;
 import com.lutiano.api.utils.SqlFilter;
 import java.util.HashMap;
 import java.util.List;
@@ -26,9 +27,9 @@ import org.springframework.stereotype.Repository;
 @Repository
 public class PublicCatalogueRepository {
   /** A product shown on the menu: not a size variant, active, and (for a group of sizes) with at least one active size. */
-  private static final String MENU = "select p.id,p.name,p.category,p.description,p.image_url,p.kind," +
-      " case when p.kind='PARENT' then (select min(v.price_xaf) from product v where v.parent_id=p.id and v.active=true) else p.price_xaf end price_xaf" +
-      " from product p";
+  private static final String MENU_COLUMNS = "p.id,p.name,p.category,p.description,p.image_url,p.kind," +
+      " case when p.kind='PARENT' then (select min(v.price_xaf) from product v where v.parent_id=p.id and v.active=true) else p.price_xaf end price_xaf";
+  private static final String MENU = "select " + MENU_COLUMNS + " from product p";
   private static final String MENU_RULE = "p.kind<>'VARIANT' and p.active=true and (p.kind<>'PARENT' or exists (select 1 from product v where v.parent_id=p.id and v.active=true))" +
       " and exists (select 1 from product_category c where c.name=p.category and c.active=true)";
   private static final String OPERATION_COLUMNS = "o.id,o.name,o.code,o.type,o.address,o.description,o.image_url,o.city,o.region,o.latitude,o.longitude,o.category";
@@ -38,9 +39,10 @@ public class PublicCatalogueRepository {
 
   /**
    * A search of the sales locations: free text, the point distances are measured from (null for none), one category, only those open
-   * now, and whether to list the nearest first (otherwise by name). {@code now} is the Douala time the open check uses.
+   * now, only those where one product can be had now (null for any), and whether to list the nearest first (otherwise by name).
+   * {@code now} is the Douala time the open check uses.
    */
-  public record OperationSearch(String q, Double lat, Double lng, String category, boolean openOnly, boolean byDistance, ZonedDateTime now) {}
+  public record OperationSearch(String q, Double lat, Double lng, String category, boolean openOnly, String productId, boolean byDistance, ZonedDateTime now) {}
   private final JdbcTemplate db;
 
   public PublicCatalogueRepository(JdbcTemplate db) { this.db = db; }
@@ -51,6 +53,14 @@ public class PublicCatalogueRepository {
 
   public PageResponse<Map<String, Object>> products(String category, Candidates text, PageRequest req) {
     return new SqlFilter(MENU).and(MENU_RULE).and("p.category=?", category).searchIds(text, "p.id").page(db, "order by p.sort_order, p.name, p.id", req);
+  }
+
+  /** The menu at one location, each product with whether it is {@code available} there now: those that are come first, on every page. */
+  public PageResponse<Map<String, Object>> menuAt(String operationId, String category, Candidates text, PageRequest req) {
+    PageResponse<Map<String, Object>> page = new SqlFilter("select " + MENU_COLUMNS + "," + availableAt("?") + " available from product p", operationId)
+        .and(MENU_RULE).and("p.category=?", category).searchIds(text, "p.id").page(db, "order by available desc, p.sort_order, p.name, p.id", req);
+    page.items().forEach(p -> p.put("available", Rows.truthy(p.get("available"))));
+    return page;
   }
 
   /** The products that sold most at one location over the last 30 days, most sold first. A size counts toward its group. */
@@ -139,6 +149,7 @@ public class PublicCatalogueRepository {
     f.and("o.active=true").search(s.q(), "o.name", "o.city", "o.address").and("o.category=?", s.category());
     // a location with no hours counts as open (see PublicCatalogueService.openAt)
     if (s.openOnly()) f.and("(h.operation_id is not null or not exists (select 1 from operation_hours x where x.operation_id=o.id))");
+    f.and("exists (select 1 from product p where p.id=? and " + MENU_RULE + " and " + availableAt("o.id") + ")", s.productId());
     return f.page(db, s.byDistance() ? "order by distance_m is null, distance_m, o.name, o.id" : "order by o.name, o.id", req);
   }
 
@@ -151,7 +162,16 @@ public class PublicCatalogueRepository {
     return db.queryForList("select m.method from operation_payment_method m join payment_method pm on pm.code=m.method where m.operation_id=? and pm.available=true and pm.enabled=true order by pm.sort_order", String.class, operationId);
   }
 
-  /** Whether each given product can be had at the location now (stock is not tracked, or some is left). Groups of sizes count when any size is. */
+  /**
+   * Whether product {@code p} can be had now at the location {@code operation} (a column or "?"): stock is not tracked, or some is left.
+   * Groups of sizes count when any size is.
+   */
+  private static String availableAt(String operation) {
+    return "exists (select 1 from product s left join inventory_balance b on b.product_id=s.id and b.operation_id=" + operation +
+        " where s.active=true and (s.id=p.id or s.parent_id=p.id) and s.kind<>'PARENT' and (s.track_stock=false or coalesce(b.quantity,0)>0))";
+  }
+
+  /** Whether each given product can be had at the location now. */
   public Map<String, Boolean> availability(String operationId, List<String> productIds) {
     Map<String, Boolean> out = new HashMap<>();
     if (productIds.isEmpty()) return out;
@@ -159,9 +179,8 @@ public class PublicCatalogueRepository {
     List<Object> args = new ArrayList<>();
     args.add(operationId);
     args.addAll(productIds);
-    for (Map<String, Object> r : db.queryForList("select p.id, exists (select 1 from product s left join inventory_balance b on b.product_id=s.id and b.operation_id=?" +
-        " where s.active=true and (s.id=p.id or s.parent_id=p.id) and s.kind<>'PARENT' and (s.track_stock=false or coalesce(b.quantity,0)>0)) available from product p where p.id in (" + in + ")", args.toArray()))
-      out.put((String) r.get("id"), Boolean.TRUE.equals(r.get("available")) || r.get("available") instanceof Number n && n.intValue() == 1);
+    for (Map<String, Object> r : db.queryForList("select p.id," + availableAt("?") + " available from product p where p.id in (" + in + ")", args.toArray()))
+      out.put((String) r.get("id"), Rows.truthy(r.get("available")));
     return out;
   }
 }

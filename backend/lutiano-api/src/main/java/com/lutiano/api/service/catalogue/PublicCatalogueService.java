@@ -52,6 +52,14 @@ public class PublicCatalogueService {
     return p;
   }
 
+  /** One product, saying whether it can be had at a location now. */
+  public Map<String, Object> productAt(String id, String operationId) {
+    location(operationId);
+    Map<String, Object> p = product(id);
+    markAvailable(operationId, List.of(p));
+    return p;
+  }
+
   /** A group of sizes lists its sizes; every product lists the add-on groups it takes, and their add-ons as a flat list too. */
   private void attach(List<Map<String, Object>> products) {
     Map<String, List<Map<String, Object>>> sizes = repo.variants(products.stream().filter(p -> "PARENT".equals(p.get("kind"))).map(p -> (String) p.get("id")).toList());
@@ -66,33 +74,43 @@ public class PublicCatalogueService {
 
   /** The products that sold most at a location over the last 30 days, each saying whether it can be had there now. */
   public PageResponse<Map<String, Object>> popular(String operationId, PageRequest req) {
-    String id = Validate.id(operationId, "Sales location");
-    repo.operation(id).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Sales location not found.", "msg.sales_location_not_found"));
-    PageResponse<Map<String, Object>> page = repo.popular(id, req);
+    location(operationId);
+    PageResponse<Map<String, Object>> page = repo.popular(operationId, req);
     attach(page.items());
-    Map<String, Boolean> available = repo.availability(id, page.items().stream().map(p -> (String) p.get("id")).toList());
-    page.items().forEach(p -> p.put("available", available.getOrDefault((String) p.get("id"), false)));
+    markAvailable(operationId, page.items());
     return page;
+  }
+
+  private void markAvailable(String operationId, List<Map<String, Object>> products) {
+    Map<String, Boolean> available = repo.availability(operationId, products.stream().map(p -> (String) p.get("id")).toList());
+    products.forEach(p -> p.put("available", available.getOrDefault((String) p.get("id"), false)));
+  }
+
+  /** An active location, or a 404. */
+  private Map<String, Object> location(String id) {
+    return repo.operation(Validate.id(id, "Sales location")).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Sales location not found.", "msg.sales_location_not_found"));
   }
 
   // ----- sales locations -----
 
   /**
    * The active locations. lat and lng go together and give each one's distance_m; sort "distance" lists the nearest first, anything else by
-   * name; category is CAFE, RESTAURANT or OTHER; open true keeps only the locations open now (false or missing keeps all).
+   * name; category is CAFE, RESTAURANT or OTHER; open true keeps only the locations open now (false or missing keeps all); productId
+   * keeps only the locations where that product can be had now.
    */
-  public PageResponse<Map<String, Object>> operations(String q, Double lat, Double lng, String category, Boolean open, String sort, PageRequest req) {
+  public PageResponse<Map<String, Object>> operations(String q, Double lat, Double lng, String category, Boolean open, String sort, String productId, PageRequest req) {
     if ((lat == null) != (lng == null)) throw new ApiException(HttpStatus.BAD_REQUEST, "Send both latitude and longitude.", "msg.send_both_latitude_and_longitude");
     if (lat != null && (Math.abs(lat) > 90 || Math.abs(lng) > 180)) throw new ApiException(HttpStatus.BAD_REQUEST, "The position is not on Earth.", "msg.the_position_is_not_on_earth");
     boolean byDistance = "distance".equals(sort);
     if (byDistance && lat == null) throw new ApiException(HttpStatus.BAD_REQUEST, "Sorting by distance needs a position.", "msg.sorting_by_distance_needs_a_position");
     String cat = category == null || category.isBlank() ? null : Validate.oneOf(category, "Category", OperationService.CATEGORIES);
-    PageResponse<Map<String, Object>> page = repo.operations(new OperationSearch(q, lat, lng, cat, Boolean.TRUE.equals(open), byDistance, ZonedDateTime.now(Periods.DOUALA)), req);
+    String product = productId == null || productId.isBlank() ? null : Validate.id(productId, "Product");
+    PageResponse<Map<String, Object>> page = repo.operations(new OperationSearch(q, lat, lng, cat, Boolean.TRUE.equals(open), product, byDistance, ZonedDateTime.now(Periods.DOUALA)), req);
     page.items().forEach(o -> o.put("open_now", openNow(operations.hours((String) o.get("id")))));
     return page;
   }
 
-  public Map<String, Object> operation(String id) { return detail(repo.operation(Validate.id(id, "Sales location")).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Sales location not found.", "msg.sales_location_not_found"))); }
+  public Map<String, Object> operation(String id) { return detail(location(id)); }
 
   /** The location behind a scanned QR code ("LUTIANO:OP:…"); a code that is not ours is a 400, an unknown or closed one a 404. */
   public Map<String, Object> operationByQr(String code) {
@@ -110,13 +128,12 @@ public class PublicCatalogueService {
     return out;
   }
 
-  /** The menu as sold at one location: each product says whether it can be had there now. */
+  /** The menu as sold at one location: each product says whether it can be had there now, and those that can come first. */
   @Cacheable(cacheNames = "catalogue", key = "'menu:' + #operationId + ':' + #category + ':' + #q + ':' + #req")
   public PageResponse<Map<String, Object>> menuAt(String operationId, String category, String q, PageRequest req) {
-    repo.operation(Validate.id(operationId, "Sales location")).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Sales location not found.", "msg.sales_location_not_found"));
-    PageResponse<Map<String, Object>> page = products(category, q, req);
-    Map<String, Boolean> available = repo.availability(operationId, page.items().stream().map(p -> (String) p.get("id")).toList());
-    page.items().forEach(p -> p.put("available", available.getOrDefault((String) p.get("id"), false)));
+    location(operationId);
+    PageResponse<Map<String, Object>> page = repo.menuAt(operationId, category, search.candidates(SearchPrincipal.publicCatalogue(), "PRODUCT", q), req);
+    attach(page.items());
     return page;
   }
 

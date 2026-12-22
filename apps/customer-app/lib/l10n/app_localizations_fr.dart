@@ -273,6 +273,19 @@ class AppLocalizationsFr extends AppLocalizations {
       'Non disponible à ce point de vente pour le moment.';
 
   @override
+  String get findWhereAvailable => 'Trouver un point de vente qui en a';
+
+  @override
+  String whereToFind(String name) {
+    return 'Où trouver $name';
+  }
+
+  @override
+  String noSalesPointHas(String name) {
+    return 'Aucun point de vente n\'a $name pour le moment';
+  }
+
+  @override
   String get addToFavourites => 'Ajouter aux favoris';
 
   @override
@@ -430,7 +443,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count résultats',
-      one: '1 résultat',
+      one: '$count résultat',
     );
     return '$_temp0';
   }

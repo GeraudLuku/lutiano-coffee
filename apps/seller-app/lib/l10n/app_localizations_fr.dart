@@ -956,7 +956,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count livraisons à confirmer',
-      one: '1 livraison à confirmer',
+      one: '$count livraison à confirmer',
     );
     return '$_temp0';
   }
@@ -1002,7 +1002,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count produits demandent votre attention',
-      one: '1 produit demande votre attention',
+      one: '$count produit demande votre attention',
     );
     return '$_temp0';
   }
@@ -1164,7 +1164,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count produits sont bientôt en rupture',
-      one: '1 produit est bientôt en rupture',
+      one: '$count produit est bientôt en rupture',
     );
     return '$_temp0';
   }
@@ -1440,7 +1440,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count produits sélectionnés',
-      one: '1 produit sélectionné',
+      one: '$count produit sélectionné',
     );
     return '$_temp0';
   }
@@ -1456,7 +1456,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count articles',
-      one: '1 article',
+      one: '$count article',
     );
     return '$when · $_temp0';
   }
@@ -1558,7 +1558,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count demandes de sortie en attente d\'approbation',
-      one: '1 demande de sortie en attente d\'approbation',
+      one: '$count demande de sortie en attente d\'approbation',
     );
     return '$_temp0';
   }
@@ -1569,7 +1569,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count remises en attente de confirmation',
-      one: '1 remise en attente de confirmation',
+      one: '$count remise en attente de confirmation',
     );
     return '$_temp0 · $amount';
   }
@@ -1580,7 +1580,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count remises contestées',
-      one: '1 remise contestée',
+      one: '$count remise contestée',
     );
     return '$_temp0';
   }
@@ -1591,7 +1591,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count nouveaux comptages demandés',
-      one: '1 nouveau comptage demandé',
+      one: '$count nouveau comptage demandé',
     );
     return '$_temp0';
   }
@@ -1604,7 +1604,7 @@ class AppLocalizationsFr extends AppLocalizations {
       other:
           '$count demandes de sortie sont encore en attente et seront retirées à la clôture.',
       one:
-          '1 demande de sortie est encore en attente et sera retirée à la clôture.',
+          '$count demande de sortie est encore en attente et sera retirée à la clôture.',
     );
     return '$_temp0';
   }
@@ -1614,10 +1614,10 @@ class AppLocalizationsFr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count remises',
-      one: '1 remise',
+      other: '$count remises ($amount) pas encore confirmées',
+      one: '$count remise ($amount) pas encore confirmée',
     );
-    return '$_temp0 ($amount) pas encore confirmée par le destinataire. Relancez avant de partir.';
+    return '$_temp0 par le destinataire. Relancez avant de partir.';
   }
 
   @override
@@ -1893,7 +1893,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count ventes',
-      one: '1 vente',
+      one: '$count vente',
     );
     return '$_temp0';
   }

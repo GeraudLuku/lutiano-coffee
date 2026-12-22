@@ -5394,6 +5394,11 @@ paths:
         required: true
         schema:
           type: string
+      - name: operationId
+        in: query
+        required: false
+        schema:
+          type: string
       responses:
         "200":
           description: OK
@@ -5458,6 +5463,11 @@ paths:
         schema:
           type: boolean
       - name: sort
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: productId
         in: query
         required: false
         schema:

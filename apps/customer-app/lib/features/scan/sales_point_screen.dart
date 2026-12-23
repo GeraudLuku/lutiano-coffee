@@ -65,7 +65,7 @@ class SalesPointScreen extends StatelessWidget {
     );
   }
 
-  /// What this sales point sells, available or not. The menu row is optional, so a failure leaves it empty.
+  /// What this sales point has now. The menu row is optional, so a failure leaves it empty.
   Future<List<MenuItem>> _itemsAt(AppState app) async {
     try {
       final products = await app.catalogue.productsAt(salesPointId, size: 100);
@@ -179,8 +179,7 @@ class SalesPointScreen extends StatelessWidget {
   }
 }
 
-/// One thing sold here: its photo, name, price and, when it is not available right now, that it cannot be ordered. A tap opens the
-/// product. While a store is being picked ([open] false) the row only shows what is sold, so the picker cannot open products.
+/// One thing sold here: its photo, name and price. A tap opens the product. While a store is being picked ([open] false) the row only shows what is sold, so the picker cannot open products.
 class _ItemRow extends StatelessWidget {
   const _ItemRow({required this.item, this.open = true});
   final MenuItem item;
@@ -220,9 +219,6 @@ class _ItemRow extends StatelessWidget {
                       ? l.fromPrice(xaf(item.priceXaf))
                       : xaf(item.priceXaf),
                   style: TextStyle(color: t.muted, fontSize: 13)),
-              if (!item.available)
-                Text(l.unavailableHere,
-                    style: TextStyle(color: t.danger, fontSize: 12)),
             ]),
           ),
           if (open) Icon(Icons.chevron_right, color: t.brand),

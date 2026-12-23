@@ -56,44 +56,37 @@ class MenuRow extends StatelessWidget {
     final fav = app.isFavourite(item.id);
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
-      child: Opacity(
-        opacity: item.available ? 1 : 0.55,
-        child: AppCard(
-          onTap: onTap,
-          child: Row(children: [
-            ProductImage(url: item.imageUrl, size: 64),
-            const SizedBox(width: 12),
-            Expanded(
-                child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                  Text(item.name,
-                      style: const TextStyle(fontWeight: FontWeight.w800)),
-                  if (item.description != null && item.description!.isNotEmpty)
-                    Text(item.description!,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                            color: context.tokens.muted, fontSize: 12.5)),
-                  const SizedBox(height: 2),
-                  Text(
-                      item.hasSizes
-                          ? l.fromPrice(xaf(item.priceXaf))
-                          : xaf(item.priceXaf),
-                      style: const TextStyle(fontWeight: FontWeight.w700)),
-                  if (!item.available)
-                    Text(l.unavailableHere,
-                        style: TextStyle(
-                            color: context.tokens.danger, fontSize: 12)),
-                ])),
-            IconButton(
-              tooltip: fav ? l.removeFromFavourites : l.addToFavourites,
-              icon: Icon(fav ? Icons.favorite : Icons.favorite_border,
-                  color: fav ? context.tokens.danger : context.tokens.muted),
-              onPressed: () => toggleHeart(context, app, item.id),
-            ),
-          ]),
-        ),
+      child: AppCard(
+        onTap: onTap,
+        child: Row(children: [
+          ProductImage(url: item.imageUrl, size: 64),
+          const SizedBox(width: 12),
+          Expanded(
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                Text(item.name,
+                    style: const TextStyle(fontWeight: FontWeight.w800)),
+                if (item.description != null && item.description!.isNotEmpty)
+                  Text(item.description!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                          color: context.tokens.muted, fontSize: 12.5)),
+                const SizedBox(height: 2),
+                Text(
+                    item.hasSizes
+                        ? l.fromPrice(xaf(item.priceXaf))
+                        : xaf(item.priceXaf),
+                    style: const TextStyle(fontWeight: FontWeight.w700)),
+              ])),
+          IconButton(
+            tooltip: fav ? l.removeFromFavourites : l.addToFavourites,
+            icon: Icon(fav ? Icons.favorite : Icons.favorite_border,
+                color: fav ? context.tokens.danger : context.tokens.muted),
+            onPressed: () => toggleHeart(context, app, item.id),
+          ),
+        ]),
       ),
     );
   }

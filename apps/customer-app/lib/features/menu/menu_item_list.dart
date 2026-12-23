@@ -7,19 +7,23 @@ import '../../state/app_scope.dart';
 import 'menu_widgets.dart';
 import 'product_screen.dart';
 
-/// The lazily loaded list of menu items for the menu screen and the search screen: the menu of the chosen sales point (with
-/// what is available there now), or of the whole menu when none is chosen. Tapping one opens it.
+/// The lazily loaded list of menu items for the menu screen and the search screen: what the chosen sales point
+/// has now, or the whole menu when none is chosen. Tapping one opens it.
 class MenuItemList extends StatelessWidget {
   const MenuItemList({
     super.key,
     required this.query,
     required this.emptyIcon,
     this.category,
+    this.onLoaded,
   });
 
   final String query;
   final String? category;
   final IconData emptyIcon;
+
+  /// Called each time a page of items arrives.
+  final VoidCallback? onLoaded;
 
   @override
   Widget build(BuildContext context) {
@@ -33,6 +37,7 @@ class MenuItemList extends StatelessWidget {
               .products(category: category, q: query, page: page, size: size)
           : app.catalogue.productsAt(point.id,
               category: category, q: query, page: page, size: size),
+      onPage: (_) => onLoaded?.call(),
       empty: EmptyState(
           icon: emptyIcon,
           title: l.noProductsFound,

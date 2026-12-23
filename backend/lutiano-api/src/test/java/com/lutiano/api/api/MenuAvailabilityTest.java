@@ -18,7 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/** The menu at a location lists what can be had there first, and a product leads to the locations that have it. */
+/** The menu at a location lists only what can be had there, and a product leads to the locations that have it. */
 class MenuAvailabilityTest extends ApiIntegrationTest {
   private static final String BONAPRISO = "10000000-0000-4000-8000-000000000001", AKWA = "10000000-0000-4000-8000-000000000002";
   private static final String TEA = "Availability tea";
@@ -50,17 +50,16 @@ class MenuAvailabilityTest extends ApiIntegrationTest {
     cacheManager.getCache("catalogue").clear();
   }
 
-  @Test void whatIsAvailableComesFirstAcrossPages() throws Exception {
+  @Test void aLocationListsOnlyWhatItHasAcrossPages() throws Exception {
     List<String> ids = new ArrayList<>();
-    List<Boolean> available = new ArrayList<>();
-    for (int page = 1; page <= 4; page++) {
+    for (int page = 1; page <= 3; page++) {
       JsonNode data = data("/public/operations/" + AKWA + "/products?category=" + TEA + "&size=1&page=" + page);
-      assertEquals(4, data.path("total").asInt());
-      ids.add(data.path("items").get(0).path("id").asText());
-      available.add(data.path("items").get(0).path("available").asBoolean());
+      assertEquals(3, data.path("total").asInt(), "what it does not have is not counted");
+      assertTrue(data.path("items").get(0).path("available").asBoolean());
+      ids.addAll(ids(data));
     }
-    assertEquals(List.of(atAkwa, untracked, sized, soldOut), ids, "available in menu order, then the rest");
-    assertEquals(List.of(true, true, true, false), available);
+    assertEquals(List.of(atAkwa, untracked, sized), ids, "in menu order");
+    assertEquals(List.of(soldOut, untracked), ids(data("/public/operations/" + BONAPRISO + "/products?category=" + TEA + "&size=10")));
   }
 
   @Test void theWholeMenuKeepsItsOwnOrder() throws Exception {

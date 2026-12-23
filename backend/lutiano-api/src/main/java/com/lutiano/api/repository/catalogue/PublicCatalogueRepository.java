@@ -27,9 +27,8 @@ import org.springframework.stereotype.Repository;
 @Repository
 public class PublicCatalogueRepository {
   /** A product shown on the menu: not a size variant, active, and (for a group of sizes) with at least one active size. */
-  private static final String MENU_COLUMNS = "p.id,p.name,p.category,p.description,p.image_url,p.kind," +
-      " case when p.kind='PARENT' then (select min(v.price_xaf) from product v where v.parent_id=p.id and v.active=true) else p.price_xaf end price_xaf";
-  private static final String MENU = "select " + MENU_COLUMNS + " from product p";
+  private static final String MENU = "select p.id,p.name,p.category,p.description,p.image_url,p.kind," +
+      " case when p.kind='PARENT' then (select min(v.price_xaf) from product v where v.parent_id=p.id and v.active=true) else p.price_xaf end price_xaf from product p";
   private static final String MENU_RULE = "p.kind<>'VARIANT' and p.active=true and (p.kind<>'PARENT' or exists (select 1 from product v where v.parent_id=p.id and v.active=true))" +
       " and exists (select 1 from product_category c where c.name=p.category and c.active=true)";
   private static final String OPERATION_COLUMNS = "o.id,o.name,o.code,o.type,o.address,o.description,o.image_url,o.city,o.region,o.latitude,o.longitude,o.category";
@@ -55,11 +54,11 @@ public class PublicCatalogueRepository {
     return new SqlFilter(MENU).and(MENU_RULE).and("p.category=?", category).searchIds(text, "p.id").page(db, "order by p.sort_order, p.name, p.id", req);
   }
 
-  /** The menu at one location, each product with whether it is {@code available} there now: those that are come first, on every page. */
+  /** The menu at one location: only the products that can be had there now. */
   public PageResponse<Map<String, Object>> menuAt(String operationId, String category, Candidates text, PageRequest req) {
-    PageResponse<Map<String, Object>> page = new SqlFilter("select " + MENU_COLUMNS + "," + availableAt("?") + " available from product p", operationId)
-        .and(MENU_RULE).and("p.category=?", category).searchIds(text, "p.id").page(db, "order by available desc, p.sort_order, p.name, p.id", req);
-    page.items().forEach(p -> p.put("available", Rows.truthy(p.get("available"))));
+    PageResponse<Map<String, Object>> page = new SqlFilter(MENU)
+        .and(MENU_RULE).and(availableAt("?"), operationId).and("p.category=?", category).searchIds(text, "p.id").page(db, "order by p.sort_order, p.name, p.id", req);
+    page.items().forEach(p -> p.put("available", true));
     return page;
   }
 

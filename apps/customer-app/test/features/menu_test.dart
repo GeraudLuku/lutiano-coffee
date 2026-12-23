@@ -3,6 +3,7 @@ import 'package:lutiano_core/lutiano_core.dart';
 import 'package:lutiano_core/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:lutiano_customer/data/models.dart';
+import 'package:lutiano_customer/features/cart/cart_extras.dart';
 import 'package:lutiano_customer/features/menu/menu_screen.dart';
 import 'package:lutiano_customer/features/menu/product_screen.dart';
 import 'package:lutiano_customer/state/app_state.dart';
@@ -17,9 +18,7 @@ AppState _state(FakeApi api) {
 }
 
 void main() {
-  testWidgets(
-      'the menu at a sales point lists products and marks the unavailable ones',
-      (tester) async {
+  testWidgets('the menu at a sales point lists its products', (tester) async {
     final api = FakeApi({
       'GET /public/categories': (_) => (
             200,
@@ -27,13 +26,8 @@ void main() {
               {'id': 'c1', 'name': 'Beverage'}
             ])
           ),
-      'GET /public/operations/op1/products': (_) => (
-            200,
-            FakeApi.page([
-              cappuccino,
-              {...croissant, 'available': false}
-            ])
-          ),
+      'GET /public/operations/op1/products': (_) =>
+          (200, FakeApi.page([cappuccino, croissant])),
     });
     await tester
         .pumpWidget(testApp(home: const MenuScreen(), state: _state(api)));
@@ -42,8 +36,54 @@ void main() {
     expect(find.text('Ordering from Bonanjo Cafe'), findsOneWidget);
     expect(find.text('Cappuccino'), findsOneWidget);
     expect(find.text('from ${xaf(1200)}'), findsOneWidget);
-    expect(find.text('Not available at this sales point right now.'),
-        findsOneWidget);
+    expect(find.text('Butter Croissant'), findsOneWidget);
+  });
+
+  testWidgets('the cart suggests only popular products the sales point has now',
+      (tester) async {
+    final api = FakeApi({
+      'GET /public/products/popular': (_) => (
+            200,
+            FakeApi.page([
+              cappuccino,
+              {...croissant, 'available': false}
+            ])
+          ),
+    });
+    await tester.pumpWidget(testApp(
+        home: const Scaffold(body: PopularHere(salesPointId: 'op1')),
+        state: _state(api)));
+    await tester.pumpAndSettle();
+    expect(find.text('Cappuccino'), findsOneWidget);
+    expect(find.text('Butter Croissant'), findsNothing);
+  });
+
+  testWidgets('categories that failed to load come back with the next refresh',
+      (tester) async {
+    var online = false;
+    final api = FakeApi({
+      'GET /public/categories': (_) => online
+          ? (
+              200,
+              FakeApi.page([
+                {'id': 'c1', 'name': 'Beverage'}
+              ])
+            )
+          : (503, null),
+      'GET /public/operations/op1/products': (_) =>
+          (200, FakeApi.page([croissant])),
+    });
+    await tester
+        .pumpWidget(testApp(home: const MenuScreen(), state: _state(api)));
+    await tester.pumpAndSettle();
+    expect(find.text('Butter Croissant'), findsOneWidget);
+    expect(find.text('Beverage'), findsNothing);
+
+    online = true;
+    await tester.fling(
+        find.text('Butter Croissant'), const Offset(0, 400), 1000);
+    await tester.pumpAndSettle();
+    expect(find.text('Beverage'), findsOneWidget);
   });
 
   testWidgets(

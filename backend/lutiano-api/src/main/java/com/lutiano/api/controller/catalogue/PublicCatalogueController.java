@@ -80,7 +80,7 @@ public class PublicCatalogueController {
     return Responses.ok(service.operationByQr(code));
   }
 
-  /** The menu at one location, each product saying whether it is available there now; the available ones come first. */
+  /** The menu at one location: only the products available there now. */
   @GetMapping("/operations" + ID + "/products")
   public ResponseEntity<GenericApiResponse<PageResponse<CatalogueProductItemResponse>>> menuAt(@PathVariable String id, @RequestParam(required = false) String category, @RequestParam(required = false) String q,
                                           PageRequest paging, HttpServletRequest req) {

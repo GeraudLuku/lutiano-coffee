@@ -132,15 +132,11 @@ public class ShopFlow {
     products(t, 1);
   }
 
-  /** One product as a photo message with its name, price and what it is; "Add to cart" when it can be had here now. */
+  /** One product as a photo message with its name, price and what it is, and "Add to cart": the menu only lists what can be had here now. */
   private Map<String, Object> productMessage(Session s, Map<String, Object> p) {
     String id = (String) p.get("id");
-    boolean available = Boolean.TRUE.equals(p.get("available"));
     String body = texts.t(s.language(), "wa.product.card", p.get("name"), price(s, p), clip(p.get("description")));
-    if (!available) body = body + "\n" + texts.t(s.language(), "wa.product.unavailable");
-    List<Button> choices = new ArrayList<>();
-    if (available) choices.add(new Button("a:" + id, texts.t(s.language(), "wa.button.add_to_cart")));
-    choices.add(new Button("p:" + id, texts.t(s.language(), "wa.button.details")));
+    List<Button> choices = List.of(new Button("a:" + id, texts.t(s.language(), "wa.button.add_to_cart")), new Button("p:" + id, texts.t(s.language(), "wa.button.details")));
     Optional<Map<String, Object>> image = media.header((String) p.get("image_url"), (String) p.get("category"));
     return WhatsAppReplies.buttonsWithImage(image.orElse(null), body, choices);
   }

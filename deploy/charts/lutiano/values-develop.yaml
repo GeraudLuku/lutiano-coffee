@@ -10,7 +10,7 @@ cert-manager:
   clusterResourceNamespace: lutiano-develop
 
 api:
-  tag: sha-b3c3392
+  tag: sha-f70f04d
   config:
     DB_URL: jdbc:mysql://10.0.1.167:3306/lutiano_develop?sslMode=REQUIRED
     DB_USER: lutiano_develop

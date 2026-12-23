@@ -39,7 +39,7 @@ class _PointsHintState extends State<PointsHint> {
           : const SizedBox.shrink());
 }
 
-/// The products that sell best at the sales point being ordered from, a row to add from; nothing (not even the heading) when there are none.
+/// The products that sell best at the sales point being ordered from and are available there now, a row to add from; nothing (not even the heading) when there are none.
 class PopularHere extends StatefulWidget {
   const PopularHere({super.key, required this.salesPointId});
   final String salesPointId;
@@ -53,7 +53,9 @@ class _PopularHereState extends State<PopularHere> {
 
   Future<List<MenuItem>> _load() async =>
       (await AppScope.read(context).catalogue.popularAt(widget.salesPointId))
-          .items;
+          .items
+          .where((item) => item.available)
+          .toList();
 
   @override
   void didUpdateWidget(PopularHere old) {

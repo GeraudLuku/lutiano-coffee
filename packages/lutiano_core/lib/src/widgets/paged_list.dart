@@ -28,6 +28,8 @@ class PagedController<T> extends ChangeNotifier {
   Future<void> refresh() async {
     final generation = ++_generation;
     loadingFirst = true;
+    // a next page still on its way is dropped, so it must not hold back the ones after this refresh
+    loadingMore = false;
     error = null;
     moreError = null;
     notifyListeners();

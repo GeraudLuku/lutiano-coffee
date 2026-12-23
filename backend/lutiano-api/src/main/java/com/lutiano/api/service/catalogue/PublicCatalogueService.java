@@ -128,7 +128,7 @@ public class PublicCatalogueService {
     return out;
   }
 
-  /** The menu as sold at one location: each product says whether it can be had there now, and those that can come first. */
+  /** The menu as sold at one location: only the products that can be had there now. */
   @Cacheable(cacheNames = "catalogue", key = "'menu:' + #operationId + ':' + #category + ':' + #q + ':' + #req")
   public PageResponse<Map<String, Object>> menuAt(String operationId, String category, String q, PageRequest req) {
     location(operationId);

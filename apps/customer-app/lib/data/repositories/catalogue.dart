@@ -44,7 +44,7 @@ class CatalogueRepository {
               query: {'operationId': salesPointId}, size: size),
           MenuItem.fromJson);
 
-  /// The menu at one sales point: each product says whether it is available there now.
+  /// The menu at one sales point: only the products available there now.
   Future<Paged<MenuItem>> productsAt(String salesPointId,
           {String? category, String? q, int page = 1, int size = 20}) =>
       _menuPage('/public/operations/$salesPointId/products',

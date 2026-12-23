@@ -167,6 +167,21 @@ void main() {
     expect(c.items, ['call 2']);
   });
 
+  test(
+      'PagedController: a refresh while a later page loads still loads the rest',
+      () async {
+    final c = PagedController<int>(fetch: (page, size) async {
+      await Future<void>.delayed(const Duration(milliseconds: 1));
+      return Paged(items: [page], page: page, pages: 3, total: 3);
+    });
+    await c.refresh();
+    await Future.wait([c.loadMore(), c.refresh()]);
+    expect(c.items, [1]);
+    await c.loadMore();
+    await c.loadMore();
+    expect(c.items, [1, 2, 3]);
+  });
+
   testWidgets('a short list can still be pulled down to refresh',
       (tester) async {
     var loads = 0;

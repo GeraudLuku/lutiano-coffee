@@ -67,8 +67,7 @@ class RewardsScreen extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                     child: Text(l.membershipTier(o.tier?.name ?? '—'),
-                        style: const TextStyle(
-                            fontWeight: FontWeight.w800, fontSize: 16))),
+                        style: const HeadingStyle(fontSize: 16))),
                 Icon(Icons.chevron_right, color: context.tokens.muted),
               ]),
               if (o.nextTier != null) ...[

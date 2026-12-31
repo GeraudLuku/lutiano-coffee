@@ -194,8 +194,7 @@ class _CustomerOrderScreenState extends State<CustomerOrderScreen>
             Row(children: [
               Expanded(
                   child: Text(o.reference,
-                      style: const TextStyle(
-                          fontSize: 20, fontWeight: FontWeight.w800))),
+                      style: const HeadingStyle(fontSize: 20))),
               orderStatusChip(context, o.status),
             ]),
             const SizedBox(height: 4),

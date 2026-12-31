@@ -36,7 +36,7 @@ class HomeHeader extends StatelessWidget {
               style: TextStyle(color: context.tokens.muted)),
           Text(user.firstName,
               style:
-                  const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+                  const HeadingStyle(fontSize: 20)),
           if (op != null)
             InkWell(
               onTap: app.operations.length > 1

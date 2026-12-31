@@ -47,7 +47,7 @@ class NotificationDetailsScreen extends StatelessWidget {
             Text(notificationTitle(context, n),
                 textAlign: TextAlign.center,
                 style:
-                    const TextStyle(fontWeight: FontWeight.w800, fontSize: 20)),
+                    const HeadingStyle(fontSize: 20)),
             const SizedBox(height: 10),
             Text(n.body,
                 textAlign: TextAlign.center,

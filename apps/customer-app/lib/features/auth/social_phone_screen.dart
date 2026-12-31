@@ -58,9 +58,7 @@ class _SocialPhoneScreenState extends State<SocialPhoneScreen>
         key: _form,
         child:
             Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text(l.oneLastStep,
-              style:
-                  const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+          Text(l.oneLastStep, style: const HeadingStyle(fontSize: 22)),
           Text(l.addYourPhoneWhy,
               style: TextStyle(color: context.tokens.muted)),
           const SizedBox(height: 18),

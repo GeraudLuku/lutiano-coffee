@@ -40,7 +40,7 @@ class CommissionRulesScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                     Text(r.productName,
-                        style: const TextStyle(fontWeight: FontWeight.w800)),
+                        style: const HeadingStyle()),
                     Text(r.category,
                         style: TextStyle(
                             color: context.tokens.muted, fontSize: 12.5)),

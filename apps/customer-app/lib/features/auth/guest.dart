@@ -46,8 +46,7 @@ class SignInPrompt extends StatelessWidget {
             const SizedBox(height: 18),
             Text(title ?? l.signInToContinue,
                 textAlign: TextAlign.center,
-                style:
-                    const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+                style: const HeadingStyle(fontSize: 22)),
             const SizedBox(height: 8),
             Text(message ?? l.signInToContinueMessage,
                 textAlign: TextAlign.center,

@@ -1,9 +1,21 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'theme_tokens.dart';
 
 export 'theme_tokens.dart';
+
+/// The website's font for text. Headings use [HeadingStyle].
+const _textFont = 'packages/lutiano_core/DM Sans';
+
+/// Titles and names, in the website's heading font.
+class HeadingStyle extends TextStyle {
+  const HeadingStyle({super.fontSize, super.color, super.height})
+      : super(
+            fontFamily: 'packages/lutiano_core/Bricolage Grotesque',
+            fontWeight: FontWeight.w800);
+}
 
 class AppTheme {
   AppTheme._();
@@ -28,6 +40,13 @@ class AppTheme {
     );
     return ThemeData(
       useMaterial3: true,
+      fontFamily: _textFont,
+      // the default letter spacing is made for Roboto
+      typography: Typography.material2021(
+          platform: defaultTargetPlatform,
+          colorScheme: scheme,
+          englishLike:
+              Typography.englishLike2021.apply(letterSpacingFactor: 0)),
       colorScheme: scheme,
       extensions: [t],
       scaffoldBackgroundColor: t.background,
@@ -38,8 +57,7 @@ class AppTheme {
         centerTitle: true,
         systemOverlayStyle:
             isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
-        titleTextStyle: TextStyle(
-            color: t.ink, fontSize: 18, fontWeight: FontWeight.w800),
+        titleTextStyle: HeadingStyle(color: t.ink, fontSize: 18),
       ),
       cardTheme: CardThemeData(
         color: t.surface,
@@ -65,7 +83,8 @@ class AppTheme {
           backgroundColor: t.accent,
           foregroundColor: t.onAccent,
           minimumSize: const Size.fromHeight(52),
-          textStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+          textStyle: const TextStyle(
+              fontFamily: _textFont, fontWeight: FontWeight.w800, fontSize: 16),
           shape: RoundedRectangleBorder(borderRadius: radius),
         ),
       ),
@@ -74,7 +93,8 @@ class AppTheme {
           foregroundColor: t.brand,
           minimumSize: const Size.fromHeight(50),
           side: BorderSide(color: t.line),
-          textStyle: const TextStyle(fontWeight: FontWeight.w700),
+          textStyle: const TextStyle(
+              fontFamily: _textFont, fontWeight: FontWeight.w700),
           shape: RoundedRectangleBorder(borderRadius: radius),
         ),
       ),
@@ -95,6 +115,7 @@ class AppTheme {
         backgroundColor: t.surface,
         indicatorColor: t.accentSoft,
         labelTextStyle: WidgetStateProperty.resolveWith((s) => TextStyle(
+            fontFamily: _textFont,
             fontSize: 12,
             fontWeight: s.contains(WidgetState.selected)
                 ? FontWeight.w700
@@ -104,7 +125,7 @@ class AppTheme {
       snackBarTheme: SnackBarThemeData(
           behavior: SnackBarBehavior.floating,
           backgroundColor: t.toast,
-          contentTextStyle: TextStyle(color: t.onToast)),
+          contentTextStyle: TextStyle(fontFamily: _textFont, color: t.onToast)),
     );
   }
 }

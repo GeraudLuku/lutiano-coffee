@@ -43,8 +43,7 @@ class LowStockScreen extends StatelessWidget {
                 const SizedBox(height: 8),
                 Text(context.l10n.productsRunningLow(c.total),
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
-                        fontWeight: FontWeight.w800, fontSize: 18)),
+                    style: const HeadingStyle(fontSize: 18)),
                 Text(context.l10n.askYourInventoryManagerFor,
                     textAlign: TextAlign.center,
                     style: TextStyle(color: context.tokens.muted)),

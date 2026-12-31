@@ -328,8 +328,7 @@ class _SalesPointsScreenState extends State<SalesPointsScreen> {
                                 _granted && _nearest
                                     ? l.nearbySalesPoints
                                     : l.salesPoints,
-                                style: const TextStyle(
-                                    fontWeight: FontWeight.w800, fontSize: 16)),
+                                style: const HeadingStyle(fontSize: 16)),
                             Text(l.resultsCount(points.length),
                                 style: TextStyle(
                                     color: context.tokens.muted, fontSize: 12)),

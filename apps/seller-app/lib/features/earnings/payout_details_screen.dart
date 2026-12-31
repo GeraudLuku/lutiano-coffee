@@ -37,8 +37,7 @@ class PayoutDetailsScreen extends StatelessWidget {
                 const SizedBox(width: 12),
                 Expanded(
                     child: Text(p.reference,
-                        style: const TextStyle(
-                            fontWeight: FontWeight.w800, fontSize: 16))),
+                        style: const HeadingStyle(fontSize: 16))),
                 payoutStatusChip(context, p),
               ]),
             ),

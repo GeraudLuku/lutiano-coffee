@@ -51,9 +51,7 @@ class _WalletScreenState extends State<WalletScreen> {
                       child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                        Text(w.name,
-                            style:
-                                const TextStyle(fontWeight: FontWeight.w800)),
+                        Text(w.name, style: const HeadingStyle()),
                         Text(
                             w.isAvailable && w.validUntil != null
                                 ? l.validUntilDate(dayMonthYear(w.validUntil!))

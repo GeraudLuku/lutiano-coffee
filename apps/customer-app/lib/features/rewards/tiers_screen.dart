@@ -37,9 +37,7 @@ class TiersScreen extends StatelessWidget {
                         const SizedBox(width: 8),
                         Expanded(
                             child: Text(t.name,
-                                style: const TextStyle(
-                                    fontWeight: FontWeight.w800,
-                                    fontSize: 17))),
+                                style: const HeadingStyle(fontSize: 17))),
                         if (t.current) StatusChip(l.currentTier),
                       ]),
                       const SizedBox(height: 6),

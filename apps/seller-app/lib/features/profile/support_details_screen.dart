@@ -30,8 +30,7 @@ class SupportDetailsScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                     Text(r.reference,
-                        style: const TextStyle(
-                            fontWeight: FontWeight.w800, fontSize: 16)),
+                        style: const HeadingStyle(fontSize: 16)),
                     Text(
                         '${supportTypeLabel(context, r.type)} · ${dateTime(r.createdAt)}',
                         style: TextStyle(

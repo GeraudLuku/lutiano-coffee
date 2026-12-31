@@ -18,6 +18,23 @@ void main() {
     expect(AppTheme.dark().brightness, Brightness.dark);
   });
 
+  test('the text the theme styles itself keeps the website fonts', () {
+    const text = 'packages/lutiano_core/DM Sans';
+    for (final theme in [AppTheme.light(), AppTheme.dark()]) {
+      expect(theme.textTheme.bodyMedium?.fontFamily, text);
+      expect(theme.filledButtonTheme.style?.textStyle?.resolve({})?.fontFamily,
+          text);
+      expect(
+          theme.outlinedButtonTheme.style?.textStyle?.resolve({})?.fontFamily,
+          text);
+      expect(theme.navigationBarTheme.labelTextStyle?.resolve({})?.fontFamily,
+          text);
+      expect(theme.snackBarTheme.contentTextStyle?.fontFamily, text);
+      expect(theme.appBarTheme.titleTextStyle?.fontFamily,
+          const HeadingStyle().fontFamily);
+    }
+  });
+
   test('lerp moves each colour part of the way to the other theme', () {
     final mid = AppTokens.light.lerp(AppTokens.dark, 0.5);
     expect(mid.background,

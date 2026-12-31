@@ -175,10 +175,8 @@ class _SheetHeader extends StatelessWidget {
           if (icon != null) const SizedBox(height: 16),
           Text(title,
               textAlign: TextAlign.center,
-              style: TextStyle(
-                  color: context.tokens.brand,
-                  fontSize: 22,
-                  fontWeight: FontWeight.w800)),
+              style: HeadingStyle(color: context.tokens.brand,
+                  fontSize: 22)),
           if (body != null && body!.isNotEmpty) ...[
             const SizedBox(height: 8),
             Text(body!,

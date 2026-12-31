@@ -50,8 +50,7 @@ class _ShiftDetailScreenState extends State<ShiftDetailScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                       Text(dayMonthYear(s.openedAt),
-                          style: const TextStyle(
-                              fontWeight: FontWeight.w800, fontSize: 16)),
+                          style: const HeadingStyle(fontSize: 16)),
                       Text(
                           s.closedAt == null
                               ? l.shiftOpenSince(hhmm(s.openedAt))

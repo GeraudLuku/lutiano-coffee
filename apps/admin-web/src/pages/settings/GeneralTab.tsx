@@ -83,7 +83,7 @@ function BusinessInfoPanel() {
             [t(`${g}.lastUpdated`), data?.updated_at ? dateTime(data.updated_at) : '—']]} />
         )}
       </Panel>
-      <div className="brand-card"><Logo size={72} /><b>LUTIANO</b><small>Business OS</small></div>
+      <div className="brand-card"><Logo width={160} /><small>Business OS</small></div>
     </div>
   );
 }

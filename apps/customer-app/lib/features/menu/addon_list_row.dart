@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n.dart';
 import '../../data/models.dart';
-import 'addon_photo.dart';
 
 /// One add-on as a row in its group: a radio when the customer picks exactly one (e.g. milk), a checkbox when they
 /// pick several. Then its photo, name and price, and an info button. Tapping the row toggles it.
@@ -50,7 +49,7 @@ class AddonListRow extends StatelessWidget {
             child: Row(children: [
               Icon(_mark, color: selected ? t.accent : t.muted, size: 22),
               const SizedBox(width: 10),
-              AddonPhoto(url: addon.imageUrl, size: 40),
+              ProductImage(url: addon.imageUrl, size: 40),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(addon.name,

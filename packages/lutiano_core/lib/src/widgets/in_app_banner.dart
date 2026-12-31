@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../core/theme.dart';
+
 /// A banner over whatever is on screen, sheets included, for something that just happened. It has one action and goes away
 /// by itself after a few seconds, when swiped away, or when the action is taken. A new banner replaces the one on screen.
 class InAppBanner {
@@ -93,9 +95,7 @@ class _BannerView extends StatelessWidget {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                             Text(title,
-                                style: TextStyle(
-                                    color: scheme.onPrimary,
-                                    fontWeight: FontWeight.w800)),
+                                style: HeadingStyle(color: scheme.onPrimary)),
                             if (body != null)
                               Text(body!,
                                   style: TextStyle(color: scheme.onPrimary)),

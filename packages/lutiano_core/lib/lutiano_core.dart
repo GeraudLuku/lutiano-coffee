@@ -21,7 +21,6 @@ export 'src/widgets/app_sheet.dart';
 export 'src/widgets/async_view.dart';
 export 'src/widgets/brand.dart';
 export 'src/widgets/cards.dart';
-export 'src/widgets/detail_photo.dart';
 export 'src/widgets/dialog_fields.dart';
 export 'src/widgets/feedback.dart';
 export 'src/widgets/otp_boxes.dart';

@@ -94,9 +94,7 @@ class _LoginScreenState extends State<LoginScreen>
         key: _form,
         child:
             Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text(l.logInToYourAccount,
-              style:
-                  const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+          Text(l.logInToYourAccount, style: const HeadingStyle(fontSize: 22)),
           Text(_withPassword ? l.accessYourOrders : l.codeSignInHint,
               style: TextStyle(color: context.tokens.muted)),
           const SizedBox(height: 18),

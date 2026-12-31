@@ -37,9 +37,7 @@ class AuthScaffold extends StatelessWidget {
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 420),
                     child: Column(children: [
-                      const BrandMark(size: 64),
-                      const SizedBox(height: 12),
-                      BrandTitle(subtitle: context.l10n.coffee),
+                      BrandLogo(subtitle: context.l10n.coffee, onBrand: true),
                       const SizedBox(height: 24),
                       Card(
                           child: Padding(

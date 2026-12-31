@@ -13,9 +13,7 @@ class AboutScreen extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(title: Text(context.l10n.aboutLutiano)),
         body: ListView(padding: const EdgeInsets.all(24), children: [
-          const Center(child: BrandMark(size: 72)),
-          const SizedBox(height: 12),
-          BrandTitle(subtitle: context.l10n.coffeeBusinessOs, light: false),
+          BrandLogo(subtitle: context.l10n.coffeeBusinessOs),
           const SizedBox(height: 8),
           Text(context.l10n.sellerOperationsApp,
               textAlign: TextAlign.center,
@@ -48,7 +46,8 @@ class AboutScreen extends StatelessWidget {
                   onTap: () => showLicensePage(
                       context: context,
                       applicationName: context.l10n.appTitle,
-                      applicationVersion: UpdateController.instance.versionName)),
+                      applicationVersion:
+                          UpdateController.instance.versionName)),
             ]),
           ),
         ]),

@@ -26,8 +26,11 @@ class UpdatePage extends StatelessWidget {
 
   Future<void> _openStore() async {
     try {
-      await launchUrl(Uri.parse(storeUrl), mode: LaunchMode.externalApplication);
-    } catch (_) {/* the device could not open the store; the user can try again */}
+      await launchUrl(Uri.parse(storeUrl),
+          mode: LaunchMode.externalApplication);
+    } catch (_) {
+      /* the device could not open the store; the user can try again */
+    }
   }
 
   @override
@@ -35,8 +38,16 @@ class UpdatePage extends StatelessWidget {
     final l = context.coreL10n;
     final t = context.tokens;
     final (title, body, action) = switch (mode) {
-      UpdateDecision.soft => (l.updateSoftTitle, l.updateSoftBody(appName), l.updateNow),
-      UpdateDecision.maintenance => (l.updateMaintenanceTitle, l.updateMaintenanceBody(appName), l.updateCheckAgain),
+      UpdateDecision.soft => (
+          l.updateSoftTitle,
+          l.updateSoftBody(appName),
+          l.updateNow
+        ),
+      UpdateDecision.maintenance => (
+          l.updateMaintenanceTitle,
+          l.updateMaintenanceBody(appName),
+          l.updateCheckAgain
+        ),
       _ => (l.updateForcedTitle, l.updateForcedBody(appName), l.updateNow),
     };
     final isMaintenance = mode == UpdateDecision.maintenance;
@@ -49,12 +60,12 @@ class UpdatePage extends StatelessWidget {
           child: Column(
             children: [
               const Spacer(),
-              const BrandMark(size: 96),
+              const BrandLogo(),
               const SizedBox(height: 32),
               Text(
                 title,
                 textAlign: TextAlign.center,
-                style: TextStyle(color: t.ink, fontSize: 26, fontWeight: FontWeight.w800),
+                style: HeadingStyle(color: t.ink, fontSize: 26),
               ),
               const SizedBox(height: 12),
               Text(

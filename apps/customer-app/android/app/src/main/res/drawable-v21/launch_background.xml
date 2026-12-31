@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Splash: the LUTIANO bean and wordmark on the app's navy, as on the sign-in screen -->
+<!-- Splash: the LUTIANO logo on the brand yellow, like the app icon -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:drawable="@color/lutiano_navy" />
+    <item android:drawable="@color/lutiano_yellow" />
     <item>
         <bitmap android:gravity="center" android:src="@drawable/launch_logo" />
     </item>

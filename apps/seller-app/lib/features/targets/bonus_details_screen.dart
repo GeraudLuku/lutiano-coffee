@@ -58,9 +58,8 @@ class BonusDetailsScreen extends StatelessWidget {
                     color: context.tokens.warning, size: 30),
                 const SizedBox(width: 12),
                 Expanded(
-                    child: Text(t.name,
-                        style: const TextStyle(
-                            fontWeight: FontWeight.w800, fontSize: 16))),
+                    child:
+                        Text(t.name, style: const HeadingStyle(fontSize: 16))),
                 bonusStateChip(context, t.bonusState),
               ]),
             ),

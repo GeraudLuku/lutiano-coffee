@@ -30,7 +30,7 @@ class MenuCard extends StatelessWidget {
             Text(item.name,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontWeight: FontWeight.w800)),
+                style: const HeadingStyle()),
             Text(
                 item.hasSizes
                     ? l.fromPrice(xaf(item.priceXaf))
@@ -65,8 +65,7 @@ class MenuRow extends StatelessWidget {
               child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                Text(item.name,
-                    style: const TextStyle(fontWeight: FontWeight.w800)),
+                Text(item.name, style: const HeadingStyle()),
                 if (item.description != null && item.description!.isNotEmpty)
                   Text(item.description!,
                       maxLines: 1,

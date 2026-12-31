@@ -23,9 +23,8 @@ class RequestDetailsScreen extends StatelessWidget {
             ListView(padding: const EdgeInsets.all(16), children: [
           Row(children: [
             Expanded(
-                child: Text(r.reference,
-                    style: const TextStyle(
-                        fontSize: 18, fontWeight: FontWeight.w800))),
+                child:
+                    Text(r.reference, style: const HeadingStyle(fontSize: 18))),
             requestStatusChip(context, r.status)
           ]),
           const SizedBox(height: 4),

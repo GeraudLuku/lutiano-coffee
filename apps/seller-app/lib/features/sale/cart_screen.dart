@@ -58,8 +58,7 @@ class CartScreen extends StatelessWidget {
                       Align(
                           alignment: Alignment.centerLeft,
                           child: Text(context.l10n.orderSummary,
-                              style: TextStyle(
-                                  fontWeight: FontWeight.w800, fontSize: 16))),
+                              style: HeadingStyle(fontSize: 16))),
                       InfoRow(context.l10n.itemsCount(cart.itemCount),
                           xaf(cart.totalXaf)),
                       const Divider(),
@@ -109,7 +108,7 @@ class _CartLineTile extends StatelessWidget {
           Expanded(
             child:
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(p.name, style: const TextStyle(fontWeight: FontWeight.w800)),
+              Text(p.name, style: const HeadingStyle()),
               Text(xaf(p.priceXaf),
                   style:
                       TextStyle(color: context.tokens.muted, fontSize: 12.5)),

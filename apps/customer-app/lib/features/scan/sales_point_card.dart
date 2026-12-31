@@ -53,13 +53,7 @@ class SalesPointCard extends StatelessWidget {
       semanticLabel:
           [name, line, statusText].where((part) => part.isNotEmpty).join(', '),
       child: Row(children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(12),
-          child: SizedBox(
-              width: 64,
-              height: 64,
-              child: ProductImage(url: imageUrl, radius: 0)),
-        ),
+        ProductImage(url: imageUrl, size: 64, radius: 12),
         const SizedBox(width: 12),
         Expanded(
           child: Column(
@@ -69,7 +63,7 @@ class SalesPointCard extends StatelessWidget {
                 Text(name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontWeight: FontWeight.w800)),
+                    style: const HeadingStyle()),
                 if (line.isNotEmpty) ...[
                   const SizedBox(height: 2),
                   Row(children: [

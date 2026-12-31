@@ -75,7 +75,7 @@ class _SignUpScreenState extends State<SignUpScreen>
             Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text(l.createYourAccount,
               style:
-                  const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+                  const HeadingStyle(fontSize: 22)),
           Text(l.signUpHint, style: TextStyle(color: context.tokens.muted)),
           const SizedBox(height: 18),
           TextFormField(

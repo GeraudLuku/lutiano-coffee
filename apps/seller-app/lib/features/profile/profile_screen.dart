@@ -52,8 +52,7 @@ class ProfileScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                   Text(user.fullName,
-                      style: const TextStyle(
-                          fontWeight: FontWeight.w800, fontSize: 18)),
+                      style: const HeadingStyle(fontSize: 18)),
                   Text(op?.type.sellerRole(context.l10n) ?? context.l10n.seller,
                       style: TextStyle(color: context.tokens.muted)),
                   const SizedBox(height: 6),

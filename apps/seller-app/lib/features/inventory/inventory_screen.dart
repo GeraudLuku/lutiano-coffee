@@ -54,9 +54,7 @@ class InventoryScreen extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                             Text(context.l10n.myInventory,
-                                style: TextStyle(
-                                    color: context.tokens.onBrand,
-                                    fontWeight: FontWeight.w800,
+                                style: HeadingStyle(color: context.tokens.onBrand,
                                     fontSize: 16)),
                             Text(op.name,
                                 style:

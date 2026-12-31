@@ -14,7 +14,7 @@ export function Sidebar() {
   const business = useLoad(() => businessApi.get(), []);
   return (
     <aside className="sidebar">
-      <div className="brand"><Logo size={46} /><b>LUTIANO</b><small>Business OS</small>{can('ADMIN') && <span className="brand-chip">{t('brand.adminPortal')}</span>}</div>
+      <div className="brand"><Logo /><small>Business OS</small>{can('ADMIN') && <span className="brand-chip">{t('brand.adminPortal')}</span>}</div>
       <nav aria-label={t('ui.main')}>
         {NAVIGATION.filter(n => can(...n.roles)).map(n => {
           const active = n.to === '/' ? pathname === '/' : pathname.startsWith(n.to);
@@ -36,7 +36,7 @@ export function Sidebar() {
       </nav>
       {business.data?.description && (
         <Link to="/products" className="promo">
-          <Logo size={26} />
+          <Logo width={80} />
           <b>{business.data.description}</b>
           <span>{t('nav.viewProducts')} <ArrowRight size={14} /></span>
         </Link>

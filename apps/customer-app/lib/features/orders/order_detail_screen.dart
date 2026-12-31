@@ -34,9 +34,8 @@ class _OrderDetailScreenState extends State<OrderDetailScreen>
             ListView(padding: const EdgeInsets.all(16), children: [
           Row(children: [
             Expanded(
-                child: Text(o.reference,
-                    style: const TextStyle(
-                        fontSize: 20, fontWeight: FontWeight.w800))),
+                child:
+                    Text(o.reference, style: const HeadingStyle(fontSize: 20))),
             orderStatusChip(context, o.status),
           ]),
           const SizedBox(height: 4),

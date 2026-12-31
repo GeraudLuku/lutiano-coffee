@@ -41,7 +41,7 @@ class _SaleCustomerCardState extends State<SaleCustomerCard>
     return AppCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(context.l10n.customerOptional,
-            style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+            style: HeadingStyle(fontSize: 16)),
         const SizedBox(height: 10),
         if (customer == null)
           OutlinedButton.icon(
@@ -66,7 +66,7 @@ class _SaleCustomerCardState extends State<SaleCustomerCard>
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(customer.fullName,
-                        style: const TextStyle(fontWeight: FontWeight.w800)),
+                        style: const HeadingStyle()),
                     Text(
                         [
                           customer.code,

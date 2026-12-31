@@ -27,8 +27,7 @@ class RewardQrScreen extends StatelessWidget {
             ListView(padding: const EdgeInsets.all(24), children: [
           Text(w.name,
               textAlign: TextAlign.center,
-              style:
-                  const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+              style: const HeadingStyle(fontSize: 22)),
           const SizedBox(height: 4),
           Text(l.pointsValue(w.points),
               textAlign: TextAlign.center,

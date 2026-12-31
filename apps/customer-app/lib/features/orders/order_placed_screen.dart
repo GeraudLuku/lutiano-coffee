@@ -22,7 +22,7 @@ class OrderPlacedScreen extends StatelessWidget {
         const SizedBox(height: 12),
         Text(l.orderSent,
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800)),
+            style: const HeadingStyle(fontSize: 26)),
         const SizedBox(height: 6),
         Text(l.orderSentMessage,
             textAlign: TextAlign.center,

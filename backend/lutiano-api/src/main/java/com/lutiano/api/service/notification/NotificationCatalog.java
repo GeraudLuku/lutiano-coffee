@@ -30,10 +30,10 @@ public final class NotificationCatalog {
       STOCK_REQUEST_APPROVED = "STOCK_REQUEST_APPROVED", STOCK_REQUEST_REJECTED = "STOCK_REQUEST_REJECTED",
       TARGET_MILESTONE = "TARGET_MILESTONE", CAMPAIGN_BONUS = "CAMPAIGN_BONUS", TARGET_GOAL_REACHED = "TARGET_GOAL_REACHED", SHIFT_STILL_OPEN = "SHIFT_STILL_OPEN",
       OTP_PHONE_CHANGE = "OTP_PHONE_CHANGE", OTP_CUSTOMER = "OTP_CUSTOMER", ORDER_PLACED = "ORDER_PLACED", REWARD_REDEEMED = "REWARD_REDEEMED", REWARD_USED = "REWARD_USED", REWARD_EXPIRED = "REWARD_EXPIRED", ORDER_ACCEPTED = "ORDER_ACCEPTED", ORDER_REJECTED = "ORDER_REJECTED",
-      ORDER_READY = "ORDER_READY", ORDER_COLLECTED = "ORDER_COLLECTED", ORDER_COLLECTED_POINTS = "ORDER_COLLECTED_POINTS", ORDER_CANCELLED = "ORDER_CANCELLED", ORDER_EXPIRED = "ORDER_EXPIRED", SUPPORT_REPLIED = "SUPPORT_REPLIED";
+      ORDER_READY = "ORDER_READY", ORDER_COLLECTED = "ORDER_COLLECTED", ORDER_COLLECTED_POINTS = "ORDER_COLLECTED_POINTS", ORDER_CANCELLED = "ORDER_CANCELLED", ORDER_EXPIRED = "ORDER_EXPIRED", SUPPORT_REPLIED = "SUPPORT_REPLIED", EVENT_REQUESTED = "EVENT_REQUESTED";
 
   /** Messages that appear in the app only: they start with the SMS channel switched off (an administrator can still switch it on). */
-  public static final Set<String> IN_APP_ONLY = Set.of(REWARD_REDEEMED, REWARD_USED, REWARD_EXPIRED, ORDER_PLACED, ORDER_ACCEPTED, ORDER_REJECTED, ORDER_READY, ORDER_COLLECTED, ORDER_COLLECTED_POINTS, ORDER_CANCELLED, ORDER_EXPIRED, TARGET_MILESTONE, TARGET_GOAL_REACHED, SHIFT_STILL_OPEN, SUPPORT_REPLIED);
+  public static final Set<String> IN_APP_ONLY = Set.of(REWARD_REDEEMED, REWARD_USED, REWARD_EXPIRED, ORDER_PLACED, ORDER_ACCEPTED, ORDER_REJECTED, ORDER_READY, ORDER_COLLECTED, ORDER_COLLECTED_POINTS, ORDER_CANCELLED, ORDER_EXPIRED, TARGET_MILESTONE, TARGET_GOAL_REACHED, SHIFT_STILL_OPEN, SUPPORT_REPLIED, EVENT_REQUESTED);
 
   public static final List<Event> EVENTS = List.of(
       new Event(OTP_SIGN_IN, "Sign-in code (2FA)", ESSENTIAL, NotificationAudience.PERSON, List.of("code"), true,
@@ -155,7 +155,10 @@ public final class NotificationCatalog {
           "LUTIANO: campaign \"{campaign}\" is over, a bonus of {bonus} was added to your earnings. Well done!"),
       new Event(SUPPORT_REPLIED, "Support request answered", ESSENTIAL, NotificationAudience.PERSON, List.of("name", "reference"), false,
           "LUTIANO : l'équipe a répondu à votre demande {reference}. Ouvrez l'application pour lire la réponse.",
-          "LUTIANO: the team answered your request {reference}. Open the app to read the reply."));
+          "LUTIANO: the team answered your request {reference}. Open the app to read the reply."),
+      new Event(EVENT_REQUESTED, "Event request from the website", ESSENTIAL, NotificationAudience.APPROVERS_FINANCE, List.of("name", "reference", "event", "by"), false,
+          "LUTIANO : nouvelle demande d'événement {reference} de {by} ({event}). Rappelez cette personne.",
+          "LUTIANO: new event request {reference} from {by} ({event}). Please call them back."));
 
   private static final Map<String, Event> BY_KEY = new LinkedHashMap<>();
   static { for (Event e : EVENTS) BY_KEY.put(e.key(), e); }
@@ -168,7 +171,7 @@ public final class NotificationCatalog {
     return switch (key) {
       case PAYOUT_APPROVED, PAYOUT_PAID, PAYOUT_REVERSED, PAYOUT_NUMBER_VERIFIED, PAYOUT_NUMBER_REJECTED, APPROVAL_PAYOUT, APPROVAL_PAYOUT_REVERSAL,
            APPROVAL_CASH_OUTFLOW, CASH_HANDOVER, SHIFT_VARIANCE -> "PAYMENTS";
-      case REWARD_REDEEMED, REWARD_USED, REWARD_EXPIRED, APPROVAL_REFUND, ORDER_PLACED, ORDER_ACCEPTED, ORDER_REJECTED, ORDER_READY, ORDER_COLLECTED, ORDER_COLLECTED_POINTS, ORDER_CANCELLED, ORDER_EXPIRED -> "SALES";
+      case REWARD_REDEEMED, REWARD_USED, REWARD_EXPIRED, APPROVAL_REFUND, ORDER_PLACED, ORDER_ACCEPTED, ORDER_REJECTED, ORDER_READY, ORDER_COLLECTED, ORDER_COLLECTED_POINTS, ORDER_CANCELLED, ORDER_EXPIRED, EVENT_REQUESTED -> "SALES";
       case STOCK_LOW, STOCK_OUT, STOCK_IN_TRANSIT, APPROVAL_STOCK, STOCK_REQUEST_APPROVED, STOCK_REQUEST_REJECTED -> "INVENTORY";
       case EARNINGS_FINALIZED, TARGET_REACHED, CAMPAIGN_BONUS -> "COMMISSIONS";
       default -> "SECURITY";

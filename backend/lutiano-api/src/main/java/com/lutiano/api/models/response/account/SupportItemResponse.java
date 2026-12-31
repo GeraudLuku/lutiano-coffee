@@ -8,6 +8,8 @@ import java.util.Map;
 public record SupportItemResponse(
     @JsonProperty("attachment_name") String attachmentName,
     @JsonProperty("attachment_type") String attachmentType,
+    @JsonProperty("contact_email") String contactEmail,
+    @JsonProperty("contact_phone") String contactPhone,
     @JsonProperty("created_at") String createdAt,
     String description,
     @JsonProperty("has_attachment") Long hasAttachment,

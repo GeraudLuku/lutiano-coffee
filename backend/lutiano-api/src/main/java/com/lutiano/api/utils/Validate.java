@@ -72,6 +72,9 @@ public final class Validate {
     return v;
   }
 
+  /** Like {@link #email}, or null when it is left empty. */
+  public static String optionalEmail(String value) { return value == null || value.isBlank() ? null : email(value); }
+
   public static void password(String value) {
     if (value == null || value.length() < 10) {
       throw new ApiException(HttpStatus.BAD_REQUEST, "Password must be at least 10 characters.", "validation.password.min", "10");

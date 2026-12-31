@@ -21,7 +21,6 @@ import com.lutiano.api.utils.Responses;
 @RestController
 @RequestMapping("/public")
 public class PublicCatalogueController {
-  private static final int PER_MINUTE = 120;
   private static final String ID = "/{id:[0-9a-fA-F-]{36}}";
   private final PublicCatalogueService service;
   private final SearchRateLimiter limiter;
@@ -88,5 +87,5 @@ public class PublicCatalogueController {
     return Responses.page(service.menuAt(id, category, q, paging), CatalogueProductItemResponse.class);
   }
 
-  private void limit(HttpServletRequest req) { limiter.check("public", ClientAddress.of(req), PER_MINUTE); }
+  private void limit(HttpServletRequest req) { limiter.checkPublic(ClientAddress.of(req)); }
 }

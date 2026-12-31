@@ -1713,6 +1713,24 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/GenericApiResponseMapStringObject"
+  /public/event-requests:
+    post:
+      tags:
+      - website-controller
+      operationId: requestEvent
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EventRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/GenericApiResponseEventRequestResponse"
   /products:
     get:
       tags:
@@ -5571,6 +5589,18 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/GenericApiResponsePageResponseCategoryItemResponse"
+  /public/business:
+    get:
+      tags:
+      - website-controller
+      operationId: business
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/GenericApiResponsePublicBusinessResponse"
   /products/{id}/rewards:
     get:
       tags:
@@ -8707,6 +8737,44 @@ components:
           type: boolean
         note:
           type: string
+    EventRequest:
+      type: object
+      properties:
+        eventType:
+          type: string
+        date:
+          type: string
+          format: date
+        guests:
+          type: integer
+          format: int32
+        details:
+          type: string
+        name:
+          type: string
+        phone:
+          type: string
+        email:
+          type: string
+        website:
+          type: string
+    EventRequestResponse:
+      type: object
+      properties:
+        reference:
+          type: string
+    GenericApiResponseEventRequestResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          $ref: "#/components/schemas/EventRequestResponse"
+        error:
+          $ref: "#/components/schemas/ErrorBody"
+        timestamp:
+          type: string
+          format: date-time
     RecordPayoutRequest:
       type: object
       properties:
@@ -9280,6 +9348,10 @@ components:
         attachment_name:
           type: string
         attachment_type:
+          type: string
+        contact_email:
+          type: string
+        contact_phone:
           type: string
         created_at:
           type: string
@@ -11461,6 +11533,29 @@ components:
             type: object
         truncated:
           type: boolean
+    GenericApiResponsePublicBusinessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          $ref: "#/components/schemas/PublicBusinessResponse"
+        error:
+          $ref: "#/components/schemas/ErrorBody"
+        timestamp:
+          type: string
+          format: date-time
+    PublicBusinessResponse:
+      type: object
+      properties:
+        name:
+          type: string
+        phone:
+          type: string
+        email:
+          type: string
+        address:
+          type: string
     GenericApiResponsePageResponseProductItemV2Response:
       type: object
       properties:

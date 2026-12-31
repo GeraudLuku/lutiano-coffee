@@ -12,21 +12,34 @@ import com.lutiano.api.service.notification.NotificationCatalog;
 import com.lutiano.api.service.notification.NotificationService;
 import com.lutiano.api.security.Actor;
 import com.lutiano.api.security.Roles;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.EnumSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import com.lutiano.api.repository.account.SupportRepository;
+import com.lutiano.api.models.request.account.EventRequest;
 import com.lutiano.api.utils.Enums;
+import com.lutiano.api.utils.Periods;
+import com.lutiano.api.utils.Phones;
 import com.lutiano.api.definitions.enums.SupportStatus;
 import com.lutiano.api.definitions.enums.SupportType;
 
-/** Help requests from sellers and customers (a question, an issue, an idea, an account matter), with an optional file, answered by the team. */
+/**
+ * Help requests from sellers and customers (a question, an issue, an idea, an account matter), with an optional file, answered by the team.
+ * The public website sends its event requests here too; the team calls those people back.
+ */
 @Service
 public class SupportService {
-  static final Set<String> TYPES = Enums.names(SupportType.class);
+  /** What the apps can send: everything except the website's event requests. */
+  static final Set<String> TYPES = EnumSet.complementOf(EnumSet.of(SupportType.EVENT)).stream().map(Enum::name).collect(Collectors.toUnmodifiableSet());
+  static final Set<String> REQUESTERS = Set.of("STAFF", "CUSTOMER", "WEBSITE");
   static final Set<String> STATUSES = Enums.names(SupportStatus.class);
+  private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
   private final SupportRepository requests;
   private final EvidenceStorage files;
@@ -47,6 +60,23 @@ public class SupportService {
     String id = requests.insert(reference, me.id(), Roles.CUSTOMER.equals(me.role()) ? "CUSTOMER" : "STAFF", t, s, d, saved == null ? null : saved.key(), saved == null ? null : saved.fileName(), saved == null ? null : saved.contentType());
     audit.log(me, "SUPPORT_REQUESTED", "support_request", id, reference + ": " + s);
     return requests.find(id).orElseThrow();
+  }
+
+  /** An event request from the public website, by someone without an account. Answers its reference. */
+  @Transactional
+  public String requestEvent(EventRequest in) {
+    if (in.website() != null && !in.website().isBlank()) throw new ApiException(HttpStatus.BAD_REQUEST, "The request could not be sent.", "msg.the_request_could_not_be_sent");
+    String name = Validate.text(in.name(), "Name", 150), phone = Phones.require(in.phone(), "Phone");
+    String email = Validate.optionalEmail(in.email()), details = Validate.text(in.details(), "Description", 2000);
+    LocalDate date = in.date();
+    if (date == null || date.isBefore(Periods.today())) throw new ApiException(HttpStatus.BAD_REQUEST, "Choose a date from today.", "msg.choose_a_date_from_today");
+    int guests = Validate.range(in.guests(), "Guests", 1, 100_000);
+    String subject = Validate.text(in.eventType(), "Event type", 100) + " · " + date.format(DAY) + " · " + guests + " pers.";
+    String reference = references.yearly("SP", "support_request_seq");
+    String id = requests.insertFromWebsite(reference, SupportType.EVENT.name(), subject, details, name, phone, email);
+    audit.log(null, "SUPPORT_REQUESTED", "support_request", id, reference + ": " + subject);
+    notifications.notifyApprovers(NotificationCatalog.EVENT_REQUESTED, null, Map.of("reference", reference, "event", subject, "by", name), "support_request", id);
+    return reference;
   }
 
   public PageResponse<Map<String, Object>> mine(Actor me, String status, PageRequest req) { return requests.ofUser(me.id(), validStatus(status), req); }
@@ -70,17 +100,18 @@ public class SupportService {
 
   // ----- the team -----
 
-  /** requester: STAFF or CUSTOMER, to see one kind of sender (null for all). */
+  /** requester: STAFF, CUSTOMER or WEBSITE, to see one kind of sender (null for all). */
   public PageResponse<Map<String, Object>> all(String status, String requester, PageRequest req) {
-    return requests.all(validStatus(status), requester == null || requester.isBlank() ? null : Validate.oneOf(requester, "Requester", Set.of("STAFF", "CUSTOMER")), req);
+    return requests.all(validStatus(status), requester == null || requester.isBlank() ? null : Validate.oneOf(requester, "Requester", REQUESTERS), req);
   }
 
-  /** Sets the status and/or writes the reply the seller will read; a reply tells the seller. */
+  /** Sets the status and/or writes the reply the sender will read in the app, which notifies them. A website request has no app to reply in. */
   @Transactional
   public Map<String, Object> reply(Actor admin, String id, String status, String reply) {
     Map<String, Object> r = get(admin, id);
     String st = status == null || status.isBlank() ? (String) r.get("status") : Validate.oneOf(status, "Status", STATUSES);
-    String text = reply == null || reply.isBlank() ? null : Validate.text(reply, "Reply", 2000);
+    String text = Validate.optional(reply, "Reply", 2000);
+    if (text != null && r.get("user_id") == null) throw new ApiException(HttpStatus.BAD_REQUEST, "This person has no account. Contact them by phone or email.", "msg.this_person_has_no_account_contact_them");
     if (text == null && st.equals(r.get("status"))) throw new ApiException(HttpStatus.BAD_REQUEST, "Write a reply or change the status.", "msg.write_a_reply_or_change_the_status");
     requests.reply(id, st, text, admin.id());
     audit.log(admin, "SUPPORT_UPDATED", "support_request", id, r.get("reference") + " → " + st + (text == null ? "" : " (replied)"));

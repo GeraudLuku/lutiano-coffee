@@ -2,6 +2,7 @@ ingress:
   hosts:
     admin: admin.lutiano.com
     api: api.lutiano.com
+    website: lutiano.com
 
 api:
   image: geraudluku/lutiano-api
@@ -27,5 +28,19 @@ admin:
       memory: 128Mi
   config:
     API_BASE_URL: /api/v1
+
+website:
+  image: geraudluku/lutiano-website
+  tag: ""
+  replicas: 1
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      memory: 256Mi
+  config:
+    API_URL: http://api:8080/api/v1
+
 certManager:
   enabled: false

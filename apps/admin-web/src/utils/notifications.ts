@@ -17,6 +17,7 @@ export function notificationLink(type: string | null, id: string | null): string
     case 'stock_alert': return '/inventory?tab=reorder';
     case 'earning_period': return id ? `/commissions/periods/${id}` : '/commissions?tab=earnings';
     case 'seller_target': return '/targets';
+    case 'support_request': return '/notifications?tab=support';
     default: return null;
   }
 }

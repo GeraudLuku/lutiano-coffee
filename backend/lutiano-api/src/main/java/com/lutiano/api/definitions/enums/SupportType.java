@@ -6,5 +6,7 @@ public enum SupportType {
   IMPROVEMENT,
   ACCOUNT,
   ORDER,
-  REWARDS
+  REWARDS,
+  /** From the public website; the apps cannot send it. */
+  EVENT
 }

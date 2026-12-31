@@ -18,6 +18,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.core.task.TaskExecutor;
+import org.springframework.dao.PessimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
@@ -30,7 +31,8 @@ import com.lutiano.api.definitions.enums.NotificationAudience;
 /**
  * What the rest of the platform calls to tell someone something. It looks up the event's text in the person's language,
  * records the delivery, and sends the SMS after the surrounding transaction commits, so a rolled-back action sends
- * nothing and a slow or failing SMS provider never delays or breaks the action. Nothing here throws to the caller.
+ * nothing and a slow or failing SMS provider never delays or breaks the action. Nothing here throws to the caller,
+ * except a deadlock that has undone the caller's own transaction.
  * <pre>notifications.send(PAYOUT_PAID, sellerId, Map.of("amount", "5 000 FCFA", ...), "payout", payoutId);</pre>
  */
 @Service
@@ -113,10 +115,21 @@ public class NotificationService implements ApplicationRunner {
 
   // ----- internals -----
 
-  /** Prepares the messages and sends them after commit; a problem is logged, never thrown, so the caller's action still completes. */
+  /**
+   * Prepares the messages and sends them after commit; a problem is logged, never thrown, so the caller's action still
+   * completes (unless the problem undid it).
+   */
   private void queue(String event, Supplier<List<Prepared>> prepared) {
     try { dispatchAfterCommit(prepared.get()); }
-    catch (RuntimeException e) { log.error("Could not queue {}: {}", event, e.toString()); }
+    catch (RuntimeException e) {
+      if (undid(e)) throw e;
+      log.error("Could not queue {}: {}", event, e.toString());
+    }
+  }
+
+  /** A deadlock makes the database undo the caller's whole transaction: its action must then fail, not look done. */
+  private static boolean undid(RuntimeException e) {
+    return e instanceof PessimisticLockingFailureException && TransactionSynchronizationManager.isActualTransactionActive();
   }
 
   private Prepared prepare(String event, Map<String, Object> person, Map<String, String> params, String relatedType, String relatedId) {
@@ -128,7 +141,10 @@ public class NotificationService implements ApplicationRunner {
       String lang = "en".equals(person.get("language")) ? "en" : "fr";
       String template = repo.template(event, lang).orElse("en".equals(lang) ? NotificationCatalog.get(event).en() : NotificationCatalog.get(event).fr());
       try { inApp.record((String) person.get("id"), event, NotificationCatalog.render(template, shown), lang, relatedType, relatedId); }
-      catch (RuntimeException e) { log.error("Could not record the in-app notification {}: {}", event, e.toString()); }
+      catch (RuntimeException e) {
+        if (undid(e)) throw e;
+        log.error("Could not record the in-app notification {}: {}", event, e.toString());
+      }
     }
     return p;
   }

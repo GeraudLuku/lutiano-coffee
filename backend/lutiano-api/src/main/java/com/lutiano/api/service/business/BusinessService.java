@@ -20,7 +20,7 @@ public class BusinessService {
 
   public Map<String, Object> update(Actor actor, BusinessRequest in) {
     business.update(Validate.text(in.name(), "Business name", 150), Validate.optional(in.description(), "Description", 255),
-        in.email() == null || in.email().isBlank() ? null : Validate.email(in.email()), Validate.optional(in.phone(), "Phone", 30),
+        Validate.optionalEmail(in.email()), Validate.optional(in.phone(), "Phone", 30),
         Validate.optional(in.address(), "Address", 255), actor.id());
     audit.log(actor, "BUSINESS_INFO_UPDATED", "settings", null, in.name());
     return business.find();

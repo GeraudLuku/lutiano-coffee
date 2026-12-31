@@ -12,10 +12,7 @@ import org.springframework.stereotype.Component;
  */
 @Component
 public class SearchRateLimiter {
-  static final String TOO_MANY_SEARCHES_KEY = "msg.too_many_searches";
-  public static final String TOO_MANY_ATTEMPTS_KEY = "msg.too_many_attempts";
-  /** The 429 message for sign-in, code and password-reset endpoints. */
-  public static final String TOO_MANY_ATTEMPTS = "Too many attempts. Wait a minute and try again.";
+  private static final int PUBLIC_PER_MINUTE = 120;
 
   private final StringRedisTemplate redis;
 
@@ -23,11 +20,19 @@ public class SearchRateLimiter {
 
   /** Counts one search for {@code userId} in the current minute; throws 429 beyond {@code perMinute}. */
   public void check(String bucket, String userId, int perMinute) {
-    check(bucket, userId, perMinute, TOO_MANY_SEARCHES_KEY, "Too many searches. Wait a moment and try again.");
+    check(bucket, userId, perMinute, "msg.too_many_searches", "Too many searches. Wait a moment and try again.");
+  }
+
+  /** Counts one read without signing in. All public reads share one limit per address. */
+  public void checkPublic(String address) { check("public", address, PUBLIC_PER_MINUTE); }
+
+  /** Counts one try at something open to anyone (sign-in, a code, a password reset, a request to the team). */
+  public void checkAttempt(String bucket, String address, int perMinute) {
+    check(bucket, address, perMinute, "msg.too_many_attempts", "Too many attempts. Wait a minute and try again.");
   }
 
   /** Counts one call for {@code key} in the current minute; throws 429 with {@code message} beyond {@code perMinute}. */
-  public void check(String bucket, String key, int perMinute, String messageKey, String message) {
+  private void check(String bucket, String key, int perMinute, String messageKey, String message) {
     String redisKey = "search:rl:" + bucket + ":" + key + ":" + (System.currentTimeMillis() / 60_000);
     Long n = redis.opsForValue().increment(redisKey);
     if (n != null && n == 1) redis.expire(redisKey, Duration.ofSeconds(90));

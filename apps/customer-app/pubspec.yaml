@@ -27,7 +27,7 @@ dependencies:
   webview_flutter: ^4.14.1
   flutter_map: ^8.4.0
   latlong2: ^0.10.1
-  geolocator: ^14.0.1
+  geolocator: ^14.2.0
 dev_dependencies:
   flutter_test:
     sdk: flutter

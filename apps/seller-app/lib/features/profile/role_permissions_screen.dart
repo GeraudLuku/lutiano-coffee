@@ -38,8 +38,7 @@ class RolePermissionsScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                   Text(op?.type.sellerRole(context.l10n) ?? context.l10n.seller,
-                      style: TextStyle(
-                          fontWeight: FontWeight.w800, fontSize: 16)),
+                      style: HeadingStyle(fontSize: 16)),
                   Text(context.l10n.operationsRole,
                       style: TextStyle(color: context.tokens.muted)),
                 ])),

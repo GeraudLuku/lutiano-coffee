@@ -134,9 +134,7 @@ class _OrdersHeader extends StatelessWidget {
         Expanded(
           child:
               Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(l.myOrders,
-                style:
-                    const TextStyle(fontSize: 28, fontWeight: FontWeight.w800)),
+            Text(l.myOrders, style: const HeadingStyle(fontSize: 28)),
             const SizedBox(height: 2),
             Text(l.trackYourOrders, style: TextStyle(color: t.muted)),
           ]),

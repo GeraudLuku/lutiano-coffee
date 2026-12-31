@@ -15,7 +15,7 @@ class MediaUrls extends InheritedWidget {
   bool updateShouldNotify(MediaUrls old) => toUrl != old.toUrl;
 }
 
-/// Product photo served by the API, with a coffee placeholder.
+/// Product photo served by the API, or [_NoPhoto] without one. It fills its space unless it has a [size].
 class ProductImage extends StatelessWidget {
   const ProductImage(
       {super.key, required this.url, this.size, this.radius = 10});
@@ -26,12 +26,8 @@ class ProductImage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final resolved = MediaUrls.resolve(context, url);
-    final placeholder = Container(
-      color: context.tokens.accentSoft,
-      alignment: Alignment.center,
-      child:
-          Icon(Icons.coffee, color: context.tokens.brand, size: (size ?? 64) * 0.45),
-    );
+    // the pattern needs room: a thumbnail shows the cup alone
+    final placeholder = _NoPhoto(pattern: size == null || size! >= 100);
     return ClipRRect(
       borderRadius: BorderRadius.circular(radius),
       child: SizedBox(
@@ -47,6 +43,35 @@ class ProductImage extends StatelessWidget {
                     : const SkeletonBox(height: null, radius: 0),
                 errorBuilder: (_, __, ___) => placeholder),
       ),
+    );
+  }
+}
+
+/// The website's stand-in for a photo: a cup, over the coffee pattern when there is room.
+class _NoPhoto extends StatelessWidget {
+  const _NoPhoto({required this.pattern});
+  final bool pattern;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    return ColoredBox(
+      color: t.surfaceMuted,
+      child: Stack(fit: StackFit.expand, children: [
+        if (pattern)
+          Image.asset('assets/doodle.png',
+              package: 'lutiano_core',
+              repeat: ImageRepeat.repeat,
+              color: t.ink.withValues(alpha: 0.18),
+              excludeFromSemantics: true),
+        FractionallySizedBox(
+            widthFactor: 0.4,
+            heightFactor: 0.4,
+            child: Image.asset('assets/cup.png',
+                package: 'lutiano_core',
+                color: t.ink,
+                excludeFromSemantics: true)),
+      ]),
     );
   }
 }

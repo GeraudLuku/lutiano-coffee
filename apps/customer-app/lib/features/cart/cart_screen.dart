@@ -51,9 +51,7 @@ class CartScreen extends StatelessWidget {
                               child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                Text(line.name,
-                                    style: const TextStyle(
-                                        fontWeight: FontWeight.w800)),
+                                Text(line.name, style: const HeadingStyle()),
                                 if (line.sizeName != null)
                                   Text(line.sizeName!,
                                       style: TextStyle(

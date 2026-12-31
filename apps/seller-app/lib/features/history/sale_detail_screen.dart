@@ -25,8 +25,7 @@ class SaleDetailScreen extends StatelessWidget {
               Row(children: [
                 Expanded(
                     child: Text(sale.reference,
-                        style: const TextStyle(
-                            fontWeight: FontWeight.w800, fontSize: 18))),
+                        style: const HeadingStyle(fontSize: 18))),
                 completedChip(context),
               ]),
               const SizedBox(height: 6),

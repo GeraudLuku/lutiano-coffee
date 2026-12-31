@@ -88,8 +88,7 @@ class HomeScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                     Text(me == null ? l.welcomeGuest : l.hello(me.firstName),
-                        style: const TextStyle(
-                            fontSize: 20, fontWeight: FontWeight.w800)),
+                        style: const HeadingStyle(fontSize: 20)),
                     Text(l.coffeeLover,
                         style: TextStyle(color: context.tokens.muted)),
                   ])),
@@ -141,10 +140,8 @@ class HomeScreen extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                       Text(l.scanToOrder,
-                          style: TextStyle(
-                              color: context.tokens.onBrand,
-                              fontWeight: FontWeight.w800,
-                              fontSize: 17)),
+                          style: HeadingStyle(
+                              color: context.tokens.onBrand, fontSize: 17)),
                       Text(l.scanToOrderHint,
                           style: TextStyle(color: context.tokens.onBrandMuted)),
                     ])),

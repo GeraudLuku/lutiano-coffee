@@ -162,11 +162,8 @@ class _Slide extends StatelessWidget {
               const SizedBox(height: 24),
               Text(title,
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                      color: context.tokens.ink,
-                      fontSize: 26,
-                      height: 1.15,
-                      fontWeight: FontWeight.w800)),
+                  style: HeadingStyle(
+                      color: context.tokens.ink, fontSize: 26, height: 1.15)),
               const SizedBox(height: 10),
               Text(body,
                   textAlign: TextAlign.center,

@@ -42,8 +42,7 @@ class _Block extends StatelessWidget {
           Semantics(
             header: true,
             child: Text(lines.first.substring(3),
-                style:
-                    const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+                style: const HeadingStyle(fontSize: 16)),
           ),
         if (heading && lines.length > 1) const SizedBox(height: 4),
         Text((heading ? lines.skip(1) : lines).join('\n'),

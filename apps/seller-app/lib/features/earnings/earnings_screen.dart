@@ -55,9 +55,7 @@ class _EarningsScreenState extends State<EarningsScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                         Text(l.myEarnings,
-                            style: TextStyle(
-                                color: context.tokens.onBrand,
-                                fontWeight: FontWeight.w800,
+                            style: HeadingStyle(color: context.tokens.onBrand,
                                 fontSize: 16)),
                         Text(l.earningsSubtitle,
                             style: TextStyle(color: context.tokens.onBrandMuted)),

@@ -53,8 +53,7 @@ class RewardsCatalogueScreen extends StatelessWidget {
                   child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                    Text(r.name,
-                        style: const TextStyle(fontWeight: FontWeight.w800)),
+                    Text(r.name, style: const HeadingStyle()),
                     Row(children: [
                       Icon(Icons.star, size: 16, color: context.tokens.accent),
                       const SizedBox(width: 4),

@@ -15,9 +15,7 @@ class AboutScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l.aboutLutiano)),
       body: ListView(padding: const EdgeInsets.all(24), children: [
-        const Center(child: BrandMark(size: 72)),
-        const SizedBox(height: 12),
-        BrandTitle(subtitle: l.coffee, light: false),
+        BrandLogo(subtitle: l.coffee),
         const SizedBox(height: 8),
         Text(l.tagline,
             textAlign: TextAlign.center,

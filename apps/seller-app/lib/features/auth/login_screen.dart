@@ -46,9 +46,8 @@ class _LoginScreenState extends State<LoginScreen>
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 420),
               child: Column(children: [
-                const BrandMark(size: 64),
-                const SizedBox(height: 12),
-                BrandTitle(subtitle: context.l10n.coffeeBusinessOs),
+                BrandLogo(
+                    subtitle: context.l10n.coffeeBusinessOs, onBrand: true),
                 const SizedBox(height: 28),
                 Card(
                   child: Padding(
@@ -59,8 +58,7 @@ class _LoginScreenState extends State<LoginScreen>
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             Text(context.l10n.welcomeBack,
-                                style: TextStyle(
-                                    fontSize: 22, fontWeight: FontWeight.w800)),
+                                style: HeadingStyle(fontSize: 22)),
                             Text(context.l10n.signInToYourSeller,
                                 style: TextStyle(color: context.tokens.muted)),
                             const SizedBox(height: 18),

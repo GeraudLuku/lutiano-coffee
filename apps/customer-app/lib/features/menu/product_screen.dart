@@ -265,13 +265,12 @@ class _ProductScreenState extends State<ProductScreen> {
               Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             SizedBox(
                 height: 280,
-                child: DetailPhoto(url: item.imageUrl, radius: 16)),
+                child: ProductImage(url: item.imageUrl, radius: 16)),
             const SizedBox(height: 14),
             Row(children: [
               Expanded(
                   child: Text(item.name,
-                      style: const TextStyle(
-                          fontSize: 22, fontWeight: FontWeight.w800))),
+                      style: const HeadingStyle(fontSize: 22))),
               Text(
                   needsSize
                       ? l.fromPrice(xaf(item.priceXaf))

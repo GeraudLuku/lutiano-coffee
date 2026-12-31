@@ -90,7 +90,7 @@ class TargetTile extends StatelessWidget {
             const SizedBox(width: 10),
             Expanded(
                 child: Text(t.name,
-                    style: const TextStyle(fontWeight: FontWeight.w800))),
+                    style: const HeadingStyle())),
             targetStateChip(context, t.state),
           ]),
           const SizedBox(height: 6),

@@ -59,8 +59,7 @@ class _TargetsScreenState extends State<TargetsScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                             Text(main.name,
-                                style: const TextStyle(
-                                    fontWeight: FontWeight.w800)),
+                                style: const HeadingStyle()),
                             const SizedBox(height: 8),
                             _Figure(l.salesTargetLabel,
                                 targetAmount(context, main, main.targetValue)),
@@ -184,7 +183,7 @@ class _Ring extends StatelessWidget {
             ),
             Text(percentText(context, percent),
                 style:
-                    const TextStyle(fontWeight: FontWeight.w800, fontSize: 20)),
+                    const HeadingStyle(fontSize: 20)),
           ]),
         ),
       );

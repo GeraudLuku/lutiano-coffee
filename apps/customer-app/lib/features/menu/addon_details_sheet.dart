@@ -41,25 +41,13 @@ class AddonDetailsSheet extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Center(
-              child: addon.imageUrl != null
-                  ? ProductImage(url: addon.imageUrl, size: 120, radius: 16)
-                  : Container(
-                      width: 120,
-                      height: 120,
-                      decoration: BoxDecoration(
-                        color: t.accentSoft,
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: Icon(Icons.local_cafe_outlined,
-                          size: 48, color: t.muted),
-                    ),
+              child: ProductImage(url: addon.imageUrl, size: 120, radius: 16),
             ),
             const SizedBox(height: 16),
             Row(children: [
               Expanded(
                   child: Text(addon.name,
-                      style: const TextStyle(
-                          fontSize: 20, fontWeight: FontWeight.w800))),
+                      style: const HeadingStyle(fontSize: 20))),
               Text('+${xaf(addon.priceXaf)}',
                   style: TextStyle(
                       fontSize: 18,

@@ -345,7 +345,7 @@ class CashRecordRow extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(title,
-                        style: const TextStyle(fontWeight: FontWeight.w800)),
+                        style: const HeadingStyle()),
                     Text(subtitle,
                         style: TextStyle(
                             color: context.tokens.muted, fontSize: 12.5)),

@@ -29,9 +29,8 @@ class CampaignDetailsScreen extends StatelessWidget {
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
                 Expanded(
-                    child: Text(c.name,
-                        style: const TextStyle(
-                            fontWeight: FontWeight.w800, fontSize: 17))),
+                    child:
+                        Text(c.name, style: const HeadingStyle(fontSize: 17))),
                 targetStateChip(context, c.state),
               ]),
               const SizedBox(height: 4),

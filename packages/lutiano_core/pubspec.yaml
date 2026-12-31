@@ -39,4 +39,13 @@ dev_dependencies:
 flutter:
   generate: true
   assets:
-    - assets/bean.png
+    - assets/cup.png
+    - assets/doodle.png
+    - assets/logo.png
+  fonts:
+    - family: DM Sans
+      fonts:
+        - asset: assets/fonts/DMSans.ttf
+    - family: Bricolage Grotesque
+      fonts:
+        - asset: assets/fonts/BricolageGrotesque.ttf

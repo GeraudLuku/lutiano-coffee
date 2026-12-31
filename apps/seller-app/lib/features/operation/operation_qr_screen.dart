@@ -54,8 +54,7 @@ class OperationQrScreen extends StatelessWidget {
               const SizedBox(height: 16),
               Text(op.name,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                      fontWeight: FontWeight.w800, fontSize: 18)),
+                  style: const HeadingStyle(fontSize: 18)),
               Text('${op.type.label(context.l10n)} · ${op.code}',
                   textAlign: TextAlign.center,
                   style: TextStyle(color: context.tokens.muted)),

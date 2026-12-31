@@ -161,8 +161,7 @@ class _CheckoutScreenState extends State<CheckoutScreen>
         child:
             Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text(_codeSent ? l.verifyYourPhone : l.checkoutSignInTitle,
-              style:
-                  const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+              style: const HeadingStyle(fontSize: 16)),
           const SizedBox(height: 4),
           Text(_codeSent ? l.enterCodeSentTo(_sentTo) : l.checkoutSignInMessage,
               style: TextStyle(color: t.muted, fontSize: 13)),
@@ -306,9 +305,7 @@ class _CheckoutScreenState extends State<CheckoutScreen>
                                   style: TextStyle(
                                       color: context.tokens.muted,
                                       fontSize: 12.5)),
-                              Text(point.name,
-                                  style: const TextStyle(
-                                      fontWeight: FontWeight.w800)),
+                              Text(point.name, style: const HeadingStyle()),
                               if (point.place.isNotEmpty)
                                 Text(point.place,
                                     style: TextStyle(

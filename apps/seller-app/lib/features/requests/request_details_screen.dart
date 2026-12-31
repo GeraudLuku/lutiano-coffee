@@ -35,8 +35,7 @@ class RequestDetailsScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                     Text(r.reference,
-                        style: const TextStyle(
-                            fontWeight: FontWeight.w800, fontSize: 16)),
+                        style: const HeadingStyle(fontSize: 16)),
                     Text(context.l10n.requestedOnWhen(dateTime(r.createdAt)),
                         style: TextStyle(
                             color: context.tokens.muted, fontSize: 12.5)),

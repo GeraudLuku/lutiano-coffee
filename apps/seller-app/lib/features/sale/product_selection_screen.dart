@@ -103,7 +103,7 @@ class _ProductCard extends StatelessWidget {
                     Text(item.product.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontWeight: FontWeight.w800)),
+                        style: const HeadingStyle()),
                     Text(
                         remaining <= 0
                             ? context.l10n.outOfStock

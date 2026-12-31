@@ -48,8 +48,7 @@ class IncomingStockScreen extends StatelessWidget {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                 Text(a.productName,
-                                    style: const TextStyle(
-                                        fontWeight: FontWeight.w800)),
+                                    style: const HeadingStyle()),
                                 Text(
                                     context.l10n.unitsSentAt(a.sentQuantity,
                                         dateTime(a.dispatchedAt)),

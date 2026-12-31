@@ -27,10 +27,8 @@ class SaleCompleteScreen extends StatelessWidget {
             SizedBox(height: 16),
             Text(context.l10n.saleCompleted,
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                    color: context.tokens.onBrand,
-                    fontSize: 26,
-                    fontWeight: FontWeight.w800)),
+                style: HeadingStyle(color: context.tokens.onBrand,
+                    fontSize: 26)),
             Text(context.l10n.thePurchaseHasBeenRecorded,
                 textAlign: TextAlign.center,
                 style: TextStyle(color: context.tokens.onBrandMuted)),

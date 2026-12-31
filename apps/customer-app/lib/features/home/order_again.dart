@@ -49,7 +49,7 @@ class _OrderAgainCardState extends State<OrderAgainCard>
             Text(o.operationName,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontWeight: FontWeight.w800)),
+                style: const HeadingStyle()),
             if (o.itemsPreview.isNotEmpty)
               Text(o.itemsPreview.join(' · '),
                   maxLines: 1,

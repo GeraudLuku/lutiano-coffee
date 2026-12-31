@@ -56,9 +56,7 @@ class _BonusHistoryScreenState extends State<BonusHistoryScreen> {
                       child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                        Text(t.name,
-                            style:
-                                const TextStyle(fontWeight: FontWeight.w800)),
+                        Text(t.name, style: const HeadingStyle()),
                         Text(monthLabel(t.bonusMonth),
                             style: TextStyle(
                                 color: context.tokens.muted, fontSize: 12.5)),

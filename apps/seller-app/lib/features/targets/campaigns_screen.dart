@@ -71,9 +71,7 @@ class _CampaignCard extends StatelessWidget {
           Row(children: [
             Icon(Icons.campaign_outlined, color: context.tokens.warning),
             const SizedBox(width: 10),
-            Expanded(
-                child: Text(c.name,
-                    style: const TextStyle(fontWeight: FontWeight.w800))),
+            Expanded(child: Text(c.name, style: const HeadingStyle())),
             targetStateChip(context, c.state),
           ]),
           const SizedBox(height: 4),

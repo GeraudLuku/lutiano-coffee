@@ -149,7 +149,7 @@ class _Callout extends StatelessWidget {
                 Text(point.name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontWeight: FontWeight.w800)),
+                    style: const HeadingStyle()),
                 Text.rich(
                   TextSpan(children: [
                     if (distance != null)

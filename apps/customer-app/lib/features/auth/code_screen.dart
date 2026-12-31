@@ -83,8 +83,7 @@ class _CodeScreenState extends State<CodeScreen> with SubmitState<CodeScreen> {
     return AuthScaffold(
       showBack: true,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text(l.verifyYourPhone,
-            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+        Text(l.verifyYourPhone, style: const HeadingStyle(fontSize: 22)),
         const SizedBox(height: 6),
         Text(l.enterCodeSentTo(widget.phoneHint),
             style: TextStyle(color: context.tokens.muted)),

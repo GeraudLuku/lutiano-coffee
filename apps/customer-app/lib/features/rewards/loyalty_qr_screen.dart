@@ -23,7 +23,7 @@ class LoyaltyQrScreen extends StatelessWidget {
         const SizedBox(height: 16),
         Text(me.fullName,
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+            style: const HeadingStyle(fontSize: 20)),
         Text(me.code,
             textAlign: TextAlign.center,
             style: TextStyle(color: context.tokens.muted)),

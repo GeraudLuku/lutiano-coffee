@@ -36,8 +36,7 @@ class StockDetailScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                     Text(p.name,
-                        style: const TextStyle(
-                            fontWeight: FontWeight.w800, fontSize: 18)),
+                        style: const HeadingStyle(fontSize: 18)),
                     Text(p.category,
                         style: TextStyle(color: context.tokens.muted)),
                     const SizedBox(height: 6),

@@ -51,8 +51,7 @@ class _EarningsByOperationScreenState extends State<EarningsByOperationScreen> {
                                   const SizedBox(width: 10),
                                   Expanded(
                                       child: Text(o.name,
-                                          style: const TextStyle(
-                                              fontWeight: FontWeight.w800,
+                                          style: const HeadingStyle(
                                               fontSize: 16))),
                                 ]),
                                 const SizedBox(height: 8),

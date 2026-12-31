@@ -92,7 +92,7 @@ class SalesPointScreen extends StatelessWidget {
               SizedBox(
                   height: photoHeight,
                   width: double.infinity,
-                  child: DetailPhoto(url: p.imageUrl)),
+                  child: ProductImage(url: p.imageUrl, radius: 0)),
               Container(
                 decoration: BoxDecoration(
                   color: t.surface,
@@ -103,9 +103,7 @@ class SalesPointScreen extends StatelessWidget {
                 child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(p.name,
-                          style: const TextStyle(
-                              fontSize: 22, fontWeight: FontWeight.w800)),
+                      Text(p.name, style: const HeadingStyle(fontSize: 22)),
                       const SizedBox(height: 6),
                       Wrap(
                           spacing: 8,
@@ -198,13 +196,7 @@ class _ItemRow extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
         child: Row(children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(12),
-            child: SizedBox(
-                width: 56,
-                height: 56,
-                child: ProductImage(url: item.imageUrl, radius: 0)),
-          ),
+          ProductImage(url: item.imageUrl, size: 56, radius: 12),
           const SizedBox(width: 12),
           Expanded(
             child:

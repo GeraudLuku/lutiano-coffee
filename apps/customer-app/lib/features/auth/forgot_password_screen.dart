@@ -59,9 +59,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
         key: _form,
         child:
             Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text(l.resetPassword,
-              style:
-                  const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+          Text(l.resetPassword, style: const HeadingStyle(fontSize: 22)),
           Text(_sent ? l.enterCodeAndNewPassword : l.weWillSendCode,
               style: TextStyle(color: context.tokens.muted)),
           const SizedBox(height: 18),

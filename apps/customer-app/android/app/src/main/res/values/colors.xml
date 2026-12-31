@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- AppColors.navyDeep: the sign-in screen background, also the icon and splash background -->
-    <color name="lutiano_navy">#071A35</color>
+    <!-- The website's yellow, behind the logo on the icon and the splash -->
+    <color name="lutiano_yellow">#F4C929</color>
 </resources>

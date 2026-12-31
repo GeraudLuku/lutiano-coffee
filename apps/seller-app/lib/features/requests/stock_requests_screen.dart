@@ -56,9 +56,7 @@ class StockRequestsScreen extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                             Text(context.l10n.stockRequests,
-                                style: TextStyle(
-                                    color: context.tokens.onBrand,
-                                    fontWeight: FontWeight.w800,
+                                style: HeadingStyle(color: context.tokens.onBrand,
                                     fontSize: 16)),
                             Text(context.l10n.stockRequestsSubtitle,
                                 style:

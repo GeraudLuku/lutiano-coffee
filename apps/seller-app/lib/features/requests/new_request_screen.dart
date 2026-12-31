@@ -150,9 +150,7 @@ class _NewRequestScreenState extends State<NewRequestScreen> {
                         child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                          Text(item.product.name,
-                              style:
-                                  const TextStyle(fontWeight: FontWeight.w800)),
+                          Text(item.product.name, style: const HeadingStyle()),
                           Text(context.l10n.stockNow(item.quantity),
                               style: TextStyle(
                                   color: context.tokens.muted, fontSize: 12.5)),
@@ -229,8 +227,7 @@ class _PreviousRequests extends StatelessWidget {
         Padding(
             padding: const EdgeInsets.all(16),
             child: Text(context.l10n.previousRequests,
-                style: const TextStyle(
-                    fontWeight: FontWeight.w800, fontSize: 16))),
+                style: const HeadingStyle(fontSize: 16))),
         Expanded(
           child: PagedListView<StockRequest>(
             fetch: (page, size) =>

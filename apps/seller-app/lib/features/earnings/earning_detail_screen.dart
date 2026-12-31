@@ -29,9 +29,8 @@ class EarningDetailScreen extends StatelessWidget {
                 Icon(Icons.receipt_long_outlined, color: context.tokens.accent),
                 const SizedBox(width: 12),
                 Expanded(
-                    child: Text(s.reference,
-                        style: TextStyle(
-                            fontWeight: FontWeight.w800, fontSize: 16))),
+                    child:
+                        Text(s.reference, style: HeadingStyle(fontSize: 16))),
                 StatusChip(
                     s.reversed > 0 ? l.refundedCommission : l.statusCompleted,
                     tone: s.reversed > 0

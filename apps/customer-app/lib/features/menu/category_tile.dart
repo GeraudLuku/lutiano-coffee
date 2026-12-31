@@ -53,10 +53,8 @@ class CategoryTile extends StatelessWidget {
                 child: Text(category.name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                        color: context.tokens.onImage,
-                        fontWeight: FontWeight.w800,
-                        fontSize: 15)),
+                    style: HeadingStyle(
+                        color: context.tokens.onImage, fontSize: 15)),
               ),
             ]),
           ),

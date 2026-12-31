@@ -30,9 +30,7 @@ class ProfileScreen extends StatelessWidget {
           child: Column(children: [
             CustomerAvatar(customer: me, size: 80),
             const SizedBox(height: 10),
-            Text(me.fullName,
-                style:
-                    const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+            Text(me.fullName, style: const HeadingStyle(fontSize: 20)),
             Text(me.phone, style: TextStyle(color: context.tokens.muted)),
             if (me.tier != null) ...[
               SizedBox(height: 6),

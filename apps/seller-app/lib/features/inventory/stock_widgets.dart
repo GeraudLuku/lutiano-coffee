@@ -25,7 +25,7 @@ class StockTile extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(item.product.name,
-                        style: const TextStyle(fontWeight: FontWeight.w800)),
+                        style: const HeadingStyle()),
                     Text(item.product.category,
                         style: TextStyle(
                             color: context.tokens.muted, fontSize: 12.5)),

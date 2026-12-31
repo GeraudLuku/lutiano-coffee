@@ -2,6 +2,7 @@ ingress:
   hosts:
     admin: test-admin.lutiano.com
     api: test-api.lutiano.com
+    website: test-website.lutiano.com
 
 cert-manager:
   crds:
@@ -10,7 +11,7 @@ cert-manager:
   clusterResourceNamespace: lutiano-develop
 
 api:
-  tag: sha-f70f04d
+  tag: sha-8caf1b9
   config:
     DB_URL: jdbc:mysql://10.0.1.167:3306/lutiano_develop?sslMode=REQUIRED
     DB_USER: lutiano_develop
@@ -43,10 +44,18 @@ api:
 
     REDIS_APP_PREFIX: lutiano-develop
     ELASTICSEARCH_INDEX_PREFIX: develop
+
 admin:
-  tag: sha-4e10eff
+  tag: sha-8caf1b9
   config:
     API_BASE_URL: https://test-api.lutiano.com/api/v1
+
+website:
+  tag: sha-8caf1b9
+  config:
+    PUBLIC_API_URL: https://test-api.lutiano.com/api/v1
+    LEGAL_READY: "true"
+    HIDE_FROM_SEARCH: "true"
 
 certManager:
   enabled: true

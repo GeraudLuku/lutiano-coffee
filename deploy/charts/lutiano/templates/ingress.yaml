@@ -8,6 +8,7 @@ spec:
     - hosts:
         - {{ required "ingress.hosts.admin is required" .Values.ingress.hosts.admin }}
         - {{ required "ingress.hosts.api is required" .Values.ingress.hosts.api }}
+        - {{ required "ingress.hosts.website is required" .Values.ingress.hosts.website }}
       secretName: {{ .Values.certManager.certSecretName | default "lutiano-wildcard-tls" }}
   rules:
     - host: {{ required "ingress.hosts.admin is required" .Values.ingress.hosts.admin }}
@@ -30,3 +31,13 @@ spec:
                 name: api
                 port:
                   number: 8080
+    - host: {{ required "ingress.hosts.website is required" .Values.ingress.hosts.website }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: website
+                port:
+                  number: 3000

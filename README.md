@@ -27,6 +27,7 @@ Business OS platform for the LUTIANO group, starting with cash sales for coffee:
 |---|---|---|
 | API | Java 21, Spring Boot, MariaDB, Redis, Elasticsearch, S3-compatible storage | [`backend/lutiano-api`](backend/lutiano-api) |
 | Admin web portal | React, TypeScript, Vite | [`apps/admin-web`](apps/admin-web) |
+| Website | React, TypeScript, TanStack Start | [`apps/website`](apps/website) |
 | Seller app | Flutter | [`apps/seller-app`](apps/seller-app) |
 | Customer app | Flutter | [`apps/customer-app`](apps/customer-app) |
 | Shared Flutter code | Dart package (API client, theme, formatting, widgets) | [`packages/lutiano_core`](packages/lutiano_core) |
@@ -41,6 +42,7 @@ Business OS platform for the LUTIANO group, starting with cash sales for coffee:
 lutiano-coffee/
 ├── apps/
 │   ├── admin-web/          React admin portal (+ Dockerfile, nginx config)
+│   ├── website/            Public website, lutiano.com
 │   ├── seller-app/         Flutter app for the seller roles
 │   └── customer-app/       Flutter app for customers
 ├── backend/
@@ -101,6 +103,14 @@ cd apps/admin-web && npm install && npm run dev     # http://localhost:5173
 In development, set `VITE_API_BASE` (see `.env.example`) to point at another API. In the Docker image, the API address is read when the container starts (see [Docker images](#docker-images)), so one image works in every environment.
 
 Structure: `api/` (HTTP client and one service per domain) · `types/` · `hooks/` · `utils/` · `components/ui` (generic) · `components/charts` · `components/domain` (LUTIANO-specific) · `layout/` · `pages/<feature>/`.
+
+### Website — [`apps/website`](apps/website)
+
+```bash
+cd apps/website && bun install && LEGAL_READY=true bun run dev
+```
+
+Its settings, and where each content comes from, are in its [README](apps/website/README.md).
 
 ### Seller app — [`apps/seller-app`](apps/seller-app)
 

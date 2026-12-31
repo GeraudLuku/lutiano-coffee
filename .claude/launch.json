@@ -6,7 +6,7 @@
       "runtimeExecutable": "bash",
       "runtimeArgs": [
         "-c",
-        "cd backend/lutiano-api && DB_URL=jdbc:mariadb://localhost:3307/lutiano REDIS_PORT=6380 ./gradlew bootRun --console=plain"
+        "cd backend/lutiano-api && DB_URL=jdbc:mysql://localhost:3307/lutiano DB_PASSWORD=$(docker exec infrastructure-mysql-1 printenv MYSQL_PASSWORD) REDIS_PORT=6380 FLYWAY_LOCATIONS=classpath:db/migration,classpath:db/seed ./gradlew bootRun --console=plain"
       ],
       "port": 8080,
       "url": "http://localhost:8080"
@@ -29,6 +29,15 @@
         "cd apps/admin-web && npm run dev"
       ],
       "port": 5173
+    },
+    {
+      "name": "lutiano-website",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "-c",
+        "cd apps/website && LEGAL_READY=true npm run dev -- --port 3000 --strictPort"
+      ],
+      "port": 3000
     },
     {
       "name": "lutiano-admin-8081",

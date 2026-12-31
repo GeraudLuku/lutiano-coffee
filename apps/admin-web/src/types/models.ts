@@ -508,11 +508,11 @@ export interface Announcement {
   important: boolean; recipient_count: number; created_by_name: string; created_at: string;
 }
 export interface AnnouncementInput { title: string; body: string; audience: Announcement['audience']; sellerRole?: SellerRole; operationId?: string; important: boolean }
-/** A help request from a seller, and the team's reply. */
+/** A help request from a seller or a customer, or an event request from the website (no account: contact_phone and contact_email say how to answer). */
 export type SupportStatus = 'OPEN' | 'IN_PROGRESS' | 'RESOLVED';
-export type SupportType = 'QUESTION' | 'ISSUE' | 'IMPROVEMENT' | 'ACCOUNT' | 'ORDER' | 'REWARDS';
+export type SupportType = 'QUESTION' | 'ISSUE' | 'IMPROVEMENT' | 'ACCOUNT' | 'ORDER' | 'REWARDS' | 'EVENT';
 export interface SupportRequest {
-  id: string; reference: string; user_id: string; requester_type: 'STAFF' | 'CUSTOMER'; user_name: string; type: SupportType; subject: string; description: string; status: SupportStatus;
+  id: string; reference: string; user_id: string | null; requester_type: 'STAFF' | 'CUSTOMER' | 'WEBSITE'; user_name: string; contact_phone: string | null; contact_email: string | null; type: SupportType; subject: string; description: string; status: SupportStatus;
   attachment_name: string | null; attachment_type: string | null; has_attachment: boolean | number; reply: string | null; replied_by_name: string | null; replied_at: string | null; created_at: string;
 }
 export type DeliveryStatus = 'QUEUED' | 'SENT' | 'LOGGED' | 'FAILED' | 'SKIPPED';

@@ -8,6 +8,10 @@ updates:
     directory: /apps/admin-web
     schedule: { interval: weekly }
     open-pull-requests-limit: 5
+  - package-ecosystem: bun
+    directory: /apps/website
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 5
   - package-ecosystem: pub
     directory: /apps/seller-app
     schedule: { interval: weekly }

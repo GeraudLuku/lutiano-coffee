@@ -32,6 +32,9 @@
 }
 
 * { box-sizing: border-box; }
+/* Everything still scrolls by wheel, finger and keyboard; only the browser's bar is hidden. */
+* { scrollbar-width: none; }
+*::-webkit-scrollbar { display: none; }
 html, body { margin: 0; }
 body { font-family: var(--font); color: var(--ink); background: var(--bg); font-size: 14px; -webkit-font-smoothing: antialiased; }
 h1, h2, h3, h4 { font-family: var(--display); margin: 0; }
@@ -102,7 +105,6 @@ textarea.input { resize: vertical; }
 /* ============ Login ============ */
 .login { min-height: 100vh; display: grid; place-items: center; align-content: center; gap: 24px; padding: 24px 16px; background: radial-gradient(circle at 20% 10%, #13305a, var(--navy-deep) 60%); }
 .login-brand { display: grid; justify-items: center; color: #fff; gap: 4px; }
-.login-brand b { font: 800 30px var(--display); letter-spacing: 2px; }
 .login-brand small { color: #aebbd0; }
 .login-card { width: min(400px, 100%); background: #fff; border-radius: 16px; padding: 30px; display: grid; gap: 14px; box-shadow: 0 18px 50px rgba(0, 0, 0, 0.3); }
 .login-card h1 { font-size: 24px; }
@@ -115,7 +117,6 @@ textarea.input { resize: vertical; }
 .shell { min-height: 100vh; display: flex; }
 .sidebar { width: 248px; flex-shrink: 0; background: var(--navy-deep); color: #fff; padding: 22px 14px; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
 .brand { display: grid; justify-items: center; gap: 4px; padding: 6px 0 22px; }
-.brand b { font: 800 24px var(--display); letter-spacing: 1.5px; }
 .brand small { color: #aebbd0; font-size: 12px; }
 .sidebar nav { display: grid; gap: 4px; }
 .nav-item { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 9px; color: #dce4f0; font-weight: 500; }
@@ -237,6 +238,8 @@ textarea.input { resize: vertical; }
 
 /* ============ Tabs ============ */
 .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 18px; overflow-x: auto; }
+/* With a mouse, tabs that don't fit go to a second line; on a touch screen they slide. */
+@media (hover: hover) { .tabs { flex-wrap: wrap; } }
 .tabs button { padding: 11px 18px; border-radius: 9px 9px 0 0; font-weight: 600; color: var(--ink-2); white-space: nowrap; border-bottom: 3px solid transparent; }
 .tabs button.active { background: var(--gold); color: var(--ink); border-bottom-color: #e09a00; }
 
@@ -317,7 +320,9 @@ textarea.input { resize: vertical; }
 .modal > footer { padding: 0 20px 20px; }
 
 /* ============ Tables ============ */
-.table-wrap { overflow-x: auto; margin: 0 -4px; }
+/* The one bar kept: without it, a mouse can't reach the columns of a table that is too wide. */
+.table-wrap { overflow-x: auto; margin: 0 -4px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+.table-wrap::-webkit-scrollbar { display: block; }
 table { width: 100%; border-collapse: collapse; }
 th { text-align: left; font-size: 12px; font-weight: 700; color: var(--ink-2); padding: 10px 12px; background: #f8f9fb; border-bottom: 1px solid var(--line); white-space: nowrap; }
 td { padding: 12px; border-bottom: 1px solid #f0f2f5; vertical-align: middle; }
@@ -474,7 +479,6 @@ tr.clickable:hover td { background: #fafbfd; }
 .role-list small { display: block; color: var(--muted); }
 .role-list em { font-style: normal; color: var(--ink-2); font-size: 12px; }
 .brand-card { display: grid; justify-items: center; align-content: center; gap: 6px; border-radius: var(--radius); background: var(--navy); color: #fff; min-height: 220px; }
-.brand-card b { font: 800 26px var(--display); letter-spacing: 2px; }
 .brand-card small { color: #aebbd0; }
 
 /* ============ Responsive ============ */

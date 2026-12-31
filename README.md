@@ -172,8 +172,10 @@ Workflows live in [`.github/workflows`](.github/workflows). Each one only runs w
 |---|---|---|
 | [`backend.yml`](.github/workflows/backend.yml) | `backend/**` changes | Builds the API and runs its tests |
 | [`admin-web.yml`](.github/workflows/admin-web.yml) | `apps/admin-web/**` changes | Installs, lints and builds the portal |
+| [`website.yml`](.github/workflows/website.yml) | `apps/website/**` changes | Type checks, lints, tests and builds the website |
 | [`flutter.yml`](.github/workflows/flutter.yml) | Flutter apps or the shared package change | Analyzes and tests the affected apps only |
 | [`secrets.yml`](.github/workflows/secrets.yml) | Pull requests and pushes to `develop` and `main` | Scans for committed secrets (gitleaks) |
+| [`images.yml`](.github/workflows/images.yml) | Pushes to `develop` and `main` | Builds the images that changed and pushes them to Docker Hub |
 | [`codeql.yml`](.github/workflows/codeql.yml) | Pull requests, pushes to `develop` and `main`, and every Monday | Code security analysis |
 
 Dependabot ([`dependabot.yml`](.github/dependabot.yml)) proposes dependency updates.
@@ -184,14 +186,16 @@ Dependabot ([`dependabot.yml`](.github/dependabot.yml)) proposes dependency upda
 |---|---|---|
 | API | [`backend/lutiano-api/Dockerfile`](backend/lutiano-api/Dockerfile) | Layered Spring Boot jar, non-root user, health check. Ports `8080` (API) and `8081` (management) |
 | Admin web | [`apps/admin-web/Dockerfile`](apps/admin-web/Dockerfile) | nginx serving the built portal. Set `API_BASE_URL` when you run the container. It is written into `/config.js` at start, so the image does not change between environments |
+| Website | [`apps/website/Dockerfile`](apps/website/Dockerfile) | Node.js server, non-root user, health check on `/healthz`. Port `3000`. Needs `API_URL` and `PUBLIC_API_URL`; the other settings are in its [README](apps/website/README.md#settings) |
 
 ```bash
 docker build -t lutiano-api backend/lutiano-api
 docker build -t lutiano-admin apps/admin-web
+docker build -t lutiano-website apps/website
 docker run -e API_BASE_URL=http://localhost:8080/api/v1 -p 8082:8081 lutiano-admin
 ```
 
-Pushing images to Docker Hub from CI is planned (see [Roadmap](#roadmap)).
+[`images.yml`](.github/workflows/images.yml) pushes them to Docker Hub after each merge, tagged `sha-<commit>`.
 
 ## Infrastructure
 
@@ -228,11 +232,10 @@ The order matters: Terraform first, then the tunnels, then Ansible. Local develo
 
 ## Roadmap
 
-Done: CI for every part, Actuator health and metrics, Docker images for the API and admin web, Terraform for Oracle Cloud, Ansible and a two-node k3s cluster.
+Done: CI for every part, Actuator health and metrics, Docker images for the API, admin web and website pushed to Docker Hub from CI, Terraform for Oracle Cloud, Ansible and a two-node k3s cluster.
 
 Next, in order:
-1. Build and push images to Docker Hub from CI once the other checks pass.
-2. Install Argo CD on the cluster, so the cluster pulls its desired state from Git.
-3. Add platform services through Argo CD: monitoring, a private secrets vault, a container registry.
-4. Deploy the data services and the API and admin web, with staging and production separated.
-5. Get a domain and turn on HTTPS.
+1. Install Argo CD on the cluster, so the cluster pulls its desired state from Git.
+2. Add platform services through Argo CD: monitoring, a private secrets vault, a container registry.
+3. Deploy the data services and the API and admin web, with staging and production separated.
+4. Get a domain and turn on HTTPS.

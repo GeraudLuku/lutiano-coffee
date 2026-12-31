@@ -8,5 +8,5 @@ See `README.md` for the commands, settings and where content comes from.
 - **Claims:** say only what the app and the service really do. No invented people, reviews, figures or dates.
 - **Legal pages:** keep them true to what the app and API collect and delete.
 - **Pages:** one file per page in `src/routes`; add public ones to `public/sitemap.xml`. `routeTree.gen.ts` is generated.
-- **Media:** in `public/assets`, compressed. Reference them through `lib/assets.ts`.
+- **Media:** in `public/images`, compressed. Reference them through `lib/assets.ts`.
 - Run the type check, lint, tests and build before calling a change complete.

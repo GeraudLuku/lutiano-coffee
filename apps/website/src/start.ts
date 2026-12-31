@@ -19,6 +19,10 @@ const errorMiddleware = createMiddleware().server(async ({ next }) => {
 // from cross-site requests.
 const csrfMiddleware = createCsrfMiddleware({
   filter: (ctx) => ctx.handlerType === "serverFn",
+  // For browsers that don't send Sec-Fetch-Site. Only the host is compared: behind the proxy this server is reached over
+  // http, while the visitor's address is https.
+  origin: (origin, { request }) =>
+    origin.replace(/^https?:\/\//, "") === request.headers.get("host"),
 });
 
 // requestMiddleware runs on every request; functionMiddleware only on server functions.

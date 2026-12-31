@@ -21,13 +21,14 @@ LEGAL_READY=true bun run dev
 
 ## Settings
 
-Read by the server when it starts. All are optional.
+Read by the server when it starts. All are optional on your computer; the Docker image refuses to start without the two API addresses.
 
 | Variable                                      | Meaning                                                                 | Default                        |
 | --------------------------------------------- | ----------------------------------------------------------------------- | ------------------------------ |
 | `API_URL`                                     | The API, as this server reaches it                                      | `http://localhost:8080/api/v1` |
 | `PUBLIC_API_URL`                              | The API, as a visitor's browser reaches it (product photos)             | `API_URL`                      |
 | `LEGAL_READY`                                 | `true` puts the terms, the privacy policy **and** the event form online | off                            |
+| `HIDE_FROM_SEARCH`                            | `true` keeps the site out of Google; for test sites                     | off                            |
 | `FACEBOOK_URL`, `INSTAGRAM_URL`, `TIKTOK_URL` | Links in the footer                                                     | none                           |
 
 ## Where things come from

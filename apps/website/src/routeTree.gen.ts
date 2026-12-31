@@ -17,6 +17,7 @@ import { Route as DeleteAccountRouteImport } from './routes/delete-account'
 import { Route as EventsRouteImport } from './routes/events'
 import { Route as FindUsRouteImport } from './routes/find-us'
 import { Route as GetTheAppRouteImport } from './routes/get-the-app'
+import { Route as HealthzRouteImport } from './routes/healthz'
 import { Route as LicensesRouteImport } from './routes/licenses'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProductsRouteImport } from './routes/products'
@@ -63,6 +64,11 @@ const GetTheAppRoute = GetTheAppRouteImport.update({
   path: '/get-the-app',
   getParentRoute: () => rootRouteImport,
 } as any)
+const HealthzRoute = HealthzRouteImport.update({
+  id: '/healthz',
+  path: '/healthz',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LicensesRoute = LicensesRouteImport.update({
   id: '/licenses',
   path: '/licenses',
@@ -98,6 +104,7 @@ export interface FileRoutesByFullPath {
   '/events': typeof EventsRoute
   '/find-us': typeof FindUsRoute
   '/get-the-app': typeof GetTheAppRoute
+  '/healthz': typeof HealthzRoute
   '/licenses': typeof LicensesRoute
   '/privacy': typeof PrivacyRoute
   '/products': typeof ProductsRoute
@@ -113,6 +120,7 @@ export interface FileRoutesByTo {
   '/events': typeof EventsRoute
   '/find-us': typeof FindUsRoute
   '/get-the-app': typeof GetTheAppRoute
+  '/healthz': typeof HealthzRoute
   '/licenses': typeof LicensesRoute
   '/privacy': typeof PrivacyRoute
   '/products': typeof ProductsRoute
@@ -129,6 +137,7 @@ export interface FileRoutesById {
   '/events': typeof EventsRoute
   '/find-us': typeof FindUsRoute
   '/get-the-app': typeof GetTheAppRoute
+  '/healthz': typeof HealthzRoute
   '/licenses': typeof LicensesRoute
   '/privacy': typeof PrivacyRoute
   '/products': typeof ProductsRoute
@@ -146,6 +155,7 @@ export interface FileRouteTypes {
     | '/events'
     | '/find-us'
     | '/get-the-app'
+    | '/healthz'
     | '/licenses'
     | '/privacy'
     | '/products'
@@ -161,6 +171,7 @@ export interface FileRouteTypes {
     | '/events'
     | '/find-us'
     | '/get-the-app'
+    | '/healthz'
     | '/licenses'
     | '/privacy'
     | '/products'
@@ -176,6 +187,7 @@ export interface FileRouteTypes {
     | '/events'
     | '/find-us'
     | '/get-the-app'
+    | '/healthz'
     | '/licenses'
     | '/privacy'
     | '/products'
@@ -192,6 +204,7 @@ export interface RootRouteChildren {
   EventsRoute: typeof EventsRoute
   FindUsRoute: typeof FindUsRoute
   GetTheAppRoute: typeof GetTheAppRoute
+  HealthzRoute: typeof HealthzRoute
   LicensesRoute: typeof LicensesRoute
   PrivacyRoute: typeof PrivacyRoute
   ProductsRoute: typeof ProductsRoute
@@ -257,6 +270,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GetTheAppRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/healthz': {
+      id: '/healthz'
+      path: '/healthz'
+      fullPath: '/healthz'
+      preLoaderRoute: typeof HealthzRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/licenses': {
       id: '/licenses'
       path: '/licenses'
@@ -304,6 +324,7 @@ const rootRouteChildren: RootRouteChildren = {
   EventsRoute: EventsRoute,
   FindUsRoute: FindUsRoute,
   GetTheAppRoute: GetTheAppRoute,
+  HealthzRoute: HealthzRoute,
   LicensesRoute: LicensesRoute,
   PrivacyRoute: PrivacyRoute,
   ProductsRoute: ProductsRoute,
